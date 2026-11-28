@@ -110,14 +110,14 @@ def qatals_of(r, stem=None):
     s, augs = int(r['strong']), row_augs(r)
     return collections.Counter({f: n for (t, a, st), c in qatal_forms.items() if t == s and a in augs and (stem is None or st == stem) for f, n in c.items()})
 
-# A root with a verb is named by the verb (סָפַר 'to count', not סֵפֶר 'book'), except the reviewed
-# exceptions in decisions/root_naming.json whose verb is derived from the noun or too marginal to
-# name the family (כֹּל 'all', not כָּלַל; the numbers; לֵב 'heart'). Without a review entry, the old
-# frequency rule applies: named by the verb when it is at least VERB_SHARE of the family's uses.
+# A root is named by its verb when the Bible uses it more as a verb than as nouns/adjectives
+# (יָשַׁב 'sit', דִּבֵּר... ), otherwise by its most common noun, which is what a reader expects
+# (מֶלֶךְ 'king', דֶּרֶךְ 'way', דָּבָר 'word'). decisions/root_naming.json: "noun" entries are reviewed
+# exceptions whose verb is derived from the noun or too marginal (כֹּל 'all', the numbers, לֵב 'heart').
 HERE = os.path.dirname(os.path.abspath(__file__))
 naming_path = os.path.join(HERE, 'decisions', 'root_naming.json')
 root_naming = NFCDict(json.load(open(naming_path, encoding='utf-8')) if os.path.exists(naming_path) else {})
-VERB_SHARE = 0.35
+VERB_SHARE = 0.5  # named by the verb only when the verb is over half of the family's uses
 # Roots whose most common word belongs to a side sense, so they are named by the verb anyway:
 # דין 'to judge' (its most common word is מְדִינָה 'province').
 NAMED_BY_VERB = {'דין'}
@@ -134,7 +134,7 @@ def root_word(members, key=''):
         verb = max(verbs, key=lambda r: sum(stems_of(r).values()))
         s, stems = int(verb['strong']), stems_of(verb)
         decided = root_naming.get(key, {}).get('name')
-        if decided == 'verb' or (decided is None and (sum(stems.values()) >= VERB_SHARE * total or key in NAMED_BY_VERB)):
+        if decided != 'noun' and (sum(stems.values()) > VERB_SHARE * total or key in NAMED_BY_VERB):
             main_stem = stems.most_common(1)[0][0]
             if main_stem != 'q':
                 # only that stem's own 3ms perfect; if the text has none, BDB's citation form (סָפַר),
@@ -148,7 +148,22 @@ def root_word(members, key=''):
                     regular = best[:i] + 'ֵ' + best[i + 1:] if i >= 0 else best
                     return regular if regular in forms else best
             return pointed(verb['lemma'], s)
-    return NOUN_NAMED + pointed(familiar(members[0]['strong'], members[0]['lemma']), members[0]['strong'])
+    noun = main_noun(members)
+    return NOUN_NAMED + pointed(familiar(noun['strong'], noun['lemma']), noun['strong'])
+
+def main_noun(members):
+    """The family's most common word that is not mainly a verb (members are sorted by frequency)."""
+    return next((r for r in members if sum(stems_of(r).values()) < 0.5 * int(r['occurrences'] or 0)), members[0])
+
+def named_by_verb_before(members, key):
+    """The previous naming rule (verb unless under 35% of uses, or a reviewed "verb" decision), used to
+    tell which reviewed English labels (chip_glosses, label fixes) were written for a verb label."""
+    verbs = [r for r in members if stems_of(r)]
+    if not verbs: return False
+    verb = max(verbs, key=lambda r: sum(stems_of(r).values()))
+    decided = root_naming.get(key, {}).get('name')
+    total = sum(int(r['occurrences'] or 0) for r in members) or 1
+    return decided == 'verb' or (decided is None and (sum(stems_of(verb).values()) >= 0.35 * total or key in NAMED_BY_VERB))
 
 NOUN_NAMED = '\x00'  # marks a root_word() result that is the family's noun, not its verb
 
@@ -201,10 +216,13 @@ def label_for(key):
     word = root_word(members, key)
     if word.startswith(NOUN_NAMED):
         # a family named by its noun shows the noun on the chip (שנים 'two', לב 'heart'), not the
-        # root letters, which can read as another word (שׁנה 'year')
-        return word[1:], gloss, homonym, ''
+        # root letters, which can read as another word (שׁנה 'year'), and the noun's sense in English
+        noun_named.add(key)
+        if named_by_verb_before(members, key): newly_noun_named.add(key)
+        return word[1:], main_noun(members)['gloss'] or gloss, homonym, ''
     return word, gloss, homonym, letters
 
+noun_named, newly_noun_named = set(), set()
 roots, ridx = [], {}
 def idx(key):
     if key not in ridx:
@@ -317,16 +335,25 @@ if len(sys.argv) > 4:  # optional: compare chapter/verse layout with heb_bible (
 glosses_path = os.path.join(HERE, 'decisions', 'chip_glosses.json')
 chip_glosses = json.load(open(glosses_path, encoding='utf-8')) if os.path.exists(glosses_path) else {'roots': {}, 'words': {}}
 chip_glosses['roots'] = NFCDict(chip_glosses['roots'])
+# English labels for families now named by their noun (decisions/noun_labels.json, reviewed)
+nl_path = os.path.join(HERE, 'decisions', 'noun_labels.json')
+noun_labels = NFCDict(json.load(open(nl_path, encoding='utf-8')) if os.path.exists(nl_path) else {})
 fixes_path = os.path.join(HERE, 'decisions', 'chip_label_fixes.json')
 label_fixes = NFCDict(json.load(open(fixes_path, encoding='utf-8')) if os.path.exists(fixes_path) else {})
 root_keys = [None] * len(roots)
 for key, i in ridx.items(): root_keys[i] = key
 for i, key in enumerate(root_keys):
-    if key in chip_glosses['roots']: roots[i][1] = chip_glosses['roots'][key]
-    if root_naming.get(key, {}).get('label'): roots[i][1] = root_naming[key]['label']
+    # labels reviewed for a verb label don't fit a family now named by its noun
+    verb_era = key in newly_noun_named
+    if key in chip_glosses['roots'] and not (verb_era and chip_glosses['roots'][key].startswith('to ')):
+        roots[i][1] = chip_glosses['roots'][key]
+    if key in noun_labels: roots[i][1] = noun_labels[key]
+    elif root_naming.get(key, {}).get('label') and (key not in noun_named or root_naming[key]['name'] == 'noun'):
+        roots[i][1] = root_naming[key]['label']
     # chips read "remember", "long for": the infinitive's "to" is noise on a label. A bare verb
     # that would read as a noun is reworded (decisions/chip_label_fixes.json: "carry", not "bear").
-    roots[i][1] = label_fixes.get(key) or re.sub(r'^to (?=\S)', '', roots[i][1])
+    fix = label_fixes.get(key) if not verb_era or key in noun_labels else None
+    roots[i][1] = (fix if fix and key not in noun_labels else None) or re.sub(r'^to (?=\S)', '', roots[i][1])
 name_strongs = {r['strong'] for r in rows if r['kind'] == 'name'}
 for s, entry in lemmas.items():
     if s in chip_glosses['words']: entry[1] = chip_glosses['words'][s]

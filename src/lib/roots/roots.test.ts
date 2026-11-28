@@ -67,17 +67,18 @@ describe("lookupRoot", () => {
 });
 
 describe("chip labels", () => {
-  it("gives each root a pointed tooltip word: the verb's qatal when the verb is common", () => {
+  it("gives each verb family a pointed tooltip word: the verb's qatal", () => {
     expect(nfc(root(3427).root?.label)).toBe(nfc("יָשַׁב")); // sit: qal qatal
-    expect(nfc(root(1696).root?.label)).toBe(nfc("דִּבֵּר")); // speak: piel dominates, textbook form (not דָּבַר, not דִּבֶּר)
+    expect(nfc(root(6680).root?.label)).toBe(nfc("צִוָּה")); // command: piel dominates
     expect(nfc(root(7843).root?.label)).toBe(nfc("הִשְׁחִית")); // destroy: hiphil dominates, not BDB's unused qal
   });
 
-  it("names a root by its verb by default, even when a noun is more common (סָפַר 'to count', not סֵפֶר 'book')", () => {
-    expect(nfc(root(5612).root?.label)).toBe(nfc("סָפַר")); // סֵפֶר 'book' belongs to the family of סָפַר
-    expect(root(5612).root?.gloss).toBe("count");
-    expect(nfc(root(4428).root?.label)).toBe(nfc("מָלַךְ")); // מֶלֶךְ 'king'
-    expect(root(4428).root?.gloss).toBe("reign");
+  it("names a family by its noun when the Bible uses it more as nouns than as a verb", () => {
+    expect(nfc(root(1870).root?.label)).toBe(nfc("דֶּרֶךְ")); // way, not the verb דָּרַךְ 'tread'
+    expect(root(1870).root?.gloss).toBe("way");
+    expect(nfc(root(4428).root?.label)).toBe(nfc("מֶלֶךְ")); // king, not מָלַךְ 'reign'
+    expect(root(4428).root?.gloss).toBe("king");
+    expect(nfc(root(8085).root?.label)).toBe(nfc("שָׁמַע")); // hear: mostly a verb
   });
 
   it("keeps the noun where the verb is derived from it or too marginal (reviewed exceptions)", () => {
@@ -94,7 +95,7 @@ describe("chip labels", () => {
 
   it("shows a verb family's bare root, with shin/sin dot, on the chip", () => {
     expect(nfc(root(3427).root?.letters)).toBe(nfc("ישׁב"));
-    expect(nfc(root(5608).root?.letters)).toBe(nfc("ספר"));
+    expect(nfc(root(8085).root?.letters)).toBe(nfc("שׁמע"));
   });
 
   it("shows a noun-named family's noun, not root letters that could read as another word", () => {
@@ -250,11 +251,11 @@ describe("English chip labels", () => {
   });
 
   it("uses the reviewed plain-English labels (טוב 'good', not BDB's first sense 'pleasant')", () => {
-    expect(root(2896).root?.gloss).toBe("be good");
+    expect(root(2896).root?.gloss).toBe("good");
     expect(root(1984).root?.gloss).toBe("praise");
     expect(root(2142).root?.gloss).toBe("remember"); // no infinitive "to" on chips
     expect(root(3820).root?.gloss).toBe("heart");
-    expect(root(6960, "genesis", 1, 9).root?.gloss).toBe("gather");
+    expect(root(6960, "genesis", 1, 9).root?.gloss).not.toMatch(/await|hope/); // קוה II, not קוה I
     expect(root(853).root?.gloss).toBe("object marker");
   });
 });
