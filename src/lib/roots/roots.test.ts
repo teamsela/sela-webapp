@@ -92,10 +92,16 @@ describe("chip labels", () => {
     expect(root(3899).root?.gloss).toBe("bread");
   });
 
-  it("keeps the bare root, with shin/sin dot, for the tooltip", () => {
+  it("shows a verb family's bare root, with shin/sin dot, on the chip", () => {
     expect(nfc(root(3427).root?.letters)).toBe(nfc("ישׁב"));
-    expect(nfc(root(8179).root?.letters)).toBe(nfc("שׁער")); // gate
-    expect(nfc(root(8181).root?.letters)).toBe(nfc("שׂער")); // hair / goat
+    expect(nfc(root(5608).root?.letters)).toBe(nfc("ספר"));
+  });
+
+  it("shows a noun-named family's noun, not root letters that could read as another word", () => {
+    expect(root(8147).root?.letters).toBeUndefined(); // two: not שׁנה, which reads as 'year'
+    expect(nfc(root(8147).root?.label)).toBe(nfc("שְׁנַיִם"));
+    expect(root(8179).root?.letters).toBeUndefined(); // gate
+    expect(nfc(root(8179).root?.label)).toBe(nfc("שַׁעַר"));
   });
 
   it("names groups split off by meaning after their own word, not the parent root", () => {

@@ -29,7 +29,8 @@ Identical Words panel. Output: `src/lib/roots/rootData.json` (loaded server-side
 ## Motif chip labels
 
 Chips show **unpointed** letters, so they name the root and its family rather than one word
-(ישׁב, not יָשַׁב; shin/sin dots are kept). The pointed `label` below is shown in the tooltip
+(ישׁב, not יָשַׁב; shin/sin dots are kept). Families named by their noun show the noun's letters
+(שנים "two", לב "heart"), since their root letters can read as another word (שׁנה "year"). The pointed `label` below is shown in the tooltip
 ("יָשַׁב · sit"); for root groups the chip shows the root letters, otherwise the word's letters.
 
 - A root with a verb is **named by its verb**, in both languages, even when a noun is more common:

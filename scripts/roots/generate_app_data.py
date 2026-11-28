@@ -140,7 +140,9 @@ def root_word(members, key=''):
                     regular = best[:i] + 'ֵ' + best[i + 1:] if i >= 0 else best
                     return regular if regular in forms else best
             return pointed(verb['lemma'], s)
-    return pointed(familiar(members[0]['strong'], members[0]['lemma']), members[0]['strong'])
+    return NOUN_NAMED + pointed(familiar(members[0]['strong'], members[0]['lemma']), members[0]['strong'])
+
+NOUN_NAMED = '\x00'  # marks a root_word() result that is the family's noun, not its verb
 
 VOWELS = re.compile('[' + chr(0x05B0) + '-' + chr(0x05BC) + chr(0x05C7) + ']')  # vowel points and dagesh/shuruq
 
@@ -188,7 +190,12 @@ def label_for(key):
     if len({r['strong'] for r in members}) == 1:
         # a root with a single word in the Bible (שָׁמַיִם, not BDB's conjectural שׁמה): show that word
         return pointed(familiar(members[0]['strong'], members[0]['lemma']), members[0]['strong']), gloss, homonym, ''
-    return root_word(members, key), gloss, homonym, letters
+    word = root_word(members, key)
+    if word.startswith(NOUN_NAMED):
+        # a family named by its noun shows the noun on the chip (שנים 'two', לב 'heart'), not the
+        # root letters, which can read as another word (שׁנה 'year')
+        return word[1:], gloss, homonym, ''
+    return word, gloss, homonym, letters
 
 roots, ridx = [], {}
 def idx(key):
