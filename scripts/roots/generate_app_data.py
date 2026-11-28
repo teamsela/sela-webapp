@@ -117,6 +117,11 @@ def qatals_of(r, stem=None):
 HERE = os.path.dirname(os.path.abspath(__file__))
 naming_path = os.path.join(HERE, 'decisions', 'root_naming.json')
 root_naming = NFCDict(json.load(open(naming_path, encoding='utf-8')) if os.path.exists(naming_path) else {})
+# decisions/teacher_naming.json: each family named as a Hebrew teacher would present and gloss it,
+# {key: {"rep": "verb" | "<strong of a family noun>", "label": English}}. It takes precedence; the
+# frequency rule below only covers families it does not list.
+tn_path = os.path.join(HERE, 'decisions', 'teacher_naming.json')
+teacher_naming = NFCDict(json.load(open(tn_path, encoding='utf-8')) if os.path.exists(tn_path) else {})
 VERB_SHARE = 0.5  # named by the verb only when the verb is over half of the family's uses
 # Roots whose most common word belongs to a side sense, so they are named by the verb anyway:
 # דין 'to judge' (its most common word is מְדִינָה 'province').
@@ -130,11 +135,15 @@ def root_word(members, key=''):
       rare or no verb              → most common word (לֵב, not לָבַב; אֶבֶן)"""
     total = sum(int(r['occurrences'] or 0) for r in members) or 1
     verbs = [r for r in members if stems_of(r)]
+    rep = teacher_naming.get(key, {}).get('rep')
+    if rep and rep != 'verb':
+        noun = next((r for r in members if r['strong'] == rep), None)
+        if noun: return NOUN_NAMED + pointed(familiar(noun['strong'], noun['lemma']), noun['strong'])
     if verbs:
         verb = max(verbs, key=lambda r: sum(stems_of(r).values()))
         s, stems = int(verb['strong']), stems_of(verb)
         decided = root_naming.get(key, {}).get('name')
-        if decided != 'noun' and (sum(stems.values()) > VERB_SHARE * total or key in NAMED_BY_VERB):
+        if rep == 'verb' or (rep is None and decided != 'noun' and (sum(stems.values()) > VERB_SHARE * total or key in NAMED_BY_VERB)):
             main_stem = stems.most_common(1)[0][0]
             if main_stem != 'q':
                 # only that stem's own 3ms perfect; if the text has none, BDB's citation form (סָפַר),
@@ -354,6 +363,8 @@ for i, key in enumerate(root_keys):
     # that would read as a noun is reworded (decisions/chip_label_fixes.json: "carry", not "bear").
     fix = label_fixes.get(key) if not verb_era or key in noun_labels else None
     roots[i][1] = (fix if fix and key not in noun_labels else None) or re.sub(r'^to (?=\S)', '', roots[i][1])
+    if teacher_naming.get(key, {}).get('label'):  # reviewed teacher gloss wins
+        roots[i][1] = re.sub(r'^to (?=\S)', '', teacher_naming[key]['label'])
 name_strongs = {r['strong'] for r in rows if r['kind'] == 'name'}
 for s, entry in lemmas.items():
     if s in chip_glosses['words']: entry[1] = chip_glosses['words'][s]
