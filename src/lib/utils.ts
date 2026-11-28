@@ -202,6 +202,8 @@ export type GroupLabel = {
   word?: string;
   /** English qualifier, added only when two chips' English labels are the same ("assemble") */
   qualifier?: string;
+  /** Hebrew form used when two chips are identical even with vowels (אֵת · אוֹתוֹ) */
+  hebrewForm?: string;
 };
 
 /** How many times a group's word occurs: the parts of a word written as several words
@@ -260,13 +262,14 @@ export function groupLabel(groupKey: string, words: WordProps[]): GroupLabel {
         homonym: root.homonym,
         word: root.label,
         qualifier: root.qualifier,
+        hebrewForm: HEBREW_COLLISION_FORMS[lead?.strongNumber],
       };
     }
   }
   const motif = lead?.motifData;
   const word = (motif?.lemma || lead?.wlcWord || "").replace(CANTILLATION, "").trim();
   const english = divineName(words) || motif?.lemmaGloss || englishGloss(lead);
-  return { hebrew: unpointed(word), english, word, qualifier: motif?.lemmaQualifier };
+  return { hebrew: unpointed(word), english, word, qualifier: motif?.lemmaQualifier, hebrewForm: HEBREW_COLLISION_FORMS[lead?.strongNumber] };
 }
 
 const HEBREW_TEXT = /[\u0590-\u05FF]/;
@@ -278,24 +281,54 @@ function englishGloss(word: WordProps | undefined): string {
 }
 
 /**
+ * Hebrew forms that tell apart words identical even with vowels, the way a Hebrew reader does:
+ * the object marker אֵת takes suffixes as אוֹתוֹ, the preposition אֵת "with" as אִתּוֹ.
+ */
+const HEBREW_COLLISION_FORMS: Record<number, string> = {
+  853: "אֵת · אוֹתוֹ", // object marker
+  854: "אֵת · אִתּוֹ", // with
+};
+
+const HEBREW_NUMERALS = ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ז׳", "ח׳"];
+const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+
+/**
  * When two chips in the same panel would read the same, tell them apart:
- * - Hebrew: add the homonym numeral (ענה I / ענה IV);
- * - English: add the reviewed English qualifier ("to gather (assemble)" / "to gather (harvest)").
+ * - Hebrew: chips with the same letters show their pointed word (עָנָה / עִנָּה, אַל / אֶל). If even
+ *   the pointed words match, a distinctive Hebrew form (אֵת · אוֹתוֹ / אֵת · אִתּוֹ), or else the Hebrew
+ *   dictionaries' homonym numerals (שֵׁשׁ א׳ / שֵׁשׁ ב׳). Readable without English.
+ * - English: add the reviewed English qualifier ("gather (assemble)" / "gather (glean)").
  *   English chips never show Hebrew.
  */
 export function disambiguateGroupLabels(labels: GroupLabel[]): GroupLabel[] {
   // compare Hebrew by letters only (shin/sin dots aside), so labels of homonymous roots collide
   const letters = (s: string) => s.replace(HEBREW_LETTERS, "");
-  const hebrewCounts = new Map<string, number>();
-  const englishCounts = new Map<string, number>();
-  labels.forEach((l) => {
-    hebrewCounts.set(letters(l.hebrew), (hebrewCounts.get(letters(l.hebrew)) ?? 0) + 1);
-    const english = l.english.toLowerCase();
-    englishCounts.set(english, (englishCounts.get(english) ?? 0) + 1);
-  });
+  const pointed = (l: GroupLabel) => (l.word || l.hebrew).replace(CANTILLATION, "").trim().normalize("NFC");
+  const countBy = <T,>(items: T[], key: (t: T) => string) => {
+    const counts = new Map<string, number>();
+    items.forEach((t) => counts.set(key(t), (counts.get(key(t)) ?? 0) + 1));
+    return counts;
+  };
+  const letterCounts = countBy(labels, (l) => letters(l.hebrew));
+  const englishCounts = countBy(labels, (l) => l.english.toLowerCase());
+  const clashing = labels.filter((l) => (letterCounts.get(letters(l.hebrew)) ?? 0) > 1);
+  const pointedCounts = countBy(clashing, (l) => letters(l.hebrew) + "|" + pointed(l));
+
+  const hebrewFor = (l: GroupLabel): string => {
+    if ((letterCounts.get(letters(l.hebrew)) ?? 0) < 2) return l.hebrew;
+    const word = pointed(l);
+    const twins = clashing.filter((o) => letters(o.hebrew) === letters(l.hebrew) && pointed(o) === word);
+    if ((pointedCounts.get(letters(l.hebrew) + "|" + word) ?? 0) < 2) return word;
+    if (l.hebrewForm && twins.every((o) => o === l || o.hebrewForm !== l.hebrewForm)) return l.hebrewForm;
+    // homonym numerals in Hebrew (BDB's I, II → א׳, ב׳), else by order in the panel
+    const byHomonym = twins.every((o) => o.homonym) && new Set(twins.map((o) => o.homonym)).size === twins.length;
+    const index = byHomonym ? ROMAN_NUMERALS.indexOf(l.homonym!) : twins.indexOf(l);
+    return `${word} ${HEBREW_NUMERALS[index] ?? HEBREW_NUMERALS[twins.indexOf(l)]}`;
+  };
+
   return labels.map((l) => ({
     ...l,
-    hebrew: (hebrewCounts.get(letters(l.hebrew)) ?? 0) > 1 && l.homonym ? `${l.hebrew} ${l.homonym}` : l.hebrew,
+    hebrew: hebrewFor(l),
     english: (englishCounts.get(l.english.toLowerCase()) ?? 0) > 1 && l.qualifier ? `${l.english} (${l.qualifier})` : l.english,
   }));
 }

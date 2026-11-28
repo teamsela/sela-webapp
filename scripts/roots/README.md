@@ -25,6 +25,8 @@ Identical Words panel. Output: `src/lib/roots/rootData.json` (loaded server-side
   is never its own "repetition". (Repeats such as קֹדֶשׁ הַקֳּדָשִׁים are two words and do count.)
 - Function words (prepositions, conjunctions, particles, pronouns) match exactly only.
 - Aramaic words join their Hebrew cognate's root, including regular sound shifts (ד=ז, ת=שׁ).
+  Aramaic words that are the same word as a Hebrew one (כֹּל/כֹּל, עַל/עַל, זָהָב/דְּהַב) join its group
+  (`decisions/aramaic_twins.json`); Aramaic synonyms from other roots (בַּר/בֵּן, טוּר/הַר) do not.
 
 ## Motif chip labels
 
@@ -52,7 +54,9 @@ Chips show **unpointed** letters, so they name the root and its family rather th
   from the text (מַיִם, not the lexicons' unused singular מַי), taken from standalone occurrences
   (no prefix dagesh), with dagesh lene restored and the non-pausal ‑ַיִם ending preferred.
   Verbs, names, particles and ordinary nouns keep their dictionary form.
-- Homonym numerals (ענה I / עָנָה IV) appear only when two chips in the same passage share letters.
+- When two chips in the same passage share letters, they show their pointed words instead
+  (עָנָה / עִנָּה, אַל / אֶל). If even those match, a distinctive form (אֵת · אוֹתוֹ / אֵת · אִתּוֹ) or the
+  Hebrew dictionaries' homonym numerals (שֵׁשׁ א׳ / שֵׁשׁ ב׳); never Roman numerals.
 - English verb labels drop the infinitive "to" ("remember", "long for", "be willing"). A bare verb
   that would read as a noun is reworded in `decisions/chip_label_fixes.json` ("carry", not "bear").
 - English chips never show Hebrew. When two chips in one passage share an English label, each

@@ -27,6 +27,14 @@ rows = [r for r in csv.DictReader(open(MAP, encoding='utf-8-sig')) if r['in_db']
 ACCENTS = re.compile(r'[֑-ֽ֯]')  # cantillation and meteg; vowels and shin/sin dots stay
 def clean(word): return unicodedata.normalize('NFC', ACCENTS.sub('', (word or '').replace(chr(0x034F), '')).strip())  # U+034F joiner in some lemmas
 TEXT_MARKS = re.compile(r'[֑-ֽ֯־׀׃]')  # accents, meteg, maqqef, paseq, sof pasuq
+class NFCDict(dict):
+    """Decision-file mapping whose keys match regardless of Unicode mark order (NFC or not)."""
+    def __init__(self, data=()):
+        super().__init__({unicodedata.normalize('NFC', k): v for k, v in dict(data).items()})
+    def _k(self, k): return unicodedata.normalize('NFC', k) if isinstance(k, str) else k
+    def get(self, k, default=None): return super().get(self._k(k), default)
+    def __getitem__(self, k): return super().__getitem__(self._k(k))
+    def __contains__(self, k): return super().__contains__(self._k(k))
 def plain(word): return unicodedata.normalize('NFC', TEXT_MARKS.sub('', (word or '').replace(chr(0x034F), '')).strip())
 
 # ---- Familiar forms for plural-only nouns. Lexicons cite these in a singular that never occurs
@@ -108,7 +116,7 @@ def qatals_of(r, stem=None):
 # frequency rule applies: named by the verb when it is at least VERB_SHARE of the family's uses.
 HERE = os.path.dirname(os.path.abspath(__file__))
 naming_path = os.path.join(HERE, 'decisions', 'root_naming.json')
-root_naming = json.load(open(naming_path, encoding='utf-8')) if os.path.exists(naming_path) else {}
+root_naming = NFCDict(json.load(open(naming_path, encoding='utf-8')) if os.path.exists(naming_path) else {})
 VERB_SHARE = 0.35
 # Roots whose most common word belongs to a side sense, so they are named by the verb anyway:
 # דין 'to judge' (its most common word is מְדִינָה 'province').
@@ -221,6 +229,45 @@ for s, rs in by_strong.items():
     else:  # exact-match words (particles, names, unrooted): dictionary form + gloss for the chip
         # יהוה stays unpointed: the text points it with the qere (אֲדֹנָי/יְהוִה), not as a word to read
         lemmas[str(s)] = [clean(main['lemma']) if s in (3068, 3069) else pointed(familiar(s, main['lemma']), s), main['gloss']]
+# Aramaic words that are the same word as a Hebrew one (כֹּל/כֹּל, עַל/עַל, זָהָב/דְּהַב) join its group
+# (decisions/aramaic_twins.json; Aramaic cognates merge, synonyms from other roots do not).
+# Ids: "root:<root key>" or "word:<strong>" (an exact-match word).
+twins_path = os.path.join(HERE, 'decisions', 'aramaic_twins.json')
+twin_pairs = json.load(open(twins_path, encoding='utf-8'))['pairs'] if os.path.exists(twins_path) else []
+_words_gloss = (json.load(open(os.path.join(HERE, 'decisions', 'chip_glosses.json'), encoding='utf-8')).get('words', {})
+                if os.path.exists(os.path.join(HERE, 'decisions', 'chip_glosses.json')) else {})
+merged_hebrew = set()  # root keys that took in an Aramaic twin
+def root_keys_of(i): return next(k for k, v in ridx.items() if v == i)
+twin_word_roots = {}  # new root key for a pair of exact-match words -> the Hebrew word's strong
+_nfc_keys = {unicodedata.normalize('NFC', k): k for k in ridx}
+def root_index(key):  # decision files may store keys in another Unicode mark order
+    return ridx.get(key, ridx.get(_nfc_keys.get(unicodedata.normalize('NFC', key), '')))
+def strongs_of(id_):
+    if id_.startswith('word:'): return [id_[5:]]
+    i = root_index(id_[5:])
+    return [s for s, v in strong.items() if v == i] if i is not None else []
+for heb, arc in twin_pairs:
+    if heb.startswith('root:'):
+        target = root_index(heb[5:])
+    else:  # two exact-match words: give them a shared group of their own, named by the Hebrew word
+        key = 'twin:' + heb[5:]
+        target = idx(key) if key in ridx else None
+        if target is None:
+            ridx[key] = len(roots)
+            lemma, gloss = lemmas[heb[5:]][:2]
+            roots.append([lemma, _words_gloss.get(heb[5:], gloss), '', ''])
+            target = ridx[key]
+        twin_word_roots[key] = heb[5:]
+        for s in strongs_of(heb):
+            strong[s] = target; lemmas.pop(s, None)
+            for k in [k for k in aug_root if str(k[0]) == s]: aug_root[k] = target
+    if target is None: continue
+    merged_hebrew.add(root_keys_of(target))
+    for s in strongs_of(arc):
+        old = strong.get(s)
+        strong[s] = target; lemmas.pop(s, None)
+        for k in [k for k in aug_root if str(k[0]) == s and (old is None or aug_root[k] in (old, -1))]: aug_root[k] = target
+
 # heb_bible uses English (KJV) verse numbering. OSHB marks where English verses start with
 # <note>KJV:Book.c.v</note>; a Hebrew verse without a marker continues the current offset within
 # the chapter, and psalm titles fold into English verse 1.
@@ -269,8 +316,9 @@ if len(sys.argv) > 4:  # optional: compare chapter/verse layout with heb_bible (
 # {"roots": {root key: label}, "words": {strong: label}}. Names keep their name ("Isaac").
 glosses_path = os.path.join(HERE, 'decisions', 'chip_glosses.json')
 chip_glosses = json.load(open(glosses_path, encoding='utf-8')) if os.path.exists(glosses_path) else {'roots': {}, 'words': {}}
+chip_glosses['roots'] = NFCDict(chip_glosses['roots'])
 fixes_path = os.path.join(HERE, 'decisions', 'chip_label_fixes.json')
-label_fixes = json.load(open(fixes_path, encoding='utf-8')) if os.path.exists(fixes_path) else {}
+label_fixes = NFCDict(json.load(open(fixes_path, encoding='utf-8')) if os.path.exists(fixes_path) else {})
 root_keys = [None] * len(roots)
 for key, i in ridx.items(): root_keys[i] = key
 for i, key in enumerate(root_keys):
@@ -286,9 +334,10 @@ for s, entry in lemmas.items():
 # English qualifiers, shown only when two chips in one passage would read the same
 # ("to gather (assemble)" / "to gather (harvest)"): {"root:<key>" or "word:<strong>": qualifier}
 qual_path = os.path.join(HERE, 'decisions', 'chip_qualifiers.json')
-qualifiers = json.load(open(qual_path, encoding='utf-8')) if os.path.exists(qual_path) else {}
+qualifiers = NFCDict(json.load(open(qual_path, encoding='utf-8')) if os.path.exists(qual_path) else {})
 for i, key in enumerate(root_keys):
-    q = qualifiers.get('root:' + key)
+    q = qualifiers.get('root:' + key) or (qualifiers.get('word:' + twin_word_roots[key]) if key in twin_word_roots else None)
+    if key in merged_hebrew and q == 'Hebrew': q = None  # its Aramaic twin is now in the same group
     if q: roots[i] = roots[i][:4] + [''] * (4 - len(roots[i])) + [q]
 for s, entry in lemmas.items():
     q = qualifiers.get('word:' + s)

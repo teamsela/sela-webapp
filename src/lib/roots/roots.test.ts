@@ -62,7 +62,7 @@ describe("lookupRoot", () => {
   it("leaves function words without a root (exact match only), with their dictionary form", () => {
     expect(root(3588).root).toBeUndefined(); // כִּי
     expect(nfc(root(3588).lemma)).toBe(nfc("כִּי"));
-    expect(root(853).root).toBeUndefined(); // אֵת
+    expect(root(853).root?.id).toBe(rootId(3487)); // אֵת, grouped only with its Aramaic twin יָת
   });
 });
 
@@ -190,14 +190,33 @@ describe("repeated-word grouping", () => {
     expect(label.english).toBe("for");
   });
 
-  it("adds the homonym numeral only when two chips would otherwise read the same", () => {
-    const answer = groupLabel(rootId(6030, "psalms", 3, 4)!, [word(30, 6030, "", "psalms", 3, 4)]);
-    const sing = groupLabel(rootId(6030, "exodus", 15, 21)!, [word(31, 6030, "", "exodus", 15, 21)]);
-    expect(nfc(answer.hebrew)).toBe(nfc("ענה"));
-    const [a, s] = disambiguateGroupLabels([answer, sing]);
-    expect(nfc(a.hebrew)).toBe(nfc("ענה I"));
-    expect(nfc(s.hebrew)).toBe(nfc("ענה IV"));
-    expect(nfc(disambiguateGroupLabels([answer])[0].hebrew)).toBe(nfc("ענה"));
+  it("tells apart chips with the same letters by their pointed words, readable without English", () => {
+    const nots = [word(32, 408), word(33, 408)]; // אַל 'not'
+    const tos = [word(34, 413), word(35, 413)]; // אֶל 'to'
+    const notWord = groupLabel(wordGroupKey(nots[0])!, nots);
+    const toWord = groupLabel(wordGroupKey(tos[0])!, tos);
+    expect(nfc(notWord.hebrew)).toBe(nfc(toWord.hebrew)); // both אל
+    const [n, t] = disambiguateGroupLabels([notWord, toWord]);
+    expect(nfc(n.hebrew)).toBe(nfc("אַל"));
+    expect(nfc(t.hebrew)).toBe(nfc("אֶל"));
+    expect(nfc(disambiguateGroupLabels([notWord])[0].hebrew)).toBe(nfc("אל")); // no clash: bare letters
+  });
+
+  it("uses a distinctive Hebrew form when even the pointed words match (אֵת · אוֹתוֹ / אֵת · אִתּוֹ)", () => {
+    const marker = groupLabel(wordGroupKey(word(36, 853))!, [word(36, 853)]);
+    const withWord = groupLabel(wordGroupKey(word(37, 854))!, [word(37, 854)]);
+    const [m, w] = disambiguateGroupLabels([marker, withWord]);
+    expect(nfc(m.hebrew)).toBe(nfc("אֵת · אוֹתוֹ"));
+    expect(nfc(w.hebrew)).toBe(nfc("אֵת · אִתּוֹ"));
+  });
+
+  it("falls back to Hebrew homonym numerals, never Roman ones", () => {
+    const a = { hebrew: "שש", english: "six", word: "שֵׁשׁ" };
+    const b = { hebrew: "שש", english: "fine linen", word: "שֵׁשׁ" };
+    const [x, y] = disambiguateGroupLabels([a, b]);
+    expect(nfc(x.hebrew)).toBe(nfc("שֵׁשׁ א׳"));
+    expect(nfc(y.hebrew)).toBe(nfc("שֵׁשׁ ב׳"));
+    [x, y].forEach((l) => expect(l.hebrew).not.toMatch(/[IVX]/));
   });
 });
 
@@ -236,7 +255,7 @@ describe("English chip labels", () => {
     expect(root(2142).root?.gloss).toBe("remember"); // no infinitive "to" on chips
     expect(root(3820).root?.gloss).toBe("heart");
     expect(root(6960, "genesis", 1, 9).root?.gloss).toBe("gather");
-    expect(root(853).lemmaGloss).toBe("object marker");
+    expect(root(853).root?.gloss).toBe("object marker");
   });
 });
 
@@ -279,13 +298,20 @@ describe("divine names", () => {
     expect(groupLabel(wordGroupKey(elohim[0])!, elohim).english).toBe("God");
   });
 
+  it("merges Aramaic words with the same Hebrew word, but not synonyms from other roots", () => {
+    expect(rootId(3606)).toBe(rootId(3605)); // Aramaic כֹּל with Hebrew כֹּל
+    expect(rootId(1722)).toBe(rootId(2091)); // Aramaic דְּהַב with Hebrew זָהָב
+    expect(rootId(5922)).toBe(rootId(5921)); // Aramaic עַל with Hebrew עַל
+    expect(rootId(1247)).not.toBe(rootId(1121)); // Aramaic בַּר is another root than בֵּן
+  });
+
   it("puts אֱלֹהִים, אֵל, אֱלוֹהַּ and Aramaic אֱלָהּ in one group, shown as the full word אלהים", () => {
     expect(new Set([430, 410, 433, 426].map((s) => rootId(s))).size).toBe(1);
     const words = [word(62, 430), word(63, 410)];
     const label = groupLabel(wordGroupKey(words[0])!, words);
     expect(label.hebrew).toBe("אלהים"); // not the bare letters אלה, which read as אֵלֶּה 'these'
     expect(label.english).toBe("God");
-    expect(rootId(428)).toBeUndefined(); // אֵלֶּה 'these' stays its own word
+    expect(rootId(428)).not.toBe(rootId(430)); // אֵלֶּה 'these' stays apart
   });
 });
 

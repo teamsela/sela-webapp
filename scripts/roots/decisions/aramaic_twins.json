@@ -1,0 +1,261 @@
+{
+ "_note": "Aramaic words merged with their Hebrew cognate (same word in both languages). Synonyms from different roots (בַּר/בֵּן, טוּר/הַר, דִּי/אֲשֶׁר) stay separate.",
+ "pairs": [
+  [
+   "root:אבן",
+   "root:word:אֶ֫בֶן (arc)"
+  ],
+  [
+   "root:word:אֲחַשְׁדַּרְפַּן",
+   "root:word:אֲחַשְׁדַּרְפְּנִין (arc)"
+  ],
+  [
+   "root:word:עָר",
+   "root:arc:ערר"
+  ],
+  [
+   "root:אלף II",
+   "root:word:אֲלַ֑ף (arc)"
+  ],
+  [
+   "root:אמם",
+   "root:word:אַמָּה (arc)"
+  ],
+  [
+   "root:ארג ‹purple›",
+   "root:word:אַרְגְּוָן (arc)"
+  ],
+  [
+   "word:3426",
+   "word:383"
+  ],
+  [
+   "root:אשף I",
+   "root:word:אָשַׁף (arc)"
+  ],
+  [
+   "root:ברז",
+   "root:word:פַּרְזֶל (arc)"
+  ],
+  [
+   "root:בתת",
+   "root:word:בַּת (arc)"
+  ],
+  [
+   "root:גבב",
+   "root:word:גַּב (arc)"
+  ],
+  [
+   "root:גיח",
+   "root:word:גִּיחַ (arc)"
+  ],
+  [
+   "root:דבב ‹bear›",
+   "root:word:דֹּב (arc)"
+  ],
+  [
+   "root:זהב",
+   "root:word:דְּהַב (arc)"
+  ],
+  [
+   "root:דור",
+   "root:arc:דור ‹generation, continuance›"
+  ],
+  [
+   "root:word:דָּת",
+   "root:word:דָּת (arc)"
+  ],
+  [
+   "root:היה",
+   "root:word:הֲוָא (arc)"
+  ],
+  [
+   "root:חלם II",
+   "root:word:חֵ֫לֶם (arc)"
+  ],
+  [
+   "root:חטא",
+   "root:word:חֲטָי (arc)"
+  ],
+  [
+   "root:חנט ‹wheat›",
+   "root:word:חִנְטָה (arc)"
+  ],
+  [
+   "root:חיה",
+   "root:word:חֲיָא (arc)"
+  ],
+  [
+   "root:חרט I ‹magician›",
+   "root:word:חַרְטֹם (arc)"
+  ],
+  [
+   "root:טלל I",
+   "root:word:טַל (arc)"
+  ],
+  [
+   "root:word:יָד",
+   "root:word:יַד (arc)"
+  ],
+  [
+   "root:word:יוֹם",
+   "root:word:יוֹם (arc)"
+  ],
+  [
+   "root:ימם",
+   "root:word:יַם (arc)"
+  ],
+  [
+   "root:ירך",
+   "root:word:יַרְכָא (arc)"
+  ],
+  [
+   "root:כהן",
+   "root:word:כָּהֵן (arc)"
+  ],
+  [
+   "root:כלל I",
+   "root:word:כֹּל (arc)"
+  ],
+  [
+   "root:word:כְּנָת",
+   "root:word:כְּנָת (arc)"
+  ],
+  [
+   "root:כסף",
+   "root:word:כְּסַף (arc)"
+  ],
+  [
+   "root:word:כֹּר",
+   "root:word:כּוֹר (arc)"
+  ],
+  [
+   "root:עמם I",
+   "root:word:עַם (arc)"
+  ],
+  [
+   "root:word:לַ֫יְלָה",
+   "root:word:לֵילָא (arc)"
+  ],
+  [
+   "root:לשן",
+   "root:word:לִשָּׁן (arc)"
+  ],
+  [
+   "root:מנח",
+   "root:word:מִנְחָה (arc)"
+  ],
+  [
+   "root:ראש",
+   "root:word:רֵאשׁ (arc)"
+  ],
+  [
+   "root:רגל",
+   "root:word:רְגַל (arc)"
+  ],
+  [
+   "root:word:נָדָן ‹sheath›",
+   "root:word:נִדְנֵ֑ה (arc)"
+  ],
+  [
+   "root:נחש III",
+   "root:word:נְחָשׁ (arc)"
+  ],
+  [
+   "root:נמר",
+   "root:word:נְמַר (arc)"
+  ],
+  [
+   "root:נשר II",
+   "root:word:נְשַׁר (arc)"
+  ],
+  [
+   "root:צפר II",
+   "root:word:צְפַר (arc)"
+  ],
+  [
+   "root:עין I",
+   "root:word:עַ֫יִן (arc)"
+  ],
+  [
+   "root:עתד ‹ready›",
+   "root:word:עֲתִיד (arc)"
+  ],
+  [
+   "root:word:פֶּה",
+   "root:word:פֻּם (arc)"
+  ],
+  [
+   "root:צדד",
+   "root:word:צַד (arc)"
+  ],
+  [
+   "root:קיץ II",
+   "root:word:קַ֫יִט (arc)"
+  ],
+  [
+   "root:שער V",
+   "root:word:תְּרַע (arc)"
+  ],
+  [
+   "root:שלג",
+   "root:word:תְּלַג (arc)"
+  ],
+  [
+   "root:word:שָׁם",
+   "root:word:תַּמָּה (arc)"
+  ],
+  [
+   "root:word:שֵׁם",
+   "root:word:שֻׁם (arc)"
+  ],
+  [
+   "root:שמה",
+   "root:word:שָׁמַ֫יִן (arc)"
+  ],
+  [
+   "root:שנה I ‹year›",
+   "root:word:שְׁנָה (arc)"
+  ],
+  [
+   "root:תחת",
+   "word:8460"
+  ],
+  [
+   "word:428",
+   "word:429"
+  ],
+  [
+   "word:587",
+   "word:586"
+  ],
+  [
+   "word:853",
+   "word:3487"
+  ],
+  [
+   "word:996",
+   "word:997"
+  ],
+  [
+   "word:1931",
+   "word:1932"
+  ],
+  [
+   "word:4480",
+   "word:4481"
+  ],
+  [
+   "word:5704",
+   "word:5705"
+  ],
+  [
+   "word:5921",
+   "word:5922"
+  ],
+  [
+   "root:word:בֵּן",
+   "root:word:בֵּן (arc)"
+  ]
+ ]
+}

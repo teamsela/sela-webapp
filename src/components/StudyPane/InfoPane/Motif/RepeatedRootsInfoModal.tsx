@@ -76,7 +76,10 @@ const RepeatedRootsInfoModal = ({ onClose }: { onClose: () => void }) =>
           times it appears. Click a chip to select all of its words. The chip shows the
           root&apos;s letters without vowels (<span dir="rtl" lang="he">ישׁב</span>), standing for
           the whole family of words built on it. Hover over a chip to see a typical word from the
-          family and its meaning (<span dir="rtl" lang="he">יָשַׁב</span> &ldquo;sit&rdquo;). In English,
+          family and its meaning (<span dir="rtl" lang="he">יָשַׁב</span> &ldquo;sit&rdquo;). When two chips
+          in a passage have the same letters, they show their vowels:{" "}
+          <span dir="rtl" lang="he">אַל</span> &ldquo;not&rdquo; and{" "}
+          <span dir="rtl" lang="he">אֶל</span> &ldquo;to&rdquo;. In English,
           when two different roots share a meaning in the same passage, a short note tells them
           apart: &ldquo;gather (assemble)&rdquo; and &ldquo;gather (glean)&rdquo;.
         </p>
