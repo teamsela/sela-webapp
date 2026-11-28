@@ -247,6 +247,25 @@ function divineName(words: WordProps[]): string | undefined {
   return Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
+/**
+ * The word of a root family that the passage uses most, by Strong's number. On a tie the family's
+ * own label wins (undefined = use it). Parts of a compound word count once.
+ */
+function dominantMember(words: WordProps[], familyLabel?: string): { word: string; label: string } | undefined {
+  const counts = new Map<number, { n: number; member?: { word: string; label: string } }>();
+  words.forEach((w) => {
+    if (w.motifData?.compoundPart) return;
+    const entry = counts.get(w.strongNumber) ?? { n: 0, member: w.motifData?.member };
+    entry.n += 1;
+    counts.set(w.strongNumber, entry);
+  });
+  const ranked = Array.from(counts.values()).sort((a, b) => b.n - a.n);
+  if (!ranked.length || !ranked[0].member) return undefined;
+  const top = ranked.filter((e) => e.n === ranked[0].n);
+  if (top.length > 1) return top.find((e) => e.member?.label === familyLabel)?.member;
+  return ranked[0].member;
+}
+
 /** Chip label for a repeated-word group (see wordGroupKey). */
 export function groupLabel(groupKey: string, words: WordProps[]): GroupLabel {
   const lead = words[0];
@@ -255,13 +274,17 @@ export function groupLabel(groupKey: string, words: WordProps[]): GroupLabel {
     if (root) {
       // English comes from the root data (a curated, sense-correct label for the root family),
       // not from the STEP lookup, which cannot tell the senses of one Strong's number apart
-      const english = divineName(words) || root.gloss || englishGloss(lead);
+      // the family word this passage uses most (a chapter full of חֹדֶשׁ reads "month", Ps 51:10's
+      // חַדֵּשׁ "renew"), else the family's own label
+      const member = dominantMember(words, root.gloss);
+      const english = divineName(words) || member?.label || root.gloss || englishGloss(lead);
       return {
         hebrew: root.letters || unpointed(root.label),
         english,
         homonym: root.homonym,
-        word: root.label,
-        qualifier: root.qualifier,
+        word: member?.word || root.label,
+        // a word's own label is told apart from a same-labelled chip by its family's label
+        qualifier: member && member.label !== root.gloss ? root.gloss : root.qualifier,
         hebrewForm: HEBREW_COLLISION_FORMS[lead?.strongNumber],
       };
     }

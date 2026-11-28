@@ -948,6 +948,7 @@ async function loadBibleData(book: string, passage: string): Promise<WordProps[]
       categories: word.motifCategories || [],
       root: rootInfo.root,
       isName: rootInfo.isName,
+      member: rootInfo.member,
       compoundPart: continuesCompound || undefined,
     };
     previousWord = hebWord;

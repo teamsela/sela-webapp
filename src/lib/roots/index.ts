@@ -21,6 +21,8 @@ type RootData = {
   names: number[];
   /** dictionary words written as several words (אַל־תַּשְׁחֵת): their rows make one occurrence */
   compounds: number[];
+  /** "<root index>:<strong>": [pointed word, English] for each word of a family with several words */
+  words: Record<string, [string, string]>;
 };
 
 const data = rootData as unknown as RootData;
@@ -53,6 +55,9 @@ export type RootInfo = {
   lemmaQualifier?: string;
   /** Proper name: not part of Repeated Roots. */
   isName?: boolean;
+  /** This word's own form and English label within its family (חֹדֶשׁ "month" in the "new" family),
+   *  so a chip can follow the word a passage uses most. */
+  member?: { word: string; label: string };
 };
 
 /** True for a dictionary word written as several words (אַל־תַּשְׁחֵת, יְפֵה־פִיָּה), whose parts are
@@ -96,8 +101,10 @@ export function lookupRoot(
     : data.strong[String(strongNumber)];
   const root = rootRef(index);
   const lemma = root ? undefined : data.lemmas[String(strongNumber)];
+  const member = index !== undefined && index >= 0 ? data.words[`${index}:${strongNumber}`] : undefined;
   return {
     root,
+    member: member ? { word: member[0], label: member[1] } : undefined,
     lemma: lemma?.[0] || undefined,
     lemmaGloss: lemma?.[1] || undefined,
     lemmaQualifier: lemma?.[2] || undefined,

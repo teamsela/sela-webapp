@@ -102,6 +102,8 @@ export type MotifData = {
     isName?: boolean;
     /** Later part of a word written as several words (אַל־תַּשְׁחֵת): same occurrence as the part before it. */
     compoundPart?: boolean;
+    /** This word's own form and English label within its root family (see src/lib/roots). */
+    member?: { word: string; label: string };
 }
 
 export type WordInformation = {

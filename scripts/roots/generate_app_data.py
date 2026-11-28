@@ -127,6 +127,25 @@ VERB_SHARE = 0.5  # named by the verb only when the verb is over half of the fam
 # דין 'to judge' (its most common word is מְדִינָה 'province').
 NAMED_BY_VERB = {'דין'}
 
+def verb_citation(verb):
+    """A verb's qatal (3ms perfect) as lexicons and vocabulary lists cite it:
+      qal is the verb's main stem  → BDB's citation form, the qal qatal (יָשַׁב)
+      another stem dominates       → that stem's attested qatal (דִּבֵּר, הֶאֱזִין), not a rare/unused qal"""
+    s, stems = int(verb['strong']), stems_of(verb)
+    main_stem = stems.most_common(1)[0][0] if stems else 'q'
+    if main_stem != 'q':
+        # only that stem's own 3ms perfect; if the text has none, BDB's citation form (סָפַר),
+        # not a form of some other stem (passive סֻפַּר)
+        forms = qatals_of(verb, main_stem)
+        if forms:
+            best = forms.most_common(1)[0][0]
+            # textbooks cite the regular paradigm form (דִּבֵּר) where the text also has it,
+            # even when a segol variant is more frequent (דִּבֶּר)
+            i = best.rfind('ֶ')
+            regular = best[:i] + 'ֵ' + best[i + 1:] if i >= 0 else best
+            return regular if regular in forms else best
+    return pointed(verb['lemma'], s)
+
 def root_word(members, key=''):
     """Pointed chip word for a root with several words: the verb's qatal (3ms perfect) when the verb
     is a real presence in the family, otherwise the family's most common word.
@@ -144,19 +163,7 @@ def root_word(members, key=''):
         s, stems = int(verb['strong']), stems_of(verb)
         decided = root_naming.get(key, {}).get('name')
         if rep == 'verb' or (rep is None and decided != 'noun' and (sum(stems.values()) > VERB_SHARE * total or key in NAMED_BY_VERB)):
-            main_stem = stems.most_common(1)[0][0]
-            if main_stem != 'q':
-                # only that stem's own 3ms perfect; if the text has none, BDB's citation form (סָפַר),
-                # not a form of some other stem (passive סֻפַּר)
-                forms = qatals_of(verb, main_stem)
-                if forms:
-                    best = forms.most_common(1)[0][0]
-                    # textbooks cite the regular paradigm form (דִּבֵּר) where the text also has it,
-                    # even when a segol variant is more frequent (דִּבֶּר)
-                    i = best.rfind('ֶ')
-                    regular = best[:i] + 'ֵ' + best[i + 1:] if i >= 0 else best
-                    return regular if regular in forms else best
-            return pointed(verb['lemma'], s)
+            return verb_citation(verb)
     noun = main_noun(members)
     return NOUN_NAMED + pointed(familiar(noun['strong'], noun['lemma']), noun['strong'])
 
@@ -393,9 +400,38 @@ for r in rows:
     if r['strong'] not in main_entry or not r['aug']: main_entry[r['strong']] = r
 compounds = sorted(int(s) for s, r in main_entry.items() if r['kind'] != 'name' and multiword(r['lemma']))
 
+# Each word of a family keeps its own form and English label, so a chip can follow the passage:
+# a chapter full of חֹדֶשׁ reads "month", Ps 51:10's חַדֵּשׁ "renew", though both are the "new" family.
+# {"<root index>:<strong>": [pointed word, English]} for every word of a family with several words.
+#   verb: its qatal; its label is the family's when the family is named by its verb, else the
+#         reviewed verb label (root_naming / chip_glosses), else the lexicon gloss
+#   noun/adjective: its own form; label from decisions/member_labels.json, else the lexicon gloss
+ml_path = os.path.join(HERE, 'decisions', 'member_labels.json')
+member_labels = json.load(open(ml_path, encoding='utf-8')) if os.path.exists(ml_path) else {}
+def plain_gloss(g): return re.sub(r'^to ', '', re.split(r'[;,]', g or '')[0].strip().rstrip('?'))
+def verb_label(key, verb, i):
+    if key not in noun_named: return roots[i][1]
+    if root_naming.get(key, {}).get('name') == 'verb' and root_naming[key].get('label'): return plain_gloss(root_naming[key]['label'])
+    g = chip_glosses['roots'].get(key, '')
+    if g.startswith('to '): return label_fixes.get(key) or plain_gloss(g)
+    return plain_gloss(verb['gloss'])
+words = {}
+for key, i in ridx.items():
+    members = members_of.get(key, [])
+    if key.startswith(('divine:', 'twin:')) or len({r['strong'] for r in members}) < 2: continue
+    for r in members:
+        s_ = r['strong']
+        if s_ != str(s_) or f'{i}:{s_}' in words: continue
+        if sum(stems_of(r).values()) >= 0.5 * int(r['occurrences'] or 0):
+            words[f'{i}:{s_}'] = [verb_citation(r), verb_label(key, r, i)]
+        else:
+            form = pointed(familiar(s_, r['lemma']), s_)
+            label = roots[i][1] if form == roots[i][0] else (member_labels.get(s_) or plain_gloss(r['gloss']))
+            if label: words[f'{i}:{s_}'] = [form, label]
+
 if os.environ.get('ROOT_KEYS_OUT'):  # index-aligned root keys, for writing chip_glosses.json
     json.dump(root_keys, open(os.environ['ROOT_KEYS_OUT'], 'w', encoding='utf-8'), ensure_ascii=False)
 
 json.dump(dict(source='Open Scriptures HebrewLexicon (BDB/Strong) + OSHB morphhb, CC BY 4.0; see scripts/roots/README.md',
-               roots=roots, strong=strong, lemmas=lemmas, exceptions=exceptions, names=names, compounds=compounds), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print(f'roots {len(roots)}  strong {len(strong)}  lemmas {len(lemmas)}  exceptions {len(exceptions)}  names {len(names)}  compounds {len(compounds)}  size {os.path.getsize(OUT)//1024} KB')
+               roots=roots, strong=strong, lemmas=lemmas, exceptions=exceptions, names=names, compounds=compounds, words=words), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print(f'roots {len(roots)}  strong {len(strong)}  lemmas {len(lemmas)}  exceptions {len(exceptions)}  names {len(names)}  compounds {len(compounds)}  words {len(words)}  size {os.path.getsize(OUT)//1024} KB')

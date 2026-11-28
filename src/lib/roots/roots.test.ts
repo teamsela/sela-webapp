@@ -123,7 +123,7 @@ const word = (wordId: number, strongNumber: number, wlcWord = "", book = "psalms
     wordId, strongNumber, wlcWord, chapter, verse, gloss: "", ETCBCgloss: "",
     motifData: {
       lemma: info.lemma ?? "", lemmaGloss: info.lemmaGloss, lemmaQualifier: info.lemmaQualifier,
-      categories: [], root: info.root, isName: info.isName,
+      categories: [], root: info.root, isName: info.isName, member: info.member,
     },
   } as unknown as WordProps;
 };
@@ -181,6 +181,17 @@ describe("repeated-word grouping", () => {
     const words = groups.get(wordGroupKey(parts[0])!)!;
     expect(words.map((w) => w.wordId)).toEqual([14, 15]); // double-click still selects both parts
     expect(groupOccurrences(words)).toBe(1); // but it is one occurrence: no chip
+  });
+
+  it("labels a family by the word the passage uses most (חֹדֶשׁ 'month' vs חָדָשׁ 'new')", () => {
+    const months = [word(80, 2320), word(81, 2320), word(82, 2320), word(83, 2319)];
+    const m = groupLabel(wordGroupKey(months[0])!, months);
+    expect(m.english).toBe(root(2320).member?.label);
+    expect(nfc(m.word)).toBe(nfc("חֹדֶשׁ"));
+    const news = [word(84, 2319), word(85, 2319), word(86, 2320)];
+    expect(groupLabel(wordGroupKey(news[0])!, news).english).toBe("new");
+    const tie = [word(87, 2319), word(88, 2320)];
+    expect(groupLabel(wordGroupKey(tie[0])!, tie).english).toBe("new"); // tie: the family's own label
   });
 
   it("labels exact-match groups with the dictionary form, not the inflected word", () => {
