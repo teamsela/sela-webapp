@@ -35,11 +35,13 @@ Chips show **unpointed** letters, so they name the root and its family rather th
 (שנים "two", לב "heart"), since their root letters can read as another word (שׁנה "year"). The pointed `label` below is shown in the tooltip
 ("יָשַׁב · sit"); for root groups the chip shows the root letters, otherwise the word's letters.
 
-- A root is **named by its verb** when the Bible uses it more as a verb than as nouns and adjectives
-  (יָשַׁב "sit", שָׁמַע "hear"); otherwise by its most common noun, which is what a reader expects
-  (מֶלֶךְ "king", דֶּרֶךְ "way", דָּבָר "word"). Reviewed exceptions in `decisions/root_naming.json` ("noun")
-  keep the noun even when the verb is common, where the verb is derived from it (כֹּל "all", the numbers,
-  לֵב "heart"). English labels for families named by their noun: `decisions/noun_labels.json`.
+- Each family is **named the way a Hebrew teacher would present and gloss it**
+  (`decisions/teacher_naming.json`, reviewed for all 1,055 families with both a verb and nouns):
+  the representative word, verb or noun, and the gloss students learn. מֶלֶךְ "king", דָּבָר "word",
+  דֶּרֶךְ "way", סֵפֶר "book", זֶבַח "sacrifice" (not the more frequent מִזְבֵּחַ "altar"), but the verbs
+  יָשַׁב "sit", שָׁפַט "judge". Families it doesn't list fall back to frequency: named by the verb when
+  the verb is over half of the family's uses, otherwise by the most common noun; reviewed "noun"
+  exceptions in `decisions/root_naming.json` (כֹּל "all", the numbers) keep the noun.
 - Tooltip word for a verb: its qatal (3ms perfect), the form lexicons and vocabulary lists cite:
   - qal is the verb's main stem → the qal qatal (יָשַׁב, אָמַר)
   - another stem dominates → that stem's attested qatal, in its textbook form (דִּבֵּר, הֶאֱזִין,

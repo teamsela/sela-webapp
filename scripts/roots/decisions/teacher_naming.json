@@ -1,0 +1,4222 @@
+{
+ "arc:חשח": {
+  "rep": "verb",
+  "label": "need"
+ },
+ "arc:נפק": {
+  "rep": "verb",
+  "label": "go out"
+ },
+ "arc:עלל": {
+  "rep": "verb",
+  "label": "enter"
+ },
+ "arc:פלח": {
+  "rep": "verb",
+  "label": "serve"
+ },
+ "arc:פשר": {
+  "rep": "6591",
+  "label": "interpretation"
+ },
+ "word:בְּעָא (arc)": {
+  "rep": "verb",
+  "label": "ask"
+ },
+ "word:בַּ֫יִת": {
+  "rep": "1004",
+  "label": "house"
+ },
+ "word:גְּלָא (arc)": {
+  "rep": "verb",
+  "label": "reveal"
+ },
+ "word:הוּךְ (arc)": {
+  "rep": "verb",
+  "label": "go"
+ },
+ "word:זְמַן (arc)": {
+  "rep": "2166",
+  "label": "time"
+ },
+ "word:טְאֵב (arc)": {
+  "rep": "2869",
+  "label": "good"
+ },
+ "word:יְעַט (arc)": {
+  "rep": "verb",
+  "label": "advise"
+ },
+ "word:צְבָא (arc)": {
+  "rep": "verb",
+  "label": "desire"
+ },
+ "word:שְׁדַר (arc)": {
+  "rep": "verb",
+  "label": "strive"
+ },
+ "אבד": {
+  "rep": "verb",
+  "label": "perish"
+ },
+ "אבל I": {
+  "rep": "verb",
+  "label": "mourn"
+ },
+ "אבס": {
+  "rep": "18",
+  "label": "manger"
+ },
+ "אבר": {
+  "rep": "84",
+  "label": "pinion"
+ },
+ "אדם II": {
+  "rep": "122",
+  "label": "red"
+ },
+ "אדר": {
+  "rep": "117",
+  "label": "majestic"
+ },
+ "אהב": {
+  "rep": "verb",
+  "label": "love"
+ },
+ "אהל I": {
+  "rep": "168",
+  "label": "tent"
+ },
+ "אוה II": {
+  "rep": "verb",
+  "label": "desire"
+ },
+ "אור": {
+  "rep": "216",
+  "label": "light"
+ },
+ "אזל": {
+  "rep": "verb",
+  "label": "go"
+ },
+ "אזן I": {
+  "rep": "241",
+  "label": "ear"
+ },
+ "אזן II": {
+  "rep": "3976",
+  "label": "scales"
+ },
+ "אזר": {
+  "rep": "verb",
+  "label": "gird"
+ },
+ "אחז": {
+  "rep": "verb",
+  "label": "seize"
+ },
+ "אחר": {
+  "rep": "310",
+  "label": "after"
+ },
+ "אטר": {
+  "rep": "334",
+  "label": "left-handed"
+ },
+ "איב": {
+  "rep": "verb",
+  "label": "enemy"
+ },
+ "אכל": {
+  "rep": "verb",
+  "label": "eat"
+ },
+ "אכף": {
+  "rep": "405",
+  "label": "pressure"
+ },
+ "אלה IV": {
+  "rep": "423",
+  "label": "oath"
+ },
+ "אלם II": {
+  "rep": "483",
+  "label": "mute"
+ },
+ "אלף I": {
+  "rep": "441",
+  "label": "chief"
+ },
+ "אלף II": {
+  "rep": "505",
+  "label": "thousand"
+ },
+ "אמל": {
+  "rep": "verb",
+  "label": "languish"
+ },
+ "אמן": {
+  "rep": "571",
+  "label": "truth"
+ },
+ "אמץ": {
+  "rep": "verb",
+  "label": "be courageous"
+ },
+ "אמר": {
+  "rep": "verb",
+  "label": "say"
+ },
+ "אנה III": {
+  "rep": "verb",
+  "label": "befall"
+ },
+ "אנח": {
+  "rep": "verb",
+  "label": "sigh"
+ },
+ "אנס": {
+  "rep": "verb",
+  "label": "compel"
+ },
+ "אנף": {
+  "rep": "639",
+  "label": "anger"
+ },
+ "אנק": {
+  "rep": "verb",
+  "label": "groan"
+ },
+ "אסף": {
+  "rep": "verb",
+  "label": "gather"
+ },
+ "אסר": {
+  "rep": "verb",
+  "label": "bind"
+ },
+ "אפד": {
+  "rep": "646",
+  "label": "ephod"
+ },
+ "אפה": {
+  "rep": "verb",
+  "label": "bake"
+ },
+ "אפס": {
+  "rep": "657",
+  "label": "nothing"
+ },
+ "אצל": {
+  "rep": "verb",
+  "label": "set aside"
+ },
+ "אצר": {
+  "rep": "214",
+  "label": "treasure"
+ },
+ "ארב": {
+  "rep": "verb",
+  "label": "lie in ambush"
+ },
+ "ארג": {
+  "rep": "verb",
+  "label": "weave"
+ },
+ "ארח": {
+  "rep": "734",
+  "label": "path"
+ },
+ "ארך": {
+  "rep": "753",
+  "label": "length"
+ },
+ "ארר": {
+  "rep": "verb",
+  "label": "curse"
+ },
+ "אשם": {
+  "rep": "817",
+  "label": "guilt offering"
+ },
+ "אשר I": {
+  "rep": "835",
+  "label": "blessed"
+ },
+ "אתה": {
+  "rep": "verb",
+  "label": "come"
+ },
+ "באש": {
+  "rep": "verb",
+  "label": "stink"
+ },
+ "בדד I": {
+  "rep": "905",
+  "label": "alone"
+ },
+ "בדל": {
+  "rep": "verb",
+  "label": "separate"
+ },
+ "בדק": {
+  "rep": "919",
+  "label": "breach"
+ },
+ "בהל": {
+  "rep": "verb",
+  "label": "be terrified"
+ },
+ "בוא": {
+  "rep": "verb",
+  "label": "come"
+ },
+ "בוז": {
+  "rep": "verb",
+  "label": "despise"
+ },
+ "בוך": {
+  "rep": "verb",
+  "label": "be confused"
+ },
+ "בוס": {
+  "rep": "verb",
+  "label": "trample"
+ },
+ "בוש": {
+  "rep": "verb",
+  "label": "be ashamed"
+ },
+ "בזה": {
+  "rep": "verb",
+  "label": "despise"
+ },
+ "בזז": {
+  "rep": "verb",
+  "label": "plunder"
+ },
+ "בזר": {
+  "rep": "verb",
+  "label": "scatter"
+ },
+ "בחן": {
+  "rep": "verb",
+  "label": "test"
+ },
+ "בחר": {
+  "rep": "verb",
+  "label": "choose"
+ },
+ "בטה": {
+  "rep": "verb",
+  "label": "speak rashly"
+ },
+ "בטח I": {
+  "rep": "verb",
+  "label": "trust"
+ },
+ "בטל": {
+  "rep": "verb",
+  "label": "cease"
+ },
+ "בין": {
+  "rep": "verb",
+  "label": "understand"
+ },
+ "בכה": {
+  "rep": "verb",
+  "label": "weep"
+ },
+ "בכר": {
+  "rep": "1060",
+  "label": "firstborn"
+ },
+ "בלג": {
+  "rep": "verb",
+  "label": "be cheerful"
+ },
+ "בלה I": {
+  "rep": "verb",
+  "label": "wear out"
+ },
+ "בלל": {
+  "rep": "verb",
+  "label": "mix"
+ },
+ "בלע": {
+  "rep": "verb",
+  "label": "swallow"
+ },
+ "בנה": {
+  "rep": "verb",
+  "label": "build"
+ },
+ "בעל": {
+  "rep": "1167",
+  "label": "owner"
+ },
+ "בער I": {
+  "rep": "verb",
+  "label": "burn"
+ },
+ "בער II": {
+  "rep": "verb",
+  "label": "be stupid"
+ },
+ "בעת": {
+  "rep": "verb",
+  "label": "terrify"
+ },
+ "בצע": {
+  "rep": "1215",
+  "label": "unjust gain"
+ },
+ "בצק": {
+  "rep": "1217",
+  "label": "dough"
+ },
+ "בקע": {
+  "rep": "verb",
+  "label": "split"
+ },
+ "בקק II": {
+  "rep": "verb",
+  "label": "lay waste"
+ },
+ "בקר": {
+  "rep": "1242",
+  "label": "morning"
+ },
+ "בקש": {
+  "rep": "verb",
+  "label": "seek"
+ },
+ "ברא I": {
+  "rep": "verb",
+  "label": "create"
+ },
+ "ברא II": {
+  "rep": "1277",
+  "label": "fat"
+ },
+ "ברד": {
+  "rep": "1259",
+  "label": "hail"
+ },
+ "ברה I": {
+  "rep": "verb",
+  "label": "eat"
+ },
+ "ברח": {
+  "rep": "verb",
+  "label": "flee"
+ },
+ "ברך": {
+  "rep": "verb",
+  "label": "bless"
+ },
+ "ברק": {
+  "rep": "1300",
+  "label": "lightning"
+ },
+ "ברר": {
+  "rep": "verb",
+  "label": "purify"
+ },
+ "בשל": {
+  "rep": "verb",
+  "label": "cook"
+ },
+ "בתר": {
+  "rep": "1335",
+  "label": "piece"
+ },
+ "גאה": {
+  "rep": "1347",
+  "label": "pride"
+ },
+ "גאל I": {
+  "rep": "verb",
+  "label": "redeem"
+ },
+ "גאל II": {
+  "rep": "verb",
+  "label": "defile"
+ },
+ "גבה II": {
+  "rep": "1364",
+  "label": "high"
+ },
+ "גבל": {
+  "rep": "1366",
+  "label": "border"
+ },
+ "גבר": {
+  "rep": "1368",
+  "label": "mighty"
+ },
+ "גדד": {
+  "rep": "1416",
+  "label": "troop"
+ },
+ "גדל": {
+  "rep": "1419",
+  "label": "great"
+ },
+ "גדף": {
+  "rep": "verb",
+  "label": "revile"
+ },
+ "גדר": {
+  "rep": "1447",
+  "label": "wall"
+ },
+ "גהה": {
+  "rep": "1456",
+  "label": "healing"
+ },
+ "גור I": {
+  "rep": "1616",
+  "label": "sojourner"
+ },
+ "גור III": {
+  "rep": "verb",
+  "label": "dread"
+ },
+ "גזה": {
+  "rep": "1496",
+  "label": "hewn stone"
+ },
+ "גזז": {
+  "rep": "verb",
+  "label": "shear"
+ },
+ "גזל I": {
+  "rep": "verb",
+  "label": "rob"
+ },
+ "גזר": {
+  "rep": "verb",
+  "label": "cut"
+ },
+ "גיל": {
+  "rep": "verb",
+  "label": "rejoice"
+ },
+ "גלה": {
+  "rep": "verb",
+  "label": "uncover"
+ },
+ "גלל II": {
+  "rep": "verb",
+  "label": "roll"
+ },
+ "גלם": {
+  "rep": "1564",
+  "label": "embryo"
+ },
+ "גמל": {
+  "rep": "verb",
+  "label": "repay"
+ },
+ "גמר": {
+  "rep": "verb",
+  "label": "come to an end"
+ },
+ "גנב": {
+  "rep": "verb",
+  "label": "steal"
+ },
+ "גנן": {
+  "rep": "4043",
+  "label": "shield"
+ },
+ "געל": {
+  "rep": "verb",
+  "label": "loathe"
+ },
+ "גער": {
+  "rep": "verb",
+  "label": "rebuke"
+ },
+ "גרה": {
+  "rep": "verb",
+  "label": "stir up"
+ },
+ "גרז": {
+  "rep": "1631",
+  "label": "axe"
+ },
+ "גרם": {
+  "rep": "1634",
+  "label": "bone"
+ },
+ "גרס": {
+  "rep": "1643",
+  "label": "crushed grain"
+ },
+ "גרע": {
+  "rep": "verb",
+  "label": "diminish"
+ },
+ "גרף": {
+  "rep": "verb",
+  "label": "sweep away"
+ },
+ "גרר": {
+  "rep": "1625",
+  "label": "cud"
+ },
+ "גרש II": {
+  "rep": "verb",
+  "label": "drive out"
+ },
+ "גשם": {
+  "rep": "1653",
+  "label": "rain"
+ },
+ "דאב": {
+  "rep": "verb",
+  "label": "languish"
+ },
+ "דאג": {
+  "rep": "verb",
+  "label": "be anxious"
+ },
+ "דאה": {
+  "rep": "1675",
+  "label": "swoop"
+ },
+ "דבב": {
+  "rep": "1681",
+  "label": "bad report"
+ },
+ "דבק": {
+  "rep": "verb",
+  "label": "cling"
+ },
+ "דבר": {
+  "rep": "1697",
+  "label": "word"
+ },
+ "דגה": {
+  "rep": "1709",
+  "label": "fish"
+ },
+ "דגל": {
+  "rep": "1714",
+  "label": "banner"
+ },
+ "דהר": {
+  "rep": "1726",
+  "label": "galloping"
+ },
+ "דוה": {
+  "rep": "1739",
+  "label": "faint"
+ },
+ "דוך": {
+  "rep": "4085",
+  "label": "mortar"
+ },
+ "דור": {
+  "rep": "1755",
+  "label": "generation"
+ },
+ "דוש": {
+  "rep": "verb",
+  "label": "thresh"
+ },
+ "דחה": {
+  "rep": "verb",
+  "label": "push"
+ },
+ "דחף": {
+  "rep": "verb",
+  "label": "hasten"
+ },
+ "דין": {
+  "rep": "verb",
+  "label": "judge"
+ },
+ "דכא": {
+  "rep": "verb",
+  "label": "crush"
+ },
+ "דכה": {
+  "rep": "verb",
+  "label": "be crushed"
+ },
+ "דלל": {
+  "rep": "1800",
+  "label": "poor"
+ },
+ "דלף": {
+  "rep": "verb",
+  "label": "drip"
+ },
+ "דלק": {
+  "rep": "verb",
+  "label": "burn"
+ },
+ "דמה I": {
+  "rep": "verb",
+  "label": "be like"
+ },
+ "דמה II": {
+  "rep": "verb",
+  "label": "cease"
+ },
+ "דמם I": {
+  "rep": "verb",
+  "label": "be silent"
+ },
+ "דמע": {
+  "rep": "1832",
+  "label": "tears"
+ },
+ "דקק": {
+  "rep": "1851",
+  "label": "thin"
+ },
+ "דקר": {
+  "rep": "verb",
+  "label": "pierce"
+ },
+ "דרך": {
+  "rep": "1870",
+  "label": "way"
+ },
+ "דרש": {
+  "rep": "verb",
+  "label": "seek"
+ },
+ "דשא": {
+  "rep": "1877",
+  "label": "grass"
+ },
+ "דשן": {
+  "rep": "1880",
+  "label": "fatness"
+ },
+ "הבל I": {
+  "rep": "1892",
+  "label": "vanity"
+ },
+ "הגה I": {
+  "rep": "verb",
+  "label": "meditate"
+ },
+ "הדר": {
+  "rep": "1926",
+  "label": "splendor"
+ },
+ "הום": {
+  "rep": "4103",
+  "label": "panic"
+ },
+ "הון": {
+  "rep": "1952",
+  "label": "wealth"
+ },
+ "הלא": {
+  "rep": "1973",
+  "label": "beyond"
+ },
+ "הלך": {
+  "rep": "verb",
+  "label": "go"
+ },
+ "הלל I": {
+  "rep": "verb",
+  "label": "shine"
+ },
+ "הלל II": {
+  "rep": "verb",
+  "label": "praise"
+ },
+ "הלם": {
+  "rep": "verb",
+  "label": "strike"
+ },
+ "המה": {
+  "rep": "1995",
+  "label": "multitude"
+ },
+ "הפך": {
+  "rep": "verb",
+  "label": "overturn"
+ },
+ "הרג": {
+  "rep": "verb",
+  "label": "kill"
+ },
+ "הרה": {
+  "rep": "verb",
+  "label": "conceive"
+ },
+ "הרס": {
+  "rep": "verb",
+  "label": "tear down"
+ },
+ "התל": {
+  "rep": "2049",
+  "label": "mockery"
+ },
+ "זבד": {
+  "rep": "2065",
+  "label": "gift"
+ },
+ "זבח": {
+  "rep": "2077",
+  "label": "sacrifice"
+ },
+ "זבל": {
+  "rep": "2073",
+  "label": "exalted dwelling"
+ },
+ "זהר I": {
+  "rep": "2096",
+  "label": "radiance"
+ },
+ "זהר II": {
+  "rep": "verb",
+  "label": "warn"
+ },
+ "זוב": {
+  "rep": "verb",
+  "label": "flow"
+ },
+ "זון": {
+  "rep": "4202",
+  "label": "food"
+ },
+ "זוע": {
+  "rep": "2113",
+  "label": "terror"
+ },
+ "זור II": {
+  "rep": "verb",
+  "label": "be loathsome"
+ },
+ "זור III": {
+  "rep": "4205",
+  "label": "sore"
+ },
+ "זחל I": {
+  "rep": "verb",
+  "label": "fear"
+ },
+ "זיד": {
+  "rep": "2086",
+  "label": "arrogant"
+ },
+ "זכך": {
+  "rep": "2134",
+  "label": "pure"
+ },
+ "זכר": {
+  "rep": "verb",
+  "label": "remember"
+ },
+ "זלל I": {
+  "rep": "verb",
+  "label": "shake"
+ },
+ "זלל II": {
+  "rep": "verb",
+  "label": "be worthless"
+ },
+ "זמם": {
+  "rep": "2154",
+  "label": "lewdness"
+ },
+ "זמן": {
+  "rep": "2165",
+  "label": "appointed time"
+ },
+ "זמר I": {
+  "rep": "4210",
+  "label": "psalm"
+ },
+ "זמר II": {
+  "rep": "verb",
+  "label": "prune"
+ },
+ "זנב": {
+  "rep": "2180",
+  "label": "tail"
+ },
+ "זנה": {
+  "rep": "verb",
+  "label": "be a harlot"
+ },
+ "זעם": {
+  "rep": "2195",
+  "label": "indignation"
+ },
+ "זעף": {
+  "rep": "2197",
+  "label": "rage"
+ },
+ "זעק": {
+  "rep": "verb",
+  "label": "cry out"
+ },
+ "זקן": {
+  "rep": "2205",
+  "label": "old"
+ },
+ "זקף": {
+  "rep": "verb",
+  "label": "raise up"
+ },
+ "זרה": {
+  "rep": "verb",
+  "label": "scatter"
+ },
+ "זרח": {
+  "rep": "4217",
+  "label": "east"
+ },
+ "זרם": {
+  "rep": "2230",
+  "label": "downpour"
+ },
+ "זרע I": {
+  "rep": "2233",
+  "label": "seed"
+ },
+ "זרק": {
+  "rep": "verb",
+  "label": "throw"
+ },
+ "חבא": {
+  "rep": "verb",
+  "label": "hide"
+ },
+ "חבב": {
+  "rep": "verb",
+  "label": "love"
+ },
+ "חבה": {
+  "rep": "verb",
+  "label": "hide"
+ },
+ "חבל I": {
+  "rep": "2256",
+  "label": "cord"
+ },
+ "חבל II": {
+  "rep": "verb",
+  "label": "act corruptly"
+ },
+ "חבק": {
+  "rep": "verb",
+  "label": "embrace"
+ },
+ "חבר": {
+  "rep": "2270",
+  "label": "companion"
+ },
+ "חגג": {
+  "rep": "2282",
+  "label": "festival"
+ },
+ "חגר": {
+  "rep": "verb",
+  "label": "gird"
+ },
+ "חדד": {
+  "rep": "2299",
+  "label": "sharp"
+ },
+ "חדה II": {
+  "rep": "verb",
+  "label": "rejoice"
+ },
+ "חדל": {
+  "rep": "verb",
+  "label": "cease"
+ },
+ "חדר": {
+  "rep": "2315",
+  "label": "room"
+ },
+ "חדש": {
+  "rep": "2320",
+  "label": "month"
+ },
+ "חוב": {
+  "rep": "2326",
+  "label": "debt"
+ },
+ "חוג": {
+  "rep": "2329",
+  "label": "circle"
+ },
+ "חוד": {
+  "rep": "2420",
+  "label": "riddle"
+ },
+ "חוה III": {
+  "rep": "verb",
+  "label": "declare"
+ },
+ "חוט": {
+  "rep": "2339",
+  "label": "thread"
+ },
+ "חול I": {
+  "rep": "verb",
+  "label": "writhe"
+ },
+ "חול II": {
+  "rep": "2428",
+  "label": "strength"
+ },
+ "חור I": {
+  "rep": "2353",
+  "label": "white linen"
+ },
+ "חוש I": {
+  "rep": "verb",
+  "label": "hurry"
+ },
+ "חזה I": {
+  "rep": "2377",
+  "label": "vision"
+ },
+ "חזק": {
+  "rep": "verb",
+  "label": "be strong"
+ },
+ "חטא": {
+  "rep": "2403",
+  "label": "sin"
+ },
+ "חיה": {
+  "rep": "verb",
+  "label": "live"
+ },
+ "חכם": {
+  "rep": "2451",
+  "label": "wisdom"
+ },
+ "חלא I": {
+  "rep": "8463",
+  "label": "diseases"
+ },
+ "חלה I": {
+  "rep": "verb",
+  "label": "be sick"
+ },
+ "חלל I": {
+  "rep": "2491",
+  "label": "slain"
+ },
+ "חלל II": {
+  "rep": "verb",
+  "label": "profane"
+ },
+ "חלם II": {
+  "rep": "2472",
+  "label": "dream"
+ },
+ "חלף": {
+  "rep": "verb",
+  "label": "pass on"
+ },
+ "חלץ I": {
+  "rep": "verb",
+  "label": "rescue"
+ },
+ "חלץ II": {
+  "rep": "verb",
+  "label": "equip"
+ },
+ "חלק I": {
+  "rep": "2506",
+  "label": "portion"
+ },
+ "חלק II": {
+  "rep": "verb",
+  "label": "be smooth"
+ },
+ "חלש": {
+  "rep": "verb",
+  "label": "be weak"
+ },
+ "חמד": {
+  "rep": "verb",
+  "label": "desire"
+ },
+ "חמל": {
+  "rep": "verb",
+  "label": "spare"
+ },
+ "חמם": {
+  "rep": "verb",
+  "label": "be warm"
+ },
+ "חמס": {
+  "rep": "2555",
+  "label": "violence"
+ },
+ "חמץ I": {
+  "rep": "2557",
+  "label": "leavened bread"
+ },
+ "חמץ III": {
+  "rep": "2541",
+  "label": "oppressor"
+ },
+ "חמק": {
+  "rep": "verb",
+  "label": "turn away"
+ },
+ "חמר I": {
+  "rep": "2563",
+  "label": "clay"
+ },
+ "חמש I": {
+  "rep": "2568",
+  "label": "five"
+ },
+ "חנה": {
+  "rep": "4264",
+  "label": "camp"
+ },
+ "חנך II": {
+  "rep": "2598",
+  "label": "dedication"
+ },
+ "חנן I": {
+  "rep": "verb",
+  "label": "be gracious"
+ },
+ "חנף": {
+  "rep": "2611",
+  "label": "godless"
+ },
+ "חנק": {
+  "rep": "verb",
+  "label": "strangle"
+ },
+ "חסד I": {
+  "rep": "2617",
+  "label": "steadfast love"
+ },
+ "חסה": {
+  "rep": "verb",
+  "label": "take refuge"
+ },
+ "חסל": {
+  "rep": "2625",
+  "label": "locust"
+ },
+ "חסם": {
+  "rep": "verb",
+  "label": "muzzle"
+ },
+ "חסן": {
+  "rep": "2633",
+  "label": "wealth"
+ },
+ "חסר": {
+  "rep": "verb",
+  "label": "lack"
+ },
+ "חפז": {
+  "rep": "verb",
+  "label": "be alarmed"
+ },
+ "חפף I": {
+  "rep": "2646",
+  "label": "canopy"
+ },
+ "חפץ I": {
+  "rep": "verb",
+  "label": "delight in"
+ },
+ "חפר I": {
+  "rep": "verb",
+  "label": "dig"
+ },
+ "חפש I": {
+  "rep": "verb",
+  "label": "search"
+ },
+ "חפש II": {
+  "rep": "2670",
+  "label": "free"
+ },
+ "חצב": {
+  "rep": "verb",
+  "label": "hew"
+ },
+ "חצה": {
+  "rep": "2677",
+  "label": "half"
+ },
+ "חצץ": {
+  "rep": "2671",
+  "label": "arrow"
+ },
+ "חצר IV": {
+  "rep": "2689",
+  "label": "trumpet"
+ },
+ "חקק": {
+  "rep": "2706",
+  "label": "statute"
+ },
+ "חקר": {
+  "rep": "verb",
+  "label": "search out"
+ },
+ "חרב I": {
+  "rep": "verb",
+  "label": "be dry"
+ },
+ "חרב II": {
+  "rep": "2723",
+  "label": "ruins"
+ },
+ "חרב III": {
+  "rep": "2719",
+  "label": "sword"
+ },
+ "חרד": {
+  "rep": "verb",
+  "label": "tremble"
+ },
+ "חרה": {
+  "rep": "verb",
+  "label": "be angry"
+ },
+ "חרם I": {
+  "rep": "verb",
+  "label": "utterly destroy"
+ },
+ "חרף I": {
+  "rep": "2781",
+  "label": "reproach"
+ },
+ "חרף II": {
+  "rep": "2779",
+  "label": "winter"
+ },
+ "חרץ I": {
+  "rep": "2742",
+  "label": "diligent"
+ },
+ "חרר I": {
+  "rep": "verb",
+  "label": "burn"
+ },
+ "חרש II": {
+  "rep": "2796",
+  "label": "craftsman"
+ },
+ "חרש III": {
+  "rep": "verb",
+  "label": "be silent"
+ },
+ "חשב": {
+  "rep": "verb",
+  "label": "think"
+ },
+ "חשך II": {
+  "rep": "2822",
+  "label": "darkness"
+ },
+ "חשל": {
+  "rep": "verb",
+  "label": "shatter"
+ },
+ "חשף": {
+  "rep": "verb",
+  "label": "strip"
+ },
+ "חשק": {
+  "rep": "2838",
+  "label": "band"
+ },
+ "חתה": {
+  "rep": "4289",
+  "label": "firepan"
+ },
+ "חתל": {
+  "rep": "verb",
+  "label": "swaddle"
+ },
+ "חתם": {
+  "rep": "verb",
+  "label": "seal"
+ },
+ "חתן": {
+  "rep": "2860",
+  "label": "son-in-law"
+ },
+ "חתף": {
+  "rep": "2863",
+  "label": "robber"
+ },
+ "חתר": {
+  "rep": "verb",
+  "label": "dig through"
+ },
+ "חתת": {
+  "rep": "verb",
+  "label": "be dismayed"
+ },
+ "טאטא": {
+  "rep": "verb",
+  "label": "sweep"
+ },
+ "טבח": {
+  "rep": "verb",
+  "label": "slaughter"
+ },
+ "טבע": {
+  "rep": "2885",
+  "label": "signet ring"
+ },
+ "טהר": {
+  "rep": "verb",
+  "label": "be clean"
+ },
+ "טוב": {
+  "rep": "2896",
+  "label": "good"
+ },
+ "טוה": {
+  "rep": "verb",
+  "label": "spin"
+ },
+ "טוח": {
+  "rep": "verb",
+  "label": "plaster"
+ },
+ "טול": {
+  "rep": "verb",
+  "label": "hurl"
+ },
+ "טחן": {
+  "rep": "verb",
+  "label": "grind"
+ },
+ "טמא": {
+  "rep": "verb",
+  "label": "be unclean"
+ },
+ "טמן": {
+  "rep": "verb",
+  "label": "hide"
+ },
+ "טעם": {
+  "rep": "verb",
+  "label": "taste"
+ },
+ "טפח": {
+  "rep": "2948",
+  "label": "handbreadth"
+ },
+ "טפף": {
+  "rep": "2945",
+  "label": "little ones"
+ },
+ "טרד": {
+  "rep": "verb",
+  "label": "chase away"
+ },
+ "טרח": {
+  "rep": "2960",
+  "label": "burden"
+ },
+ "טרף": {
+  "rep": "2964",
+  "label": "prey"
+ },
+ "יבל": {
+  "rep": "verb",
+  "label": "bring"
+ },
+ "יבם": {
+  "rep": "2994",
+  "label": "sister-in-law"
+ },
+ "יבש": {
+  "rep": "verb",
+  "label": "dry up"
+ },
+ "יגב": {
+  "rep": "3010",
+  "label": "field"
+ },
+ "יגה I": {
+  "rep": "3015",
+  "label": "grief"
+ },
+ "יגע": {
+  "rep": "verb",
+  "label": "grow weary"
+ },
+ "יגר": {
+  "rep": "verb",
+  "label": "dread"
+ },
+ "ידה": {
+  "rep": "verb",
+  "label": "give thanks"
+ },
+ "ידע": {
+  "rep": "verb",
+  "label": "know"
+ },
+ "יהב": {
+  "rep": "verb",
+  "label": "give"
+ },
+ "יהד": {
+  "rep": "3066",
+  "label": "in Hebrew"
+ },
+ "יחד": {
+  "rep": "3162",
+  "label": "together"
+ },
+ "יחל": {
+  "rep": "verb",
+  "label": "wait"
+ },
+ "יחם": {
+  "rep": "2534",
+  "label": "wrath"
+ },
+ "יחש": {
+  "rep": "verb",
+  "label": "enroll"
+ },
+ "יטב": {
+  "rep": "verb",
+  "label": "be good"
+ },
+ "יכח": {
+  "rep": "verb",
+  "label": "rebuke"
+ },
+ "יכל": {
+  "rep": "verb",
+  "label": "be able"
+ },
+ "ילד": {
+  "rep": "verb",
+  "label": "give birth"
+ },
+ "ילל": {
+  "rep": "verb",
+  "label": "wail"
+ },
+ "ימן": {
+  "rep": "3225",
+  "label": "right hand"
+ },
+ "ינק": {
+  "rep": "verb",
+  "label": "nurse"
+ },
+ "יסד": {
+  "rep": "verb",
+  "label": "found"
+ },
+ "יסף": {
+  "rep": "verb",
+  "label": "add"
+ },
+ "יסר": {
+  "rep": "4148",
+  "label": "discipline"
+ },
+ "יעד": {
+  "rep": "4150",
+  "label": "appointed time"
+ },
+ "יעה": {
+  "rep": "3257",
+  "label": "shovel"
+ },
+ "יעף I": {
+  "rep": "verb",
+  "label": "be weary"
+ },
+ "יעץ": {
+  "rep": "6098",
+  "label": "counsel"
+ },
+ "יפה": {
+  "rep": "3303",
+  "label": "beautiful"
+ },
+ "יפח": {
+  "rep": "verb",
+  "label": "gasp"
+ },
+ "יפע": {
+  "rep": "verb",
+  "label": "shine forth"
+ },
+ "יצא": {
+  "rep": "verb",
+  "label": "go out"
+ },
+ "יצב": {
+  "rep": "verb",
+  "label": "take a stand"
+ },
+ "יצע": {
+  "rep": "3326",
+  "label": "couch"
+ },
+ "יצק": {
+  "rep": "verb",
+  "label": "pour"
+ },
+ "יצר": {
+  "rep": "verb",
+  "label": "form"
+ },
+ "יצת": {
+  "rep": "verb",
+  "label": "set on fire"
+ },
+ "יקד": {
+  "rep": "verb",
+  "label": "burn"
+ },
+ "יקר": {
+  "rep": "3368",
+  "label": "precious"
+ },
+ "יקש": {
+  "rep": "4170",
+  "label": "snare"
+ },
+ "ירא I": {
+  "rep": "verb",
+  "label": "fear"
+ },
+ "ירד": {
+  "rep": "verb",
+  "label": "go down"
+ },
+ "ירה I": {
+  "rep": "8451",
+  "label": "law"
+ },
+ "ירש": {
+  "rep": "verb",
+  "label": "possess"
+ },
+ "ישב": {
+  "rep": "verb",
+  "label": "sit"
+ },
+ "ישם II": {
+  "rep": "3452",
+  "label": "wasteland"
+ },
+ "ישן": {
+  "rep": "verb",
+  "label": "sleep"
+ },
+ "ישע": {
+  "rep": "verb",
+  "label": "save"
+ },
+ "ישר": {
+  "rep": "3477",
+  "label": "upright"
+ },
+ "יתר": {
+  "rep": "verb",
+  "label": "remain"
+ },
+ "כאב": {
+  "rep": "4341",
+  "label": "pain"
+ },
+ "כבד": {
+  "rep": "3519",
+  "label": "glory"
+ },
+ "כבר I": {
+  "rep": "3524",
+  "label": "mighty"
+ },
+ "כבש": {
+  "rep": "verb",
+  "label": "subdue"
+ },
+ "כהה I": {
+  "rep": "3544",
+  "label": "dim"
+ },
+ "כהן": {
+  "rep": "3548",
+  "label": "priest"
+ },
+ "כוה": {
+  "rep": "4348",
+  "label": "burn scar"
+ },
+ "כון": {
+  "rep": "verb",
+  "label": "establish"
+ },
+ "כזב": {
+  "rep": "3577",
+  "label": "lie"
+ },
+ "כחש": {
+  "rep": "verb",
+  "label": "deceive"
+ },
+ "כלא": {
+  "rep": "verb",
+  "label": "restrain"
+ },
+ "כלה I": {
+  "rep": "verb",
+  "label": "finish"
+ },
+ "כלל I": {
+  "rep": "3605",
+  "label": "all"
+ },
+ "כלם": {
+  "rep": "verb",
+  "label": "be humiliated"
+ },
+ "כנס": {
+  "rep": "verb",
+  "label": "gather"
+ },
+ "כנף": {
+  "rep": "3671",
+  "label": "wing"
+ },
+ "כסה I": {
+  "rep": "verb",
+  "label": "cover"
+ },
+ "כסל": {
+  "rep": "3684",
+  "label": "fool"
+ },
+ "כסם": {
+  "rep": "verb",
+  "label": "trim"
+ },
+ "כסס": {
+  "rep": "4371",
+  "label": "tribute"
+ },
+ "כעס": {
+  "rep": "verb",
+  "label": "provoke"
+ },
+ "כפל": {
+  "rep": "verb",
+  "label": "double"
+ },
+ "כפן": {
+  "rep": "3720",
+  "label": "hunger"
+ },
+ "כפף": {
+  "rep": "3709",
+  "label": "palm"
+ },
+ "כפר I": {
+  "rep": "verb",
+  "label": "atone"
+ },
+ "כרה I": {
+  "rep": "verb",
+  "label": "dig"
+ },
+ "כרה III": {
+  "rep": "3740",
+  "label": "feast"
+ },
+ "כרע": {
+  "rep": "verb",
+  "label": "kneel"
+ },
+ "כרת": {
+  "rep": "verb",
+  "label": "cut"
+ },
+ "כשל": {
+  "rep": "verb",
+  "label": "stumble"
+ },
+ "כשף I": {
+  "rep": "3785",
+  "label": "sorcery"
+ },
+ "כשר": {
+  "rep": "3788",
+  "label": "skill"
+ },
+ "כתב": {
+  "rep": "verb",
+  "label": "write"
+ },
+ "כתר": {
+  "rep": "3805",
+  "label": "pillar capital"
+ },
+ "כתש": {
+  "rep": "4388",
+  "label": "mortar"
+ },
+ "כתת": {
+  "rep": "verb",
+  "label": "crush"
+ },
+ "לאה": {
+  "rep": "verb",
+  "label": "be weary"
+ },
+ "לבב": {
+  "rep": "3820",
+  "label": "heart"
+ },
+ "לבן": {
+  "rep": "3836",
+  "label": "white"
+ },
+ "לבש": {
+  "rep": "verb",
+  "label": "put on"
+ },
+ "להט": {
+  "rep": "verb",
+  "label": "blaze"
+ },
+ "לוז": {
+  "rep": "verb",
+  "label": "turn aside"
+ },
+ "לוט": {
+  "rep": "3909",
+  "label": "secrecy"
+ },
+ "לון I": {
+  "rep": "verb",
+  "label": "spend the night"
+ },
+ "לון II": {
+  "rep": "verb",
+  "label": "grumble"
+ },
+ "לוע I": {
+  "rep": "3930",
+  "label": "throat"
+ },
+ "לוע II": {
+  "rep": "verb",
+  "label": "speak rashly"
+ },
+ "לחם I": {
+  "rep": "4421",
+  "label": "war"
+ },
+ "לחם II": {
+  "rep": "3899",
+  "label": "bread"
+ },
+ "לחץ": {
+  "rep": "verb",
+  "label": "oppress"
+ },
+ "לחש": {
+  "rep": "verb",
+  "label": "whisper"
+ },
+ "לכד": {
+  "rep": "verb",
+  "label": "capture"
+ },
+ "למד": {
+  "rep": "verb",
+  "label": "learn"
+ },
+ "לעג": {
+  "rep": "verb",
+  "label": "mock"
+ },
+ "לקח": {
+  "rep": "verb",
+  "label": "take"
+ },
+ "לקט": {
+  "rep": "verb",
+  "label": "glean"
+ },
+ "לקש": {
+  "rep": "4456",
+  "label": "latter rain"
+ },
+ "לשן": {
+  "rep": "3956",
+  "label": "tongue"
+ },
+ "מאן": {
+  "rep": "verb",
+  "label": "refuse"
+ },
+ "מאס I": {
+  "rep": "verb",
+  "label": "reject"
+ },
+ "מדד": {
+  "rep": "verb",
+  "label": "measure"
+ },
+ "מהר I": {
+  "rep": "verb",
+  "label": "hurry"
+ },
+ "מהר II": {
+  "rep": "4119",
+  "label": "bride-price"
+ },
+ "מוט": {
+  "rep": "verb",
+  "label": "totter"
+ },
+ "מול": {
+  "rep": "verb",
+  "label": "circumcise"
+ },
+ "מור": {
+  "rep": "verb",
+  "label": "exchange"
+ },
+ "מות": {
+  "rep": "verb",
+  "label": "die"
+ },
+ "מחה II": {
+  "rep": "verb",
+  "label": "strike"
+ },
+ "מחח": {
+  "rep": "4220",
+  "label": "fatling"
+ },
+ "מחץ": {
+  "rep": "verb",
+  "label": "crush"
+ },
+ "מטר": {
+  "rep": "4306",
+  "label": "rain"
+ },
+ "מכר": {
+  "rep": "verb",
+  "label": "sell"
+ },
+ "מלא": {
+  "rep": "verb",
+  "label": "be full"
+ },
+ "מלח I": {
+  "rep": "4418",
+  "label": "rags"
+ },
+ "מלח II": {
+  "rep": "4417",
+  "label": "salt"
+ },
+ "מלך I": {
+  "rep": "4428",
+  "label": "king"
+ },
+ "מלך II": {
+  "rep": "4431",
+  "label": "advice"
+ },
+ "מלל I": {
+  "rep": "4405",
+  "label": "word"
+ },
+ "מלל II": {
+  "rep": "4425",
+  "label": "ear of grain"
+ },
+ "מנה": {
+  "rep": "verb",
+  "label": "count"
+ },
+ "מסך": {
+  "rep": "verb",
+  "label": "mix"
+ },
+ "מסס": {
+  "rep": "verb",
+  "label": "melt"
+ },
+ "מעט": {
+  "rep": "4592",
+  "label": "little"
+ },
+ "מעל": {
+  "rep": "verb",
+  "label": "be unfaithful"
+ },
+ "מקק": {
+  "rep": "verb",
+  "label": "rot"
+ },
+ "מרד": {
+  "rep": "verb",
+  "label": "rebel"
+ },
+ "מרה": {
+  "rep": "verb",
+  "label": "rebel"
+ },
+ "מרט": {
+  "rep": "verb",
+  "label": "pluck"
+ },
+ "מרק I": {
+  "rep": "verb",
+  "label": "polish"
+ },
+ "מרר I": {
+  "rep": "4751",
+  "label": "bitter"
+ },
+ "משח": {
+  "rep": "verb",
+  "label": "anoint"
+ },
+ "משך": {
+  "rep": "verb",
+  "label": "draw"
+ },
+ "משל I": {
+  "rep": "4912",
+  "label": "proverb"
+ },
+ "משל II": {
+  "rep": "verb",
+  "label": "rule"
+ },
+ "מתק": {
+  "rep": "4966",
+  "label": "sweet"
+ },
+ "נאה": {
+  "rep": "5000",
+  "label": "lovely"
+ },
+ "נאם": {
+  "rep": "5002",
+  "label": "declaration"
+ },
+ "נאף": {
+  "rep": "verb",
+  "label": "commit adultery"
+ },
+ "נאץ": {
+  "rep": "verb",
+  "label": "spurn"
+ },
+ "נאק": {
+  "rep": "5009",
+  "label": "groaning"
+ },
+ "נבא": {
+  "rep": "5030",
+  "label": "prophet"
+ },
+ "נבט": {
+  "rep": "verb",
+  "label": "look"
+ },
+ "נבל II": {
+  "rep": "5036",
+  "label": "fool"
+ },
+ "נבל III": {
+  "rep": "5038",
+  "label": "carcass"
+ },
+ "נבע": {
+  "rep": "verb",
+  "label": "pour forth"
+ },
+ "נגד": {
+  "rep": "verb",
+  "label": "tell"
+ },
+ "נגה": {
+  "rep": "5051",
+  "label": "brightness"
+ },
+ "נגח": {
+  "rep": "verb",
+  "label": "gore"
+ },
+ "נגן": {
+  "rep": "verb",
+  "label": "play music"
+ },
+ "נגע": {
+  "rep": "verb",
+  "label": "touch"
+ },
+ "נגף": {
+  "rep": "verb",
+  "label": "strike"
+ },
+ "נדב": {
+  "rep": "5081",
+  "label": "noble"
+ },
+ "נדד I": {
+  "rep": "verb",
+  "label": "wander"
+ },
+ "נדח": {
+  "rep": "verb",
+  "label": "drive away"
+ },
+ "נדר": {
+  "rep": "5088",
+  "label": "vow"
+ },
+ "נהג I": {
+  "rep": "verb",
+  "label": "drive"
+ },
+ "נהה": {
+  "rep": "5092",
+  "label": "wailing"
+ },
+ "נהל": {
+  "rep": "verb",
+  "label": "guide"
+ },
+ "נהם": {
+  "rep": "verb",
+  "label": "growl"
+ },
+ "נהר I": {
+  "rep": "5104",
+  "label": "river"
+ },
+ "נהר II": {
+  "rep": "verb",
+  "label": "be radiant"
+ },
+ "נוא": {
+  "rep": "verb",
+  "label": "hinder"
+ },
+ "נוב": {
+  "rep": "8570",
+  "label": "produce"
+ },
+ "נוד": {
+  "rep": "verb",
+  "label": "wander"
+ },
+ "נוה III": {
+  "rep": "5116",
+  "label": "pasture"
+ },
+ "נוח": {
+  "rep": "verb",
+  "label": "rest"
+ },
+ "נום": {
+  "rep": "verb",
+  "label": "slumber"
+ },
+ "נון": {
+  "rep": "5209",
+  "label": "offspring"
+ },
+ "נוס": {
+  "rep": "verb",
+  "label": "flee"
+ },
+ "נוע": {
+  "rep": "verb",
+  "label": "tremble"
+ },
+ "נוף I": {
+  "rep": "verb",
+  "label": "wave"
+ },
+ "נזר": {
+  "rep": "5145",
+  "label": "consecration"
+ },
+ "נחל I": {
+  "rep": "5159",
+  "label": "inheritance"
+ },
+ "נחם": {
+  "rep": "verb",
+  "label": "comfort"
+ },
+ "נחש II": {
+  "rep": "verb",
+  "label": "practice divination"
+ },
+ "נחת": {
+  "rep": "verb",
+  "label": "go down"
+ },
+ "נטה": {
+  "rep": "verb",
+  "label": "stretch out"
+ },
+ "נטל": {
+  "rep": "verb",
+  "label": "lift"
+ },
+ "נטע": {
+  "rep": "verb",
+  "label": "plant"
+ },
+ "נטף": {
+  "rep": "verb",
+  "label": "drip"
+ },
+ "נטר": {
+  "rep": "4307",
+  "label": "guard"
+ },
+ "ניר I": {
+  "rep": "5215",
+  "label": "fallow ground"
+ },
+ "נכא": {
+  "rep": "5218",
+  "label": "stricken"
+ },
+ "נכה": {
+  "rep": "verb",
+  "label": "strike"
+ },
+ "נכל": {
+  "rep": "verb",
+  "label": "be crafty"
+ },
+ "נכר I": {
+  "rep": "verb",
+  "label": "recognize"
+ },
+ "נכר II": {
+  "rep": "5237",
+  "label": "foreign"
+ },
+ "נלה": {
+  "rep": "4512",
+  "label": "gain"
+ },
+ "נסה": {
+  "rep": "verb",
+  "label": "test"
+ },
+ "נסח": {
+  "rep": "verb",
+  "label": "tear away"
+ },
+ "נסך I": {
+  "rep": "5262",
+  "label": "drink offering"
+ },
+ "נסך II": {
+  "rep": "4545",
+  "label": "web"
+ },
+ "נסך III": {
+  "rep": "5257",
+  "label": "prince"
+ },
+ "נסס II": {
+  "rep": "5251",
+  "label": "banner"
+ },
+ "נסע I": {
+  "rep": "verb",
+  "label": "set out"
+ },
+ "נעל": {
+  "rep": "5275",
+  "label": "sandal"
+ },
+ "נעם I": {
+  "rep": "5273",
+  "label": "pleasant"
+ },
+ "נער II": {
+  "rep": "verb",
+  "label": "shake"
+ },
+ "נפח": {
+  "rep": "verb",
+  "label": "breathe"
+ },
+ "נפל": {
+  "rep": "verb",
+  "label": "fall"
+ },
+ "נפץ I": {
+  "rep": "verb",
+  "label": "shatter"
+ },
+ "נפש": {
+  "rep": "5315",
+  "label": "soul"
+ },
+ "נצב": {
+  "rep": "verb",
+  "label": "stand"
+ },
+ "נצה I": {
+  "rep": "5133",
+  "label": "plumage"
+ },
+ "נצה II": {
+  "rep": "verb",
+  "label": "struggle"
+ },
+ "נצח I": {
+  "rep": "5331",
+  "label": "forever"
+ },
+ "נצל": {
+  "rep": "verb",
+  "label": "deliver"
+ },
+ "נצץ I": {
+  "rep": "5328",
+  "label": "blossom"
+ },
+ "נצר I": {
+  "rep": "verb",
+  "label": "guard"
+ },
+ "נקב I": {
+  "rep": "verb",
+  "label": "pierce"
+ },
+ "נקה": {
+  "rep": "5355",
+  "label": "innocent"
+ },
+ "נקם": {
+  "rep": "5360",
+  "label": "vengeance"
+ },
+ "נקף I": {
+  "rep": "5363",
+  "label": "olive beating"
+ },
+ "נקף II": {
+  "rep": "verb",
+  "label": "surround"
+ },
+ "נקר": {
+  "rep": "verb",
+  "label": "gouge out"
+ },
+ "נקש": {
+  "rep": "verb",
+  "label": "knock"
+ },
+ "נשא I": {
+  "rep": "verb",
+  "label": "lift up"
+ },
+ "נשא II": {
+  "rep": "verb",
+  "label": "lend at interest"
+ },
+ "נשא III": {
+  "rep": "verb",
+  "label": "deceive"
+ },
+ "נשה I": {
+  "rep": "verb",
+  "label": "lend"
+ },
+ "נשה II": {
+  "rep": "verb",
+  "label": "forget"
+ },
+ "נשך": {
+  "rep": "verb",
+  "label": "bite"
+ },
+ "נשם": {
+  "rep": "5397",
+  "label": "breath"
+ },
+ "נשק I": {
+  "rep": "verb",
+  "label": "kiss"
+ },
+ "נשק II": {
+  "rep": "5402",
+  "label": "weapons"
+ },
+ "נתח": {
+  "rep": "5409",
+  "label": "piece"
+ },
+ "נתך": {
+  "rep": "verb",
+  "label": "pour out"
+ },
+ "נתן": {
+  "rep": "verb",
+  "label": "give"
+ },
+ "סאן": {
+  "rep": "5430",
+  "label": "boot"
+ },
+ "סבא": {
+  "rep": "verb",
+  "label": "drink heavily"
+ },
+ "סבב": {
+  "rep": "verb",
+  "label": "go around"
+ },
+ "סבך": {
+  "rep": "5442",
+  "label": "thicket"
+ },
+ "סבל": {
+  "rep": "5450",
+  "label": "burden"
+ },
+ "סגר I": {
+  "rep": "verb",
+  "label": "shut"
+ },
+ "סוג I": {
+  "rep": "verb",
+  "label": "turn back"
+ },
+ "סוג II": {
+  "rep": "verb",
+  "label": "fence in"
+ },
+ "סוך I": {
+  "rep": "verb",
+  "label": "anoint"
+ },
+ "סוך II": {
+  "rep": "verb",
+  "label": "hedge in"
+ },
+ "סוף": {
+  "rep": "5490",
+  "label": "end"
+ },
+ "סור": {
+  "rep": "verb",
+  "label": "turn aside"
+ },
+ "סחב": {
+  "rep": "verb",
+  "label": "drag"
+ },
+ "סחה": {
+  "rep": "5501",
+  "label": "offscouring"
+ },
+ "סחר": {
+  "rep": "verb",
+  "label": "trade"
+ },
+ "סכך I": {
+  "rep": "verb",
+  "label": "cover"
+ },
+ "סכך II": {
+  "rep": "5521",
+  "label": "booth"
+ },
+ "סכל": {
+  "rep": "5530",
+  "label": "fool"
+ },
+ "סכן I": {
+  "rep": "verb",
+  "label": "be useful"
+ },
+ "סלח": {
+  "rep": "verb",
+  "label": "forgive"
+ },
+ "סלל I": {
+  "rep": "4546",
+  "label": "highway"
+ },
+ "סלף": {
+  "rep": "verb",
+  "label": "pervert"
+ },
+ "סמר": {
+  "rep": "4548",
+  "label": "nail"
+ },
+ "סעד": {
+  "rep": "verb",
+  "label": "sustain"
+ },
+ "סעף": {
+  "rep": "5585",
+  "label": "cleft"
+ },
+ "סער": {
+  "rep": "5591",
+  "label": "storm"
+ },
+ "ספד": {
+  "rep": "verb",
+  "label": "lament"
+ },
+ "ספח III": {
+  "rep": "4556",
+  "label": "scab"
+ },
+ "ספן": {
+  "rep": "verb",
+  "label": "cover with panels"
+ },
+ "ספף": {
+  "rep": "5592",
+  "label": "threshold"
+ },
+ "ספק": {
+  "rep": "verb",
+  "label": "clap"
+ },
+ "ספר": {
+  "rep": "5612",
+  "label": "book"
+ },
+ "סרח": {
+  "rep": "verb",
+  "label": "hang over"
+ },
+ "סרר": {
+  "rep": "verb",
+  "label": "be stubborn"
+ },
+ "סתר": {
+  "rep": "verb",
+  "label": "hide"
+ },
+ "עבד": {
+  "rep": "5650",
+  "label": "servant"
+ },
+ "עבה": {
+  "rep": "5672",
+  "label": "thickness"
+ },
+ "עבט": {
+  "rep": "verb",
+  "label": "take a pledge"
+ },
+ "עבר": {
+  "rep": "verb",
+  "label": "cross over"
+ },
+ "עבת": {
+  "rep": "5688",
+  "label": "rope"
+ },
+ "עגב": {
+  "rep": "verb",
+  "label": "lust"
+ },
+ "עדה I": {
+  "rep": "5703",
+  "label": "forever"
+ },
+ "עדה II": {
+  "rep": "5716",
+  "label": "ornament"
+ },
+ "עדן I": {
+  "rep": "5730",
+  "label": "delight"
+ },
+ "עדר II": {
+  "rep": "verb",
+  "label": "hoe"
+ },
+ "עוב": {
+  "rep": "5645",
+  "label": "thick cloud"
+ },
+ "עוג": {
+  "rep": "5692",
+  "label": "cake"
+ },
+ "עוד": {
+  "rep": "5707",
+  "label": "witness"
+ },
+ "עוה I": {
+  "rep": "verb",
+  "label": "twist"
+ },
+ "עוה II": {
+  "rep": "5771",
+  "label": "iniquity"
+ },
+ "עוז": {
+  "rep": "4581",
+  "label": "stronghold"
+ },
+ "עול I": {
+  "rep": "verb",
+  "label": "suckle"
+ },
+ "עול III": {
+  "rep": "5766",
+  "label": "injustice"
+ },
+ "עון": {
+  "rep": "4583",
+  "label": "dwelling"
+ },
+ "עוף I": {
+  "rep": "5775",
+  "label": "birds"
+ },
+ "עוף II": {
+  "rep": "5890",
+  "label": "gloom"
+ },
+ "עוק": {
+  "rep": "4157",
+  "label": "affliction"
+ },
+ "עור I": {
+  "rep": "5787",
+  "label": "blind"
+ },
+ "עור II": {
+  "rep": "verb",
+  "label": "awake"
+ },
+ "עור III": {
+  "rep": "6174",
+  "label": "naked"
+ },
+ "עות I": {
+  "rep": "verb",
+  "label": "make crooked"
+ },
+ "עזב I": {
+  "rep": "verb",
+  "label": "forsake"
+ },
+ "עזז": {
+  "rep": "5797",
+  "label": "strength"
+ },
+ "עזר I": {
+  "rep": "verb",
+  "label": "help"
+ },
+ "עטה I": {
+  "rep": "verb",
+  "label": "wrap"
+ },
+ "עטף II": {
+  "rep": "verb",
+  "label": "wrap"
+ },
+ "עטר": {
+  "rep": "5850",
+  "label": "crown"
+ },
+ "עיט": {
+  "rep": "5861",
+  "label": "bird of prey"
+ },
+ "עיף": {
+  "rep": "5889",
+  "label": "weary"
+ },
+ "עכס": {
+  "rep": "5914",
+  "label": "anklet"
+ },
+ "עכר": {
+  "rep": "verb",
+  "label": "trouble"
+ },
+ "עלה": {
+  "rep": "verb",
+  "label": "go up"
+ },
+ "עלז": {
+  "rep": "verb",
+  "label": "exult"
+ },
+ "עלל I": {
+  "rep": "5955",
+  "label": "gleanings"
+ },
+ "עלל II": {
+  "rep": "5768",
+  "label": "child"
+ },
+ "עלם I": {
+  "rep": "verb",
+  "label": "hide"
+ },
+ "עלף": {
+  "rep": "verb",
+  "label": "cover"
+ },
+ "עלץ": {
+  "rep": "verb",
+  "label": "exult"
+ },
+ "עמד": {
+  "rep": "verb",
+  "label": "stand"
+ },
+ "עמל": {
+  "rep": "5999",
+  "label": "toil"
+ },
+ "עמס": {
+  "rep": "verb",
+  "label": "load"
+ },
+ "עמק": {
+  "rep": "6010",
+  "label": "valley"
+ },
+ "עמר I": {
+  "rep": "6016",
+  "label": "sheaf"
+ },
+ "ענג": {
+  "rep": "verb",
+  "label": "take delight"
+ },
+ "ענד": {
+  "rep": "verb",
+  "label": "bind on"
+ },
+ "ענה I": {
+  "rep": "verb",
+  "label": "answer"
+ },
+ "ענה II": {
+  "rep": "6045",
+  "label": "task"
+ },
+ "ענה III": {
+  "rep": "6041",
+  "label": "poor"
+ },
+ "ענן I": {
+  "rep": "6051",
+  "label": "cloud"
+ },
+ "ענק": {
+  "rep": "6060",
+  "label": "necklace"
+ },
+ "ענש": {
+  "rep": "verb",
+  "label": "punish"
+ },
+ "עסס": {
+  "rep": "6071",
+  "label": "sweet wine"
+ },
+ "עפל I": {
+  "rep": "6076",
+  "label": "tumor"
+ },
+ "עפר I": {
+  "rep": "6083",
+  "label": "dust"
+ },
+ "עצב I": {
+  "rep": "verb",
+  "label": "grieve"
+ },
+ "עצב II": {
+  "rep": "6091",
+  "label": "idol"
+ },
+ "עצל": {
+  "rep": "6102",
+  "label": "sluggard"
+ },
+ "עצר": {
+  "rep": "verb",
+  "label": "restrain"
+ },
+ "עקב": {
+  "rep": "6119",
+  "label": "heel"
+ },
+ "עקל": {
+  "rep": "6128",
+  "label": "crooked"
+ },
+ "עקר": {
+  "rep": "6135",
+  "label": "barren"
+ },
+ "עקש": {
+  "rep": "6141",
+  "label": "perverse"
+ },
+ "ערב I": {
+  "rep": "6154",
+  "label": "mixture"
+ },
+ "ערב II": {
+  "rep": "verb",
+  "label": "pledge"
+ },
+ "ערב III": {
+  "rep": "verb",
+  "label": "be pleasant"
+ },
+ "ערב V": {
+  "rep": "6153",
+  "label": "evening"
+ },
+ "ערה": {
+  "rep": "6172",
+  "label": "nakedness"
+ },
+ "ערך": {
+  "rep": "verb",
+  "label": "arrange"
+ },
+ "ערל": {
+  "rep": "6189",
+  "label": "uncircumcised"
+ },
+ "ערם I": {
+  "rep": "6194",
+  "label": "heap"
+ },
+ "ערם III": {
+  "rep": "6175",
+  "label": "crafty"
+ },
+ "ערף I": {
+  "rep": "6203",
+  "label": "neck"
+ },
+ "ערף II": {
+  "rep": "6205",
+  "label": "thick darkness"
+ },
+ "ערץ": {
+  "rep": "6184",
+  "label": "ruthless"
+ },
+ "ערר II": {
+  "rep": "6185",
+  "label": "childless"
+ },
+ "עשה I": {
+  "rep": "verb",
+  "label": "make"
+ },
+ "עשן": {
+  "rep": "6227",
+  "label": "smoke"
+ },
+ "עשק II": {
+  "rep": "verb",
+  "label": "oppress"
+ },
+ "עשר I": {
+  "rep": "6240",
+  "label": "ten"
+ },
+ "עשר II": {
+  "rep": "6239",
+  "label": "wealth"
+ },
+ "עשש": {
+  "rep": "6211",
+  "label": "moth"
+ },
+ "עשת I": {
+  "rep": "6219",
+  "label": "wrought"
+ },
+ "עשת II": {
+  "rep": "6248",
+  "label": "thought"
+ },
+ "עתק": {
+  "rep": "verb",
+  "label": "move on"
+ },
+ "עתר I": {
+  "rep": "verb",
+  "label": "entreat"
+ },
+ "עתר II": {
+  "rep": "verb",
+  "label": "abound"
+ },
+ "פאר I": {
+  "rep": "8597",
+  "label": "beauty"
+ },
+ "פאר II": {
+  "rep": "6288",
+  "label": "bough"
+ },
+ "פגע": {
+  "rep": "verb",
+  "label": "meet"
+ },
+ "פגר": {
+  "rep": "6297",
+  "label": "corpse"
+ },
+ "פדה": {
+  "rep": "verb",
+  "label": "redeem"
+ },
+ "פוג": {
+  "rep": "verb",
+  "label": "grow numb"
+ },
+ "פוץ I": {
+  "rep": "verb",
+  "label": "scatter"
+ },
+ "פוק I": {
+  "rep": "verb",
+  "label": "totter"
+ },
+ "פזז I": {
+  "rep": "6337",
+  "label": "pure gold"
+ },
+ "פחד": {
+  "rep": "6343",
+  "label": "dread"
+ },
+ "פחז": {
+  "rep": "verb",
+  "label": "be reckless"
+ },
+ "פחח": {
+  "rep": "6341",
+  "label": "trap"
+ },
+ "פטר": {
+  "rep": "6363",
+  "label": "firstborn"
+ },
+ "פכך": {
+  "rep": "6378",
+  "label": "flask"
+ },
+ "פלא": {
+  "rep": "verb",
+  "label": "be wonderful"
+ },
+ "פלג": {
+  "rep": "6388",
+  "label": "stream"
+ },
+ "פלח": {
+  "rep": "6400",
+  "label": "slice"
+ },
+ "פלט": {
+  "rep": "verb",
+  "label": "escape"
+ },
+ "פלל": {
+  "rep": "verb",
+  "label": "pray"
+ },
+ "פלס": {
+  "rep": "verb",
+  "label": "make level"
+ },
+ "פלץ": {
+  "rep": "6427",
+  "label": "horror"
+ },
+ "פנה": {
+  "rep": "6440",
+  "label": "face"
+ },
+ "פסח I": {
+  "rep": "6453",
+  "label": "Passover"
+ },
+ "פסח II": {
+  "rep": "6455",
+  "label": "lame"
+ },
+ "פסל": {
+  "rep": "6459",
+  "label": "idol"
+ },
+ "פעל": {
+  "rep": "verb",
+  "label": "do"
+ },
+ "פעם": {
+  "rep": "6471",
+  "label": "step, time"
+ },
+ "פצל": {
+  "rep": "verb",
+  "label": "peel"
+ },
+ "פצע": {
+  "rep": "6482",
+  "label": "wound"
+ },
+ "פצר": {
+  "rep": "verb",
+  "label": "urge"
+ },
+ "פקד": {
+  "rep": "verb",
+  "label": "visit"
+ },
+ "פקח": {
+  "rep": "verb",
+  "label": "open the eyes"
+ },
+ "פרד I": {
+  "rep": "verb",
+  "label": "separate"
+ },
+ "פרה": {
+  "rep": "6529",
+  "label": "fruit"
+ },
+ "פרח I": {
+  "rep": "verb",
+  "label": "sprout"
+ },
+ "פרט": {
+  "rep": "6528",
+  "label": "fallen grapes"
+ },
+ "פרס": {
+  "rep": "6541",
+  "label": "hoof"
+ },
+ "פרע I": {
+  "rep": "6546",
+  "label": "leader"
+ },
+ "פרץ I": {
+  "rep": "verb",
+  "label": "break through"
+ },
+ "פרק": {
+  "rep": "verb",
+  "label": "tear off"
+ },
+ "פרר I": {
+  "rep": "verb",
+  "label": "break"
+ },
+ "פרש I": {
+  "rep": "verb",
+  "label": "spread out"
+ },
+ "פרש II": {
+  "rep": "verb",
+  "label": "make clear"
+ },
+ "פשע I": {
+  "rep": "6587",
+  "label": "step"
+ },
+ "פשע II": {
+  "rep": "6588",
+  "label": "transgression"
+ },
+ "פתה": {
+  "rep": "verb",
+  "label": "entice"
+ },
+ "פתח I": {
+  "rep": "verb",
+  "label": "open"
+ },
+ "פתח II": {
+  "rep": "6603",
+  "label": "engraving"
+ },
+ "פתל": {
+  "rep": "6616",
+  "label": "cord"
+ },
+ "פתר": {
+  "rep": "verb",
+  "label": "interpret"
+ },
+ "פתת": {
+  "rep": "6595",
+  "label": "morsel"
+ },
+ "צבא": {
+  "rep": "6635",
+  "label": "army"
+ },
+ "צבה I": {
+  "rep": "verb",
+  "label": "swell"
+ },
+ "צבע I": {
+  "rep": "verb",
+  "label": "be wet"
+ },
+ "צבר": {
+  "rep": "verb",
+  "label": "heap up"
+ },
+ "צדה I": {
+  "rep": "verb",
+  "label": "lie in wait"
+ },
+ "צדק": {
+  "rep": "6662",
+  "label": "righteous"
+ },
+ "צהב": {
+  "rep": "6669",
+  "label": "yellow"
+ },
+ "צהל I": {
+  "rep": "verb",
+  "label": "neigh"
+ },
+ "צהר": {
+  "rep": "3323",
+  "label": "fresh oil"
+ },
+ "צוד I": {
+  "rep": "verb",
+  "label": "hunt"
+ },
+ "צוד II": {
+  "rep": "6720",
+  "label": "provisions"
+ },
+ "צוה": {
+  "rep": "verb",
+  "label": "command"
+ },
+ "צוח": {
+  "rep": "6682",
+  "label": "outcry"
+ },
+ "צום": {
+  "rep": "6685",
+  "label": "fast"
+ },
+ "צוף": {
+  "rep": "6688",
+  "label": "honeycomb"
+ },
+ "צוץ I": {
+  "rep": "6731",
+  "label": "blossom"
+ },
+ "צוק I": {
+  "rep": "4691",
+  "label": "anguish"
+ },
+ "צוק II": {
+  "rep": "verb",
+  "label": "pour out"
+ },
+ "צור II": {
+  "rep": "verb",
+  "label": "besiege"
+ },
+ "צור IV": {
+  "rep": "6699",
+  "label": "form"
+ },
+ "צחח": {
+  "rep": "6706",
+  "label": "bare rock"
+ },
+ "צחק": {
+  "rep": "verb",
+  "label": "laugh"
+ },
+ "צלה": {
+  "rep": "verb",
+  "label": "roast"
+ },
+ "צלח II": {
+  "rep": "verb",
+  "label": "prosper"
+ },
+ "צלל I": {
+  "rep": "4700",
+  "label": "cymbals"
+ },
+ "צלל III": {
+  "rep": "6738",
+  "label": "shadow"
+ },
+ "צלע II": {
+  "rep": "verb",
+  "label": "limp"
+ },
+ "צמא": {
+  "rep": "6772",
+  "label": "thirst"
+ },
+ "צמד": {
+  "rep": "6776",
+  "label": "pair"
+ },
+ "צמח": {
+  "rep": "verb",
+  "label": "sprout"
+ },
+ "צמק": {
+  "rep": "6778",
+  "label": "raisins"
+ },
+ "צמת": {
+  "rep": "verb",
+  "label": "destroy"
+ },
+ "צנף": {
+  "rep": "4701",
+  "label": "turban"
+ },
+ "צעד I": {
+  "rep": "6806",
+  "label": "step"
+ },
+ "צעק": {
+  "rep": "verb",
+  "label": "cry out"
+ },
+ "צער": {
+  "rep": "6810",
+  "label": "young"
+ },
+ "צפה I": {
+  "rep": "verb",
+  "label": "keep watch"
+ },
+ "צפה II": {
+  "rep": "verb",
+  "label": "overlay"
+ },
+ "צפן": {
+  "rep": "verb",
+  "label": "store up"
+ },
+ "צרב": {
+  "rep": "6867",
+  "label": "scar"
+ },
+ "צרע": {
+  "rep": "6883",
+  "label": "leprosy"
+ },
+ "צרף": {
+  "rep": "verb",
+  "label": "refine"
+ },
+ "צרר I": {
+  "rep": "6869",
+  "label": "distress"
+ },
+ "צרר II": {
+  "rep": "6862",
+  "label": "adversary"
+ },
+ "קבץ": {
+  "rep": "verb",
+  "label": "gather"
+ },
+ "קבר": {
+  "rep": "verb",
+  "label": "bury"
+ },
+ "קדח": {
+  "rep": "verb",
+  "label": "kindle"
+ },
+ "קדם": {
+  "rep": "6924",
+  "label": "east"
+ },
+ "קדר": {
+  "rep": "verb",
+  "label": "be dark"
+ },
+ "קדש": {
+  "rep": "6944",
+  "label": "holiness"
+ },
+ "קהה": {
+  "rep": "verb",
+  "label": "be blunt"
+ },
+ "קהל": {
+  "rep": "6951",
+  "label": "assembly"
+ },
+ "קוה I": {
+  "rep": "verb",
+  "label": "wait for"
+ },
+ "קוה II": {
+  "rep": "4723",
+  "label": "collection"
+ },
+ "קוט I": {
+  "rep": "verb",
+  "label": "loathe"
+ },
+ "קום": {
+  "rep": "verb",
+  "label": "arise"
+ },
+ "קור I": {
+  "rep": "4726",
+  "label": "fountain"
+ },
+ "קטל": {
+  "rep": "verb",
+  "label": "kill"
+ },
+ "קטן": {
+  "rep": "6996",
+  "label": "small"
+ },
+ "קטר I": {
+  "rep": "verb",
+  "label": "burn incense"
+ },
+ "קיא": {
+  "rep": "verb",
+  "label": "vomit"
+ },
+ "קין": {
+  "rep": "7015",
+  "label": "lament"
+ },
+ "קיץ II": {
+  "rep": "7019",
+  "label": "summer"
+ },
+ "קלה I": {
+  "rep": "7039",
+  "label": "roasted grain"
+ },
+ "קלה II": {
+  "rep": "7036",
+  "label": "dishonor"
+ },
+ "קלל": {
+  "rep": "verb",
+  "label": "curse"
+ },
+ "קלס": {
+  "rep": "verb",
+  "label": "mock"
+ },
+ "קלע I": {
+  "rep": "7050",
+  "label": "sling"
+ },
+ "קלע II": {
+  "rep": "verb",
+  "label": "carve"
+ },
+ "קמץ": {
+  "rep": "7062",
+  "label": "handful"
+ },
+ "קנא": {
+  "rep": "verb",
+  "label": "be jealous"
+ },
+ "קנה I": {
+  "rep": "verb",
+  "label": "acquire"
+ },
+ "קנן": {
+  "rep": "7064",
+  "label": "nest"
+ },
+ "קסם": {
+  "rep": "7081",
+  "label": "divination"
+ },
+ "קצב": {
+  "rep": "7095",
+  "label": "shape"
+ },
+ "קצה I": {
+  "rep": "7097",
+  "label": "end"
+ },
+ "קצע I": {
+  "rep": "verb",
+  "label": "scrape"
+ },
+ "קצע II": {
+  "rep": "4740",
+  "label": "corner"
+ },
+ "קצף I": {
+  "rep": "verb",
+  "label": "be angry"
+ },
+ "קצץ": {
+  "rep": "7093",
+  "label": "end"
+ },
+ "קצר I": {
+  "rep": "verb",
+  "label": "be short"
+ },
+ "קצר II": {
+  "rep": "7105",
+  "label": "harvest"
+ },
+ "קרא I": {
+  "rep": "verb",
+  "label": "call"
+ },
+ "קרב I": {
+  "rep": "verb",
+  "label": "draw near"
+ },
+ "קרה": {
+  "rep": "verb",
+  "label": "happen"
+ },
+ "קרח I": {
+  "rep": "7144",
+  "label": "baldness"
+ },
+ "קרן": {
+  "rep": "7161",
+  "label": "horn"
+ },
+ "קרס": {
+  "rep": "7166",
+  "label": "ankle"
+ },
+ "קרע": {
+  "rep": "verb",
+  "label": "tear"
+ },
+ "קרץ": {
+  "rep": "verb",
+  "label": "wink"
+ },
+ "קרר I": {
+  "rep": "7135",
+  "label": "cold"
+ },
+ "קשב": {
+  "rep": "verb",
+  "label": "pay attention"
+ },
+ "קשה II": {
+  "rep": "7186",
+  "label": "hard"
+ },
+ "קשר": {
+  "rep": "verb",
+  "label": "conspire"
+ },
+ "קשש II": {
+  "rep": "7179",
+  "label": "stubble"
+ },
+ "ראה": {
+  "rep": "verb",
+  "label": "see"
+ },
+ "רבב I": {
+  "rep": "7227",
+  "label": "many"
+ },
+ "רבב II": {
+  "rep": "7228",
+  "label": "archer"
+ },
+ "רבד II": {
+  "rep": "4765",
+  "label": "coverings"
+ },
+ "רבה I": {
+  "rep": "verb",
+  "label": "multiply"
+ },
+ "רבע I": {
+  "rep": "702",
+  "label": "four"
+ },
+ "רבע II": {
+  "rep": "verb",
+  "label": "lie down"
+ },
+ "רבץ": {
+  "rep": "verb",
+  "label": "lie down"
+ },
+ "רגז": {
+  "rep": "verb",
+  "label": "tremble"
+ },
+ "רגל": {
+  "rep": "7272",
+  "label": "foot"
+ },
+ "רגם I": {
+  "rep": "verb",
+  "label": "stone"
+ },
+ "רגע II": {
+  "rep": "verb",
+  "label": "be at rest"
+ },
+ "רגש": {
+  "rep": "verb",
+  "label": "be in tumult"
+ },
+ "רדד": {
+  "rep": "verb",
+  "label": "subdue"
+ },
+ "רדם": {
+  "rep": "8639",
+  "label": "deep sleep"
+ },
+ "רדף": {
+  "rep": "verb",
+  "label": "pursue"
+ },
+ "רהב": {
+  "rep": "7293",
+  "label": "arrogance"
+ },
+ "רוד": {
+  "rep": "verb",
+  "label": "roam"
+ },
+ "רוה": {
+  "rep": "verb",
+  "label": "drink one's fill"
+ },
+ "רוח I": {
+  "rep": "7307",
+  "label": "spirit"
+ },
+ "רוח II": {
+  "rep": "7305",
+  "label": "space"
+ },
+ "רום": {
+  "rep": "verb",
+  "label": "be high"
+ },
+ "רוע": {
+  "rep": "verb",
+  "label": "shout"
+ },
+ "רוץ": {
+  "rep": "verb",
+  "label": "run"
+ },
+ "רוש": {
+  "rep": "verb",
+  "label": "be poor"
+ },
+ "רזה": {
+  "rep": "7332",
+  "label": "leanness"
+ },
+ "רזן": {
+  "rep": "verb",
+  "label": "rule"
+ },
+ "רחב": {
+  "rep": "7341",
+  "label": "breadth"
+ },
+ "רחם I": {
+  "rep": "7356",
+  "label": "compassion"
+ },
+ "רחץ": {
+  "rep": "verb",
+  "label": "wash"
+ },
+ "רחק": {
+  "rep": "7350",
+  "label": "far"
+ },
+ "רחש": {
+  "rep": "4802",
+  "label": "pan"
+ },
+ "רטב": {
+  "rep": "7373",
+  "label": "moist"
+ },
+ "ריב": {
+  "rep": "verb",
+  "label": "contend"
+ },
+ "ריק": {
+  "rep": "7386",
+  "label": "empty"
+ },
+ "ריר": {
+  "rep": "7388",
+  "label": "saliva"
+ },
+ "רכב": {
+  "rep": "7393",
+  "label": "chariots"
+ },
+ "רכך": {
+  "rep": "7390",
+  "label": "tender"
+ },
+ "רכל": {
+  "rep": "verb",
+  "label": "trade"
+ },
+ "רכס": {
+  "rep": "verb",
+  "label": "bind"
+ },
+ "רכש": {
+  "rep": "7399",
+  "label": "possessions"
+ },
+ "רמה II": {
+  "rep": "4820",
+  "label": "deceit"
+ },
+ "רמם II": {
+  "rep": "7415",
+  "label": "maggot"
+ },
+ "רמס": {
+  "rep": "verb",
+  "label": "trample"
+ },
+ "רמש": {
+  "rep": "7431",
+  "label": "creeping things"
+ },
+ "רנן": {
+  "rep": "verb",
+  "label": "shout for joy"
+ },
+ "רסס I": {
+  "rep": "7447",
+  "label": "drop"
+ },
+ "רעב": {
+  "rep": "7458",
+  "label": "famine"
+ },
+ "רעד": {
+  "rep": "7461",
+  "label": "trembling"
+ },
+ "רעה I": {
+  "rep": "verb",
+  "label": "shepherd"
+ },
+ "רעה II": {
+  "rep": "7453",
+  "label": "neighbor"
+ },
+ "רעל": {
+  "rep": "8653",
+  "label": "reeling"
+ },
+ "רעם": {
+  "rep": "verb",
+  "label": "thunder"
+ },
+ "רעע I": {
+  "rep": "7451",
+  "label": "evil"
+ },
+ "רעע II": {
+  "rep": "verb",
+  "label": "shatter"
+ },
+ "רעש": {
+  "rep": "verb",
+  "label": "quake"
+ },
+ "רפא": {
+  "rep": "verb",
+  "label": "heal"
+ },
+ "רפד": {
+  "rep": "verb",
+  "label": "spread out"
+ },
+ "רפה": {
+  "rep": "verb",
+  "label": "sink"
+ },
+ "רפס": {
+  "rep": "verb",
+  "label": "trample"
+ },
+ "רצה": {
+  "rep": "verb",
+  "label": "be pleased with"
+ },
+ "רצח": {
+  "rep": "verb",
+  "label": "murder"
+ },
+ "רצע": {
+  "rep": "4836",
+  "label": "awl"
+ },
+ "רצף I": {
+  "rep": "7531",
+  "label": "pavement"
+ },
+ "רצץ": {
+  "rep": "verb",
+  "label": "crush"
+ },
+ "רקב": {
+  "rep": "7538",
+  "label": "decay"
+ },
+ "רקח": {
+  "rep": "4842",
+  "label": "ointment"
+ },
+ "רקם": {
+  "rep": "7553",
+  "label": "embroidery"
+ },
+ "רקע": {
+  "rep": "7549",
+  "label": "expanse"
+ },
+ "רקק II": {
+  "rep": "7536",
+  "label": "spittle"
+ },
+ "רשם": {
+  "rep": "verb",
+  "label": "inscribe"
+ },
+ "רשע": {
+  "rep": "7563",
+  "label": "wicked"
+ },
+ "רתח": {
+  "rep": "verb",
+  "label": "boil"
+ },
+ "רתק": {
+  "rep": "7572",
+  "label": "chain"
+ },
+ "שאב": {
+  "rep": "verb",
+  "label": "draw water"
+ },
+ "שאג": {
+  "rep": "verb",
+  "label": "roar"
+ },
+ "שאה I": {
+  "rep": "7588",
+  "label": "roar"
+ },
+ "שאל": {
+  "rep": "verb",
+  "label": "ask"
+ },
+ "שאן": {
+  "rep": "7600",
+  "label": "at ease"
+ },
+ "שאר II": {
+  "rep": "verb",
+  "label": "remain"
+ },
+ "שבה": {
+  "rep": "verb",
+  "label": "take captive"
+ },
+ "שבח II": {
+  "rep": "verb",
+  "label": "praise"
+ },
+ "שבע I": {
+  "rep": "verb",
+  "label": "be satisfied"
+ },
+ "שבע II": {
+  "rep": "verb",
+  "label": "swear"
+ },
+ "שבץ": {
+  "rep": "4865",
+  "label": "settings"
+ },
+ "שבר I": {
+  "rep": "verb",
+  "label": "inspect"
+ },
+ "שבר II": {
+  "rep": "verb",
+  "label": "wait for"
+ },
+ "שבר III": {
+  "rep": "verb",
+  "label": "break"
+ },
+ "שבת": {
+  "rep": "7676",
+  "label": "Sabbath"
+ },
+ "שגא": {
+  "rep": "7690",
+  "label": "great"
+ },
+ "שגב": {
+  "rep": "verb",
+  "label": "be high"
+ },
+ "שגג": {
+  "rep": "7684",
+  "label": "unintentional sin"
+ },
+ "שגה II": {
+  "rep": "verb",
+  "label": "go astray"
+ },
+ "שגע": {
+  "rep": "verb",
+  "label": "be mad"
+ },
+ "שדד II": {
+  "rep": "verb",
+  "label": "devastate"
+ },
+ "שדף": {
+  "rep": "7711",
+  "label": "blight"
+ },
+ "שדש": {
+  "rep": "8337",
+  "label": "six"
+ },
+ "שוב": {
+  "rep": "verb",
+  "label": "return"
+ },
+ "שוה I": {
+  "rep": "verb",
+  "label": "be equal"
+ },
+ "שוח": {
+  "rep": "7845",
+  "label": "pit"
+ },
+ "שוט I": {
+  "rep": "7846",
+  "label": "apostate"
+ },
+ "שוט II": {
+  "rep": "verb",
+  "label": "roam"
+ },
+ "שוט III": {
+  "rep": "7589",
+  "label": "malice"
+ },
+ "שוך I": {
+  "rep": "verb",
+  "label": "hedge in"
+ },
+ "שום I": {
+  "rep": "verb",
+  "label": "put"
+ },
+ "שוע": {
+  "rep": "verb",
+  "label": "cry for help"
+ },
+ "שור III": {
+  "rep": "verb",
+  "label": "behold"
+ },
+ "שוש": {
+  "rep": "verb",
+  "label": "rejoice"
+ },
+ "שחד": {
+  "rep": "7810",
+  "label": "bribe"
+ },
+ "שחה I": {
+  "rep": "verb",
+  "label": "swim"
+ },
+ "שחח": {
+  "rep": "verb",
+  "label": "bow down"
+ },
+ "שחט II": {
+  "rep": "verb",
+  "label": "slaughter"
+ },
+ "שחק I": {
+  "rep": "verb",
+  "label": "laugh"
+ },
+ "שחק II": {
+  "rep": "7834",
+  "label": "skies"
+ },
+ "שחר I": {
+  "rep": "7838",
+  "label": "black"
+ },
+ "שחר II": {
+  "rep": "7837",
+  "label": "dawn"
+ },
+ "שחת": {
+  "rep": "verb",
+  "label": "destroy"
+ },
+ "שטח": {
+  "rep": "verb",
+  "label": "spread"
+ },
+ "שטם": {
+  "rep": "verb",
+  "label": "bear a grudge"
+ },
+ "שטן": {
+  "rep": "7854",
+  "label": "adversary"
+ },
+ "שטף": {
+  "rep": "verb",
+  "label": "overflow"
+ },
+ "שטר": {
+  "rep": "7860",
+  "label": "officer"
+ },
+ "שיב": {
+  "rep": "7872",
+  "label": "gray hair"
+ },
+ "שיד": {
+  "rep": "7875",
+  "label": "plaster"
+ },
+ "שיח I": {
+  "rep": "verb",
+  "label": "meditate"
+ },
+ "שין": {
+  "rep": "verb",
+  "label": "urinate"
+ },
+ "שיר": {
+  "rep": "7892",
+  "label": "song"
+ },
+ "שית": {
+  "rep": "verb",
+  "label": "put"
+ },
+ "שכב": {
+  "rep": "verb",
+  "label": "lie down"
+ },
+ "שכח": {
+  "rep": "verb",
+  "label": "forget"
+ },
+ "שכך II": {
+  "rep": "7900",
+  "label": "booth"
+ },
+ "שכל I": {
+  "rep": "verb",
+  "label": "have insight"
+ },
+ "שכל III": {
+  "rep": "verb",
+  "label": "be bereaved"
+ },
+ "שכם": {
+  "rep": "verb",
+  "label": "rise early"
+ },
+ "שכן": {
+  "rep": "verb",
+  "label": "dwell"
+ },
+ "שכר I": {
+  "rep": "7939",
+  "label": "wages"
+ },
+ "שכר II": {
+  "rep": "7941",
+  "label": "strong drink"
+ },
+ "שלב": {
+  "rep": "7948",
+  "label": "crosspieces"
+ },
+ "שלג": {
+  "rep": "7950",
+  "label": "snow"
+ },
+ "שלה I": {
+  "rep": "7961",
+  "label": "at ease"
+ },
+ "שלה II": {
+  "rep": "7988",
+  "label": "afterbirth"
+ },
+ "שלח I": {
+  "rep": "verb",
+  "label": "send"
+ },
+ "שלט I": {
+  "rep": "7985",
+  "label": "dominion"
+ },
+ "שלך": {
+  "rep": "verb",
+  "label": "throw"
+ },
+ "שלל II": {
+  "rep": "7998",
+  "label": "plunder"
+ },
+ "שלם": {
+  "rep": "7965",
+  "label": "peace"
+ },
+ "שלש": {
+  "rep": "7969",
+  "label": "three"
+ },
+ "שמאל": {
+  "rep": "8040",
+  "label": "left"
+ },
+ "שמד": {
+  "rep": "verb",
+  "label": "destroy"
+ },
+ "שמח": {
+  "rep": "verb",
+  "label": "rejoice"
+ },
+ "שמט": {
+  "rep": "8059",
+  "label": "release"
+ },
+ "שמם": {
+  "rep": "verb",
+  "label": "be desolate"
+ },
+ "שמן I": {
+  "rep": "8081",
+  "label": "oil"
+ },
+ "שמע": {
+  "rep": "verb",
+  "label": "hear"
+ },
+ "שמר I": {
+  "rep": "verb",
+  "label": "keep"
+ },
+ "שנא": {
+  "rep": "verb",
+  "label": "hate"
+ },
+ "שנה I": {
+  "rep": "verb",
+  "label": "change"
+ },
+ "שנה III": {
+  "rep": "8147",
+  "label": "two"
+ },
+ "שנן": {
+  "rep": "8127",
+  "label": "tooth"
+ },
+ "שסס": {
+  "rep": "4933",
+  "label": "plunder"
+ },
+ "שסע": {
+  "rep": "verb",
+  "label": "split"
+ },
+ "שען": {
+  "rep": "verb",
+  "label": "lean"
+ },
+ "שעע II": {
+  "rep": "8191",
+  "label": "delight"
+ },
+ "שער I": {
+  "rep": "8163",
+  "label": "male goat"
+ },
+ "שער II": {
+  "rep": "verb",
+  "label": "sweep away"
+ },
+ "שער VI": {
+  "rep": "8180",
+  "label": "measure"
+ },
+ "שפה II": {
+  "rep": "8205",
+  "label": "bare height"
+ },
+ "שפה III": {
+  "rep": "830",
+  "label": "ash heap"
+ },
+ "שפט": {
+  "rep": "verb",
+  "label": "judge"
+ },
+ "שפך": {
+  "rep": "verb",
+  "label": "pour out"
+ },
+ "שפל": {
+  "rep": "verb",
+  "label": "be low"
+ },
+ "שפר": {
+  "rep": "8209",
+  "label": "beautiful"
+ },
+ "שקד II": {
+  "rep": "8247",
+  "label": "almond"
+ },
+ "שקה": {
+  "rep": "verb",
+  "label": "give drink"
+ },
+ "שקט": {
+  "rep": "verb",
+  "label": "be quiet"
+ },
+ "שקל": {
+  "rep": "8255",
+  "label": "shekel"
+ },
+ "שקע": {
+  "rep": "verb",
+  "label": "sink"
+ },
+ "שקץ": {
+  "rep": "8251",
+  "label": "detestable thing"
+ },
+ "שקק II": {
+  "rep": "verb",
+  "label": "rush"
+ },
+ "שקר II": {
+  "rep": "8267",
+  "label": "falsehood"
+ },
+ "שרג": {
+  "rep": "8299",
+  "label": "tendril"
+ },
+ "שרד I": {
+  "rep": "8300",
+  "label": "survivor"
+ },
+ "שרט": {
+  "rep": "verb",
+  "label": "gash"
+ },
+ "שרך": {
+  "rep": "8288",
+  "label": "sandal strap"
+ },
+ "שרף": {
+  "rep": "verb",
+  "label": "burn"
+ },
+ "שרץ": {
+  "rep": "verb",
+  "label": "swarm"
+ },
+ "שרק III": {
+  "rep": "verb",
+  "label": "hiss"
+ },
+ "שרר I": {
+  "rep": "8269",
+  "label": "prince"
+ },
+ "שרש": {
+  "rep": "8328",
+  "label": "root"
+ },
+ "שרת": {
+  "rep": "verb",
+  "label": "minister"
+ },
+ "שתה I": {
+  "rep": "verb",
+  "label": "drink"
+ },
+ "שתל": {
+  "rep": "verb",
+  "label": "plant"
+ },
+ "תאב I": {
+  "rep": "verb",
+  "label": "long for"
+ },
+ "תאר": {
+  "rep": "8389",
+  "label": "appearance"
+ },
+ "תוה I": {
+  "rep": "8420",
+  "label": "mark"
+ },
+ "תכן": {
+  "rep": "verb",
+  "label": "measure"
+ },
+ "תלה": {
+  "rep": "verb",
+  "label": "hang"
+ },
+ "תלל II": {
+  "rep": "verb",
+  "label": "mock"
+ },
+ "תלע": {
+  "rep": "8438",
+  "label": "worm"
+ },
+ "תמה": {
+  "rep": "verb",
+  "label": "be astonished"
+ },
+ "תמם": {
+  "rep": "8549",
+  "label": "blameless"
+ },
+ "תנה I": {
+  "rep": "verb",
+  "label": "hire"
+ },
+ "תעב": {
+  "rep": "8441",
+  "label": "abomination"
+ },
+ "תעה": {
+  "rep": "verb",
+  "label": "wander"
+ },
+ "תעע": {
+  "rep": "verb",
+  "label": "mock"
+ },
+ "תפף": {
+  "rep": "8596",
+  "label": "tambourine"
+ },
+ "תקן": {
+  "rep": "verb",
+  "label": "straighten"
+ },
+ "תקע": {
+  "rep": "verb",
+  "label": "blow"
+ },
+ "תקף": {
+  "rep": "8633",
+  "label": "strength"
+ }
+}
