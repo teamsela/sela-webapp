@@ -186,7 +186,7 @@ describe("repeated-word grouping", () => {
   it("labels a family by the word the passage uses most (חֹדֶשׁ 'month' vs חָדָשׁ 'new')", () => {
     const months = [word(80, 2320), word(81, 2320), word(82, 2320), word(83, 2319)];
     const m = groupLabel(wordGroupKey(months[0])!, months);
-    expect(m.english).toBe(root(2320).member?.label);
+    expect(m.english).toBe("month");
     expect(nfc(m.word)).toBe(nfc("חֹדֶשׁ"));
     const news = [word(84, 2319), word(85, 2319), word(86, 2320)];
     expect(groupLabel(wordGroupKey(news[0])!, news).english).toBe("new");
