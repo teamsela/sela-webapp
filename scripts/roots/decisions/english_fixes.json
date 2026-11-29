@@ -1,0 +1,218 @@
+{
+ "member:אבר|84": {
+  "label": "wing"
+ },
+ "member:בחן|969": {
+  "label": "tester"
+ },
+ "member:בקע|1235": {
+  "label": "half shekel"
+ },
+ "member:גרע|4052": {
+  "label": "ledge"
+ },
+ "member:גרר ‹grain, weight›|1626": {
+  "label": "small weight"
+ },
+ "member:חגר|4228": {
+  "label": "belt"
+ },
+ "member:חמר II|2563": {
+  "label": "dry measure"
+ },
+ "member:חשב|2810": {
+  "label": "scheme"
+ },
+ "member:יבם|2992": {
+  "label": "marry brother's widow"
+ },
+ "member:מחה II|4239": {
+  "label": "blow"
+ },
+ "member:מלח II|4408": {
+  "label": "salt herbs"
+ },
+ "member:מנה|4484": {
+  "label": "numbered"
+ },
+ "member:נוע|4517": {
+  "label": "rattle"
+ },
+ "member:נטף|5198": {
+  "label": "gum resin"
+ },
+ "member:נכה|5222": {
+  "label": "attackers"
+ },
+ "member:נשא I|5385": {
+  "label": "burden"
+ },
+ "member:נשף ‹blow; owl›|5398": {
+  "label": "blow"
+ },
+ "member:סחה|5501": {
+  "label": "scum"
+ },
+ "member:סחר|5507": {
+  "label": "shield"
+ },
+ "member:עלה|4609": {
+  "label": "thoughts"
+ },
+ "member:ערב IV|6163": {
+  "label": "Arab"
+ },
+ "member:קהל|6953": {
+  "label": "Teacher"
+ },
+ "member:קצע II|4742": {
+  "label": "corners"
+ },
+ "member:רקק I|7541": {
+  "qualifier": "of the head"
+ },
+ "member:שחת|516": {
+  "label": "do not destroy"
+ },
+ "member:שכל I|4905": {
+  "label": "reflective poem"
+ },
+ "member:שמן II|8067": {
+  "label": "eighth"
+ },
+ "root:arc:שבך": {
+  "label": "harp",
+  "qualifier": "Aramaic"
+ },
+ "root:word:בְּלוֹ (arc)": {
+  "label": "tax",
+  "qualifier": "tribute"
+ },
+ "root:word:בּוּץ": {
+  "qualifier": "white linen"
+ },
+ "root:word:גִּתִּית": {
+  "qualifier": "instrument"
+ },
+ "root:word:גִּתִּית": {
+  "label": "musical term"
+ },
+ "root:word:כֹּר": {
+  "label": "large measure"
+ },
+ "root:word:לִילִית": {
+  "label": "night creature"
+ },
+ "root:word:לֹג": {
+  "label": "liquid measure",
+  "qualifier": "small"
+ },
+ "root:word:מוּת לַבֵּן": {
+  "label": "Death of the Son"
+ },
+ "root:word:סְאָה": {
+  "label": "dry measure",
+  "qualifier": "medium"
+ },
+ "root:word:עוֹנָה": {
+  "label": "marital rights",
+  "qualifier": "of a wife"
+ },
+ "root:word:פַּתְשֶׁ֫גֶן": {
+  "qualifier": "document"
+ },
+ "root:word:רַב־סָרִיס": {
+  "label": "chief officer"
+ },
+ "root:word:שִׁגָּיוֹן": {
+  "qualifier": "psalm type"
+ },
+ "root:word:שִׁגָּיוֹן": {
+  "label": "lament"
+ },
+ "root:אבר": {
+  "label": "wing",
+  "qualifier": "feather"
+ },
+ "root:אטר": {
+  "qualifier": "hindered"
+ },
+ "root:בתת": {
+  "label": "liquid measure",
+  "qualifier": "large"
+ },
+ "root:גרטל": {
+  "qualifier": "platter"
+ },
+ "root:גרר ‹grain, weight›": {
+  "label": "small weight"
+ },
+ "root:זלג": {
+  "qualifier": "meat fork"
+ },
+ "root:חלה II ‹Machalath (musical term)›": {
+  "label": "musical term",
+  "qualifier": "tune"
+ },
+ "root:חמר II": {
+  "label": "dry measure",
+  "qualifier": "large"
+ },
+ "root:חשק": {
+  "qualifier": "connector"
+ },
+ "root:כתם II": {
+  "label": "inscription"
+ },
+ "root:נבל III": {
+  "qualifier": "corpse"
+ },
+ "root:נתק ‹scab, scall›": {
+  "label": "itch",
+  "qualifier": "scaly sore"
+ },
+ "root:סחה": {
+  "label": "scum",
+  "qualifier": "refuse"
+ },
+ "root:סכך II": {
+  "qualifier": "shelter"
+ },
+ "root:עול I": {
+  "qualifier": "nursing animals"
+ },
+ "root:ענה I ‹conjugal rights›": {
+  "qualifier": "variant"
+ },
+ "root:ערץ": {
+  "qualifier": "tyrant"
+ },
+ "root:ערר II": {
+  "qualifier": "bereft"
+ },
+ "root:פרס": {
+  "qualifier": "split"
+ },
+ "root:קבב I ‹kab (dry measure)›": {
+  "label": "dry measure",
+  "qualifier": "small"
+ },
+ "root:קבב II": {
+  "qualifier": "invoke evil"
+ },
+ "root:קרס": {
+  "qualifier": "joint"
+ },
+ "root:רמם II": {
+  "qualifier": "worm"
+ },
+ "root:רקע": {
+  "qualifier": "hammered out"
+ },
+ "root:שרק II ‹sorrel (colour)›": {
+  "label": "reddish-brown"
+ },
+ "word:432": {
+  "qualifier": "hypothetical"
+ }
+}
