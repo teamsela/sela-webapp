@@ -435,6 +435,27 @@ for key, i in ridx.items():
 if os.environ.get('ROOT_KEYS_OUT'):  # index-aligned root keys, for writing chip_glosses.json
     json.dump(root_keys, open(os.environ['ROOT_KEYS_OUT'], 'w', encoding='utf-8'), ensure_ascii=False)
 
+# Last pass: reviewed fixes for English an English-only reader could not parse (transliterations such
+# as "Qoheleth" → "Teacher", obscure units, lexicon jargon). decisions/english_fixes.json:
+# {"root:<key>" | "word:<strong>" | "member:<key>|<strong>": {"label"?: ..., "qualifier"?: ...}}
+ef_path = os.path.join(HERE, 'decisions', 'english_fixes.json')
+english_fixes = json.load(open(ef_path, encoding='utf-8')) if os.path.exists(ef_path) else {}
+for fid, fix in english_fixes.items():
+    kind, _, rest = fid.partition(':')
+    if kind == 'root':
+        i = root_index(rest)
+        if i is None: continue
+        if fix.get('label'):
+            old = roots[i][1]; roots[i][1] = fix['label']
+            for k in [k for k in words if k.startswith(f'{i}:') and words[k][1] == old]: words[k][1] = fix['label']
+        if fix.get('qualifier'): roots[i] = roots[i][:4] + [''] * (4 - len(roots[i])) + [fix['qualifier']]
+    elif kind == 'word' and rest in lemmas:
+        if fix.get('label'): lemmas[rest][1] = fix['label']
+        if fix.get('qualifier'): lemmas[rest] = lemmas[rest][:2] + [fix['qualifier']]
+    elif kind == 'member':
+        key, _, s_ = rest.rpartition('|'); i = root_index(key)
+        if i is not None and f'{i}:{s_}' in words and fix.get('label'): words[f'{i}:{s_}'][1] = fix['label']
+
 json.dump(dict(source='Open Scriptures HebrewLexicon (BDB/Strong) + OSHB morphhb, CC BY 4.0; see scripts/roots/README.md',
                roots=roots, strong=strong, lemmas=lemmas, exceptions=exceptions, names=names, compounds=compounds, words=words), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(f'roots {len(roots)}  strong {len(strong)}  lemmas {len(lemmas)}  exceptions {len(exceptions)}  names {len(names)}  compounds {len(compounds)}  words {len(words)}  size {os.path.getsize(OUT)//1024} KB')
