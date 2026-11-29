@@ -409,8 +409,11 @@ compounds = sorted(int(s) for s, r in main_entry.items() if r['kind'] != 'name' 
 ml_path = os.path.join(HERE, 'decisions', 'member_labels.json')
 member_labels = json.load(open(ml_path, encoding='utf-8')) if os.path.exists(ml_path) else {}
 def plain_gloss(g): return re.sub(r'^to ', '', re.split(r'[;,]', g or '')[0].strip().rstrip('?'))
+vlab_path = os.path.join(HERE, 'decisions', 'verb_labels.json')  # {"<family key>|<strong>": label}
+verb_labels = NFCDict(json.load(open(vlab_path, encoding='utf-8')) if os.path.exists(vlab_path) else {})
 def verb_label(key, verb, i):
     if key not in noun_named: return roots[i][1]
+    if verb_labels.get(f"{key}|{verb['strong']}"): return verb_labels[f"{key}|{verb['strong']}"]
     if root_naming.get(key, {}).get('name') == 'verb' and root_naming[key].get('label'): return plain_gloss(root_naming[key]['label'])
     g = chip_glosses['roots'].get(key, '')
     if g.startswith('to '): return label_fixes.get(key) or plain_gloss(g)

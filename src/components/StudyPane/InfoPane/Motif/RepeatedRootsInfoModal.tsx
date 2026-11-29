@@ -79,7 +79,10 @@ const RepeatedRootsInfoModal = ({ onClose }: { onClose: () => void }) =>
           family and its meaning (<span dir="rtl" lang="he">יָשַׁב</span> &ldquo;sit&rdquo;). When two chips
           in a passage have the same letters, they show their vowels:{" "}
           <span dir="rtl" lang="he">אַל</span> &ldquo;not&rdquo; and{" "}
-          <span dir="rtl" lang="he">אֶל</span> &ldquo;to&rdquo;. In English,
+          <span dir="rtl" lang="he">אֶל</span> &ldquo;to&rdquo;. The English label names the word of
+          the family that the passage uses most: a chapter full of{" "}
+          <span dir="rtl" lang="he">חֹדֶשׁ</span> reads &ldquo;month&rdquo;, while one with{" "}
+          <span dir="rtl" lang="he">חָדָשׁ</span> reads &ldquo;new&rdquo;. In English,
           when two different roots share a meaning in the same passage, a short note tells them
           apart: &ldquo;gather (assemble)&rdquo; and &ldquo;gather (glean)&rdquo;.
         </p>

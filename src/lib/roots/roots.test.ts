@@ -190,6 +190,10 @@ describe("repeated-word grouping", () => {
     expect(nfc(m.word)).toBe(nfc("חֹדֶשׁ"));
     const news = [word(84, 2319), word(85, 2319), word(86, 2320)];
     expect(groupLabel(wordGroupKey(news[0])!, news).english).toBe("new");
+    const renew = [word(89, 2318), word(90, 2318)]; // Ps 51:10 חַדֵּשׁ: the verb reads "new", not "renew"
+    expect(groupLabel(wordGroupKey(renew[0])!, renew).english).toBe("new");
+    const counts = [word(91, 5608), word(92, 5608), word(93, 5612)]; // the ספר family's verb: "count", not "book"
+    expect(groupLabel(wordGroupKey(counts[0])!, counts).english).toBe("count");
     const tie = [word(87, 2319), word(88, 2320)];
     expect(groupLabel(wordGroupKey(tie[0])!, tie).english).toBe("new"); // tie: the family's own label
   });

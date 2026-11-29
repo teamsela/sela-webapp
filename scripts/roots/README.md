@@ -42,6 +42,12 @@ Chips show **unpointed** letters, so they name the root and its family rather th
   יָשַׁב "sit", שָׁפַט "judge". Families it doesn't list fall back to frequency: named by the verb when
   the verb is over half of the family's uses, otherwise by the most common noun; reviewed "noun"
   exceptions in `decisions/root_naming.json` (כֹּל "all", the numbers) keep the noun.
+- **The English label follows the passage**: every word of a family has one fixed, reviewed label
+  for its best sense (`rootData.words`; nouns in `decisions/member_labels.json`, verbs of noun-named
+  families in `decisions/verb_labels.json`), and a chip shows the label of the family word the open
+  passage uses most, never the translation used in a verse. A chapter full of חֹדֶשׁ reads "month";
+  Ps 51:10's חַדֵּשׁ reads "new" (the family's own label, which already fits the verb); the ספר family's
+  verb reads "count", not "book". On a tie the family's own label wins. The Hebrew chip text is unchanged.
 - Tooltip word for a verb: its qatal (3ms perfect), the form lexicons and vocabulary lists cite:
   - qal is the verb's main stem → the qal qatal (יָשַׁב, אָמַר)
   - another stem dominates → that stem's attested qatal, in its textbook form (דִּבֵּר, הֶאֱזִין,
