@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useMemo } from 'react';
 
 import { WordProps } from "@/lib/data";
 import { disambiguateGroupLabels, extractIdenticalWordsFromPassage, groupLabel, groupOccurrences } from "@/lib/utils";
@@ -23,20 +23,25 @@ export type IdenticalWordProps = {
 const IdenticalWord = () => {
     const { ctxPassageProps } = useContext(FormatContext)
 
-    // map of root group (or Strong's number for exact-match words) to the passage's words in it
-    const groups = extractIdenticalWordsFromPassage(ctxPassageProps);
-    // a word written as several words (אַל־תַּשְׁחֵת) counts once
-    const repeated = Array.from(groups.entries()).filter(([, words]) => groupOccurrences(words) > 1);
-    const labels = disambiguateGroupLabels(repeated.map(([groupKey, words]) => groupLabel(groupKey, words)));
-    const identicalWordPropsArray: IdenticalWordProps[] = repeated.map(([, words], i) => ({
-        wordId: words[0].wordId,
-        count: groupOccurrences(words),
-        identicalWords: words,
-        label: labels[i].hebrew,
-        gloss: labels[i].english,
-        word: labels[i].word,
-    }));
-    identicalWordPropsArray.sort((a, b) => b.count - a.count);
+    // chips depend only on the passage, not on selection or colour changes
+    const identicalWordPropsArray = useMemo<IdenticalWordProps[]>(() => {
+        // map of root group (or Strong's number for exact-match words) to the passage's words in it;
+        // a word written as several words (אַל־תַּשְׁחֵת) counts once
+        const repeated = Array.from(extractIdenticalWordsFromPassage(ctxPassageProps).entries())
+            .map(([groupKey, words]) => ({ groupKey, words, count: groupOccurrences(words) }))
+            .filter((g) => g.count > 1);
+        const labels = disambiguateGroupLabels(repeated.map((g) => groupLabel(g.groupKey, g.words)));
+        return repeated
+            .map((g, i) => ({
+                wordId: g.words[0].wordId,
+                count: g.count,
+                identicalWords: g.words,
+                label: labels[i].hebrew,
+                gloss: labels[i].english,
+                word: labels[i].word,
+            }))
+            .sort((a, b) => b.count - a.count);
+    }, [ctxPassageProps]);
 
     return (
         <div className="flex flex-col h-full">

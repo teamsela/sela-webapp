@@ -36,12 +36,12 @@ Chips show **unpointed** letters, so they name the root and its family rather th
 ("יָשַׁב · sit"); for root groups the chip shows the root letters, otherwise the word's letters.
 
 - Each family is **named the way a Hebrew teacher would present and gloss it**
-  (`decisions/teacher_naming.json`, reviewed for all 1,055 families with both a verb and nouns):
-  the representative word, verb or noun, and the gloss students learn. מֶלֶךְ "king", דָּבָר "word",
-  דֶּרֶךְ "way", סֵפֶר "book", זֶבַח "sacrifice" (not the more frequent מִזְבֵּחַ "altar"), but the verbs
-  יָשַׁב "sit", שָׁפַט "judge". Families it doesn't list fall back to frequency: named by the verb when
-  the verb is over half of the family's uses, otherwise by the most common noun; reviewed "noun"
-  exceptions in `decisions/root_naming.json` (כֹּל "all", the numbers) keep the noun.
+  (reviewed for all 1,055 families with both a verb and nouns): the representative word, verb or
+  noun (`decisions/teacher_naming.json`), and the gloss students learn (`decisions/root_labels.json`).
+  מֶלֶךְ "king", דָּבָר "word", דֶּרֶךְ "way", סֵפֶר "book", זֶבַח "sacrifice" (not the more frequent
+  מִזְבֵּחַ "altar"), but the verbs יָשַׁב "sit", שָׁפַט "judge". Families it doesn't list fall back to
+  frequency: named by the verb when the verb is over half of the family's uses, otherwise by the
+  most common noun.
 - **The English label follows the passage**: every word of a family has one fixed, reviewed label
   for its best sense (`rootData.words`; nouns in `decisions/member_labels.json`, verbs of noun-named
   families in `decisions/verb_labels.json`), and a chip shows the label of the family word the open
@@ -65,20 +65,26 @@ Chips show **unpointed** letters, so they name the root and its family rather th
 - When two chips in the same passage share letters, they show their pointed words instead
   (עָנָה / עִנָּה, אַל / אֶל). If even those match, a distinctive form (אֵת · אוֹתוֹ / אֵת · אִתּוֹ) or the
   Hebrew dictionaries' homonym numerals (שֵׁשׁ א׳ / שֵׁשׁ ב׳); never Roman numerals.
-- English verb labels drop the infinitive "to" ("remember", "long for", "be willing"). A bare verb
-  that would read as a noun is reworded in `decisions/chip_label_fixes.json` ("carry", not "bear").
+- English verb labels drop the infinitive "to" ("remember", "long for", "be willing"); a bare verb
+  that would read as a noun is reworded ("carry", not "bear"). Transliterations an English-only
+  reader can't parse are replaced ("Teacher", not "Qoheleth"; "small weight", not "gerah"); God's
+  names, personal names and established English Bible terms (shekel, ephod, Passover) are kept.
 - English chips never show Hebrew. When two chips in one passage share an English label, each
   gets its reviewed qualifier from `decisions/chip_qualifiers.json` ("gather (assemble)" /
   "gather (glean)"; Hebrew/Aramaic pairs read "(Hebrew)" / "(Aramaic)").
-- English labels come from `decisions/chip_glosses.json`: reviewed plain-English labels per root
-  group and per small word (טוב 'good', not BDB's first sense 'pleasant'; קוה II 'gather').
+- English labels are reviewed plain English (טוב 'good', not BDB's first sense 'pleasant').
   They are not taken from the STEP word lookup, which cannot tell the senses of one Strong's
   number apart. God's personal name shows as "Yahweh"; the titles as "God" (אֱלֹהִים, אֵל) and "Lord" (אֲדֹנָי).
 
-`decisions/` holds the reviewed decisions: `meaning_out_*.json` (meaning-based splits; borderline
-cases resolved to the reviewed defaults), `review_aramaic_out.json` (Aramaic merges),
-`chip_glosses.json` (English labels), `root_naming.json` (verb- or noun-named roots, with their
-English label) and `chip_qualifiers.json` (English qualifiers).
+`decisions/` holds the reviewed decisions; each kind of label lives in exactly one file:
+- grouping: `meaning_out_*.json` (meaning-based splits; borderline cases resolved to the reviewed
+  defaults), `review_aramaic_out.json` (Aramaic merges), `aramaic_twins.json` (Aramaic words that
+  are the same word as a Hebrew one)
+- naming: `teacher_naming.json` (`{family key: "verb" | strong of the family noun}`)
+- English: `root_labels.json` (each family), `word_labels.json` (words without a root),
+  `member_labels.json` (each noun/adjective inside a family), `verb_labels.json` (verbs of
+  noun-named families, and the few verbs with their own label), `chip_qualifiers.json` (brackets for
+  chips that share a label)
 `data/roots/root_map.csv` is the human-readable result, one row per Strong's number + homonym letter.
 
 ## Rebuild
@@ -98,4 +104,5 @@ OSHB's `KJV:` markers and, with the optional last argument, checks every book's 
 layout against `heb_bible` (snapshot in `decisions/heb_bible_layout.txt`). It should print
 `layout check: all books match`.
 
-To change a decision, edit the relevant group in `decisions/meaning_out_*.json` and rerun the last two steps.
+To change a grouping, edit the relevant group in `decisions/meaning_out_*.json` and rerun the last
+two steps; to change a label, edit its entry in the English decision files and rerun the last step.

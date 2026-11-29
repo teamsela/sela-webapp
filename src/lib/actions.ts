@@ -13,7 +13,6 @@ import { nanoid } from 'nanoid';
 import { parsePassageInfo, PassageInfo } from './utils';
 import { StudyData, PassageData, PassageStaticData, StudyMetadata, WordProps, FetchStudiesResult, DEMO_STUDY_ID, LayerData } from './data';
 import { transliterateHebrew } from './transliterate';
-import { isCompoundWord, lookupRoot } from './roots';
 
 const SORT_COLUMNS = {
   name: study.name,
@@ -563,6 +562,8 @@ async function loadBibleData(book: string, passage: string): Promise<WordProps[]
   if (passageInfo instanceof Error) {
     return bibleData;
   }
+  // root data (~0.5 MB) is loaded only when a passage is, not with every server action in this module
+  const { isCompoundWord, lookupRoot } = await import('./roots');
 
   const passageCondition = createPassageRangeCondition(passageInfo);
 

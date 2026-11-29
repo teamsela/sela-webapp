@@ -101,7 +101,7 @@ export function lookupRoot(
     : data.strong[String(strongNumber)];
   const root = rootRef(index);
   const lemma = root ? undefined : data.lemmas[String(strongNumber)];
-  const member = index !== undefined && index >= 0 ? data.words[`${index}:${strongNumber}`] : undefined;
+  const member = root ? data.words[`${index}:${strongNumber}`] : undefined;
   return {
     root,
     member: member ? { word: member[0], label: member[1] } : undefined,

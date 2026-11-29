@@ -1,7 +1,7 @@
 """Step 1: build the raw Strong's(+augment) -> BDB root map.
 Usage: python3 -I build_rootmap.py <sources_dir> <out_rootmap.csv>
 <sources_dir> must contain clones of openscriptures/HebrewLexicon and openscriptures/morphhb (see README.md)."""
-import xml.etree.ElementTree as ET, re, csv, sys, collections, glob, os
+import xml.etree.ElementTree as ET, re, csv, sys, collections, glob, os, functools
 HERE=os.path.dirname(os.path.abspath(__file__))
 D=sys.argv[1]; NS='{http://openscriptures.github.com/morphhb/namespace}'; XL='{http://www.w3.org/XML/1998/namespace}lang'
 missing={int(x) for x in open(os.path.join(HERE,'decisions','strongs_absent_from_heb_bible.txt')).read().strip().split(',')}
@@ -72,9 +72,12 @@ for e in ET.parse(D+'/HebrewLexicon/HebrewStrong.xml').getroot().iter(NS+'entry'
         src=' '.join(''.join(src.itertext()).split()) if src is not None else '',df=' '.join(''.join(mn.itertext()).split())[:80] if mn is not None else '')
 DIVINE={410:'אֵל',3050:'יָהּ',3068:'יהוה',430:'אֱלֹהִים',433:'אֱלוֹהַּ'}
 def s_is_name(s): return SI.get(s,{}).get('pos','').startswith('n-pr')
+@functools.lru_cache(maxsize=None)
+def _sa_sorted(): return sorted(sa.items(),key=lambda kv:-occ.get(kv[0],0))
+@functools.lru_cache(maxsize=None)
 def s_roots(s):
     out=[]
-    for k,ids in sorted(sa.items(),key=lambda kv:-occ.get(kv[0],0)):
+    for k,ids in _sa_sorted():
         if k[0]==s:
             for i in ids:
                 f=family(i)
@@ -89,6 +92,8 @@ def name_roots(s,depth=0,seen=None):
         elif s_is_name(t): out+=name_roots(t,depth+1,seen)
         elif s_roots(t): out.append('H%d'%t)
     return list(dict.fromkeys(out))
+occ_by_s=collections.Counter()
+for (x,y),v in occ.items(): occ_by_s[x]+=v
 rows=[]
 keys=set(sa)|{(s,'') for s in SI}
 bystrong=collections.defaultdict(list)
@@ -114,7 +119,7 @@ for s in sorted(bystrong):
                     tr=s_roots(t)
                     if tr and fam[0] not in tr: flags.append(f'strongs-derives-from-H{t}({tr[0]})')
         lang=(ent['lang'] if ent else ('arc' if 'Chald' in si.get('src','') else 'heb'))
-        rows.append(dict(strong=s,aug=a,in_db='no' if s in missing else 'yes',occurrences=occ.get((s,a),0) or (sum(v for (x,y),v in occ.items() if x==s) if a=='' else 0),
+        rows.append(dict(strong=s,aug=a,in_db='no' if s in missing else 'yes',occurrences=occ.get((s,a),0) or (occ_by_s[s] if a=='' else 0),
             lemma=(ent['w'] if ent else si.get('w','')),lang=lang,kind='name' if is_name else ('particle' if is_particle else 'word'),pos=bpos,
             gloss=(ent['df'] if ent else '') or si.get('df',''),
             root=('' if is_name else ('exact:H%d%s'%(s,a) if is_particle else (fam[0] or 'word:'+(si.get('w') or '')))),root_source=('name' if is_name else (fam[1] or 'strongs-only')),

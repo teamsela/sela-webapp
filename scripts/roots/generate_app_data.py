@@ -2,8 +2,9 @@
 Usage: python3 -I generate_app_data.py <root_map.csv from step 2> <morphhb_dir> <out rootData.json> [heb_bible_layout.txt]
 
 Output format (kept compact; indices refer to `roots`):
-  roots:      [[label, gloss, homonym, letters], ...]  label = pointed chip word (יָשַׁב, דִּבֵּר, לֵב),
-              letters = bare root for the tooltip (ישׁב); homonym = "I"/"II"... or ""
+  roots:      [[word, english, homonym, letters, qualifier?], ...]  word = pointed word for the tooltip
+              (יָשַׁב, דִּבֵּר, לֵב), letters = bare root shown on the chip (ישׁב; "" = show the word's
+              letters); homonym = "I"/"II"... or ""
   strong:     {strongNumber: rootIndex}   default root for the Strong's number (its most frequent homonym)
   lemmas:     {strongNumber: [lemma, gloss]}   dictionary form for words without a root (exact match)
   exceptions: {"book|chapter|verse|strong|n": rootIndex or -1}
@@ -12,6 +13,7 @@ Output format (kept compact; indices refer to `roots`):
               (0-based); -1 = no root (exact match only)
   names:      [strongNumber, ...]   proper names, left out of Repeated Roots
   compounds:  [strongNumber, ...]   dictionary words written as several words (one occurrence)
+  words:      {"<root index>:<strong>": [pointed word, english]}   each word of a family with several words
   roots[i][4] / lemmas[s][2]: optional English qualifier, used only to tell apart chips that share a label
 Strong's numbers absent from `strong` (particles, unrooted words) fall back to exact Strong's matching.
 God's name (יהוה, יָהּ, יֱהוִה) is one group; אֱלֹהִים, אֵל, אֱלוֹהַּ and Aramaic אֱלָהּ are one group ("God").
@@ -35,6 +37,12 @@ class NFCDict(dict):
     def get(self, k, default=None): return super().get(self._k(k), default)
     def __getitem__(self, k): return super().__getitem__(self._k(k))
     def __contains__(self, k): return super().__contains__(self._k(k))
+HERE = os.path.dirname(os.path.abspath(__file__))
+def decision(name, default=None):
+    """A reviewed decision file in decisions/ (keys matched regardless of Unicode mark order)."""
+    path = os.path.join(HERE, 'decisions', name)
+    data = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else (default if default is not None else {})
+    return NFCDict(data) if isinstance(data, dict) else data
 def plain(word): return unicodedata.normalize('NFC', TEXT_MARKS.sub('', (word or '').replace(chr(0x034F), '')).strip())
 
 # ---- Familiar forms for plural-only nouns. Lexicons cite these in a singular that never occurs
@@ -106,26 +114,16 @@ def stems_of(r):
     total = collections.Counter()
     for a in row_augs(r): total.update(verb_stems.get((int(r['strong']), a), {}))
     return total
-def qatals_of(r, stem=None):
+def qatals_of(r, stem):
     s, augs = int(r['strong']), row_augs(r)
-    return collections.Counter({f: n for (t, a, st), c in qatal_forms.items() if t == s and a in augs and (stem is None or st == stem) for f, n in c.items()})
+    return collections.Counter({f: n for (t, a, st), c in qatal_forms.items() if t == s and a in augs and st == stem for f, n in c.items()})
 
-# A root is named by its verb when the Bible uses it more as a verb than as nouns/adjectives
-# (יָשַׁב 'sit', דִּבֵּר... ), otherwise by its most common noun, which is what a reader expects
-# (מֶלֶךְ 'king', דֶּרֶךְ 'way', דָּבָר 'word'). decisions/root_naming.json: "noun" entries are reviewed
-# exceptions whose verb is derived from the noun or too marginal (כֹּל 'all', the numbers, לֵב 'heart').
-HERE = os.path.dirname(os.path.abspath(__file__))
-naming_path = os.path.join(HERE, 'decisions', 'root_naming.json')
-root_naming = NFCDict(json.load(open(naming_path, encoding='utf-8')) if os.path.exists(naming_path) else {})
-# decisions/teacher_naming.json: each family named as a Hebrew teacher would present and gloss it,
-# {key: {"rep": "verb" | "<strong of a family noun>", "label": English}}. It takes precedence; the
-# frequency rule below only covers families it does not list.
-tn_path = os.path.join(HERE, 'decisions', 'teacher_naming.json')
-teacher_naming = NFCDict(json.load(open(tn_path, encoding='utf-8')) if os.path.exists(tn_path) else {})
-VERB_SHARE = 0.5  # named by the verb only when the verb is over half of the family's uses
-# Roots whose most common word belongs to a side sense, so they are named by the verb anyway:
-# דין 'to judge' (its most common word is מְדִינָה 'province').
-NAMED_BY_VERB = {'דין'}
+# Each family is named as a Hebrew teacher would present it: decisions/teacher_naming.json,
+# {key: "verb" | "<strong of a family noun>"} (מֶלֶךְ 'king', דָּבָר 'word', but יָשַׁב 'sit'). Families it
+# doesn't list are named by their verb when the verb is over half of the family's uses, otherwise by
+# their most common noun.
+teacher_naming = decision('teacher_naming.json')
+VERB_SHARE = 0.5
 
 def verb_citation(verb):
     """A verb's qatal (3ms perfect) as lexicons and vocabulary lists cite it:
@@ -147,39 +145,26 @@ def verb_citation(verb):
     return pointed(verb['lemma'], s)
 
 def root_word(members, key=''):
-    """Pointed chip word for a root with several words: the verb's qatal (3ms perfect) when the verb
-    is a real presence in the family, otherwise the family's most common word.
-      qal is the verb's main stem  → BDB's citation form, the qal qatal (יָשַׁב)
-      another stem dominates       → that stem's attested qatal (דִּבֵּר, הֶאֱזִין), not a rare/unused qal
-      rare or no verb              → most common word (לֵב, not לָבַב; אֶבֶן)"""
-    total = sum(int(r['occurrences'] or 0) for r in members) or 1
-    verbs = [r for r in members if stems_of(r)]
-    rep = teacher_naming.get(key, {}).get('rep')
+    """Pointed tooltip word for a root with several words: the teacher's choice, else the verb's
+    qatal when the verb is over half of the family's uses, else the most common noun (לֵב, אֶבֶן).
+    A noun is returned with the NOUN_NAMED mark."""
+    rep = teacher_naming.get(key)
     if rep and rep != 'verb':
         noun = next((r for r in members if r['strong'] == rep), None)
-        if noun: return NOUN_NAMED + pointed(familiar(noun['strong'], noun['lemma']), noun['strong'])
+        if noun: return NOUN_NAMED + chip_form(noun)
+    verbs = [r for r in members if stems_of(r)]
     if verbs:
         verb = max(verbs, key=lambda r: sum(stems_of(r).values()))
-        s, stems = int(verb['strong']), stems_of(verb)
-        decided = root_naming.get(key, {}).get('name')
-        if rep == 'verb' or (rep is None and decided != 'noun' and (sum(stems.values()) > VERB_SHARE * total or key in NAMED_BY_VERB)):
+        total = sum(int(r['occurrences'] or 0) for r in members) or 1
+        if rep == 'verb' or (rep is None and sum(stems_of(verb).values()) > VERB_SHARE * total):
             return verb_citation(verb)
-    noun = main_noun(members)
-    return NOUN_NAMED + pointed(familiar(noun['strong'], noun['lemma']), noun['strong'])
+    return NOUN_NAMED + chip_form(main_noun(members))
+
+def is_mainly_verb(r): return sum(stems_of(r).values()) >= 0.5 * int(r['occurrences'] or 0)
 
 def main_noun(members):
     """The family's most common word that is not mainly a verb (members are sorted by frequency)."""
-    return next((r for r in members if sum(stems_of(r).values()) < 0.5 * int(r['occurrences'] or 0)), members[0])
-
-def named_by_verb_before(members, key):
-    """The previous naming rule (verb unless under 35% of uses, or a reviewed "verb" decision), used to
-    tell which reviewed English labels (chip_glosses, label fixes) were written for a verb label."""
-    verbs = [r for r in members if stems_of(r)]
-    if not verbs: return False
-    verb = max(verbs, key=lambda r: sum(stems_of(r).values()))
-    decided = root_naming.get(key, {}).get('name')
-    total = sum(int(r['occurrences'] or 0) for r in members) or 1
-    return decided == 'verb' or (decided is None and (sum(stems_of(verb).values()) >= 0.35 * total or key in NAMED_BY_VERB))
+    return next((r for r in members if not is_mainly_verb(r)), members[0])
 
 NOUN_NAMED = '\x00'  # marks a root_word() result that is the family's noun, not its verb
 
@@ -193,6 +178,8 @@ def pointed(word, strong_number=None):
         return citation_spelling(word)
     forms = any_forms.get(int(strong_number)) if strong_number else None
     return forms.most_common(1)[0][0] if forms else word
+
+def chip_form(r): return pointed(familiar(r['strong'], r['lemma']), r['strong'])
 
 # God's personal name in all its forms is one group, labelled by the name itself (not "LORD").
 YAHWEH_KEY = 'divine:YHWH'
@@ -210,35 +197,31 @@ def label_for(key):
     if key == GOD_KEY:
         return 'אֱלֹהִים', 'God', '', 'אלהים'
     members = sorted(members_of.get(key, []), key=lambda r: -int(r['occurrences'] or 0))
-    # English: the sense of the group's most frequent word (לֵב 'heart', not the rare verb 'encourage')
-    split_sense = key.split('‹')[1].rstrip('›') if '‹' in key else ''
-    gloss = (members[0]['gloss'] if members else '') or split_sense or next((r['root_gloss'] for r in members if r['root_gloss']), '')
+    # English fallback for families without a reviewed label (decisions/root_labels.json)
+    gloss = (members[0]['gloss'] if members else '') or next((r['root_gloss'] for r in members if r['root_gloss']), '')
     if key.startswith('word:'):  # primary word with no verbal root, e.g. בַּיִת (with יוֹם/יוֹמָם under יוֹם)
         head = clean(key[5:].replace(' (arc)', ''))
         lead = next((r for r in members if clean(r['lemma']) == head), members[0] if members else None)
-        return (pointed(familiar(lead['strong'], lead['lemma']), lead['strong']) if lead else head), gloss, '', ''
+        return (chip_form(lead) if lead else head), gloss, '', ''
     m = re.search(r' ([IVX]+)$', key)
     homonym = m.group(1) if m and '‹' not in key else ''
     if '‹' in key:  # split off by meaning: show its own word (דְּבוֹרָה 'bee'), not the parent root
-        return (pointed(familiar(members[0]['strong'], members[0]['lemma']), members[0]['strong']) if members else key), gloss, '', ''
+        return (chip_form(members[0]) if members else key), gloss, '', ''
     hebrew = [r for r in members if r['lang'] == 'heb' and 'Aramaic' not in r['notes'] and r['root_display']]
     display = (hebrew or [r for r in members if r['root_display']] or [{'root_display': ''}])[0]['root_display']
     letters = unicodedata.normalize('NFC', display or re.sub(r'^arc:| [IVX]+$', '', key))
-    if not members:
-        return letters, gloss, homonym, letters
     if len({r['strong'] for r in members}) == 1:
         # a root with a single word in the Bible (שָׁמַיִם, not BDB's conjectural שׁמה): show that word
-        return pointed(familiar(members[0]['strong'], members[0]['lemma']), members[0]['strong']), gloss, homonym, ''
+        return chip_form(members[0]), gloss, homonym, ''
     word = root_word(members, key)
     if word.startswith(NOUN_NAMED):
         # a family named by its noun shows the noun on the chip (שנים 'two', לב 'heart'), not the
-        # root letters, which can read as another word (שׁנה 'year'), and the noun's sense in English
+        # root letters, which can read as another word (שׁנה 'year')
         noun_named.add(key)
-        if named_by_verb_before(members, key): newly_noun_named.add(key)
-        return word[1:], main_noun(members)['gloss'] or gloss, homonym, ''
+        return word[1:], gloss, homonym, ''
     return word, gloss, homonym, letters
 
-noun_named, newly_noun_named = set(), set()
+noun_named = set()  # families named by their noun
 roots, ridx = [], {}
 def idx(key):
     if key not in ridx:
@@ -262,17 +245,11 @@ for s, rs in by_strong.items():
         strong[str(s)] = word_root(main)
     else:  # exact-match words (particles, names, unrooted): dictionary form + gloss for the chip
         # יהוה stays unpointed: the text points it with the qere (אֲדֹנָי/יְהוִה), not as a word to read
-        lemmas[str(s)] = [clean(main['lemma']) if s in (3068, 3069) else pointed(familiar(s, main['lemma']), s), main['gloss']]
+        lemmas[str(s)] = [pointed(familiar(s, main['lemma']), s), main['gloss']]
 # Aramaic words that are the same word as a Hebrew one (כֹּל/כֹּל, עַל/עַל, זָהָב/דְּהַב) join its group
 # (decisions/aramaic_twins.json; Aramaic cognates merge, synonyms from other roots do not).
 # Ids: "root:<root key>" or "word:<strong>" (an exact-match word).
-twins_path = os.path.join(HERE, 'decisions', 'aramaic_twins.json')
-twin_pairs = json.load(open(twins_path, encoding='utf-8'))['pairs'] if os.path.exists(twins_path) else []
-_words_gloss = (json.load(open(os.path.join(HERE, 'decisions', 'chip_glosses.json'), encoding='utf-8')).get('words', {})
-                if os.path.exists(os.path.join(HERE, 'decisions', 'chip_glosses.json')) else {})
-merged_hebrew = set()  # root keys that took in an Aramaic twin
-def root_keys_of(i): return next(k for k, v in ridx.items() if v == i)
-twin_word_roots = {}  # new root key for a pair of exact-match words -> the Hebrew word's strong
+twin_pairs = decision('aramaic_twins.json', {'pairs': []})['pairs']
 _nfc_keys = {unicodedata.normalize('NFC', k): k for k in ridx}
 def root_index(key):  # decision files may store keys in another Unicode mark order
     return ridx.get(key, ridx.get(_nfc_keys.get(unicodedata.normalize('NFC', key), '')))
@@ -288,15 +265,12 @@ for heb, arc in twin_pairs:
         target = idx(key) if key in ridx else None
         if target is None:
             ridx[key] = len(roots)
-            lemma, gloss = lemmas[heb[5:]][:2]
-            roots.append([lemma, _words_gloss.get(heb[5:], gloss), '', ''])
+            roots.append([*lemmas[heb[5:]][:2], '', ''])
             target = ridx[key]
-        twin_word_roots[key] = heb[5:]
         for s in strongs_of(heb):
             strong[s] = target; lemmas.pop(s, None)
             for k in [k for k in aug_root if str(k[0]) == s]: aug_root[k] = target
     if target is None: continue
-    merged_hebrew.add(root_keys_of(target))
     for s in strongs_of(arc):
         old = strong.get(s)
         strong[s] = target; lemmas.pop(s, None)
@@ -345,48 +319,22 @@ if len(sys.argv) > 4:  # optional: compare chapter/verse layout with heb_bible (
         if db != dict(layout[bk]):
             bad += 1; print('layout mismatch', bk, {c: (db.get(c), layout[bk].get(c)) for c in set(db) | set(layout[bk]) if db.get(c) != layout[bk].get(c)})
     print('layout check:', 'all books match' if not bad else f'{bad} books differ')
-# ---- English chip labels. Lexicon glosses are often a technical first sense (טוב 'pleasant',
-# הלל 'be boastful'), so decisions/chip_glosses.json holds reviewed plain-English labels:
-# {"roots": {root key: label}, "words": {strong: label}}. Names keep their name ("Isaac").
-glosses_path = os.path.join(HERE, 'decisions', 'chip_glosses.json')
-chip_glosses = json.load(open(glosses_path, encoding='utf-8')) if os.path.exists(glosses_path) else {'roots': {}, 'words': {}}
-chip_glosses['roots'] = NFCDict(chip_glosses['roots'])
-# English labels for families now named by their noun (decisions/noun_labels.json, reviewed)
-nl_path = os.path.join(HERE, 'decisions', 'noun_labels.json')
-noun_labels = NFCDict(json.load(open(nl_path, encoding='utf-8')) if os.path.exists(nl_path) else {})
-fixes_path = os.path.join(HERE, 'decisions', 'chip_label_fixes.json')
-label_fixes = NFCDict(json.load(open(fixes_path, encoding='utf-8')) if os.path.exists(fixes_path) else {})
+# ---- English chip labels: reviewed, plain English as a Hebrew teacher glosses it (verbs without
+# "to"; a bare verb that would read as a noun is reworded: "carry", not "bear"; transliterations an
+# English-only reader can't parse are replaced: "Teacher", not "Qoheleth"; names keep their English
+# spelling). Each kind of label lives in one decision file:
+#   root_labels.json  {root key: label}   word_labels.json  {strong: label} (words without a root)
+#   member_labels.json / verb_labels.json  (below)   chip_qualifiers.json  {"root:<key>" | "word:<strong>": qualifier}
+root_labels, word_labels, qualifiers = decision('root_labels.json'), decision('word_labels.json'), decision('chip_qualifiers.json')
 root_keys = [None] * len(roots)
 for key, i in ridx.items(): root_keys[i] = key
 for i, key in enumerate(root_keys):
-    # labels reviewed for a verb label don't fit a family now named by its noun
-    verb_era = key in newly_noun_named
-    if key in chip_glosses['roots'] and not (verb_era and chip_glosses['roots'][key].startswith('to ')):
-        roots[i][1] = chip_glosses['roots'][key]
-    if key in noun_labels: roots[i][1] = noun_labels[key]
-    elif root_naming.get(key, {}).get('label') and (key not in noun_named or root_naming[key]['name'] == 'noun'):
-        roots[i][1] = root_naming[key]['label']
-    # chips read "remember", "long for": the infinitive's "to" is noise on a label. A bare verb
-    # that would read as a noun is reworded (decisions/chip_label_fixes.json: "carry", not "bear").
-    fix = label_fixes.get(key) if not verb_era or key in noun_labels else None
-    roots[i][1] = (fix if fix and key not in noun_labels else None) or re.sub(r'^to (?=\S)', '', roots[i][1])
-    if teacher_naming.get(key, {}).get('label'):  # reviewed teacher gloss wins
-        roots[i][1] = re.sub(r'^to (?=\S)', '', teacher_naming[key]['label'])
-name_strongs = {r['strong'] for r in rows if r['kind'] == 'name'}
+    roots[i][1] = root_labels.get(key) or re.sub(r'^to (?=\S)', '', roots[i][1])
+    q = qualifiers.get('root:' + key)  # shown only when two chips in one passage share a label
+    if q: roots[i].append(q)
 for s, entry in lemmas.items():
-    if s in chip_glosses['words']: entry[1] = chip_glosses['words'][s]
-    elif s in name_strongs: entry[1] = re.split(r'[.;,(]', entry[1])[0].strip()  # "Isaac. Compare" → "Isaac"
-# English qualifiers, shown only when two chips in one passage would read the same
-# ("to gather (assemble)" / "to gather (harvest)"): {"root:<key>" or "word:<strong>": qualifier}
-qual_path = os.path.join(HERE, 'decisions', 'chip_qualifiers.json')
-qualifiers = NFCDict(json.load(open(qual_path, encoding='utf-8')) if os.path.exists(qual_path) else {})
-for i, key in enumerate(root_keys):
-    q = qualifiers.get('root:' + key) or (qualifiers.get('word:' + twin_word_roots[key]) if key in twin_word_roots else None)
-    if key in merged_hebrew and q == 'Hebrew': q = None  # its Aramaic twin is now in the same group
-    if q: roots[i] = roots[i][:4] + [''] * (4 - len(roots[i])) + [q]
-for s, entry in lemmas.items():
-    q = qualifiers.get('word:' + s)
-    if q: entry.append(q)
+    entry[1] = word_labels.get(s, entry[1])
+    if qualifiers.get('word:' + s): entry.append(qualifiers['word:' + s])
 
 # Proper names are left out of Repeated Roots entirely (only God's names are grouped, above).
 names = sorted({int(r['strong']) for r in rows if r['kind'] == 'name'} - set(YAHWEH_STRONGS) - set(GOD_STRONGS))
@@ -401,60 +349,31 @@ for r in rows:
 compounds = sorted(int(s) for s, r in main_entry.items() if r['kind'] != 'name' and multiword(r['lemma']))
 
 # Each word of a family keeps its own form and English label, so a chip can follow the passage:
-# a chapter full of חֹדֶשׁ reads "month", Ps 51:10's חַדֵּשׁ "renew", though both are the "new" family.
+# a chapter full of חֹדֶשׁ reads "month", Ps 51:10's חַדֵּשׁ "new", though both are the "new" family.
 # {"<root index>:<strong>": [pointed word, English]} for every word of a family with several words.
-#   verb: its qatal; its label is the family's when the family is named by its verb, else the
-#         reviewed verb label (root_naming / chip_glosses), else the lexicon gloss
-#   noun/adjective: its own form; label from decisions/member_labels.json, else the lexicon gloss
-ml_path = os.path.join(HERE, 'decisions', 'member_labels.json')
-member_labels = json.load(open(ml_path, encoding='utf-8')) if os.path.exists(ml_path) else {}
+#   verb: its qatal; decisions/verb_labels.json {"<family key>|<strong>": label}, else the family's
+#         label when the family is named by its verb, else the lexicon gloss
+#   noun/adjective: its own form; the family's label if it is the family's word, else
+#         decisions/member_labels.json {strong: label}, else the lexicon gloss
+member_labels, verb_labels = decision('member_labels.json'), decision('verb_labels.json')
 def plain_gloss(g): return re.sub(r'^to ', '', re.split(r'[;,]', g or '')[0].strip().rstrip('?'))
-vlab_path = os.path.join(HERE, 'decisions', 'verb_labels.json')  # {"<family key>|<strong>": label}
-verb_labels = NFCDict(json.load(open(vlab_path, encoding='utf-8')) if os.path.exists(vlab_path) else {})
-def verb_label(key, verb, i):
-    if key not in noun_named: return roots[i][1]
-    if verb_labels.get(f"{key}|{verb['strong']}"): return verb_labels[f"{key}|{verb['strong']}"]
-    if root_naming.get(key, {}).get('name') == 'verb' and root_naming[key].get('label'): return plain_gloss(root_naming[key]['label'])
-    g = chip_glosses['roots'].get(key, '')
-    if g.startswith('to '): return label_fixes.get(key) or plain_gloss(g)
-    return plain_gloss(verb['gloss'])
 words = {}
 for key, i in ridx.items():
     members = members_of.get(key, [])
     if key.startswith(('divine:', 'twin:')) or len({r['strong'] for r in members}) < 2: continue
     for r in members:
         s_ = r['strong']
-        if s_ != str(s_) or f'{i}:{s_}' in words: continue
-        if sum(stems_of(r).values()) >= 0.5 * int(r['occurrences'] or 0):
-            words[f'{i}:{s_}'] = [verb_citation(r), verb_label(key, r, i)]
+        if f'{i}:{s_}' in words: continue
+        if is_mainly_verb(r):
+            label = verb_labels.get(f'{key}|{s_}') or (roots[i][1] if key not in noun_named else plain_gloss(r['gloss']))
+            words[f'{i}:{s_}'] = [verb_citation(r), label]
         else:
-            form = pointed(familiar(s_, r['lemma']), s_)
+            form = chip_form(r)
             label = roots[i][1] if form == roots[i][0] else (member_labels.get(s_) or plain_gloss(r['gloss']))
             if label: words[f'{i}:{s_}'] = [form, label]
 
-if os.environ.get('ROOT_KEYS_OUT'):  # index-aligned root keys, for writing chip_glosses.json
+if os.environ.get('ROOT_KEYS_OUT'):  # index-aligned root keys, for writing decision files
     json.dump(root_keys, open(os.environ['ROOT_KEYS_OUT'], 'w', encoding='utf-8'), ensure_ascii=False)
-
-# Last pass: reviewed fixes for English an English-only reader could not parse (transliterations such
-# as "Qoheleth" → "Teacher", obscure units, lexicon jargon). decisions/english_fixes.json:
-# {"root:<key>" | "word:<strong>" | "member:<key>|<strong>": {"label"?: ..., "qualifier"?: ...}}
-ef_path = os.path.join(HERE, 'decisions', 'english_fixes.json')
-english_fixes = json.load(open(ef_path, encoding='utf-8')) if os.path.exists(ef_path) else {}
-for fid, fix in english_fixes.items():
-    kind, _, rest = fid.partition(':')
-    if kind == 'root':
-        i = root_index(rest)
-        if i is None: continue
-        if fix.get('label'):
-            old = roots[i][1]; roots[i][1] = fix['label']
-            for k in [k for k in words if k.startswith(f'{i}:') and words[k][1] == old]: words[k][1] = fix['label']
-        if fix.get('qualifier'): roots[i] = roots[i][:4] + [''] * (4 - len(roots[i])) + [fix['qualifier']]
-    elif kind == 'word' and rest in lemmas:
-        if fix.get('label'): lemmas[rest][1] = fix['label']
-        if fix.get('qualifier'): lemmas[rest] = lemmas[rest][:2] + [fix['qualifier']]
-    elif kind == 'member':
-        key, _, s_ = rest.rpartition('|'); i = root_index(key)
-        if i is not None and f'{i}:{s_}' in words and fix.get('label'): words[f'{i}:{s_}'][1] = fix['label']
 
 json.dump(dict(source='Open Scriptures HebrewLexicon (BDB/Strong) + OSHB morphhb, CC BY 4.0; see scripts/roots/README.md',
                roots=roots, strong=strong, lemmas=lemmas, exceptions=exceptions, names=names, compounds=compounds, words=words), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

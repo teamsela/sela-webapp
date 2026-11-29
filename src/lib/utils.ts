@@ -223,28 +223,12 @@ export function unpointed(hebrew: string): string {
 }
 
 /**
- * English for divine names: God's personal name is shown as the name itself ("Yahweh", not
- * "LORD"); the titles use the common English that readers and scholars accept ("God", "Lord").
+ * God's personal name and the title "God" are labelled in the root data ("Yahweh", "God"); the title
+ * אֲדֹנָי shares its family with אָדוֹן "lord", so a group containing it reads "Lord".
  */
-const DIVINE_NAME_ENGLISH: Record<number, string> = {
-  3068: "Yahweh", // יהוה
-  3050: "Yahweh", // יָהּ
-  3069: "Yahweh", // יֱהוִה
-  430: "God", // אֱלֹהִים
-  410: "God", // אֵל
-  433: "God", // אֱלוֹהַּ
-  426: "God", // Aramaic אֱלָהּ
-  136: "Lord", // אֲדֹנָי
-};
-
-/** English for a group made of divine names (most frequent one in the group), if any. */
+const ADONAI = 136;
 function divineName(words: WordProps[]): string | undefined {
-  const counts = new Map<string, number>();
-  words.forEach((w) => {
-    const name = DIVINE_NAME_ENGLISH[w.strongNumber];
-    if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
-  });
-  return Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0]?.[0];
+  return words.some((w) => w.strongNumber === ADONAI) ? "Lord" : undefined;
 }
 
 /**
@@ -275,7 +259,7 @@ export function groupLabel(groupKey: string, words: WordProps[]): GroupLabel {
       // English comes from the root data (a curated, sense-correct label for the root family),
       // not from the STEP lookup, which cannot tell the senses of one Strong's number apart
       // the family word this passage uses most (a chapter full of חֹדֶשׁ reads "month", Ps 51:10's
-      // חַדֵּשׁ "renew"), else the family's own label
+      // חַדֵּשׁ "new"), else the family's own label
       const member = dominantMember(words, root.gloss);
       const english = divineName(words) || member?.label || root.gloss || englishGloss(lead);
       return {
@@ -335,13 +319,12 @@ export function disambiguateGroupLabels(labels: GroupLabel[]): GroupLabel[] {
   const letterCounts = countBy(labels, (l) => letters(l.hebrew));
   const englishCounts = countBy(labels, (l) => l.english.toLowerCase());
   const clashing = labels.filter((l) => (letterCounts.get(letters(l.hebrew)) ?? 0) > 1);
-  const pointedCounts = countBy(clashing, (l) => letters(l.hebrew) + "|" + pointed(l));
 
   const hebrewFor = (l: GroupLabel): string => {
     if ((letterCounts.get(letters(l.hebrew)) ?? 0) < 2) return l.hebrew;
     const word = pointed(l);
     const twins = clashing.filter((o) => letters(o.hebrew) === letters(l.hebrew) && pointed(o) === word);
-    if ((pointedCounts.get(letters(l.hebrew) + "|" + word) ?? 0) < 2) return word;
+    if (twins.length < 2) return word;
     if (l.hebrewForm && twins.every((o) => o === l || o.hebrewForm !== l.hebrewForm)) return l.hebrewForm;
     // homonym numerals in Hebrew (BDB's I, II → א׳, ב׳), else by order in the panel
     const byHomonym = twins.every((o) => o.homonym) && new Set(twins.map((o) => o.homonym)).size === twins.length;

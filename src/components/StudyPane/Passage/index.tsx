@@ -644,7 +644,7 @@ const Passage = ({
     }
   }, [ctxStructureUpdateType, ctxSelectedWords, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxSetStructureUpdateType, ctxReadmeBtnOn, ctxActiveLayerId]);
 
-  const repeatedWordGroups = extractIdenticalWordsFromPassage(ctxPassageProps);
+  const repeatedWordGroups = useMemo(() => extractIdenticalWordsFromPassage(ctxPassageProps), [ctxPassageProps]);
   useEffect(() => { // handler select/deselect words sharing a root (or identical words)
     const handler = (word: WordProps) => {
       const identicalWords = wordsInSameGroups(word, repeatedWordGroups);
@@ -667,7 +667,7 @@ const Passage = ({
 
     eventBus.on("selectAllIdenticalWords", handler);
     return () => eventBus.off("selectAllIdenticalWords", handler);
-  }, [ctxSelectedWords, ctxPassageProps]);
+  }, [ctxSelectedWords, repeatedWordGroups]);
 
   return (
     <StropheAlignContext.Provider value={alignContextValue}>
