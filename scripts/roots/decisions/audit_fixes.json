@@ -1,0 +1,180 @@
+[
+ {
+  "family": "ענק ‹Anak, Anakim›",
+  "id": "H6061",
+  "word": "עָנָק",
+  "action": "name",
+  "reason": "Proper name (Anak, ancestor of the Anakim)"
+ },
+ {
+  "family": "ענק ‹Anak, Anakim›",
+  "id": "H6062",
+  "word": "עֲנָקִי",
+  "action": "name",
+  "reason": "Gentilic/proper name (Anakim)"
+ },
+ {
+  "family": "שבר I",
+  "id": "H8406",
+  "word": "תְּבַר",
+  "action": "move",
+  "reason": "Aramaic תְּבַר 'break' is the cognate of שׁבר 'break', not שׂבר 'inspect' — moved to the Hebrew family of the same word",
+  "to": "שבר III"
+ },
+ {
+  "family": "ברר",
+  "id": "H1251",
+  "word": "בַּר",
+  "action": "split",
+  "reason": "Aramaic בַּר 'open field' (cf. Heb. בָּר open country) is unrelated to ברר 'purify'",
+  "new_label": "open field"
+ },
+ {
+  "family": "אבן",
+  "id": "H72",
+  "word": "אֶבֶן הָעֵזֶר",
+  "action": "name",
+  "reason": "Ebenezer is a place name (stone of help)"
+ },
+ {
+  "family": "מאה",
+  "id": "H3968",
+  "word": "מֵאָה",
+  "action": "name",
+  "reason": "Meah is a tower name"
+ },
+ {
+  "family": "מתג",
+  "id": "H4965",
+  "word": "מֶתֶג הָאַמָּה",
+  "action": "name",
+  "reason": "Metheg-ammah is a place name"
+ },
+ {
+  "family": "רהב",
+  "id": "H7294",
+  "word": "רַ֫הַב",
+  "action": "name",
+  "reason": "Rahab, a mythic monster and poetic name for Egypt"
+ },
+ {
+  "family": "בקר",
+  "id": "H1240",
+  "word": "בְּקַר",
+  "action": "move",
+  "reason": "Aramaic 'inquire, seek' has no meaning link to 'morning' — moved to the Hebrew family of the same word",
+  "to": "בקר ‹inquire, seek›"
+ },
+ {
+  "family": "עוד",
+  "id": "H5751",
+  "word": "עוֹד",
+  "action": "move",
+  "reason": "Aramaic adverb 'still, yet' (from 'repeat, again'), not 'witness' — moved to the Hebrew family of the same word",
+  "to": "עוד ‹again, still; return›"
+ },
+ {
+  "family": "פתה",
+  "id": "H6601a",
+  "word": "פָּתָה",
+  "action": "split",
+  "reason": "פתה II 'be spacious, enlarge' (Gen 9:27) is a homonym of 'entice, be simple'",
+  "new_label": "be spacious"
+ },
+ {
+  "family": "שבע II",
+  "id": "H7655",
+  "word": "שִׁבְעָה",
+  "action": "move",
+  "reason": "Aramaic 'seven' belongs with the number; the swear link is only a disputed etymology — moved to the Hebrew family of the same word",
+  "to": "שבע II ‹seven›"
+ },
+ {
+  "family": "שנה I",
+  "id": "H8648",
+  "word": "תְּרֵין",
+  "action": "move",
+  "reason": "'two' belongs to שנה II/Aram. תני 'repeat, do again', not 'change' (BDB separates) — moved to the Hebrew family of the same word",
+  "to": "שנה III"
+ },
+ {
+  "family": "שנה I",
+  "id": "H8578",
+  "word": "תִּנְיָן",
+  "action": "move",
+  "reason": "'second' belongs to שנה II 'repeat', not 'change' — moved to the Hebrew family of the same word",
+  "to": "שנה III"
+ },
+ {
+  "family": "שנה I",
+  "id": "H8579",
+  "word": "תִּנְיָנוּת",
+  "action": "move",
+  "reason": "'second time' belongs to שנה II 'repeat', not 'change' — moved to the Hebrew family of the same word",
+  "to": "שנה III"
+ },
+ {
+  "family": "כתש",
+  "id": "H4389",
+  "word": "מַכְתֵּשׁ",
+  "action": "name",
+  "reason": "Maktesh is a place name (Zeph 1:11)"
+ },
+ {
+  "family": "ערב IV",
+  "id": "H6163a",
+  "word": "עֲרָבִי",
+  "action": "name",
+  "reason": "gentilic 'Arab/Arabian'"
+ },
+ {
+  "family": "בכה",
+  "id": "H439",
+  "word": "אַלּוֹן בָּכוּת",
+  "action": "name",
+  "reason": "place name Allon-bacuth (oak of weeping)"
+ },
+ {
+  "family": "חלק II",
+  "id": "H5555",
+  "word": "סֶלַע הַמַּחְלְקוֹת",
+  "action": "name",
+  "reason": "place name Sela-hammahlekoth"
+ },
+ {
+  "family": "אדם II",
+  "id": "H130",
+  "word": "אֲדֹמִי",
+  "action": "name",
+  "reason": "gentilic Edomite"
+ },
+ {
+  "family": "עלה",
+  "id": "H4610",
+  "word": "מַעֲלֵה עַקְרַבִּים",
+  "action": "name",
+  "reason": "place name Ascent of Akrabbim"
+ },
+ {
+  "family": "ריב",
+  "id": "H3377",
+  "word": "יָרֵב",
+  "action": "name",
+  "reason": "proper name Jareb (Hos 5:13)"
+ },
+ {
+  "family": "חזה I",
+  "id": "H2335",
+  "word": "חוֹזַי",
+  "action": "name",
+  "reason": "Hozai, name of a seer/source (2 Chr 33:19)"
+ },
+ {
+  "family": "כרר",
+  "id": "H3604",
+  "word": "כִּכֵּר",
+  "action": "move",
+  "reason": "talent (round weight) unrelated to he-lamb — moved to the Hebrew family of the same word",
+  "to": "word:כִּכָּר"
+ }
+]

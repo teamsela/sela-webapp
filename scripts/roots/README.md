@@ -79,7 +79,9 @@ Chips show **unpointed** letters, so they name the root and its family rather th
 `decisions/` holds the reviewed decisions; each kind of label lives in exactly one file:
 - grouping: `meaning_out_*.json` (meaning-based splits; borderline cases resolved to the reviewed
   defaults), `review_aramaic_out.json` (Aramaic merges), `aramaic_twins.json` (Aramaic words that
-  are the same word as a Hebrew one)
+  are the same word as a Hebrew one), `audit_fixes.json` (false-match audit of every family: words
+  split off or moved to the family they belong to, and names filed as words, such as Ebenezer or
+  Edomite, made names)
 - naming: `teacher_naming.json` (`{family key: "verb" | strong of the family noun}`)
 - English: `root_labels.json` (each family), `word_labels.json` (words without a root),
   `member_labels.json` (each noun/adjective inside a family), `verb_labels.json` (verbs of

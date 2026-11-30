@@ -53,13 +53,21 @@ for r in R:
         if target[k] in roots_now: r['notes']=(r['notes']+'; ' if r['notes'] else '')+f'Aramaic {k} merged'; r['root']=target[k]; merged+=1
         else: unresolved.append((k,target[k]))
 # 2b) false-match audit (decisions/audit_fixes.json, reviewed): a word whose meaning is unrelated to its
-# family gets a group of its own ("split"); a proper name or gentilic filed as a word becomes a name
+# family gets a group of its own ("split") or joins the Hebrew family of the same word ("move"); a
+# proper name or gentilic filed as a word becomes a name
 # (left out of Repeated Roots).
 af=D('audit_fixes.json')
+import unicodedata
+NFC=lambda k: unicodedata.normalize('NFC',k)
+root_by_nfc={NFC(r['root']):r['root'] for r in R}  # decision keys may differ in Unicode mark order
 for e in (json.load(open(af)) if os.path.exists(af) else []):
     r=byid.get(e['id'])
     if not r: continue
+    e['family']=root_by_nfc.get(NFC(e['family']),e['family'])
+    if 'to' in e: e['to']=root_by_nfc.get(NFC(e['to']),e['to'])
     if e['action']=='name': r['kind']='name'; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'name (audit)'
+    elif e['action']=='move' and r['root']==e['family']:  # Aramaic word that is the same word as a Hebrew family's
+        r['root']=e['to']; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'moved from '+e['family']+' (audit)'
     elif e['action']=='split' and r['root']==e['family']:
         r['root']=f"{e['family']} ‹{e['new_label']}›"; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'split from '+e['family']+' (audit)'
 # 3) names -> final roots of their source words
