@@ -52,6 +52,16 @@ for r in R:
     if k in target and target[k]:
         if target[k] in roots_now: r['notes']=(r['notes']+'; ' if r['notes'] else '')+f'Aramaic {k} merged'; r['root']=target[k]; merged+=1
         else: unresolved.append((k,target[k]))
+# 2b) false-match audit (decisions/audit_fixes.json, reviewed): a word whose meaning is unrelated to its
+# family gets a group of its own ("split"); a proper name or gentilic filed as a word becomes a name
+# (left out of Repeated Roots).
+af=D('audit_fixes.json')
+for e in (json.load(open(af)) if os.path.exists(af) else []):
+    r=byid.get(e['id'])
+    if not r: continue
+    if e['action']=='name': r['kind']='name'; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'name (audit)'
+    elif e['action']=='split' and r['root']==e['family']:
+        r['root']=f"{e['family']} ‹{e['new_label']}›"; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'split from '+e['family']+' (audit)'
 # 3) names -> final roots of their source words
 best={}
 for r in R:
