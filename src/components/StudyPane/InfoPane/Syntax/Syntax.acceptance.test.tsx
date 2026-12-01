@@ -619,7 +619,8 @@ describe("Person, Gender, Number acceptance", () => {
       "3ms": [12, 13], "2ms": [11], "1cs": [11], "1cp": [12],
     };
     const expectedIds = [primaryId, ...(extraIds[code] ?? [])];
-    expectSelection(context(), expectedIds);
+    // Applying a selected-chip highlight clears the selection.
+    expectSelection(context(), []);
     expect([...context().ctxWordsColorMap.keys()].sort((a, b) => a - b))
       .toEqual([...expectedIds].sort((a, b) => a - b));
     PRESETS.forEach((preset) => {
@@ -696,36 +697,60 @@ describe("Person, Gender, Number acceptance", () => {
     expectCounts();
   });
 
-  it("keeps the existing Syntax Clear-then-reapply interaction when selection changes during a highlight", async () => {
+  it("adds newly selected chips to an active highlight, then clears it all", async () => {
     const { user, context } = renderHarness({
       words: [makeWord(1, "Pro-3ms"), makeWord(2, "Pro-2ms")],
     });
     await openPerson(user);
     await user.click(chip("3ms"));
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expectSelection(context(), []);
+    expect(chip("3ms")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Clear Highlight" })).toBeEnabled();
     await user.click(chip("2ms"));
 
-    expectSelection(context(), [1, 2]);
-    expect(screen.queryByRole("button", { name: "Smart Highlight" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Clear Highlight" })).toBeEnabled();
+    // With a chip selected the button applies (adds) rather than clears.
+    expectSelection(context(), [2]);
+    expect(screen.queryByRole("button", { name: "Clear Highlight" })).not.toBeInTheDocument();
     expectPalette(wordBlock(1), "#BBDEFB", "#666666");
     expectDefaultWord(2);
-    expectPalette(chip("2ms"), "#FFFFFF", "#666666");
     expect(saveMetadata).toHaveBeenCalledTimes(1);
-
-    await user.click(screen.getByRole("button", { name: "Clear Highlight" }));
-    expectSelection(context(), [1, 2]);
-    expect(chip("3ms")).toHaveAttribute("aria-pressed", "true");
-    expect(chip("2ms")).toHaveAttribute("aria-pressed", "true");
-    expectDefaultWord(1);
-    expectDefaultWord(2);
 
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
     expect(context().ctxActiveHighlightIds.syntax).toBe("person-gender-number__3ms,2ms");
+    expectSelection(context(), []);
+    expect(context().ctxSelectedPersonGenderNumberCodes).toEqual([]);
     expectPalette(wordBlock(1), "#BBDEFB", "#666666");
     expectPalette(wordBlock(2), "#3F51B5", "#FFFFFF");
+    expectPalette(chip("3ms"), "#BBDEFB", "#666666");
     expectPalette(chip("2ms"), "#3F51B5", "#FFFFFF");
-    expect(saveMetadata).toHaveBeenCalledTimes(3);
+    expect(saveMetadata).toHaveBeenCalledTimes(2);
+    const accumulated = structuredClone(lastSavedMetadata());
+
+    // Re-selecting an already highlighted chip changes nothing but the selection.
+    await user.click(chip("2ms"));
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expect(context().ctxActiveHighlightIds.syntax).toBe("person-gender-number__3ms,2ms");
+    expectSelection(context(), []);
+    expect(saveMetadata).toHaveBeenCalledTimes(2);
+
+    await user.click(screen.getByRole("button", { name: "Clear Highlight" }));
+    expect(context().ctxActiveHighlightIds).toEqual(NO_HIGHLIGHTS);
+    expectDefaultWord(1);
+    expectDefaultWord(2);
+
+    // Undo restores the accumulated highlight; redo clears it again.
+    await user.click(screen.getByRole("button", { name: "Restore previous snapshot" }));
+    expect(context().ctxActiveHighlightIds.syntax).toBe("person-gender-number__3ms,2ms");
+    expect(context().ctxStudyMetadata).toEqual(accumulated);
+    expectPalette(chip("2ms"), "#3F51B5", "#FFFFFF");
+    expect(screen.getByRole("button", { name: "Clear Highlight" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Restore next snapshot" }));
+    expect(context().ctxActiveHighlightIds).toEqual(NO_HIGHLIGHTS);
+
+    // Nothing selected, nothing highlighted: all chips.
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expect(context().ctxActiveHighlightIds.syntax).toBe(ALL_SCOPE);
   });
 
   it("unions overlapping selections without duplicates and retains shared words when a chip is deselected", async () => {
@@ -780,7 +805,7 @@ describe("Person, Gender, Number acceptance", () => {
     expectSelection(context(), [2]);
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
     expect(context().ctxActiveHighlightIds.syntax).toBe("person-gender-number__2ms");
-    expectSelection(context(), [2]);
+    expectSelection(context(), []);
     expect([...context().ctxWordsColorMap.keys()]).toEqual([2]);
     expectPalette(chip("2ms"), "#3F51B5", "#FFFFFF");
     expectPalette(chip("1cs"), "#FFFFFF", "#666666");
@@ -954,8 +979,9 @@ describe("Person, Gender, Number acceptance", () => {
     expect(lastSavedMetadata()).toEqual({ words: {} });
     for (let id = 1; id <= 20; id++) expectDefaultWord(id);
     PRESETS.forEach(({ code }) => expectPalette(chip(code), "#FFFFFF", "#666666"));
-    expect(chip("2ms")).toHaveAttribute("aria-pressed", "true");
+    expect(chip("2ms")).toHaveAttribute("aria-pressed", "false");
 
+    await user.click(chip("2ms"));
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
     expect(lastSavedMetadata()).toEqual(firstMetadata);
     expect(context().ctxWordsColorMap).toEqual(firstMap);
@@ -1384,6 +1410,14 @@ describe("existing Syntax section regressions", () => {
     await user.click(legacyChip("Verb", 1));
     expectSelection(context(), [2]);
     expect(context().ctxSelectedStrophes).toEqual([]);
+    // A selected label limits Smart Highlight to that label, then clears the selection.
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expect(context().ctxActiveHighlightIds.syntax).toBe("parts-of-speech::pos-noun");
+    expect([...context().ctxWordsColorMap.keys()]).toEqual([2]);
+    expectSelection(context(), []);
+    await user.click(screen.getByRole("button", { name: "Clear Highlight" }));
+    expect(context().ctxActiveHighlightIds).toEqual(NO_HIGHLIGHTS);
+    // Nothing selected and nothing highlighted: whole section.
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
     expect(context().ctxActiveHighlightIds.syntax).toBe("parts-of-speech");
     expect([...context().ctxWordsColorMap.keys()].sort((a, b) => a - b))
@@ -1400,7 +1434,7 @@ describe("existing Syntax section regressions", () => {
     for (let id = 1; id <= 12; id++) expectDefaultWord(id);
     expect(context().ctxActiveHighlightIds).toEqual(NO_HIGHLIGHTS);
     expect(lastSavedMetadata()).toEqual({ words: {} });
-    expect(saveMetadata).toHaveBeenCalledTimes(2);
+    expect(saveMetadata).toHaveBeenCalledTimes(4);
   });
 
   it("keeps Perfect and Imperfect disjoint in counts/selections and applies distinct conjugation colors", async () => {
@@ -1421,6 +1455,8 @@ describe("existing Syntax section regressions", () => {
     expectSelection(context(), [1, 2, 3, 4]);
     await user.click(legacyChip("Perfect", 2));
     expectSelection(context(), [2, 4]);
+    await user.click(legacyChip("Imperfect", 2));
+    expectSelection(context(), []);
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
     const saved = lastSavedMetadata();
     expect(context().ctxActiveHighlightIds.syntax).toBe("verb-conjugations");
@@ -1459,6 +1495,8 @@ describe("existing Syntax section regressions", () => {
     expectSelection(context(), [1, 3]);
     await user.click(legacyChip("Qal", 1));
     expectSelection(context(), [3]);
+    await user.click(legacyChip("Piel", 1));
+    expectSelection(context(), []);
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
     expect(context().ctxActiveHighlightIds.syntax).toBe("verbal-stems");
     expect(context().ctxWordsColorMap.size).toBe(7);
@@ -1472,6 +1510,72 @@ describe("existing Syntax section regressions", () => {
     expect(context().ctxWordsColorMap.size).toBe(0);
     expect(lastSavedMetadata()).toEqual({ words: {} });
     expect(saveMetadata).toHaveBeenCalledTimes(2);
+  });
+
+  it("follows the shared selection rule per section: subset, add, clear, undo/redo, all", async () => {
+    const stems = [
+      { label: "Qal", fill: "#F8BBD0", text: "#000000" },
+      { label: "Niphal", fill: "#E91E63", text: "#FFFFFF" },
+      { label: "Piel", fill: "#B3E5FC", text: "#000000" },
+    ];
+    const { user, context } = renderHarness({
+      words: stems.map(({ label }, index) => makeWord(index + 1, `V-${label}-Perf-3ms`)),
+    });
+    await user.click(screen.getByRole("button", { name: "Verbal Stems" }));
+    const coloured = () => [...context().ctxWordsColorMap.keys()].sort((a, b) => a - b);
+
+    // 1. Some chips selected → only those, then the selection clears.
+    await user.click(legacyChip("Qal", 1));
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expect(context().ctxActiveHighlightIds.syntax).toBe("verbal-stems::vs-qal");
+    expect(coloured()).toEqual([1]);
+    expectPalette(wordBlock(1), stems[0].fill, stems[0].text);
+    expectPalette(legacyChip("Qal", 1), stems[0].fill, stems[0].text);
+    expectDefaultWord(2);
+    expectSelection(context(), []);
+    expect(screen.getByRole("button", { name: "Clear Highlight" })).toBeEnabled();
+
+    // Selecting more turns the button back into "Smart Highlight" and adds them.
+    await user.click(legacyChip("Piel", 1));
+    expect(screen.queryByRole("button", { name: "Clear Highlight" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expect(context().ctxActiveHighlightIds.syntax).toBe("verbal-stems::vs-qal,vs-piel");
+    expect(coloured()).toEqual([1, 3]);
+    expectPalette(wordBlock(1), stems[0].fill, stems[0].text);
+    expectPalette(wordBlock(3), stems[2].fill, stems[2].text);
+    expectPalette(legacyChip("Piel", 1), stems[2].fill, stems[2].text);
+    expectDefaultWord(2);
+    expectSelection(context(), []);
+    const accumulated = structuredClone(lastSavedMetadata());
+
+    // Undo/redo walk the accumulated highlights.
+    await user.click(screen.getByRole("button", { name: "Restore previous snapshot" }));
+    expect(context().ctxActiveHighlightIds.syntax).toBe("verbal-stems::vs-qal");
+    expect(coloured()).toEqual([1]);
+    await user.click(screen.getByRole("button", { name: "Restore next snapshot" }));
+    expect(context().ctxActiveHighlightIds.syntax).toBe("verbal-stems::vs-qal,vs-piel");
+    expect(context().ctxStudyMetadata).toEqual(accumulated);
+
+    // 2. Nothing selected, something highlighted → Clear restores prior colours.
+    await user.click(screen.getByRole("button", { name: "Clear Highlight" }));
+    expect(context().ctxActiveHighlightIds).toEqual(NO_HIGHLIGHTS);
+    for (let id = 1; id <= 3; id++) expectDefaultWord(id);
+
+    // 3. Nothing selected, nothing highlighted → every chip, same preset colours.
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expect(context().ctxActiveHighlightIds.syntax).toBe("verbal-stems");
+    stems.forEach(({ fill, text }, index) => expectPalette(wordBlock(index + 1), fill, text));
+    await user.click(screen.getByRole("button", { name: "Clear Highlight" }));
+
+    // Selecting every chip collapses to the bare "all" id.
+    for (const { label } of stems) await user.click(legacyChip(label, 1));
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expect(context().ctxActiveHighlightIds.syntax).toBe("verbal-stems");
+
+    // Another section's active highlight is not "highlighted" for this one.
+    await user.click(screen.getByRole("button", { name: "Parts of Speech" }));
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expect(context().ctxActiveHighlightIds.syntax).toBe("parts-of-speech");
   });
 
   it.each(["Parts of Speech", "Verb Conjugations", "Verbal Stems"])(

@@ -1,10 +1,12 @@
-import React, { useMemo } from "react";
+import React, { useContext, useMemo } from "react";
 
 import SyntaxSmartHighlight from "../Syntax/SmartHighlight";
 import { IdenticalWordProps } from "./IdenticalWord";
 import { DEFAULT_COLOR_FILL, DEFAULT_TEXT_COLOR } from "@/lib/colors";
 import { HighlightGroup, useHighlightManager } from "../useHighlightManager";
 import { IDENTICAL_WORD_COLOR_PALETTE } from "@/lib/userColorPalette";
+import { FormatContext } from "../../index";
+import { decideSmartHighlight, isClearHighlightState } from "../smartHighlight";
 
 const getPaletteColor = (index: number): string => {
   if (IDENTICAL_WORD_COLOR_PALETTE.length === 0) {
@@ -39,39 +41,105 @@ const getContrastingTextColor = (fill: string) => {
 };
 
 interface SmartHighlightProps {
-    identicalWords: IdenticalWordProps[]; // Property with a type of an empty array
+  identicalWords: IdenticalWordProps[];
+  /**
+   * Mirrors the "select related words" switch: a chip counts as selected when
+   * every word its block selects (identical, plus related when on) is selected,
+   * matching the outline shown on the chip.
+   */
+  selectRelated?: boolean;
 }
 
-const SmartHighlight: React.FC<SmartHighlightProps> = ({ identicalWords }) => {
+// The bare id means "every chip" (and is what saved studies already hold);
+// `motif-identical::<wordId>,<wordId>` means a subset keyed by each chip's lead
+// word id, which is stable across re-sorting.
+export const MOTIF_IDENTICAL_HIGHLIGHT_ID = "motif-identical";
+
+const chipKey = (idWordProps: IdenticalWordProps) => String(idWordProps.wordId);
+
+const SmartHighlight: React.FC<SmartHighlightProps> = ({ identicalWords, selectRelated = false }) => {
   const { toggleHighlight, activeHighlightId } = useHighlightManager("motif");
-  const highlightId = "motif-identical";
+  const { ctxSelectedWords, ctxSetSelectedWords, ctxSetNumSelectedWords, ctxSetSelectedStrophes } =
+    useContext(FormatContext);
 
-  const groups: HighlightGroup[] = useMemo(
-    () =>
-      identicalWords
-        .map((idWordProps, index) => {
-          const fillColor = getPaletteColor(index);
-          const textColor = getContrastingTextColor(fillColor);
+  // Colours are assigned by position in the full list, so a chip gets the same
+  // preset colour whether it is highlighted alone or with all the others.
+  const groupsByKey = useMemo(() => {
+    const map = new Map<string, HighlightGroup>();
+    identicalWords.forEach((idWordProps, index) => {
+      if (idWordProps.identicalWords.length === 0) {
+        return;
+      }
+      const fillColor = getPaletteColor(index);
+      map.set(chipKey(idWordProps), {
+        label: `motif-${idWordProps.wordId}-${index}`,
+        words: idWordProps.identicalWords,
+        palette: { fill: fillColor, text: getContrastingTextColor(fillColor) },
+      });
+    });
+    return map;
+  }, [identicalWords]);
 
-          return {
-            label: `motif-${idWordProps.wordId}-${index}`,
-            words: idWordProps.identicalWords,
-            palette: {
-              fill: fillColor,
-              text: textColor,
-            },
-          };
-        })
-        .filter((group) => group.words.length > 0),
-    [identicalWords],
+  const allKeys = useMemo(() => Array.from(groupsByKey.keys()), [groupsByKey]);
+  const groups = useMemo(() => Array.from(groupsByKey.values()), [groupsByKey]);
+
+  const selectedKeys = useMemo(() => {
+    const selectedIds = new Set(ctxSelectedWords.map((word) => word.wordId));
+    return identicalWords
+      .filter((idWordProps) => {
+        const toSelect = selectRelated
+          ? [...idWordProps.identicalWords, ...idWordProps.relatedWords]
+          : idWordProps.identicalWords;
+        return (
+          groupsByKey.has(chipKey(idWordProps)) &&
+          toSelect.every((word) => selectedIds.has(word.wordId))
+        );
+      })
+      .map(chipKey);
+  }, [ctxSelectedWords, identicalWords, groupsByKey, selectRelated]);
+
+  const isActive = isClearHighlightState(
+    activeHighlightId,
+    MOTIF_IDENTICAL_HIGHLIGHT_ID,
+    selectedKeys.length,
   );
+
+  const clearSelection = () => {
+    ctxSetSelectedWords([]);
+    ctxSetNumSelectedWords(0);
+    ctxSetSelectedStrophes([]);
+  };
+
+  const handleClick = () => {
+    const decision = decideSmartHighlight({
+      baseId: MOTIF_IDENTICAL_HIGHLIGHT_ID,
+      allKeys,
+      selectedKeys,
+      activeHighlightId,
+    });
+    if (decision.kind === "clear") {
+      toggleHighlight(decision.id, []);
+      return;
+    }
+    if (decision.kind === "apply") {
+      toggleHighlight(
+        decision.id,
+        decision.keys.map((key) => groupsByKey.get(key)!).filter(Boolean),
+      );
+    }
+    if (decision.clearSelection) {
+      clearSelection();
+    }
+  };
 
   return (
     <SyntaxSmartHighlight
-      highlightId={highlightId}
+      highlightId={MOTIF_IDENTICAL_HIGHLIGHT_ID}
       groups={groups}
       activeHighlightId={activeHighlightId}
       onToggle={toggleHighlight}
+      isActive={isActive}
+      onClick={handleClick}
     />
   );
 };

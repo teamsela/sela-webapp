@@ -1,4 +1,4 @@
-import { useContext, useEffect, useId, useMemo } from "react";
+import { useCallback, useContext, useEffect, useId, useMemo } from "react";
 
 import { DEFAULT_BORDER_COLOR } from "@/lib/colors";
 import { WordProps } from "@/lib/data";
@@ -86,8 +86,9 @@ const PersonGenderNumber = ({
     ctxSetSelectedStrophes([]);
   };
 
-  const scope = selectedCodes.length ? selectedCodes : ALL_CODES;
-  const groups = useMemo<HighlightGroup[]>(() => {
+  // Words are coloured by their first (primary) code, so a chip's colour is the
+  // same whether it is highlighted alone or with all the others.
+  const buildGroups = useCallback((scope: readonly PersonGenderNumberCode[]): HighlightGroup[] => {
     const byPrimaryCode = new Map<PersonGenderNumberCode, WordProps[]>(
       ALL_CODES.map((code) => [code, []]),
     );
@@ -101,12 +102,44 @@ const PersonGenderNumber = ({
       words: byPrimaryCode.get(chip.code) ?? [],
       palette: { fill: chip.fill, text: chip.text, border: DEFAULT_BORDER_COLOR },
     })).filter((group) => group.words.length > 0);
-  }, [scope, wordCodes]);
+  }, [wordCodes]);
+  const scope = selectedCodes.length ? selectedCodes : ALL_CODES;
+  const groups = useMemo(() => buildGroups(scope), [buildGroups, scope]);
 
   const activeId = activeHighlightId?.startsWith(HIGHLIGHT_PREFIX) ? activeHighlightId : null;
   // Store the scope in the existing highlight ID so undo/redo restores chip colors too.
-  const highlightedCodes = new Set(activeId?.slice(HIGHLIGHT_PREFIX.length).split(",") ?? []);
+  const highlightedCodeList = (activeId?.slice(HIGHLIGHT_PREFIX.length).split(",") ?? [])
+    .filter((code): code is PersonGenderNumberCode => ALL_CODES.includes(code as PersonGenderNumberCode));
+  const highlightedCodes = new Set<string>(highlightedCodeList);
   const highlightId = activeId ?? `${HIGHLIGHT_PREFIX}${scope.join(",")}`;
+  // Shared Smart Highlight rule (see ../smartHighlight.ts): "Clear Highlight"
+  // only when a PGN highlight is active and no chips are selected.
+  const isHighlightActive = activeId !== null && selectedCodes.length === 0;
+
+  const clearSelection = () => {
+    setSelectedCodes([]);
+    ctxSetSelectedWords([]);
+    ctxSetNumSelectedWords(0);
+    ctxSetSelectedStrophes([]);
+  };
+
+  const handleSmartHighlight = () => {
+    if (selectedCodes.length > 0) {
+      // Add the selected codes to those already highlighted, as one highlight.
+      const nextCodes = [
+        ...highlightedCodeList,
+        ...selectedCodes.filter((code) => !highlightedCodes.has(code)),
+      ];
+      if (!activeId || nextCodes.length !== highlightedCodeList.length) {
+        onHighlight(`${HIGHLIGHT_PREFIX}${nextCodes.join(",")}`, buildGroups(nextCodes));
+      }
+      clearSelection();
+    } else if (activeId) {
+      onHighlight(activeId, []);
+    } else {
+      onHighlight(`${HIGHLIGHT_PREFIX}${ALL_CODES.join(",")}`, buildGroups(ALL_CODES));
+    }
+  };
 
   return (
     <div className="mx-4 border-b border-stroke dark:border-strokedark">
@@ -160,6 +193,8 @@ const PersonGenderNumber = ({
               groups={groups}
               activeHighlightId={activeHighlightId}
               onToggle={onHighlight}
+              isActive={isHighlightActive}
+              onClick={handleSmartHighlight}
             />
           </div>
         </div>
