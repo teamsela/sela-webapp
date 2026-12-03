@@ -25,6 +25,7 @@ import {
 } from "@/lib/tutorials/tour";
 import type { PracticeControls, PracticeState } from "@/lib/tutorials/practiceState";
 import TourOverlay, { tourPrimaryButton, tourSecondaryButton } from "./TourOverlay";
+import { useTourTick } from "./tourTicker";
 import { withControlChips } from "./controlChips";
 
 /*
@@ -220,12 +221,13 @@ const InterfaceTour = ({
   }, [progress?.step, progress?.open, steps, takeSnapshot, mode]);
 
   // Watch the screen a few times a second while an action step is showing.
-  useEffect(() => {
-    // (Panel steps are watched too: their target changes once the panel opens.)
-    if (!progress?.open || !step || (!isActionStep(step) && step.panel === undefined)) return;
-    const id = window.setInterval(() => setSnapshot(takeSnapshot()), 300);
-    return () => window.clearInterval(id);
-  }, [progress?.open, step, takeSnapshot]);
+  // (Panel steps are watched too: their target changes once the panel opens.)
+  useTourTick(
+    () => setSnapshot(takeSnapshot()),
+    !!progress?.open && !!step && (isActionStep(step) || step.panel !== undefined),
+    [step, takeSnapshot],
+    false
+  );
 
   const goTo = useCallback(
     (index: number) => {

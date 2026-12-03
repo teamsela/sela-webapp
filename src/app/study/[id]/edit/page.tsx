@@ -1,23 +1,13 @@
 import { notFound, redirect } from 'next/navigation';
 import { currentUser } from '@clerk/nextjs/server';
 
-import { fetchStudyById, fetchPassageData } from '@/lib/actions';
+import { fetchPassageData } from '@/lib/actions';
+import { studyPageTitle } from '@/lib/studyPageTitle';
 import StudyPane from "@/components/StudyPane";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const studyId = "rec_" + id;
-  var studyName = "Not Found";
-
-  const [study] = await Promise.all([fetchStudyById(studyId)]);
-
-  if (study.name) {
-    studyName = study.name;
-  }
-
-  return {
-    title: studyName + " - Sela Bible Poetry"
-  }
+  return studyPageTitle(id);
 }
 
 export default async function StudyPage({ params }: { params: Promise<{ id: string }> }) {

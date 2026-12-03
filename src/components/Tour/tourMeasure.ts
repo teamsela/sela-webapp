@@ -1,0 +1,127 @@
+/*
+  Measuring what a tutorial step points at: finding its elements by selector,
+  working out which part of them the user can see (inside every scrolling
+  panel), and the shared sizes and colours of the highlight and bubble.
+  Used by TourOverlay; see the note at the top of that file.
+*/
+export const BUBBLE_WIDTH = 340;
+export const GAP = 14;
+export const EDGE = 16;
+export const PAD = 6;
+export const Z = 10000; // above the study header (z-9999)
+// Blue: "use this". Green, with a tick: "done, here's what changed".
+export const RING = "#3C50E0";
+export const DONE = "#0E9F6E";
+export const TOOLTIP_ROOM = 40; // space reserved below a toolbar control for its tooltip
+
+export type Rect = { top: number; left: number; width: number; height: number };
+export type Box = { top: number; left: number; bottom: number; right: number };
+export type Offscreen = "above" | "below" | "aside";
+export type Measured = { rect: Rect | null; offscreen: Offscreen | null; partlyHidden: boolean };
+
+export const NOTHING: Measured = { rect: null, offscreen: null, partlyHidden: false };
+
+export const intersect = (a: Box, b: Box): Box => ({
+  top: Math.max(a.top, b.top),
+  left: Math.max(a.left, b.left),
+  bottom: Math.min(a.bottom, b.bottom),
+  right: Math.min(a.right, b.right),
+});
+
+/** The window, cut down by every scrolling or clipping panel around `el`. */
+export const visibleArea = (el: Element): Box => {
+  let box: Box = { top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth };
+  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+    const st = window.getComputedStyle(p);
+    // Each direction separately: a box that only clips sideways (phones'
+    // passage) doesn't hide what is above or below it.
+    const clipsX = /(auto|scroll|hidden|clip)/.test(st.overflowX);
+    const clipsY = /(auto|scroll|hidden|clip)/.test(st.overflowY);
+    if (clipsX || clipsY) {
+      const r = p.getBoundingClientRect();
+      box = intersect(box, {
+        top: clipsY ? r.top : -Infinity,
+        left: clipsX ? r.left : -Infinity,
+        bottom: clipsY ? r.bottom : Infinity,
+        right: clipsX ? r.right : Infinity,
+      });
+    }
+  }
+  return box;
+};
+
+export const isRendered = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  return r.width > 0 || r.height > 0;
+};
+
+/**
+  Each part's first rendered match (hidden copies, e.g. in a collapsed
+  strophe, are skipped), or every match for "all:" parts.
+*/
+export const findTargets = (selector: string): Element[] =>
+  selector
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .flatMap((part) => {
+      if (part.startsWith("all:")) return Array.from(document.querySelectorAll(part.slice(4)));
+      const matches = Array.from(document.querySelectorAll(part));
+      const first = matches.find(isRendered) ?? matches[0];
+      return first ? [first] : [];
+    });
+
+/** The selector list as plain CSS (for matching), without "all:" prefixes. */
+export const plainSelector = (selector: string) =>
+  selector
+    .split(",")
+    .map((part) => part.trim().replace(/^all:/, ""))
+    .filter(Boolean)
+    .join(", ");
+
+export const isShowing = (el: Element) => Number(window.getComputedStyle(el).opacity) > 0.5;
+
+export const measure = (selector?: string, withTooltips = true): Measured => {
+  if (!selector) return NOTHING;
+  const visible: Box[] = [];
+  let offscreen: Offscreen | null = null;
+  let partlyHidden = false;
+
+  const elements = findTargets(selector).flatMap((el) => [
+    el,
+    ...(withTooltips ? Array.from(el.querySelectorAll("[data-tooltip]")).filter(isShowing) : []),
+  ]);
+  for (const el of elements) {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue; // not rendered (a closed popover)
+    const area = visibleArea(el);
+    const seen = intersect({ top: r.top, left: r.left, bottom: r.bottom, right: r.right }, area);
+    if (seen.bottom - seen.top < 1 || seen.right - seen.left < 1) {
+      offscreen = r.top >= area.bottom ? "below" : r.bottom <= area.top ? "above" : "aside";
+      continue;
+    }
+    if (seen.top > r.top + 1 || seen.bottom < r.bottom - 1) partlyHidden = true;
+    visible.push(seen);
+  }
+
+  if (visible.length === 0) return { rect: null, offscreen, partlyHidden: false };
+  const top = Math.min(...visible.map((b) => b.top));
+  const left = Math.min(...visible.map((b) => b.left));
+  const bottom = Math.max(...visible.map((b) => b.bottom));
+  const right = Math.max(...visible.map((b) => b.right));
+  return { rect: { top, left, width: right - left, height: bottom - top }, offscreen: null, partlyHidden };
+};
+
+/** Scroll the (first) target to the middle of its panel. */
+export const reveal = (selector?: string) => {
+  const el = selector ? findTargets(selector)[0] : undefined;
+  el?.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
+};
+
+export const sameRect = (a: Rect | null, b: Rect | null) =>
+  a === b ||
+  (!!a && !!b && a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height);
+
+export const sameMeasure = (a: Measured, b: Measured) =>
+  sameRect(a.rect, b.rect) && a.offscreen === b.offscreen && a.partlyHidden === b.partlyHidden;
+

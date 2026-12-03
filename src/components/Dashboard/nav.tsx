@@ -8,6 +8,7 @@ import { UserButton } from "@clerk/nextjs";
 import { LuBookOpen, LuBookmark, LuGraduationCap, LuPlus, LuUsers, LuX } from "react-icons/lu";
 
 import { fetchTutorialStudies, type TutorialStudySummary } from "@/lib/actions";
+import { useDismissable } from "@/hooks/useDismissable";
 
 /*
   How the dashboard's five places are reached below desktop width:
@@ -59,12 +60,15 @@ const useTutorials = (enabled: boolean) => {
 /** The tutorials, as a sheet on phones and a panel beside the rail on tablets. */
 export const TutorialsPanel = ({ open, onClose, beside = false }: { open: boolean; onClose: () => void; beside?: boolean }) => {
   const tutorials = useTutorials(open);
+  const panelRef = useDismissable<HTMLElement>(open, onClose, { trap: true });
   if (!open) return null;
   return (
     <>
-      <button type="button" aria-label="Close tutorials" onClick={onClose} className="fixed inset-0 z-[70] cursor-default bg-black/40" />
+      <button type="button" aria-hidden="true" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-[70] cursor-default bg-black/40" />
       <section
+        ref={panelRef}
         role="dialog"
+        aria-modal="true"
         aria-label="Tutorials"
         className={
           beside

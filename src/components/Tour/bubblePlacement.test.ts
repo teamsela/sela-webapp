@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { placeBubble, type PlacementInput } from "./bubblePlacement";
+import { BUBBLE_WIDTH, EDGE } from "./tourMeasure";
+
+const base: PlacementInput = {
+  place: null,
+  rect: null,
+  anchor: null,
+  offscreen: null,
+  targetInPanel: false,
+  panelOpen: false,
+  rightLimit: 1280 - EDGE,
+  bubbleHeight: 180,
+  clearance: 0,
+  anchorHasTooltip: false,
+  showingResult: false,
+  viewport: { width: 1280, height: 800 },
+};
+const box = (top: number, left: number, width = 100, height = 40) => ({ top, left, width, height });
+
+describe("placeBubble", () => {
+  it("centres a card with nothing to point at", () => {
+    const s = placeBubble(base);
+    expect(s.top).toBe("50%");
+    expect(s.left).toBe("50%");
+  });
+
+  it("centres in the space left of an open side panel", () => {
+    const s = placeBubble({ ...base, panelOpen: true, rightLimit: 800 });
+    expect(s.left).toBe(400);
+  });
+
+  it("goes below a target near the top, centred on it", () => {
+    const place = box(100, 500);
+    const s = placeBubble({ ...base, place, anchor: place, rect: place });
+    expect(s.top as number).toBeGreaterThan(140);
+    expect(s.left).toBe(550 - BUBBLE_WIDTH / 2);
+  });
+
+  it("goes above a target with no room below", () => {
+    const place = box(700, 500);
+    const s = placeBubble({ ...base, place, anchor: place, rect: place });
+    expect((s.top as number) + 180).toBeLessThanOrEqual(700);
+  });
+
+  it("stays left of the side panel", () => {
+    const place = box(100, 760);
+    const s = placeBubble({ ...base, place, anchor: place, rect: place, panelOpen: true, rightLimit: 800 });
+    expect((s.left as number) + BUBBLE_WIDTH).toBeLessThanOrEqual(800);
+  });
+
+  it("sits beside the panel, level with a target inside it", () => {
+    const place = box(300, 900);
+    const s = placeBubble({ ...base, place, anchor: place, targetInPanel: true, panelOpen: true, rightLimit: 860 });
+    expect(s.left).toBe(860 - BUBBLE_WIDTH);
+    expect(s.top).toBe(320 - 90);
+  });
+
+  it("uses the corner for corner steps and for a target scrolled away", () => {
+    expect(placeBubble({ ...base, place: box(100, 100), placement: "corner" }).bottom).toBe(80);
+    expect(placeBubble({ ...base, offscreen: "below" }).bottom).toBe(80);
+  });
+
+  it("moves off a lit result to a free corner", () => {
+    const anchor = box(100, 500);
+    // The result sits right where the bubble would go, under the button.
+    const result = box(150, 400, 400, 200);
+    const s = placeBubble({ ...base, place: anchor, anchor, rect: result, showingResult: true });
+    const covers =
+      (s.left as number) < 800 && (s.left as number) + BUBBLE_WIDTH > 400 && (s.top as number) < 350 && (s.top as number) + 180 > 150;
+    expect(covers).toBe(false);
+  });
+});

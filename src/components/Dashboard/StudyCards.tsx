@@ -10,6 +10,7 @@ import DeleteStudyModal from "@/components/Modals/DeleteStudy";
 import EditStudyModal from "@/components/Modals/EditStudy";
 import StarToggler from "@/components/Tables/Recent/StarToggler";
 import { updatePublic } from "@/lib/actions";
+import { useDismissable } from "@/hooks/useDismissable";
 import type { StudyData } from "@/lib/data";
 import { formatBookAndPassage } from "@/lib/utils";
 import { editedLabel } from "@/lib/editedLabel";
@@ -65,11 +66,14 @@ const StudyActions = ({
   onDelete: () => void;
 }) => {
   const row = "flex min-h-[56px] w-full items-center gap-3.5 px-5 text-left text-base font-semibold";
+  const panelRef = useDismissable<HTMLElement>(true, onClose, { trap: true });
   return (
     <>
-      <button type="button" aria-label="Close" onClick={onClose} className="fixed inset-0 z-[70] cursor-default bg-black/40" />
+      <button type="button" aria-hidden="true" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-[70] cursor-default bg-black/40" />
       <section
+        ref={panelRef}
         role="dialog"
+        aria-modal="true"
         aria-label={`${study.name}: actions`}
         className="fixed inset-x-0 bottom-0 z-[71] rounded-t-[22px] bg-white pt-2 shadow-2xl sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[420px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-2"
         style={{ paddingBottom: "max(env(safe-area-inset-bottom), 16px)" }}

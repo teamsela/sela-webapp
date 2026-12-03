@@ -1,6 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { subscribeTourTick, useTourTick } from "./tourTicker";
+import {
+  BUBBLE_WIDTH, DONE, EDGE, NOTHING, PAD, RING, Z,
+  findTargets, isRendered, measure, plainSelector, reveal, sameMeasure, sameRect,
+  type Measured, type Rect,
+} from "./tourMeasure";
+import { placeBubble } from "./bubblePlacement";
 import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, IconCircle, IconCircleCheckFilled, IconX } from "@tabler/icons-react";
 
 /*
@@ -11,8 +18,11 @@ import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, 
   no room. Clicks pass through, so the user works the real control.
   Without a target: a dimmed backdrop with the bubble centered.
 
-  The target is looked up by selector and re-measured every 200 ms, so the
-  highlight follows scrolling, resizing and layout changes. Each part of a
+  The target is looked up by selector and re-measured on the shared tour
+  tick (tourTicker: a few times a second, and at once on scroll, resize and
+  taps), so the highlight follows scrolling, resizing and layout changes.
+  Measuring lives in tourMeasure.ts; where the bubble goes on larger screens
+  in bubblePlacement.ts. Each part of a
   selector list ("a, b") lights up its first visible match, and the lit area
   covers all of them, so a control and the panel it opens (a dropdown, a
   popover) can be lit together while the rest of the screen stays dimmed.
@@ -42,7 +52,8 @@ import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, 
 
   While the overlay is up, clicks and key presses outside the target, the
   `allow` areas and the bubble are blocked (the bubble nudges instead), so the
-  user can't knock the tutorial off course. Scrolling is never blocked. On a
+  user can't knock the tutorial off course. Scrolling is never blocked, and
+  Tab from outside the step jumps to the control the step asks for. On a
   read-only card (`interactive={false}`) the target is only pointed at, not
   clickable, and a lit result is never clickable: once a step is done the
   next move is Continue.
@@ -55,127 +66,6 @@ import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, 
   every step the user acts in, since on a phone that is where the tools are.
   `touch`: "tap" rather than "click" in the bubble's own words.
 */
-
-const BUBBLE_WIDTH = 340;
-const GAP = 14;
-const EDGE = 16;
-const PAD = 6;
-const Z = 10000; // above the study header (z-9999)
-// Blue: "use this". Green, with a tick: "done, here's what changed".
-const RING = "#3C50E0";
-const DONE = "#0E9F6E";
-const TOOLTIP_ROOM = 40; // space reserved below a toolbar control for its tooltip
-
-type Rect = { top: number; left: number; width: number; height: number };
-type Box = { top: number; left: number; bottom: number; right: number };
-type Offscreen = "above" | "below" | "aside";
-type Measured = { rect: Rect | null; offscreen: Offscreen | null; partlyHidden: boolean };
-
-const NOTHING: Measured = { rect: null, offscreen: null, partlyHidden: false };
-
-const intersect = (a: Box, b: Box): Box => ({
-  top: Math.max(a.top, b.top),
-  left: Math.max(a.left, b.left),
-  bottom: Math.min(a.bottom, b.bottom),
-  right: Math.min(a.right, b.right),
-});
-
-/** The window, cut down by every scrolling or clipping panel around `el`. */
-const visibleArea = (el: Element): Box => {
-  let box: Box = { top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth };
-  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-    const st = window.getComputedStyle(p);
-    // Each direction separately: a box that only clips sideways (phones'
-    // passage) doesn't hide what is above or below it.
-    const clipsX = /(auto|scroll|hidden|clip)/.test(st.overflowX);
-    const clipsY = /(auto|scroll|hidden|clip)/.test(st.overflowY);
-    if (clipsX || clipsY) {
-      const r = p.getBoundingClientRect();
-      box = intersect(box, {
-        top: clipsY ? r.top : -Infinity,
-        left: clipsX ? r.left : -Infinity,
-        bottom: clipsY ? r.bottom : Infinity,
-        right: clipsX ? r.right : Infinity,
-      });
-    }
-  }
-  return box;
-};
-
-const isRendered = (el: Element) => {
-  const r = el.getBoundingClientRect();
-  return r.width > 0 || r.height > 0;
-};
-
-/**
-  Each part's first rendered match (hidden copies, e.g. in a collapsed
-  strophe, are skipped), or every match for "all:" parts.
-*/
-const findTargets = (selector: string): Element[] =>
-  selector
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .flatMap((part) => {
-      if (part.startsWith("all:")) return Array.from(document.querySelectorAll(part.slice(4)));
-      const matches = Array.from(document.querySelectorAll(part));
-      const first = matches.find(isRendered) ?? matches[0];
-      return first ? [first] : [];
-    });
-
-/** The selector list as plain CSS (for matching), without "all:" prefixes. */
-const plainSelector = (selector: string) =>
-  selector
-    .split(",")
-    .map((part) => part.trim().replace(/^all:/, ""))
-    .filter(Boolean)
-    .join(", ");
-
-const isShowing = (el: Element) => Number(window.getComputedStyle(el).opacity) > 0.5;
-
-const measure = (selector?: string, withTooltips = true): Measured => {
-  if (!selector) return NOTHING;
-  const visible: Box[] = [];
-  let offscreen: Offscreen | null = null;
-  let partlyHidden = false;
-
-  const elements = findTargets(selector).flatMap((el) => [
-    el,
-    ...(withTooltips ? Array.from(el.querySelectorAll("[data-tooltip]")).filter(isShowing) : []),
-  ]);
-  for (const el of elements) {
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 && r.height === 0) continue; // not rendered (a closed popover)
-    const area = visibleArea(el);
-    const seen = intersect({ top: r.top, left: r.left, bottom: r.bottom, right: r.right }, area);
-    if (seen.bottom - seen.top < 1 || seen.right - seen.left < 1) {
-      offscreen = r.top >= area.bottom ? "below" : r.bottom <= area.top ? "above" : "aside";
-      continue;
-    }
-    if (seen.top > r.top + 1 || seen.bottom < r.bottom - 1) partlyHidden = true;
-    visible.push(seen);
-  }
-
-  if (visible.length === 0) return { rect: null, offscreen, partlyHidden: false };
-  const top = Math.min(...visible.map((b) => b.top));
-  const left = Math.min(...visible.map((b) => b.left));
-  const bottom = Math.max(...visible.map((b) => b.bottom));
-  const right = Math.max(...visible.map((b) => b.right));
-  return { rect: { top, left, width: right - left, height: bottom - top }, offscreen: null, partlyHidden };
-};
-
-/** Scroll the (first) target to the middle of its panel. */
-const reveal = (selector?: string) => {
-  const el = selector ? findTargets(selector)[0] : undefined;
-  el?.scrollIntoView({ block: "center", inline: "center", behavior: "smooth" });
-};
-
-const sameRect = (a: Rect | null, b: Rect | null) =>
-  a === b ||
-  (!!a && !!b && a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height);
-
-const sameMeasure = (a: Measured, b: Measured) =>
-  sameRect(a.rect, b.rect) && a.offscreen === b.offscreen && a.partlyHidden === b.partlyHidden;
 
 export type TourOverlayProps = {
   target?: string;
@@ -214,6 +104,8 @@ export type TourOverlayProps = {
 };
 
 const NAVIGATION_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Tab", "Escape"]);
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
 const BLOCKED_EVENTS = ["pointerdown", "mousedown", "click", "dblclick", "contextmenu", "touchstart", "keydown"] as const;
 
 const PHONE_TOOLS = "[data-phone-tools]";
@@ -243,8 +135,24 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       return Array.from(document.querySelectorAll(allowed)).some((el) => el.contains(node));
     };
     let nudgeTimer: number | undefined;
+    // Keyboard users: Tab from outside the step jumps straight to the control
+    // the step asks for (then the bubble), instead of walking the whole page.
+    const jumpToStep = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return false;
+      const focused = document.activeElement;
+      if (focused && focused !== document.body && isAllowed(focused)) return false;
+      const stepEls = interactive && target ? findTargets(target) : [];
+      const into = (el: Element | null | undefined) =>
+        el instanceof HTMLElement ? (el.matches(FOCUSABLE) ? el : el.querySelector<HTMLElement>(FOCUSABLE)) : null;
+      const next = stepEls.map(into).find(Boolean) ?? into(bubbleRef.current);
+      if (!next) return false;
+      event.preventDefault();
+      next.focus();
+      return true;
+    };
     const block = (event: Event) => {
       if (event instanceof KeyboardEvent) {
+        if (event.type === "keydown" && jumpToStep(event)) return;
         if (NAVIGATION_KEYS.has(event.key) && !(event.target instanceof HTMLElement && event.target.isContentEditable)) return;
         const focused = document.activeElement;
         if (focused && focused !== document.body && isAllowed(focused)) return;
@@ -291,39 +199,20 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   // when words are selected (the selection bar), and the bubble must move
   // with it so it never covers Select repeats or Done.
   const [chrome, setChrome] = useState({ header: 0, bar: 0 });
-  useEffect(() => {
-    if (!docked) return;
-    const read = () => {
-      const header = Math.round(document.getElementById("selaHeader")?.getBoundingClientRect().bottom ?? 0);
-      const bar = Math.round(document.querySelector("[data-bottom-bar]")?.getBoundingClientRect().top ?? window.innerHeight);
-      setChrome((prev) => (prev.header === header && prev.bar === bar ? prev : { header, bar }));
-    };
-    read();
-    const id = window.setInterval(read, 150);
-    window.addEventListener("resize", read);
-    return () => {
-      window.clearInterval(id);
-      window.removeEventListener("resize", read);
-    };
-  }, [docked]);
+  useTourTick(() => {
+    const header = Math.round(document.getElementById("selaHeader")?.getBoundingClientRect().bottom ?? 0);
+    const bar = Math.round(document.querySelector("[data-bottom-bar]")?.getBoundingClientRect().top ?? window.innerHeight);
+    setChrome((prev) => (prev.header === header && prev.bar === bar ? prev : { header, bar }));
+  }, docked);
   useEffect(() => setExpanded(false), [title]);
 
   // Track the side panel (open, closed, resized) for every kind of step.
-  useEffect(() => {
-    const check = () => {
-      const panel = document.querySelector('[data-tour="info-pane"]');
-      const pr = panel && isRendered(panel) ? panel.getBoundingClientRect() : null;
-      const next = pr && pr.left < window.innerWidth ? Math.round(pr.left) : null;
-      setPanelLeft((prev) => (prev === next ? prev : next));
-    };
-    check();
-    const id = window.setInterval(check, 250);
-    window.addEventListener("resize", check);
-    return () => {
-      window.clearInterval(id);
-      window.removeEventListener("resize", check);
-    };
-  }, []);
+  useTourTick(() => {
+    const panel = document.querySelector('[data-tour="info-pane"]');
+    const pr = panel && isRendered(panel) ? panel.getBoundingClientRect() : null;
+    const next = pr && pr.left < window.innerWidth ? Math.round(pr.left) : null;
+    setPanelLeft((prev) => (prev === next ? prev : next));
+  });
 
   const lit = highlight ?? target;
 
@@ -347,12 +236,8 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       setAnchorHasTooltip(!!target && findTargets(target).some((el) => !!el.querySelector("[data-tooltip]")));
     };
     update();
-    const id = window.setInterval(update, 200);
-    window.addEventListener("resize", update);
-    return () => {
-      window.clearInterval(id);
-      window.removeEventListener("resize", update);
-    };
+    const sub = { current: update };
+    return subscribeTourTick(sub);
   }, [lit, target]);
 
   useLayoutEffect(() => {
@@ -441,55 +326,22 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
         compact = targetLow ? header + 8 + fullHeight > litBox.top : bar - 8 - fullHeight < litBox.top + litBox.height;
       }
     }
-  } else if (targetInPanel && place) {
-    // Beside the panel, level with the target inside it.
-    const top = Math.min(Math.max(place.top + place.height / 2 - bubbleHeight / 2, EDGE), window.innerHeight - bubbleHeight - EDGE);
-    bubbleStyle = { position: "fixed", top, left: rightLimit - BUBBLE_WIDTH, width: BUBBLE_WIDTH, zIndex: Z + 1 };
-  } else if ((place && placement === "corner") || (offscreen && !anchor)) {
-    // Above the study footer (about 64px tall), at the right edge (or the panel's).
-    bubbleStyle = { position: "fixed", right: window.innerWidth - rightLimit, bottom: 80, width: BUBBLE_WIDTH, zIndex: Z + 1 };
-  } else if (place) {
-    const rect = place;
-    const gap = GAP + clearance + (anchorHasTooltip ? TOOLTIP_ROOM : 0);
-    const roomBelow = window.innerHeight - (rect.top + rect.height + PAD + gap);
-    const below = roomBelow >= bubbleHeight + EDGE || rect.top < bubbleHeight + gap + EDGE;
-    const top = below
-      ? Math.min(rect.top + rect.height + PAD + gap, window.innerHeight - bubbleHeight - EDGE)
-      : rect.top - PAD - gap - bubbleHeight;
-    const centered = rect.left + rect.width / 2 - BUBBLE_WIDTH / 2;
-    const left = Math.min(Math.max(centered, EDGE), rightLimit - BUBBLE_WIDTH);
-    bubbleStyle = { position: "fixed", top: Math.max(top, EDGE), left, width: BUBBLE_WIDTH, zIndex: Z + 1 };
   } else {
-    bubbleStyle = {
-      position: "fixed",
-      top: "50%",
-      // Centered in the space left of the side panel when it is open.
-      left: panelOpen ? rightLimit / 2 : "50%",
-      transform: "translate(-50%, -50%)",
-      width: BUBBLE_WIDTH + 100,
-      zIndex: Z + 1,
-    };
-  }
-
-  // Larger screens: once a step is done, the bubble stays by the button the
-  // user pressed, which can put it over the result. If it would cover the
-  // result, try the corners (right of the panel edge first), then the
-  // other side of the screen.
-  if (!docked && showingResult && rect && typeof bubbleStyle.top === "number" && typeof bubbleStyle.left === "number") {
-    const h = bubbleHeight;
-    const covers = (top: number, left: number) =>
-      left < rect.left + rect.width + PAD && left + BUBBLE_WIDTH > rect.left - PAD && top < rect.top + rect.height + PAD && top + h > rect.top - PAD;
-    if (covers(bubbleStyle.top, bubbleStyle.left)) {
-      const right = rightLimit - BUBBLE_WIDTH;
-      const spots = [
-        { top: window.innerHeight - 80 - h, left: right }, // bottom right
-        { top: 160, left: right }, // top right, under the toolbar
-        { top: window.innerHeight - 80 - h, left: EDGE }, // bottom left
-        { top: 160, left: EDGE }, // top left
-      ].filter((p) => p.top >= EDGE);
-      const free = spots.find((p) => !covers(p.top, p.left));
-      if (free) bubbleStyle = { position: "fixed", top: free.top, left: free.left, width: BUBBLE_WIDTH, zIndex: Z + 1 };
-    }
+    bubbleStyle = placeBubble({
+      place,
+      rect,
+      anchor,
+      offscreen,
+      placement,
+      targetInPanel,
+      panelOpen,
+      rightLimit,
+      bubbleHeight,
+      clearance,
+      anchorHasTooltip,
+      showingResult,
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+    });
   }
 
   // The user shrank it: one line on every step until they expand it again.

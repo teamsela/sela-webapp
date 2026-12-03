@@ -36,11 +36,17 @@ export const StropheNotes = ({ firstWordId, lastWordId, stropheId }: { firstWord
     ctxActiveNotesPane,
     ctxSetActiveNotesPane,
     ctxActiveLayerId,
-    ctxInViewMode
+    ctxInViewMode,
+    ctxPracticeMode
   } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext);
   const viewId = useMemo<"heb" | "eng">(() => (ctxIsHebrew ? "heb" : "eng"), [ctxIsHebrew]);
   const editable = !ctxInViewMode;
+  // Practice mode as it was when this editor opened. The save on unmount runs
+  // after the next screen has rendered, so it must not ask the shared flag
+  // (which that screen may already have turned off) whether it may save.
+  const practiceRef = useRef(ctxPracticeMode || isPracticeMode());
+  if (ctxPracticeMode) practiceRef.current = true;
   // Normalise the active layer once: a nullish id means the base layer (0). Used
   // for BOTH reading and writing so the layerStrophes key never drifts.
   const activeLayerId = ctxActiveLayerId ?? 0;
@@ -101,7 +107,7 @@ export const StropheNotes = ({ firstWordId, lastWordId, stropheId }: { firstWord
 
   const saveNow = useCallback(
 async (payload: string, { keepalive = false } = {}) => {
-  if (!ctxStudyId || isPracticeMode()) return;
+  if (!ctxStudyId || practiceRef.current) return;
   if (lastSavedPayloadRef.current === payload) return;
 
   try {

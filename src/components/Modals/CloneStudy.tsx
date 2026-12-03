@@ -1,4 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from 'react'
+import { useAuth } from '@clerk/nextjs';
+import Link from 'next/link';
 import { cloneStudy } from '@/lib/actions';
 import { StudyData } from '@/lib/data';
 
@@ -33,24 +35,38 @@ export default function CloneStudyModal({ originalStudy, open, setOpen }: CloneS
       return () => document.removeEventListener("keydown", keyHandler);
     });
 
+    const { isLoaded, isSignedIn } = useAuth();
+
     async function onSubmit(event: FormEvent<HTMLFormElement>) {
 
         event.preventDefault();
         setIsLoading(true);
         setError(null); // Clear previous errors when a new request starts
-        setOpen(false);
 
         try {
-            cloneStudy(originalStudy, clonedStudyName);
+            // On success the server action redirects to the new study; a
+            // returned value is always an error message.
+            const result = await cloneStudy(originalStudy, clonedStudyName);
+            if (result?.message) {
+                setError(result.message);
+                return;
+            }
             setClonedStudyName('');
+            setOpen(false);
         } catch (e) {
-            // Capture the error message to display to the user
-            setError((e as Error).message);
+            // A redirect surfaces as a thrown NEXT_REDIRECT; let Next handle it.
+            const digest = (e as { digest?: string })?.digest;
+            if (typeof digest === 'string' && digest.startsWith('NEXT_REDIRECT')) throw e;
+            setError((e as Error).message || 'This study could not be copied.');
             console.error(e);
         } finally {
             setIsLoading(false);
         }
     }
+
+    const signInHref =
+        '/sign-in?redirect_url=' +
+        encodeURIComponent(typeof window !== 'undefined' ? window.location.pathname + window.location.search : '/');
 
     return (
         <div
@@ -63,9 +79,22 @@ export default function CloneStudyModal({ originalStudy, open, setOpen }: CloneS
                 className="w-full max-w-142.5 rounded-lg bg-white px-8 py-12 text-center dark:bg-boxdark md:px-17.5 md:py-15"
             >
                 <h3 className="pb-2 text-xl font-bold text-black dark:text-white sm:text-2xl">
-                    Rename your study to...
+                    {isLoaded && !isSignedIn ? 'Copy to My Studies' : 'Rename your study to...'}
                 </h3>
                 <span className="mx-auto mb-6 inline-block h-1 w-22.5 rounded bg-primary"></span>
+                {isLoaded && !isSignedIn ? (
+                    <div className="flex flex-col items-center gap-4">
+                        <p className="text-body">Sign in to copy this study to My Studies. Practice work isn’t kept when you leave this page, so you’ll start the copy fresh.</p>
+                        <div className="flex w-full flex-wrap gap-3">
+                            <button type="button" onClick={onCancel} className="flex-1 rounded border border-stroke bg-gray p-3 font-medium text-black">
+                                Cancel
+                            </button>
+                            <Link href={signInHref} className="flex-1 rounded border border-primary bg-primary p-3 text-center font-medium text-white hover:bg-opacity-90">
+                                Sign in
+                            </Link>
+                        </div>
+                    </div>
+                ) : (
                 <form onSubmit={onSubmit}>
                     <input
                         ref={inputRef}
@@ -92,6 +121,7 @@ export default function CloneStudyModal({ originalStudy, open, setOpen }: CloneS
                         </div>
                         <div className="w-full px-3 2xsm:w-1/2">
                             <button type="submit"
+                                disabled={isLoading}
                                 className="block w-full rounded border border-primary bg-primary p-3 text-center font-medium text-white transition hover:bg-opacity-90"
                             >
                                 {isLoading ? 'Loading...' : 'OK'}
@@ -99,6 +129,7 @@ export default function CloneStudyModal({ originalStudy, open, setOpen }: CloneS
                         </div>
                     </div>
                 </form>
+                )}
                 {error ?
                     <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative">
                         <span className="block sm:inline">{error}</span>

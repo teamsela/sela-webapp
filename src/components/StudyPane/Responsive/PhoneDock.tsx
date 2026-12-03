@@ -1,5 +1,6 @@
 "use client";
 
+import { useDismissable } from "@/hooks/useDismissable";
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   LuAlignLeft,
@@ -110,8 +111,13 @@ const SheetChrome = ({
   tour?: string;
   /** Part of the editing tools (the tutorial lets the user work in these). */
   tools?: boolean;
-}) => (
+}) => {
+  // Escape closes the sheet and focus returns to the button that opened it.
+  const ref = useDismissable<HTMLElement>(true, onClose);
+  return (
   <section
+    ref={ref}
+    role="dialog"
     aria-label={typeof title === "string" ? title : undefined}
     data-tour={tour}
     data-phone-tools={tools ? "" : undefined}
@@ -129,7 +135,8 @@ const SheetChrome = ({
     </div>
     <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">{children}</div>
   </section>
-);
+  );
+};
 
 export const PhoneDock = ({
   infoPaneAction,
@@ -164,6 +171,7 @@ export const PhoneDock = ({
   const { fold, landscape } = useLayout();
   const [tray, setTray] = useState<Tray | null>(null);
   const [sheet, setSheet] = useState<"color" | "info" | null>(null);
+  const trayRef = useDismissable<HTMLDivElement>(!!tray, () => setTray(null));
   const [full, setFull] = useState(false);
   const [analysisOpen, setAnalysisOpen] = useState(false);
   const [swatchSlot, setSwatchSlot] = useState<HTMLDivElement | null>(null);
@@ -180,6 +188,7 @@ export const PhoneDock = ({
 
   const hasSelection = ctxNumSelectedWords > 0 || ctxNumSelectedStrophes > 0;
   const toolsOpen = infoPaneAction !== InfoPaneActionType.none;
+  const toolsRef = useDismissable<HTMLElement>(toolsOpen, () => setInfoPaneAction(InfoPaneActionType.none), { autoFocus: false });
   // One bar at the bottom, one rule: with words selected it is the selection
   // bar (with every action), whether or not a tool is open; the tool's panel
   // stays open above it. Done brings the tool tabs back.
@@ -282,6 +291,8 @@ export const PhoneDock = ({
       {/* Tools sheet: just above the tab bar */}
       {toolsOpen && (
         <section
+          ref={toolsRef}
+          role="dialog"
           aria-label={toolsTitle}
           className={
             landscape
@@ -341,7 +352,8 @@ export const PhoneDock = ({
       {/* A group's menu, above the selection bar */}
       {showSelectionBar && tray && (
         <div
-          role="menu"
+          ref={trayRef}
+          role="dialog"
           aria-label={TRAY_TITLES[tray]}
           data-phone-tools
           className="fixed z-50 overflow-y-auto rounded-2xl border border-stroke bg-white p-1.5 shadow-[0_12px_32px_rgba(15,23,42,0.18)]"

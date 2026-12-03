@@ -1,5 +1,6 @@
 "use client";
 
+import { useDismissable } from "@/hooks/useDismissable";
 import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LuChevronLeft, LuEllipsis } from "react-icons/lu";
@@ -104,6 +105,7 @@ export const PhoneHeader = ({
     ctxSetReadmeBtnOn,
   } = useContext(FormatContext);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useDismissable<HTMLDivElement>(menuOpen, () => setMenuOpen(false));
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -216,11 +218,12 @@ export const PhoneHeader = ({
         <>
           <button
             type="button"
-            aria-label="Close menu"
+            aria-hidden="true"
+            tabIndex={-1}
             className="fixed inset-0 z-40 cursor-default bg-black/10"
             onClick={() => setMenuOpen(false)}
           />
-          <div role="menu" aria-label="More options" className="absolute right-2 top-14 z-50 max-h-[calc(100dvh-72px)] w-[296px] overflow-y-auto rounded-2xl border border-stroke bg-white p-2 shadow-xl">
+          <div ref={menuRef} role="dialog" aria-label="More options" className="absolute right-2 top-14 z-50 max-h-[calc(100dvh-72px)] w-[296px] overflow-y-auto rounded-2xl border border-stroke bg-white p-2 shadow-xl">
             <p className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-body">View</p>
 
             <div className="flex min-h-[56px] items-center justify-between gap-2 px-3">
@@ -243,7 +246,7 @@ export const PhoneHeader = ({
 
             <button
               type="button"
-              role="menuitemcheckbox"
+              role="switch"
               aria-checked={ctxReadmeBtnOn}
               onClick={() => ctxSetReadmeBtnOn(!ctxReadmeBtnOn)}
               className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-[15px] text-black active:bg-whiten"
@@ -262,7 +265,6 @@ export const PhoneHeader = ({
                 <div className="mx-2 my-1 h-px bg-stroke" />
                 <button
                   type="button"
-                  role="menuitem"
                   onClick={() => {
                     setMenuOpen(false);
                     setCloneStudyOpen(true);
