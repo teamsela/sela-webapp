@@ -7,6 +7,7 @@ import clsx from "clsx";
 import BSBModal from "@/components/Modals/Footer/BSBModal";
 import DiscoveryModal from "@/components/Modals/Footer/DiscoveryModal";
 import ESVModal from "@/components/Modals/Footer/ESVModal";
+import HebrewLexiconModal from "@/components/Modals/Footer/HebrewLexiconModal";
 import OHBModal from "@/components/Modals/Footer/OHBModal";
 import ScripturaModal from "@/components/Modals/Footer/ScripturaModal";
 import StepBibleModal from "@/components/Modals/Footer/StepBibleModal";
@@ -81,7 +82,9 @@ export const Footer = () => {
 
   return (
     <>
-      <footer className="fixed max-[645px]:!relative bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 py-3 shadow-inner backdrop-blur dark:border-slate-700 dark:bg-gray-900/95">
+      {/* ClickBlock: clicks in the footer (the word information bar and its buttons) keep the current
+          selection, which the bar describes */}
+      <footer className="ClickBlock fixed max-[645px]:!relative bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 py-3 shadow-inner backdrop-blur dark:border-slate-700 dark:bg-gray-900/95">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <button
@@ -151,6 +154,8 @@ export const Footer = () => {
             <ESVModal triggerClassName="px-0 hover:underline" />
             <span>,</span>
             <OHBModal triggerClassName="px-0 hover:underline" />
+            <span>,</span>
+            <HebrewLexiconModal triggerClassName="px-0 hover:underline" />
             <span>,</span>
             <ScripturaModal triggerClassName="px-0 hover:underline" />
           </div>
