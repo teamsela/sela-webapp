@@ -12,6 +12,7 @@ import SyntaxSmartHighlight from "./SmartHighlight";
 import { HighlightGroup, useHighlightManager } from "../useHighlightManager";
 import { PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT } from "@/lib/featureFlags";
 import PersonGenderNumber from "./PersonGenderNumber";
+import { decideSmartHighlight, decodeHighlightId, isClearHighlightState } from "../smartHighlight";
 
 export type MorphFeatures = {
   tokens: Set<string>;
@@ -484,16 +485,12 @@ export const buildMorphFeatures = (morphology?: string | null): MorphFeatures | 
   };
 };
 
-const isSectionHighlightFullyApplied = (
+const isLabelHighlightFullyApplied = (
   words: WordProps[],
-  activeHighlightId: string | null,
-  sectionId: string,
+  isLabelHighlighted: boolean,
   colorMap: Map<number, ColorData>,
 ) => {
-  if (!words.length) {
-    return false;
-  }
-  if (activeHighlightId !== sectionId) {
+  if (!words.length || !isLabelHighlighted) {
     return false;
   }
   return words.every((word) => {
@@ -506,8 +503,7 @@ const getLabelDisplayPalette = (
   words: WordProps[],
   uniformPalette: LabelPalette | undefined,
   labelPalette: LabelPalette | undefined,
-  activeHighlightId: string | null,
-  sectionId: string,
+  isLabelHighlighted: boolean,
   colorMap: Map<number, ColorData>,
   metadataMap: Record<number, { color?: LabelPalette }> | Record<string, { color?: LabelPalette }>,
 ): LabelPalette | undefined => {
@@ -520,7 +516,7 @@ const getLabelDisplayPalette = (
     return { fill: uniformFill };
   }
 
-  if (isSectionHighlightFullyApplied(words, activeHighlightId, sectionId, colorMap)) {
+  if (isLabelHighlightFullyApplied(words, isLabelHighlighted, colorMap)) {
     return labelPalette;
   }
   // Mixed or partial coverage should keep chips blank.
@@ -536,6 +532,7 @@ const Syntax = () => {
     ctxSetSelectedWords,
     ctxSetNumSelectedWords,
     ctxSetSelectedStrophes,
+    ctxSetSelectedPersonGenderNumberCodes,
   } = useContext(FormatContext);
   const { toggleHighlight, activeHighlightId } = useHighlightManager("syntax", {
     preserveCustomColors: PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT,
@@ -583,6 +580,42 @@ const Syntax = () => {
     );
   };
 
+  const clearSelection = () => {
+    ctxSetSelectedWords([]);
+    ctxSetNumSelectedWords(0);
+    ctxSetSelectedStrophes([]);
+    ctxSetSelectedPersonGenderNumberCodes([]);
+  };
+
+  // Shared Smart Highlight rule per section (see ../smartHighlight.ts). Chip
+  // keys are label ids; the bare section id still means "every label".
+  const handleSectionSmartHighlight = (
+    sectionId: string,
+    allKeys: string[],
+    selectedKeys: string[],
+    groupsByKey: Map<string, HighlightGroup>,
+  ) => {
+    const decision = decideSmartHighlight({
+      baseId: sectionId,
+      allKeys,
+      selectedKeys,
+      activeHighlightId,
+    });
+    if (decision.kind === "clear") {
+      toggleHighlight(decision.id, []);
+      return;
+    }
+    if (decision.kind === "apply") {
+      handleHighlightToggle(
+        decision.id,
+        decision.keys.map((key) => groupsByKey.get(key)!).filter(Boolean),
+      );
+    }
+    if (decision.clearSelection) {
+      clearSelection();
+    }
+  };
+
   const handleLabelSelectionToggle = (words: WordProps[]) => {
     if (!words.length) {
       return;
@@ -617,18 +650,27 @@ const Syntax = () => {
           const sectionHighlightLabels = section.labels.filter(
             (label) => label.highlightable !== false,
           );
-          const sectionGroupsForToggle = section.highlightable
-            ? sectionHighlightLabels
-                .map((label) => {
-                  const words = labelWordMap.get(label.id) || [];
-                  return {
-                    label: label.label,
-                    words,
-                    palette: label.palette,
-                  };
-                })
-                .filter((group) => group.words.length > 0)
-            : [];
+          const sectionGroupsByKey = new Map<string, HighlightGroup>();
+          if (section.highlightable) {
+            sectionHighlightLabels.forEach((label) => {
+              const words = labelWordMap.get(label.id) || [];
+              if (words.length > 0) {
+                sectionGroupsByKey.set(label.id, {
+                  label: label.label,
+                  words,
+                  palette: label.palette,
+                });
+              }
+            });
+          }
+          const sectionGroupsForToggle = Array.from(sectionGroupsByKey.values());
+          const sectionKeys = Array.from(sectionGroupsByKey.keys());
+          const selectedSectionKeys = sectionKeys.filter((key) =>
+            sectionGroupsByKey.get(key)!.words.every((word) => selectedWordIds.has(word.wordId)),
+          );
+          const highlightedSectionKeys = new Set(
+            decodeHighlightId(activeHighlightId, section.id, sectionKeys),
+          );
           return (
             <div
               key={section.id}
@@ -660,8 +702,7 @@ const Syntax = () => {
                         words,
                         uniformPalette,
                         label.palette,
-                        activeHighlightId,
-                        section.id,
+                        highlightedSectionKeys.has(label.id),
                         ctxWordsColorMap,
                         ctxStudyMetadata.words,
                       );
@@ -690,6 +731,19 @@ const Syntax = () => {
                         groups={sectionGroupsForToggle}
                         activeHighlightId={activeHighlightId}
                         onToggle={handleHighlightToggle}
+                        isActive={isClearHighlightState(
+                          activeHighlightId,
+                          section.id,
+                          selectedSectionKeys.length,
+                        )}
+                        onClick={() =>
+                          handleSectionSmartHighlight(
+                            section.id,
+                            sectionKeys,
+                            selectedSectionKeys,
+                            sectionGroupsByKey,
+                          )
+                        }
                       />
                     </div>
                   )}

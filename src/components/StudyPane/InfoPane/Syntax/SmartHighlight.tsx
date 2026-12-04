@@ -10,6 +10,14 @@ interface SyntaxSmartHighlightProps {
   onToggle: (highlightId: string, groups: HighlightGroup[]) => void;
   buttonLabel?: string;
   activeButtonLabel?: string;
+  /**
+   * Overrides the "Clear Highlight" state. Tools that follow the shared
+   * selection rule (see ../smartHighlight.ts) pass it so the button reads
+   * "Clear Highlight" only when something is highlighted and nothing is selected.
+   */
+  isActive?: boolean;
+  /** Overrides the click handler (defaults to `onToggle(highlightId, groups)`). */
+  onClick?: () => void;
 }
 
 const SyntaxSmartHighlight: React.FC<SyntaxSmartHighlightProps> = ({
@@ -19,12 +27,18 @@ const SyntaxSmartHighlight: React.FC<SyntaxSmartHighlightProps> = ({
   onToggle,
   buttonLabel = "Smart Highlight",
   activeButtonLabel = "Clear Highlight",
+  isActive: isActiveOverride,
+  onClick,
 }) => {
   const { ctxInViewMode } = React.useContext(FormatContext);
-  const isActive = activeHighlightId === highlightId;
+  const isActive = isActiveOverride ?? activeHighlightId === highlightId;
   const disabled = ((!isActive && groups.length === 0) || ctxInViewMode);
   const handleClick = () => {
     if (disabled) {
+      return;
+    }
+    if (onClick) {
+      onClick();
       return;
     }
     onToggle(highlightId, groups);
