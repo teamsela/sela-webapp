@@ -42,12 +42,6 @@ const getContrastingTextColor = (fill: string) => {
 
 interface SmartHighlightProps {
   identicalWords: IdenticalWordProps[];
-  /**
-   * Mirrors the "select related words" switch: a chip counts as selected when
-   * every word its block selects (identical, plus related when on) is selected,
-   * matching the outline shown on the chip.
-   */
-  selectRelated?: boolean;
 }
 
 // The bare id means "every chip" (and is what saved studies already hold);
@@ -57,7 +51,7 @@ export const MOTIF_IDENTICAL_HIGHLIGHT_ID = "motif-identical";
 
 const chipKey = (idWordProps: IdenticalWordProps) => String(idWordProps.wordId);
 
-const SmartHighlight: React.FC<SmartHighlightProps> = ({ identicalWords, selectRelated = false }) => {
+const SmartHighlight: React.FC<SmartHighlightProps> = ({ identicalWords }) => {
   const { toggleHighlight, activeHighlightId } = useHighlightManager("motif");
   const { ctxSelectedWords, ctxSetSelectedWords, ctxSetNumSelectedWords, ctxSetSelectedStrophes } =
     useContext(FormatContext);
@@ -83,20 +77,18 @@ const SmartHighlight: React.FC<SmartHighlightProps> = ({ identicalWords, selectR
   const allKeys = useMemo(() => Array.from(groupsByKey.keys()), [groupsByKey]);
   const groups = useMemo(() => Array.from(groupsByKey.values()), [groupsByKey]);
 
+  // A chip counts as selected when all of its words are selected, matching the
+  // outline shown on the chip (IdenticalWordBlock).
   const selectedKeys = useMemo(() => {
     const selectedIds = new Set(ctxSelectedWords.map((word) => word.wordId));
     return identicalWords
-      .filter((idWordProps) => {
-        const toSelect = selectRelated
-          ? [...idWordProps.identicalWords, ...idWordProps.relatedWords]
-          : idWordProps.identicalWords;
-        return (
+      .filter(
+        (idWordProps) =>
           groupsByKey.has(chipKey(idWordProps)) &&
-          toSelect.every((word) => selectedIds.has(word.wordId))
-        );
-      })
+          idWordProps.identicalWords.every((word) => selectedIds.has(word.wordId)),
+      )
       .map(chipKey);
-  }, [ctxSelectedWords, identicalWords, groupsByKey, selectRelated]);
+  }, [ctxSelectedWords, identicalWords, groupsByKey]);
 
   const isActive = isClearHighlightState(
     activeHighlightId,
