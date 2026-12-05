@@ -239,14 +239,9 @@ const StudyPane = ({
 
   const [infoPaneAction, setInfoPaneAction] = useState(InfoPaneActionType.none);
 
-  // The user's vocalization choice, except while a panel that is about the
-  // pointing is open: Structure (accents, pausal forms) and Sounds (vowels)
-  // highlight marks, so the passage shows them in full there.
-  const { vocalization: userVocalization } = useUserPreferences();
-  const vocalization: Vocalization =
-    infoPaneAction === InfoPaneActionType.structure || infoPaneAction === InfoPaneActionType.sounds
-      ? "full"
-      : userVocalization;
+  // The user's vocalization choice (display only; every panel still analyses
+  // the full pointing).
+  const { vocalization } = useUserPreferences();
   const [infoPaneWidth, setInfoPaneWidth] = useState(360);
   const [structureUpdateType, setStructureUpdateType] = useState(StructureUpdateType.none);
   const [initialPgnHighlight] = useState(() =>

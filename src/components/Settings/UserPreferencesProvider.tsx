@@ -69,8 +69,14 @@ export function UserPreferencesProvider({ children }: { children: React.ReactNod
     if (voc) setVocalizationState(voc);
   }, []);
 
+  // Read the account's saved values once per signed-in user. Clerk hands out a
+  // new `user` object on every refresh; re-reading on each one could put back
+  // an older value over a choice the user has just made.
+  const syncedUserIdRef = useRef<string | null>(null);
   useEffect(() => {
     if (!isLoaded || !isSignedIn || !user) return;
+    if (syncedUserIdRef.current === user.id) return;
+    syncedUserIdRef.current = user.id;
     const meta = (user.unsafeMetadata ?? {}) as Record<string, unknown>;
     metadataRef.current = meta;
     const font = meta[HEBREW_FONT_METADATA_KEY];
