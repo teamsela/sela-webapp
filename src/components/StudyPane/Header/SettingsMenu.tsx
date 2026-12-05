@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useClerk, useUser } from "@clerk/nextjs";
 
-import { useHebrewFont } from "@/components/Settings/HebrewFontProvider";
+import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 import { HEBREW_FONT_OPTIONS } from "@/lib/hebrewFont";
+import { VOCALIZATION_OPTIONS } from "@/lib/vocalization";
 
 const GearIcon = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -21,6 +22,76 @@ const ChevronRight = () => (
 
 const SAMPLE_WORD = "שָׁלוֹם";
 
+type Flyout = "font" | "vocalization" | null;
+
+type FlyoutOption = { value: string; label: string; sample: string; sampleClass?: string };
+
+/** A row showing the current value; clicking it opens a choice list beside the menu. */
+const ChoiceRow = ({
+  label,
+  valueLabel,
+  open,
+  onToggle,
+  options,
+  selected,
+  onPick,
+}: {
+  label: string;
+  valueLabel: string;
+  open: boolean;
+  onToggle: () => void;
+  options: FlyoutOption[];
+  selected: string;
+  onPick: (value: string) => void;
+}) => (
+  <div className="relative">
+    <button
+      type="button"
+      role="menuitem"
+      aria-haspopup="menu"
+      aria-expanded={open}
+      onClick={onToggle}
+      className={`${rowClass} ${open ? "bg-[#F1F5F9]" : ""}`}
+    >
+      <span className="flex-1">{label}</span>
+      <span className="text-[#64748B]">{valueLabel}</span>
+      <ChevronRight />
+    </button>
+
+    {open && (
+      <div
+        role="menu"
+        aria-label={label}
+        className="absolute right-[calc(100%+8px)] top-0 w-[270px] rounded-[10px] border border-[#D9D9D9] bg-white py-1.5 shadow-lg"
+      >
+        {options.map((opt) => {
+          const isSelected = opt.value === selected;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              role="menuitemradio"
+              aria-checked={isSelected}
+              onClick={() => onPick(opt.value)}
+              className={`flex h-11 w-full items-center gap-2 px-3.5 text-left transition-colors ${
+                isSelected ? "bg-[#EEF2FF]" : "hover:bg-[#F1F5F9]"
+              }`}
+            >
+              <span className="w-4 text-sm text-primary" aria-hidden="true">
+                {isSelected ? "✓" : ""}
+              </span>
+              <span className="flex-1 text-sm text-black">{opt.label}</span>
+              <span dir="rtl" lang="he" className={`${opt.sampleClass ?? ""} text-xl leading-none text-black`}>
+                {opt.sample}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    )}
+  </div>
+);
+
 const rowClass =
   "flex h-10 w-full items-center gap-2 px-3.5 text-left text-sm text-black transition-colors hover:bg-[#F1F5F9]";
 const dividerClass = "my-1 border-t border-[#E2E8F0]";
@@ -29,17 +100,18 @@ const sectionLabelClass =
 
 const SettingsMenu = () => {
   const [open, setOpen] = useState(false);
-  const [fontOpen, setFontOpen] = useState(false);
+  const [flyout, setFlyout] = useState<Flyout>(null);
   const ref = useRef<HTMLDivElement>(null);
 
   const { isSignedIn, user } = useUser();
   const { openUserProfile, signOut } = useClerk();
-  const { hebrewFont, setHebrewFont } = useHebrewFont();
+  const { hebrewFont, setHebrewFont, vocalization, setVocalization } = useUserPreferences();
 
   const close = () => {
     setOpen(false);
-    setFontOpen(false);
+    setFlyout(null);
   };
+  const toggleFlyout = (f: Exclude<Flyout, null>) => setFlyout((cur) => (cur === f ? null : f));
 
   // close on click outside / Escape
   useEffect(() => {
@@ -60,6 +132,10 @@ const SettingsMenu = () => {
 
   const currentFontLabel =
     HEBREW_FONT_OPTIONS.find((o) => o.value === hebrewFont)?.label ?? HEBREW_FONT_OPTIONS[0].label;
+  const currentVocalization =
+    VOCALIZATION_OPTIONS.find((o) => o.value === vocalization) ?? VOCALIZATION_OPTIONS[0];
+  // Short value labels for the menu row; the flyout uses the full labels.
+  const vocalizationShort: Record<string, string> = { full: "Full", niqqud: "Niqqud", consonants: "Consonants" };
 
   const name = user?.fullName || user?.username || "";
   const email = user?.primaryEmailAddress?.emailAddress || "";
@@ -102,56 +178,35 @@ const SettingsMenu = () => {
           )}
 
           <div className={sectionLabelClass}>Display</div>
-          <div className="relative">
-            <button
-              type="button"
-              role="menuitem"
-              aria-haspopup="menu"
-              aria-expanded={fontOpen}
-              onClick={() => setFontOpen((v) => !v)}
-              className={`${rowClass} ${fontOpen ? "bg-[#F1F5F9]" : ""}`}
-            >
-              <span className="flex-1">Hebrew font</span>
-              <span className="text-[#64748B]">{currentFontLabel}</span>
-              <ChevronRight />
-            </button>
-
-            {fontOpen && (
-              <div
-                role="menu"
-                aria-label="Hebrew font"
-                className="absolute right-[calc(100%+8px)] top-0 w-[250px] rounded-[10px] border border-[#D9D9D9] bg-white py-1.5 shadow-lg"
-              >
-                {HEBREW_FONT_OPTIONS.map((opt) => {
-                  const selected = opt.value === hebrewFont;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={selected}
-                      onClick={() => {
-                        setHebrewFont(opt.value);
-                        setFontOpen(false);
-                      }}
-                      className={`flex h-11 w-full items-center gap-2 px-3.5 text-left transition-colors ${
-                        selected ? "bg-[#EEF2FF]" : "hover:bg-[#F1F5F9]"
-                      }`}
-                    >
-                      <span className="w-4 text-sm text-primary" aria-hidden="true">
-                        {selected ? "✓" : ""}
-                      </span>
-                      <span className="flex-1 text-sm text-black">{opt.label}</span>
-                      {/* Each sample is pinned to its own font so the options can be compared. */}
-                      <span dir="rtl" lang="he" className={`hebrew-font-sample-${opt.value} text-xl leading-none text-black`}>
-                        {SAMPLE_WORD}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <ChoiceRow
+            label="Hebrew font"
+            valueLabel={currentFontLabel}
+            open={flyout === "font"}
+            onToggle={() => toggleFlyout("font")}
+            options={HEBREW_FONT_OPTIONS.map((o) => ({
+              ...o,
+              sample: SAMPLE_WORD,
+              // Each sample is pinned to its own font so the options can be compared.
+              sampleClass: `hebrew-font-sample-${o.value}`,
+            }))}
+            selected={hebrewFont}
+            onPick={(v) => {
+              setHebrewFont(v as typeof hebrewFont);
+              setFlyout(null);
+            }}
+          />
+          <ChoiceRow
+            label="Vocalization"
+            valueLabel={vocalizationShort[currentVocalization.value]}
+            open={flyout === "vocalization"}
+            onToggle={() => toggleFlyout("vocalization")}
+            options={VOCALIZATION_OPTIONS}
+            selected={vocalization}
+            onPick={(v) => {
+              setVocalization(v as typeof vocalization);
+              setFlyout(null);
+            }}
+          />
 
           <div className={dividerClass} />
           <button

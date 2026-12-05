@@ -8,7 +8,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 
 import { Metadata } from "next";
 
-import { HebrewFontProvider } from "@/components/Settings/HebrewFontProvider";
+import { UserPreferencesProvider } from "@/components/Settings/UserPreferencesProvider";
 import { HEBREW_FONT_BOOT_SCRIPT } from "@/lib/hebrewFont";
 
 export const metadata: Metadata = {
@@ -34,7 +34,7 @@ export default function RootLayout({
           <script dangerouslySetInnerHTML={{ __html: HEBREW_FONT_BOOT_SCRIPT }} />
         </head>
         <body suppressHydrationWarning={true}>
-          <HebrewFontProvider>{children}</HebrewFontProvider>
+          <UserPreferencesProvider>{children}</UserPreferencesProvider>
           <Analytics />
         </body>
       </html>

@@ -15,6 +15,8 @@ import { CounterMode } from "@/lib/counter";
 import { updateMetadataInDb } from '@/lib/actions';
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT } from "@/lib/colors";
 import { getPersonGenderNumberHighlightState, PersonGenderNumberCode } from "@/lib/personGenderNumber";
+import { DEFAULT_VOCALIZATION, Vocalization } from "@/lib/vocalization";
+import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 
 export const DEFAULT_SCALE_VALUE: number = 1;
 export { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR } from "@/lib/colors";
@@ -101,6 +103,7 @@ export const FormatContext = createContext({
   ctxIndentNum: {} as number,
   ctxSetIndentNum: (arg: number) => {},
   ctxInViewMode: false,
+  ctxVocalization: DEFAULT_VOCALIZATION as Vocalization,
   ctxEditingWordId: null as number | null,
   ctxSetEditingWordId: (arg: number | null) => {},
   ctxStructureUpdateType: {} as StructureUpdateType,
@@ -235,6 +238,15 @@ const StudyPane = ({
   const [indentNum, setIndentNum] = useState(0);
 
   const [infoPaneAction, setInfoPaneAction] = useState(InfoPaneActionType.none);
+
+  // The user's vocalization choice, except while a panel that is about the
+  // pointing is open: Structure (accents, pausal forms) and Sounds (vowels)
+  // highlight marks, so the passage shows them in full there.
+  const { vocalization: userVocalization } = useUserPreferences();
+  const vocalization: Vocalization =
+    infoPaneAction === InfoPaneActionType.structure || infoPaneAction === InfoPaneActionType.sounds
+      ? "full"
+      : userVocalization;
   const [infoPaneWidth, setInfoPaneWidth] = useState(360);
   const [structureUpdateType, setStructureUpdateType] = useState(StructureUpdateType.none);
   const [initialPgnHighlight] = useState(() =>
@@ -563,6 +575,7 @@ const StudyPane = ({
     ctxIndentNum: indentNum,
     ctxSetIndentNum: setIndentNum,
     ctxInViewMode: inViewMode,
+    ctxVocalization: vocalization,
     ctxEditingWordId: editingWordId,
     ctxSetEditingWordId: setEditingWordId,
     ctxStructureUpdateType: structureUpdateType,

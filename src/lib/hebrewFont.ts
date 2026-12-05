@@ -31,23 +31,6 @@ export function applyHebrewFont(font: HebrewFont) {
   document.documentElement.setAttribute(HEBREW_FONT_ATTRIBUTE, font);
 }
 
-export function readCachedHebrewFont(): HebrewFont | null {
-  try {
-    const v = window.localStorage.getItem(HEBREW_FONT_STORAGE_KEY);
-    return isHebrewFont(v) ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-export function cacheHebrewFont(font: HebrewFont) {
-  try {
-    window.localStorage.setItem(HEBREW_FONT_STORAGE_KEY, font);
-  } catch {
-    // storage unavailable (private mode etc.) — the in-memory choice still applies
-  }
-}
-
 // Runs inline in <head> before first paint so a saved choice doesn't flash.
 export const HEBREW_FONT_BOOT_SCRIPT = `try{var f=localStorage.getItem(${JSON.stringify(
   HEBREW_FONT_STORAGE_KEY,
