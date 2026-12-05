@@ -195,17 +195,37 @@ span.flatpickr-weekday,
   font-display: swap;
 }
 
-/* SBL is the default; "system" keeps the original browser sans-serif Hebrew. */
-html:not([data-hebrew-font="system"]) body {
+/* Noto Sans Hebrew: self-hosted Hebrew subset (SIL OFL 1.1, licence in
+   public/fonts/NotoSansHebrew-OFL.txt), limited to Hebrew code points. */
+@font-face {
+  font-family: 'Sela Noto Sans Hebrew';
+  font-weight: 400;
+  src: url('/fonts/NotoSansHebrew-400.woff2') format('woff2');
+  unicode-range: U+0590-05FF, U+FB1D-FB4F;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Sela Noto Sans Hebrew';
+  font-weight: 700;
+  src: url('/fonts/NotoSansHebrew-700.woff2') format('woff2');
+  unicode-range: U+0590-05FF, U+FB1D-FB4F;
+  font-display: swap;
+}
+
+/* SBL is the default. */
+html:not([data-hebrew-font="noto"]) body {
   font-family: 'Sela SBL Hebrew', Satoshi, sans-serif;
+}
+html[data-hebrew-font="noto"] body {
+  font-family: 'Sela Noto Sans Hebrew', Satoshi, sans-serif;
 }
 
 /* Samples in the settings menu always show their own font. */
 .hebrew-font-sample-sbl {
   font-family: 'Sela SBL Hebrew', serif !important;
 }
-.hebrew-font-sample-system {
-  font-family: Satoshi, sans-serif !important;
+.hebrew-font-sample-noto {
+  font-family: 'Sela Noto Sans Hebrew', sans-serif !important;
 }
 .hbFontExemption{
   direction: ltr !important;
