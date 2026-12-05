@@ -180,17 +180,22 @@ span.flatpickr-weekday,
 }
 
 /* ---- Hebrew font preference (see src/lib/hebrewFont.ts) ----
-   unicode-range restricts this face to Hebrew letters, points and accents, so
+   unicode-range restricts each face to Hebrew letters, points and accents, so
    it can sit at the front of the whole page's font stack without touching
-   English glosses, transliteration or UI text.
-   TODO: no web font file is hosted yet, so this only takes effect for users
-   who have SBL Hebrew installed. Add the hosted file as the last src entry,
-   e.g. url('/fonts/SBLHebrew.woff2') format('woff2'), once it is licensed.
+   English glosses, transliteration or UI text (and the file is only fetched
+   when Hebrew is on the page).
+
+   SBL: an installed copy is used if present, otherwise the hosted SBL BibLit
+   (Tiro Typeworks / SBL; its Hebrew is the SBL Hebrew design). Licence:
+   public/fonts/SBL_BLit-LICENSE.txt. Free for non-commercial use; it may be
+   redistributed and embedded in web pages only UNMODIFIED, so the TTF is
+   served as supplied: do not subset, convert to woff2 or edit it.
    (public/fonts/SIL_Ezra.ttf is the legacy, non-Unicode Ezra and cannot render
    Unicode Hebrew, so it is deliberately not used here.) */
 @font-face {
   font-family: 'Sela SBL Hebrew';
-  src: local('SBL Hebrew'), local('SBLHebrew');
+  src: local('SBL Hebrew'), local('SBLHebrew'), local('SBL BibLit'),
+    url('/fonts/SBL_BLit.ttf') format('truetype');
   unicode-range: U+0590-05FF, U+FB1D-FB4F;
   font-display: swap;
 }
