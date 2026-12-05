@@ -178,6 +178,39 @@ span.flatpickr-weekday,
 .hbFont {
   direction: rtl;
 }
+
+/* ---- Hebrew font preference (see src/lib/hebrewFont.ts) ----
+   unicode-range restricts each face to Hebrew letters, points and accents, so
+   it can sit at the front of the whole page's font stack without touching
+   English glosses, transliteration or UI text (and the file is only fetched
+   when Hebrew is on the page).
+
+   SBL: an installed copy is used if present, otherwise the hosted SBL BibLit
+   (Tiro Typeworks / SBL; its Hebrew is the SBL Hebrew design). Licence:
+   public/fonts/SBL_BLit-LICENSE.txt. Free for non-commercial use; it may be
+   redistributed and embedded in web pages only UNMODIFIED, so the TTF is
+   served as supplied: do not subset, convert to woff2 or edit it. */
+@font-face {
+  font-family: 'Sela SBL Hebrew';
+  src: local('SBL Hebrew'), local('SBLHebrew'), local('SBL BibLit'),
+    url('/fonts/SBL_BLit.ttf') format('truetype');
+  unicode-range: U+0590-05FF, U+FB1D-FB4F;
+  font-display: swap;
+}
+
+/* SBL is the default. "system" leaves Hebrew to the browser's default
+   sans-serif Hebrew font (the body's Satoshi stack has no Hebrew glyphs). */
+html:not([data-hebrew-font="system"]) body {
+  font-family: 'Sela SBL Hebrew', Satoshi, sans-serif;
+}
+
+/* Samples in the settings menu always show their own font. */
+.hebrew-font-sample-sbl {
+  font-family: 'Sela SBL Hebrew', serif !important;
+}
+.hebrew-font-sample-system {
+  font-family: Satoshi, sans-serif !important;
+}
 .hbFontExemption{
   direction: ltr !important;
 }
