@@ -189,9 +189,7 @@ span.flatpickr-weekday,
    (Tiro Typeworks / SBL; its Hebrew is the SBL Hebrew design). Licence:
    public/fonts/SBL_BLit-LICENSE.txt. Free for non-commercial use; it may be
    redistributed and embedded in web pages only UNMODIFIED, so the TTF is
-   served as supplied: do not subset, convert to woff2 or edit it.
-   (public/fonts/SIL_Ezra.ttf is the legacy, non-Unicode Ezra and cannot render
-   Unicode Hebrew, so it is deliberately not used here.) */
+   served as supplied: do not subset, convert to woff2 or edit it. */
 @font-face {
   font-family: 'Sela SBL Hebrew';
   src: local('SBL Hebrew'), local('SBLHebrew'), local('SBL BibLit'),

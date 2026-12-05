@@ -4,6 +4,7 @@ import { WordProps } from '@/lib/data';
 import { ColorActionType, LanguageMode } from "@/lib/types";
 import { DEFAULT_BORDER_COLOR, DEFAULT_COLOR_FILL, DEFAULT_TEXT_COLOR, FormatContext } from '../../index';
 import { deriveUniformWordPalette } from '@/lib/utils';
+import { applyVocalization } from '@/lib/vocalization';
 
 export const IdenticalWordBlock = ({
   id, count, identicalWords, label, gloss, word
@@ -17,7 +18,7 @@ export const IdenticalWordBlock = ({
 }) => {
 
   const { ctxColorAction, ctxSelectedColor,
-    ctxSelectedWords, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxLanguageMode, ctxWordsColorMap, ctxStudyMetadata } = useContext(FormatContext)
+    ctxSelectedWords, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxLanguageMode, ctxWordsColorMap, ctxStudyMetadata, ctxVocalization } = useContext(FormatContext)
 
   const uniformPalette = deriveUniformWordPalette(identicalWords, {
     colorMap: ctxWordsColorMap,
@@ -95,7 +96,11 @@ export const IdenticalWordBlock = ({
             className={`flex select-none px-2 py-1 items-center justify-center text-center hover:opacity-60 leading-none text-lg`}
             // tooltip: a pointed word from the root's family and its sense ("יָשַׁב · sit");
             // in English mode, the Hebrew root and that word
-            title={isHebrew ? (word ? `${word} · ${gloss}` : gloss) : (word && word !== label ? `${label} · ${word}` : label)}
+            // (chip labels keep their own pointing: vowels there only tell apart roots with the same letters)
+            title={(() => {
+              const shownWord = word ? applyVocalization(word, ctxVocalization) : word;
+              return isHebrew ? (shownWord ? `${shownWord} · ${gloss}` : gloss) : (shownWord && word !== label ? `${label} · ${shownWord}` : label);
+            })()}
           >
             {isHebrew ? label : gloss}</span>
           <span className="flex h-6.5 w-full min-w-6.5 max-w-6.5 items-center justify-center rounded-full bg-[#EFEFEF] text-black text-sm">{count}</span>

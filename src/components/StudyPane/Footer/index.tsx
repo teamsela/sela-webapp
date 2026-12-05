@@ -12,11 +12,12 @@ import OHBModal from "@/components/Modals/Footer/OHBModal";
 import ScripturaModal from "@/components/Modals/Footer/ScripturaModal";
 import StepBibleModal from "@/components/Modals/Footer/StepBibleModal";
 import { FormatContext } from "../index";
+import { applyVocalization } from "@/lib/vocalization";
 
 import WordAnalysisModal from "./WordAnalysisModal";
 
 export const Footer = () => {
-  const { ctxSelectedWords } = useContext(FormatContext);
+  const { ctxSelectedWords, ctxVocalization } = useContext(FormatContext);
   const [isExpanded, setIsExpanded] = useState(true);
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
   const [showCopyright, setShowCopyright] = useState(false);
@@ -46,7 +47,7 @@ export const Footer = () => {
   const inlineWordSummary = hasWordInfo ? (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-700 dark:text-gray-200">
       <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-base font-semibold text-gray-900 dark:text-gray-100">
-        <span>{wordInformation?.hebrew}</span>
+        <span>{applyVocalization(wordInformation?.hebrew ?? "", ctxVocalization)}</span>
         {wordInformation?.transliteration && (
           <span className="text-sm font-medium text-gray-600 dark:text-gray-400">
             ({wordInformation.transliteration})

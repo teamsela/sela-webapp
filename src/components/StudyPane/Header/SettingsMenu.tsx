@@ -224,6 +224,17 @@ const SettingsMenu = () => {
               Soon
             </span>
           </button>
+          <button
+            type="button"
+            role="menuitem"
+            disabled
+            className="flex h-10 w-full cursor-not-allowed items-center gap-2 px-3.5 text-left text-sm text-[#64748B]"
+          >
+            <span className="flex-1">Help &amp; tutorial</span>
+            <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
+              Soon
+            </span>
+          </button>
 
           {isSignedIn && (
             <>
