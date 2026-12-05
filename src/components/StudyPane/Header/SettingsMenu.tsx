@@ -7,10 +7,10 @@ import { useUserPreferences } from "@/components/Settings/UserPreferencesProvide
 import { HEBREW_FONT_OPTIONS } from "@/lib/hebrewFont";
 import { VOCALIZATION_OPTIONS } from "@/lib/vocalization";
 
-const GearIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="3" />
-    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+const PersonIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
   </svg>
 );
 
@@ -142,19 +142,23 @@ const SettingsMenu = () => {
 
   return (
     <div className="relative" ref={ref}>
+      {/* Profile photo opens the menu (generic person icon when signed out). */}
       <button
         type="button"
-        aria-label="Settings"
+        aria-label="Account and settings"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
-        className={`flex h-11 w-11 items-center justify-center rounded-[10px] border transition-colors ${
-          open
-            ? "border-primary bg-[#EEF2FF] text-primary"
-            : "border-[#D9D9D9] bg-[#F2F2F2] text-black hover:bg-[#E6E6E6]"
-        }`}
+        className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-full transition-shadow ${
+          open ? "ring-2 ring-primary ring-offset-2" : "hover:ring-2 hover:ring-[#D9D9D9] hover:ring-offset-1"
+        } ${isSignedIn && user ? "" : "bg-[#F2F2F2] text-[#64748B]"}`}
       >
-        <GearIcon />
+        {isSignedIn && user ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.imageUrl} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <PersonIcon />
+        )}
       </button>
 
       {open && (

@@ -15,7 +15,7 @@ export const DEFAULT_HEBREW_FONT: HebrewFont = "sbl";
 
 export const HEBREW_FONT_OPTIONS: { value: HebrewFont; label: string }[] = [
   { value: "sbl", label: "SBL Hebrew" },
-  { value: "system", label: "Sans-serif Hebrew" },
+  { value: "system", label: "Sans-serif" },
 ];
 
 export const HEBREW_FONT_STORAGE_KEY = "sela.hebrewFont";
