@@ -8,6 +8,9 @@ import { ClerkProvider } from "@clerk/nextjs";
 
 import { Metadata } from "next";
 
+import { HebrewFontProvider } from "@/components/Settings/HebrewFontProvider";
+import { HEBREW_FONT_BOOT_SCRIPT } from "@/lib/hebrewFont";
+
 export const metadata: Metadata = {
   title: "Sign in | Sela Bible Poetry"
   // other metadata
@@ -25,10 +28,13 @@ export default function RootLayout({
           colorPrimary: "#ffc400"
         }
       }}>
-      <html lang="en">
-        <link rel="icon" href="/images/favicon.ico" sizes="any" />
+      <html lang="en" suppressHydrationWarning>
+        <head>
+          <link rel="icon" href="/images/favicon.ico" sizes="any" />
+          <script dangerouslySetInnerHTML={{ __html: HEBREW_FONT_BOOT_SCRIPT }} />
+        </head>
         <body suppressHydrationWarning={true}>
-          {children}
+          <HebrewFontProvider>{children}</HebrewFontProvider>
           <Analytics />
         </body>
       </html>

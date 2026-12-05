@@ -178,6 +178,35 @@ span.flatpickr-weekday,
 .hbFont {
   direction: rtl;
 }
+
+/* ---- Hebrew font preference (see src/lib/hebrewFont.ts) ----
+   unicode-range restricts this face to Hebrew letters, points and accents, so
+   it can sit at the front of the whole page's font stack without touching
+   English glosses, transliteration or UI text.
+   TODO: no web font file is hosted yet, so this only takes effect for users
+   who have SBL Hebrew installed. Add the hosted file as the last src entry,
+   e.g. url('/fonts/SBLHebrew.woff2') format('woff2'), once it is licensed.
+   (public/fonts/SIL_Ezra.ttf is the legacy, non-Unicode Ezra and cannot render
+   Unicode Hebrew, so it is deliberately not used here.) */
+@font-face {
+  font-family: 'Sela SBL Hebrew';
+  src: local('SBL Hebrew'), local('SBLHebrew');
+  unicode-range: U+0590-05FF, U+FB1D-FB4F;
+  font-display: swap;
+}
+
+/* SBL is the default; "system" keeps the original browser sans-serif Hebrew. */
+html:not([data-hebrew-font="system"]) body {
+  font-family: 'Sela SBL Hebrew', Satoshi, sans-serif;
+}
+
+/* Samples in the settings menu always show their own font. */
+.hebrew-font-sample-sbl {
+  font-family: 'Sela SBL Hebrew', serif !important;
+}
+.hebrew-font-sample-system {
+  font-family: Satoshi, sans-serif !important;
+}
 .hbFontExemption{
   direction: ltr !important;
 }
