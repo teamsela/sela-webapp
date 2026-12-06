@@ -7,6 +7,7 @@ import { wrapText, wordsHasSameColor } from "@/lib/utils";
 import EsvPopover from './EsvPopover';
 import { LanguageContext } from './PassageBlock';
 import { updateMetadataInDb } from '@/lib/actions';
+import { applyVocalization } from '@/lib/vocalization';
 import {
   buildHighlightedHebrewSegments,
   buildHighlightedTransliterationSegments,
@@ -44,7 +45,7 @@ export const WordBlock = ({
     ctxSetSelectedStrophes, ctxColorAction, ctxSelectedColor,
     ctxSetColorFill, ctxSetBorderColor, ctxSetTextColor,
     ctxWordsColorMap, ctxSetWordsColorMap, ctxStudyMetadata, ctxStudyId,
-    ctxAddToHistory, ctxInViewMode, ctxEditingWordId, ctxSetEditingWordId, ctxStudyBook,
+    ctxAddToHistory, ctxInViewMode, ctxVocalization, ctxEditingWordId, ctxSetEditingWordId, ctxStudyBook,
     ctxCurrentSpokenWordIds,
     ctxSelectedSoundChipIds, ctxHighlightedSoundChipIds, ctxSoundHighlightEnabled,
     ctxSelectedLetterChipIds, ctxHighlightedLetterChipIds, ctxLetterHighlightEnabled,
@@ -60,7 +61,10 @@ export const WordBlock = ({
   const canEditEnglish = ctxDisplayMode === "gloss" && !ctxInViewMode;
   const currentGlossValue = wordProps.metadata?.glossOverride ?? wordProps.gloss ?? "";
   const transliterationValue = wordProps.passageTransliteration || wordProps.wordInformation?.transliteration?.trim() || "";
-  const hebrewValue = wordProps.wlcWord || wordProps.wordInformation?.hebrew?.trim() || "";
+  const hebrewValue = applyVocalization(
+    wordProps.wlcWord || wordProps.wordInformation?.hebrew?.trim() || "",
+    ctxVocalization,
+  );
   const displayValue =
     ctxDisplayMode === "hebrew"
       ? hebrewValue

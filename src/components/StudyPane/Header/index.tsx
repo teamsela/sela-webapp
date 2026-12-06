@@ -7,7 +7,7 @@ import { FaBible } from "react-icons/fa";
 import { StudyData } from '@/lib/data';
 
 import Tabs from "./Tabs";
-import DropdownUser from "./DropdownUser";
+import SettingsMenu from "./SettingsMenu";
 import Title from "./Title";
 import Toolbar from "../Toolbar";
 import { BoxDisplayConfig, InfoPaneActionType } from "@/lib/types";
@@ -72,18 +72,17 @@ const Header = ({
               {/*<DarkModeSwitcher />*/}
               {/* <!-- Dark Mode Toggler --> */}
 
-              {/* <!-- User Area --> */}
-              {isDemo ? (
+              {isDemo && (
                 <Link
                   href="/sign-up"
                   className="whitespace-nowrap rounded-lg bg-[#FFBF00] py-2 px-4 text-center text-sm text-white hover:bg-opacity-90 lg:px-6"
                 >
                   Sign Up
                 </Link>
-              ) : (
-                <DropdownUser />
               )}
-              {/* <!-- User Area --> */}
+
+              {/* Settings (Hebrew font, export, account) — replaces the Clerk avatar */}
+              <SettingsMenu />
           </div>
         </div>
       </div>
