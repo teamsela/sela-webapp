@@ -161,7 +161,7 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
   const swatchesRef = useRef<HTMLDivElement>(null);
 
   // react-color titles each swatch with its raw value, so the "no color" swatch
-  // would show "transparent" on hover. Mark it (for the red-slash style in
+  // would show "transparent" on hover. Mark it (for the "no color" icon style in
   // globals.css) and give it a readable tooltip instead.
   useEffect(() => {
     swatchesRef.current
