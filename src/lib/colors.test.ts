@@ -5,6 +5,7 @@ import {
   FALLBACK_SWATCH_GROUPS,
   hasBorderColor,
   indicatorColor,
+  USER_SWATCH_GROUPS,
 } from "./colors";
 
 describe("hasBorderColor", () => {
@@ -51,5 +52,29 @@ describe("palette", () => {
 
   it("ends with the No color swatch in the bottom-right corner", () => {
     expect(FALLBACK_SWATCH_GROUPS.at(-1)?.at(-1)).toBe(CLEAR_SWATCH);
+  });
+});
+
+describe("swatch palette shape", () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+
+  it("has no repeated colours", () => {
+    const all = USER_SWATCH_GROUPS.flat().map((c) => c.toUpperCase());
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it("gets lighter down every column from the middle row", () => {
+    USER_SWATCH_GROUPS.slice(0, -1).forEach((column) => {
+      for (let row = 3; row < column.length; row += 1) {
+        expect(luminance(column[row]), `${column[row - 1]} → ${column[row]}`)
+          .toBeGreaterThan(luminance(column[row - 1]));
+      }
+    });
   });
 });
