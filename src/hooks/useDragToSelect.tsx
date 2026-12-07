@@ -65,6 +65,14 @@ export const useDragToSelect = (passageProps: PassageProps) => {
         // Get all elements with the class 'wordBlock' inside the container
         rects = containerRef.current.querySelectorAll('.wordBlock');
 
+        // Accumulate every word inside the box in one pass, then commit once.
+        // Reading ctxSelectedWords inside the loop is stale (state updates are
+        // async), and passing the *old* length to ctxSetNumSelectedWords left
+        // the count at 0 when only one word was dragged over, so the colour
+        // tools stayed greyed out.
+        const nextSelected = [...ctxSelectedWords];
+        const selectedIds = new Set(nextSelected.map(word => word.wordId));
+
         rects.forEach(rect => {
             const rectBounds = rect.getBoundingClientRect();
             const adjustedBounds = {
@@ -83,20 +91,24 @@ export const useDragToSelect = (passageProps: PassageProps) => {
             ) {
                 const wordId = Number(rect.getAttribute('id'));
                 const selectedWord = getWordById(passageProps, wordId);
-                if (selectedWord !== null && !ctxSelectedWords.includes(selectedWord)) {
-                    const newArray = [...ctxSelectedWords, selectedWord];
-                    ctxSetSelectedWords(newArray);
-                    ctxSetNumSelectedWords(ctxSelectedWords.length);
+                if (selectedWord !== null && !selectedIds.has(selectedWord.wordId)) {
+                    selectedIds.add(selectedWord.wordId);
+                    nextSelected.push(selectedWord);
                 }
             }
         });
+
+        if (nextSelected.length !== ctxSelectedWords.length) {
+            ctxSetSelectedWords(nextSelected);
+            ctxSetNumSelectedWords(nextSelected.length);
+        }
 
         ctxSetColorFill(DEFAULT_COLOR_FILL);
         ctxSetBorderColor(DEFAULT_BORDER_COLOR);
         ctxSetTextColor(DEFAULT_TEXT_COLOR);
 
-        if (ctxSelectedWords.length >= 1) {
-            const lastSelectedWord = ctxSelectedWords.at(ctxSelectedWords.length - 1);
+        if (nextSelected.length >= 1) {
+            const lastSelectedWord = nextSelected.at(nextSelected.length - 1);
             // if (lastSelectedWord) {
             //     wordsHasSameColor(ctxSelectedWords, ColorActionType.colorFill) && ctxSetColorFill(lastSelectedWord?.colorFill);
             //     wordsHasSameColor(ctxSelectedWords, ColorActionType.borderColor) && ctxSetBorderColor(lastSelectedWord?.borderColor);

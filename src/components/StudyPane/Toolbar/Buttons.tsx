@@ -397,7 +397,7 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
             <div className="absolute top-6 -left-6">
               <SwatchesPicker
                 width={580}
-                height={180}
+                height={210}
                 color={displayColor || "#FFFFFF"}
                 colors={FALLBACK_SWATCH_GROUPS}
                 onChange={handleColorPickerChange}
