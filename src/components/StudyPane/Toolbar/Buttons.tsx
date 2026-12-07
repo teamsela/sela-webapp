@@ -10,10 +10,10 @@ import { CgArrowsBreakeV, CgArrowsBreakeH, CgFormatIndentIncrease, CgFormatInden
 import { TbBoxModel2, TbBoxModel2Off } from "react-icons/tb";
 
 import { SwatchesPicker } from 'react-color';
-import { FALLBACK_SWATCH_GROUPS, CLEAR_SWATCH } from "@/lib/colors";
+import { FALLBACK_SWATCH_GROUPS, CLEAR_SWATCH, MIXED_COLOR } from "@/lib/colors";
 import React, { useContext, useEffect, useCallback, useRef, useState } from 'react';
 
-import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, FormatContext, HistoryEntry, cloneHighlightCache, cloneWordsColorMap } from '../index';
+import { FormatContext, HistoryEntry, cloneHighlightCache, cloneWordsColorMap } from '../index';
 import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType, ColorPickerProps, LanguageMode, StructureUpdateType } from "@/lib/types";
 import { updateMetadataInDb } from "@/lib/actions";
 
@@ -138,6 +138,9 @@ export const RedoBtn = () => {
   );
 };
 
+// A mixed selection ticks no swatch: give the picker a colour that isn't in it.
+const MIXED_PICKER_COLOR = "#FFFFFE";
+
 const COLOR_ACTION_TOOLTIPS: Partial<Record<ColorActionType, string>> = {
   [ColorActionType.colorFill]: "Fill color",
   [ColorActionType.borderColor]: "Border color",
@@ -173,9 +176,11 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
   });
 
   const refreshDisplayColor = useCallback(() => {
-    (colorAction === ColorActionType.colorFill) && setDisplayColor(ctxColorFill || DEFAULT_COLOR_FILL);
-    (colorAction === ColorActionType.borderColor) && setDisplayColor(ctxBorderColor || DEFAULT_BORDER_COLOR);
-    (colorAction === ColorActionType.textColor) && setDisplayColor(ctxTextColor || DEFAULT_TEXT_COLOR);
+    // ctx values are already indicator values: a colour, CLEAR_SWATCH ("No
+    // color") or MIXED_COLOR. No colour is never shown as white or grey.
+    (colorAction === ColorActionType.colorFill) && setDisplayColor(ctxColorFill);
+    (colorAction === ColorActionType.borderColor) && setDisplayColor(ctxBorderColor);
+    (colorAction === ColorActionType.textColor) && setDisplayColor(ctxTextColor);
   }, [colorAction, ctxColorFill, ctxBorderColor, ctxTextColor]);
   
   useEffect(() => {
@@ -221,13 +226,9 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
       : colorAction === ColorActionType.borderColor ? "border"
       : colorAction === ColorActionType.textColor ? "text"
       : null;
-    const channelDefault =
-      colorAction === ColorActionType.borderColor ? DEFAULT_BORDER_COLOR
-      : colorAction === ColorActionType.textColor ? DEFAULT_TEXT_COLOR
-      : DEFAULT_COLOR_FILL;
     setColorAction(colorAction);
     setSelectedColor(color.hex);
-    setDisplayColor(isClear ? channelDefault : color.hex);
+    setDisplayColor(isClear ? CLEAR_SWATCH : color.hex.toUpperCase());
 
     if (isClear) {
       if (!colorProp) return;
@@ -487,7 +488,7 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
               <SwatchesPicker
                 width={580}
                 height={210}
-                color={displayColor || "#FFFFFF"}
+                color={displayColor === MIXED_COLOR ? MIXED_PICKER_COLOR : displayColor}
                 colors={FALLBACK_SWATCH_GROUPS}
                 onChange={handleColorPickerChange}
               />
@@ -576,32 +577,36 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
   const handleClick = () => {
     if (buttonEnabled) {
       setColorAction(ColorActionType.resetColor);
-      ctxSetColorFill(DEFAULT_COLOR_FILL);
-      ctxSetBorderColor(DEFAULT_BORDER_COLOR);
+      // After clearing, the selection has no colour: tick "No color".
+      ctxSetColorFill(CLEAR_SWATCH);
+      ctxSetBorderColor(CLEAR_SWATCH);
+      ctxSetTextColor(CLEAR_SWATCH);
 
+      // Anything stored counts as a colour, whatever its value (white, grey...).
       let isChanged = false;
-      if (ctxSelectedWords.length > 0) {
-        ctxSetTextColor(DEFAULT_TEXT_COLOR);
-        ctxSelectedWords.map((word) => {
-          const wordMetadata = ctxStudyMetadata.words[word.wordId];
-          if (wordMetadata && wordMetadata?.color) {
-            isChanged = 
-              (wordMetadata?.color?.fill !== undefined && wordMetadata?.color?.fill != DEFAULT_COLOR_FILL) ||
-              (wordMetadata?.color?.border !== undefined && wordMetadata?.color?.border != DEFAULT_BORDER_COLOR) ||
-              (wordMetadata?.color?.text !== undefined && wordMetadata?.color?.text != DEFAULT_TEXT_COLOR);
-            delete wordMetadata["color"];
-          }
-        })
-      }     
-      if (ctxSelectedStrophes.length > 0) {
-        const selectedWordId = ctxSelectedStrophes[0].lines.at(0)?.words.at(0)?.wordId || 0;
-        if (ctxStudyMetadata.words[selectedWordId].color) {
-          isChanged = isChanged ||
-            (ctxStudyMetadata.words[selectedWordId].color?.fill != DEFAULT_COLOR_FILL) ||
-            (ctxStudyMetadata.words[selectedWordId].color?.border != DEFAULT_BORDER_COLOR);
-          delete ctxStudyMetadata.words[selectedWordId].color;
+      ctxSelectedWords.forEach((word) => {
+        const wordMetadata = ctxStudyMetadata.words[word.wordId];
+        if (wordMetadata?.color) {
+          delete wordMetadata.color;
+          isChanged = true;
         }
-      }
+        if (ctxWordsColorMap.has(word.wordId)) {
+          isChanged = true;
+        }
+      });
+      ctxSelectedStrophes.forEach((strophe) => {
+        const firstWordId = strophe.lines.at(0)?.words.at(0)?.wordId || 0;
+        const stropheMd = ctxStudyMetadata.words[firstWordId]?.stropheMd;
+        if (stropheMd?.color && Object.keys(stropheMd.color).length > 0) {
+          isChanged = true;
+        }
+        if (stropheMd?.color) {
+          delete stropheMd.color;
+        }
+        if (strophe.metadata?.color) {
+          delete strophe.metadata.color;
+        }
+      });
       if (isChanged) {
         const nextColorMap = new Map(ctxWordsColorMap);
         ctxSelectedWords.forEach((word) => nextColorMap.delete(word.wordId));
@@ -659,9 +664,9 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
 
   const handleClick = () => {
     setColorAction(ColorActionType.resetAllColor);
-    ctxSetColorFill(DEFAULT_COLOR_FILL);
-    ctxSetBorderColor(DEFAULT_BORDER_COLOR);
-    ctxSetTextColor(DEFAULT_TEXT_COLOR);
+    ctxSetColorFill(CLEAR_SWATCH);
+    ctxSetBorderColor(CLEAR_SWATCH);
+    ctxSetTextColor(CLEAR_SWATCH);
 
     const metadataClone = structuredClone(ctxStudyMetadata);
     const colorMapClone = new Map<number, ColorData>(ctxWordsColorMap);

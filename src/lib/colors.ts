@@ -1,7 +1,15 @@
-// Per-word color defaults.
+// Per-word color defaults: how a word box looks when it has NO colour of
+// that kind stored. "No colour" means the property is absent from the word's
+// colour data; a colour the user picks is always stored and shown as a colour,
+// even if it happens to look like the default.
 export const DEFAULT_COLOR_FILL = "#FFFFFF";
-export const DEFAULT_BORDER_COLOR = "#D9D9D9";
 export const DEFAULT_TEXT_COLOR = "#525252";
+// Resting border of an uncoloured box. Older studies (and the Smart Highlight
+// palettes) store this exact value to mean "no border colour", so it is kept as
+// a reserved value: a stored "#D9D9D9" border still draws as no border colour.
+// The palette's light grey is therefore #D8D8D8 (see FALLBACK_SWATCH_GROUPS),
+// which draws as a real, thicker border.
+export const DEFAULT_BORDER_COLOR = "#D9D9D9";
 
 // Per-layer color defaults.
 export const DEFAULT_LAYER_FILL = "#D9D9D9";
@@ -12,6 +20,29 @@ export const DEFAULT_LAYER_TEXT = "#000000";
 // as a checkerboard; choosing it removes that one colour (fill, border or font)
 // from the selection, returning it to its default.
 export const CLEAR_SWATCH = "transparent";
+
+// Toolbar indicator value when the selection has different colours: no swatch
+// is ticked.
+export const MIXED_COLOR = "";
+
+/** True when a word/strophe border is an actual chosen colour (drawn thicker). */
+export const hasBorderColor = (border?: string | null): boolean =>
+  !!border &&
+  border !== CLEAR_SWATCH &&
+  border.toUpperCase() !== DEFAULT_BORDER_COLOR;
+
+/**
+ * Value for the toolbar's colour indicator: the stored colour, or CLEAR_SWATCH
+ * when none is stored (so "No color" is ticked, not white or grey).
+ */
+export const indicatorColor = (
+  color: string | undefined,
+  kind: "fill" | "border" | "text",
+): string => {
+  if (!color) return CLEAR_SWATCH;
+  if (kind === "border" && !hasBorderColor(color)) return CLEAR_SWATCH;
+  return color.startsWith("#") ? color.toUpperCase() : color;
+};
 
 export const FALLBACK_SWATCH_GROUPS: string[][] = [
   ["#B71C1C", "#D32F2F", "#F44336", "#E57373", "#FFCDD2", "#FFE6E9", "#FFF2F4"],
@@ -32,7 +63,7 @@ export const FALLBACK_SWATCH_GROUPS: string[][] = [
   ["#BF360C", "#E64A19", "#FF5722", "#FF8A65", "#FFCCBC", "#FFE6DF", "#FFF2EF"],
   ["#3E2723", "#5D4037", "#795548", "#A1887F", "#D7CCC8", "#EEEAE7", "#F6F4F3"],
   ["#263238", "#455A64", "#607D8B", "#90A4AE", "#CFD8DC", "#E7EEF2", "#F3F6F8"],
-  ["#000000", "#525252", "#969696", "#D9D9D9", "#EFEFEF", "#FFFFFF", CLEAR_SWATCH],
+  ["#000000", "#525252", "#969696", "#D8D8D8", "#EFEFEF", "#FFFFFF", CLEAR_SWATCH],
 ] ;
 
 const loadSwatchGroups = (): string[][] | undefined => {

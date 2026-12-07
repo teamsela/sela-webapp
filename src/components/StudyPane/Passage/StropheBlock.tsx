@@ -8,7 +8,6 @@ import { WordBlock } from './WordBlock';
 import { ColorActionType, BoxDisplayStyle, LanguageMode } from "@/lib/types";
 import { ColorData, StropheProps } from '@/lib/data';
 import { readStropheNoteTitle } from "@/lib/counter";
-import { strophesHasSameColor } from "@/lib/utils";
 import { updateMetadataInDb } from '@/lib/actions';
 import { LanguageContext } from './PassageBlock';
 import { StropheAlignContext } from './stropheAlign';
@@ -138,13 +137,14 @@ export const StropheBlock = ({
         persistStropheColor({ border: ctxSelectedColor });
       }
       else if ((ctxColorAction === ColorActionType.resetColor && selected) || ctxColorAction == ColorActionType.resetAllColor) {
+        // The Clear color / Clear all color buttons remove the stored colour;
+        // here we only redraw. (Writing the default values back would store
+        // white/grey as if they had been chosen.)
         if (colorFillLocal != DEFAULT_COLOR_FILL) {
           setColorFillLocal(DEFAULT_COLOR_FILL);
-          persistStropheColor({ fill: DEFAULT_COLOR_FILL });
         }
         if (borderColorLocal != DEFAULT_BORDER_COLOR) {
           setBorderColorLocal(DEFAULT_BORDER_COLOR);
-          persistStropheColor({ border: DEFAULT_BORDER_COLOR });
         }
       }
     }
@@ -165,15 +165,8 @@ export const StropheBlock = ({
     ctxSetSelectedWords([]);
     ctxSetNumSelectedWords(0);
 
-    ctxSetColorFill(DEFAULT_COLOR_FILL);
-    ctxSetBorderColor(DEFAULT_BORDER_COLOR);
-    if (ctxSelectedStrophes.length >= 1) {
-      const lastSelectedStrophe = ctxSelectedStrophes.at(ctxSelectedStrophes.length-1);
-      if (lastSelectedStrophe) {
-        strophesHasSameColor(ctxSelectedStrophes, ColorActionType.colorFill) && ctxSetColorFill(lastSelectedStrophe.metadata.color?.fill || DEFAULT_COLOR_FILL);
-        strophesHasSameColor(ctxSelectedStrophes, ColorActionType.borderColor) && ctxSetBorderColor(lastSelectedStrophe.metadata.color?.border || DEFAULT_BORDER_COLOR);
-      }
-    }
+    // The toolbar colour indicators are worked out from the selection in
+    // StudyPane (index.tsx).
   }
 
   const handleCollapseBlockClick = () => {

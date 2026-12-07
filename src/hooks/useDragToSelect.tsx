@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useContext, useRef } from 'react';
-import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, FormatContext } from '../components/StudyPane/index';
+import { FormatContext } from '../components/StudyPane/index';
 import { getWordById, wordsHasSameColor } from '@/lib/utils';
 import { PassageData, PassageProps } from '@/lib/data';
 import { ColorActionType, StructureUpdateType } from '@/lib/types';
@@ -7,7 +7,7 @@ import { ColorActionType, StructureUpdateType } from '@/lib/types';
 export const useDragToSelect = (passageProps: PassageProps) => {
 
     const { ctxSelectedWords, ctxSetSelectedWords, ctxSetNumSelectedWords, ctxSetSelectedStrophes,
-        ctxSetColorFill, ctxSetBorderColor, ctxSetTextColor, ctxNoteBox, ctxSetNoteBox,
+        ctxNoteBox, ctxSetNoteBox,
         ctxSetNumSelectedLayers
     } = useContext(FormatContext)
 
@@ -103,10 +103,6 @@ export const useDragToSelect = (passageProps: PassageProps) => {
             ctxSetNumSelectedWords(nextSelected.length);
         }
 
-        ctxSetColorFill(DEFAULT_COLOR_FILL);
-        ctxSetBorderColor(DEFAULT_BORDER_COLOR);
-        ctxSetTextColor(DEFAULT_TEXT_COLOR);
-
         if (nextSelected.length >= 1) {
             const lastSelectedWord = nextSelected.at(nextSelected.length - 1);
             // if (lastSelectedWord) {
@@ -117,7 +113,7 @@ export const useDragToSelect = (passageProps: PassageProps) => {
             ctxSetSelectedStrophes([]);
         }
 
-    }, [isDragging, selectionStart, selectionEnd, passageProps, ctxSelectedWords, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxSetSelectedStrophes, ctxSetBorderColor, ctxSetColorFill, ctxSetTextColor]);
+    }, [isDragging, selectionStart, selectionEnd, passageProps, ctxSelectedWords, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxSetSelectedStrophes]);
 
     const handleMouseUp = useCallback((event: MouseEvent) => {
         const target = event.target as HTMLTextAreaElement;
