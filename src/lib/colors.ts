@@ -45,7 +45,9 @@ export const indicatorColor = (
 };
 
 export const FALLBACK_SWATCH_GROUPS: string[][] = [
-  ["#B71C1C", "#D32F2F", "#F44336", "#E57373", "#FFCDD2", "#FFE6E9", "#FFF2F4"],
+  // Red: more saturated and slightly cooler than Material Red, whose muted
+  // shades read as brick/orange next to the deep-orange column.
+  ["#A00010", "#D0021B", "#EE1C25", "#F5626A", "#FFC2C6", "#FFE0E2", "#FFF0F1"],
   ["#880E4F", "#C2185B", "#E91E63", "#F06292", "#F8BBD0", "#FCE0EA", "#FEF0F4"],
   ["#4A148C", "#7B1FA2", "#9C27B0", "#BA68C8", "#E1BEE7", "#EFE4F5", "#F7F2FA"],
   ["#311B92", "#512DA8", "#673AB7", "#9575CD", "#D1C4E9", "#E9E3F6", "#F4F1FA"],
