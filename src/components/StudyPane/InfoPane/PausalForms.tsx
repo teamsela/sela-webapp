@@ -23,8 +23,7 @@ const PAUSAL_BOOK = "psalms";
 
 // Yellow fill applied to pausal words (drawn from the app swatch set); black text
 // keeps the pointed Hebrew readable. Change these to adjust the highlight color.
-const PAUSAL_FILL = "#FFF176";
-const PAUSAL_TEXT = "#000000";
+import { PAUSAL_FILL, PAUSAL_TEXT } from "@/lib/smartHighlightPalettes";
 
 // The catalogue is embedded (see @/lib/pausalFormsData); parse it once at load.
 const PAUSAL_CATALOGUE = parsePausalCatalogue(PAUSAL_FORMS_RAW);

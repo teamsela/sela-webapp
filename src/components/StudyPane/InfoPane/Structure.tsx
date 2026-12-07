@@ -21,22 +21,7 @@ const STRUCTURE_HIGHLIGHT_ID = "accents-in-poetry";
 // The poetic-accent system only applies to Job, Psalms and Proverbs.
 const POETIC_BOOKS = new Set(["psalms", "proverbs", "job"]);
 
-type CategoryKey = "level-1" | "level-2" | "level-3" | "level-4" | "conjunctive";
-
-type CategoryPalette = { fill: string; border: string; text: string };
-
-/**
- * Hardcoded Smart Highlight palette, drawn from the app's existing swatch set
- * (see FALLBACK_SWATCH_GROUPS in @/lib/colors). Disjunctive levels run darkest
- * red (strongest) -> light pink (weakest); conjunctives use light green.
- */
-const CATEGORY_PALETTE: Record<CategoryKey, CategoryPalette> = {
-  "level-1": { fill: "#B71C1C", border: "#B71C1C", text: "#FFFFFF" },
-  "level-2": { fill: "#D32F2F", border: "#D32F2F", text: "#FFFFFF" },
-  "level-3": { fill: "#FFCDD2", border: "#FFCDD2", text: "#000000" },
-  "level-4": { fill: "#FFE6E9", border: "#FFE6E9", text: "#000000" },
-  conjunctive: { fill: "#C8E6C9", border: "#C8E6C9", text: "#525252" },
-};
+import { CATEGORY_PALETTE, CategoryKey } from "@/lib/smartHighlightPalettes";
 
 const DISJUNCTIVE_ROWS: { key: CategoryKey; label: string; level: AccentLevel }[] = [
   { key: "level-1", label: "Level 1", level: 1 },

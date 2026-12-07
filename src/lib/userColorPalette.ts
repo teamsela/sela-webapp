@@ -1,5 +1,5 @@
 export const IDENTICAL_WORD_COLOR_PALETTE: readonly string[] = [
-  "#E57373",
+  "#F5626A",
   "#64B5F6",
   "#81C784",
   "#FFEB3B",
@@ -19,7 +19,7 @@ export const IDENTICAL_WORD_COLOR_PALETTE: readonly string[] = [
   "#B2EBF2",
   "#F8BBD0",
   "#D7CCC8",
-  "#B71C1C",
+  "#D0021B",
   "#1976D2",
   "#388E3C",
   "#AFB42B",

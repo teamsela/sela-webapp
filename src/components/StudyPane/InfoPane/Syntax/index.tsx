@@ -1,6 +1,6 @@
 import React, { useContext, useMemo, useState } from "react";
 
-import { DEFAULT_BORDER_COLOR, DEFAULT_COLOR_FILL, DEFAULT_TEXT_COLOR, clampPaletteToUserColors } from "@/lib/colors";
+import { partsOfSpeechPalette, verbConjugationPalette, verbalStemPalette } from "@/lib/smartHighlightPalettes";
 import { ColorData, PassageProps, WordProps } from "@/lib/data";
 import { SyntaxType } from "@/lib/types";
 import { deriveUniformWordPalette, deriveUniformFill } from "@/lib/utils";
@@ -34,44 +34,6 @@ type SyntaxSectionDefinition = {
   title: string;
   labels: SyntaxLabelDefinition[];
   highlightable?: boolean;
-};
-
-const toUserPalette = (palette: LabelPalette): LabelPalette =>
-  clampPaletteToUserColors(palette);
-
-const partsOfSpeechPalette: Record<string, LabelPalette> = {
-  "pos-verb": toUserPalette({ fill: "#F79AC2", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-noun": toUserPalette({ fill: "#B3E5FC", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-adjective": toUserPalette({ fill: "#CDE7AE", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-negative-particle": toUserPalette({ fill: "#B80F3A", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "pos-adverb": toUserPalette({ fill: "#D42E86", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "pos-object-marker": toUserPalette({ fill: "#0F1B4C", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "pos-pronoun": toUserPalette({ fill: "#77D9D9", border: DEFAULT_BORDER_COLOR, text: "#000000" }),
-  "pos-preposition": toUserPalette({ border: "#000000" }),
-  "pos-interjection": toUserPalette({ fill: "#FBEA8C", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-interrogative": toUserPalette({ fill: "#F7C06F", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-conjunction": toUserPalette({ fill: DEFAULT_COLOR_FILL, border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-proper-noun": toUserPalette({ fill: "#1D3BEC", text: "#FFFFFF" }),
-};
-
-const verbConjugationPalette: Record<string, LabelPalette> = {
-  "vc-perfect": toUserPalette({ fill: "#F0588A", border: "#D43C72", text: "#FFFFFF" }),
-  "vc-imperfect": toUserPalette({ fill: "#4C75FF", border: "#2F52D4", text: "#FFFFFF" }),
-  "vc-participle": toUserPalette({ fill: "#42C073", border: "#2A9154", text: "#FFFFFF" }),
-  "vc-infinitive": toUserPalette({ fill: "#905DF6", border: "#6F3BCB", text: "#FFFFFF" }),
-  "vc-imperative": toUserPalette({ fill: "#FFF176", border: "#FBC02D", text: "#000000" }),
-  "vc-cohortative": toUserPalette({ fill: "#FFF176", border: "#FBC02D", text: "#000000" }),
-  "vc-jussive": toUserPalette({ fill: "#FFF176", border: "#FBC02D", text: "#000000" }),
-};
-
-const verbalStemPalette: Record<string, LabelPalette> = {
-  "vs-qal": toUserPalette({ fill: "#F8BBD0", border: DEFAULT_BORDER_COLOR, text: "#000000" }),
-  "vs-niphal": toUserPalette({ fill: "#E91E63", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "vs-piel": toUserPalette({ fill: "#B3E5FC", border: DEFAULT_BORDER_COLOR, text: "#000000" }),
-  "vs-pual": toUserPalette({ fill: "#03A9F4", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "vs-hifil": toUserPalette({ fill: "#DCEDC8", border: DEFAULT_BORDER_COLOR, text: "#000000" }),
-  "vs-hofal": toUserPalette({ fill: "#4CAF50", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "vs-hitpael": toUserPalette({ fill: "#388E3C", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
 };
 
 const derivedMorphTokenPatterns = [

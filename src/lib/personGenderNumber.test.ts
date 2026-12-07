@@ -14,16 +14,16 @@ import { deriveUniformFill, deriveUniformWordPalette } from "./utils";
 describe("Person, Gender, Number specification (pages 121-126)", () => {
   it("keeps the ten chips in the mockup's row-major order with the exact fill/font hex values", () => {
     expect(PERSON_GENDER_NUMBER_CHIPS).toEqual([
-      { code: "3ms", gloss: "He Him His", fill: "#BBDEFB", text: "#666666" },
-      { code: "3mp", gloss: "They Them Their", fill: "#F8BBD0", text: "#666666" },
+      { code: "3ms", gloss: "He Him His", fill: "#BBDEFB", text: "#525252" },
+      { code: "3mp", gloss: "They Them Their", fill: "#F8BBD0", text: "#525252" },
       { code: "2ms", gloss: "You Your", fill: "#3F51B5", text: "#FFFFFF" },
       { code: "2mp", gloss: "You Your", fill: "#E91E63", text: "#FFFFFF" },
-      { code: "1cs", gloss: "I Me My", fill: "#FFF9C4", text: "#666666" },
-      { code: "1cp", gloss: "We Us Our", fill: "#FFD54F", text: "#666666" },
+      { code: "1cs", gloss: "I Me My", fill: "#FFF9C4", text: "#525252" },
+      { code: "1cp", gloss: "We Us Our", fill: "#FFD54F", text: "#525252" },
       { code: "2fs", gloss: "You Your (f)", fill: "#9C27B0", text: "#FFFFFF" },
       { code: "2fp", gloss: "You Your (f)", fill: "#607D8B", text: "#FFFFFF" },
-      { code: "3fs", gloss: "She Her Her", fill: "#E1BEE7", text: "#666666" },
-      { code: "3fp", gloss: "They Them Their (f)", fill: "#CFD8DC", text: "#666666" },
+      { code: "3fs", gloss: "She Her Her", fill: "#E1BEE7", text: "#525252" },
+      { code: "3fp", gloss: "They Them Their (f)", fill: "#CFD8DC", text: "#525252" },
     ]);
   });
 
@@ -37,7 +37,7 @@ describe("Person, Gender, Number specification (pages 121-126)", () => {
       motifData: { lemma: "", categories: [] },
     };
     const metadata = (): StudyMetadata => ({
-      words: { 1: { indent: 2, color: { fill: "#FFF9C4", text: "#666666", border: "#D9D9D9" } } },
+      words: { 1: { indent: 2, color: { fill: "#FFF9C4", text: "#525252", border: "#D9D9D9" } } },
       personGenderNumberHighlights: { "0": ["2ms"], "1": ["3ms"] },
     });
 
@@ -45,10 +45,21 @@ describe("Person, Gender, Number specification (pages 121-126)", () => {
       const state = getPersonGenderNumberHighlightState(metadata(), [word]);
       expect(state?.highlightId).toBe("person-gender-number__2ms");
       expect(state?.wordsColorMap.get(1)).toEqual({
-        fill: "#FFF9C4", text: "#666666", border: "#D9D9D9", source: "syntax",
+        fill: "#FFF9C4", text: "#525252", border: "#D9D9D9", source: "syntax",
       });
       expect(state?.originalColors.has(1)).toBe(true);
       expect(state?.originalColors.get(1)).toBeUndefined();
+    });
+
+    it("still recognises studies saved with the presets' former #666666 font colour", () => {
+      const saved = metadata();
+      saved.words[1].color = { fill: "#FFF9C4", text: "#666666", border: "#D9D9D9" };
+      const state = getPersonGenderNumberHighlightState(saved, [word]);
+      expect(state?.highlightId).toBe("person-gender-number__2ms");
+      // the saved colour is left exactly as it was
+      expect(state?.wordsColorMap.get(1)).toEqual({
+        fill: "#FFF9C4", text: "#666666", border: "#D9D9D9", source: "syntax",
+      });
     });
 
     it("never imports another layer's highlight scope", () => {
@@ -74,21 +85,21 @@ describe("Person, Gender, Number specification (pages 121-126)", () => {
     });
 
     it("does not revive stale embedded colors when the authoritative word map was cleared", () => {
-      const staleWord = { ...word, metadata: { color: { fill: "#FFF9C4", text: "#666666" } } };
+      const staleWord = { ...word, metadata: { color: { fill: "#FFF9C4", text: "#525252" } } };
       const options = { metadataMap: {}, colorMap: new Map() };
       expect(deriveUniformWordPalette([staleWord], options)).toBeUndefined();
       expect(deriveUniformFill([staleWord], options)).toBeUndefined();
     });
 
     it("does not revive cleared font or border fields from embedded word metadata", () => {
-      const staleWord = { ...word, metadata: { color: { fill: "#FFF9C4", text: "#666666", border: "#000000" } } };
+      const staleWord = { ...word, metadata: { color: { fill: "#FFF9C4", text: "#525252", border: "#000000" } } };
       expect(deriveUniformWordPalette([staleWord], {
         metadataMap: { 1: { color: { fill: "#FFFFFF" } } },
       })).toEqual({ fill: "#FFFFFF" });
     });
 
     it("still uses embedded colors when no authoritative metadata map is supplied", () => {
-      const staleWord = { ...word, metadata: { color: { fill: "#FFF9C4", text: "#666666" } } };
+      const staleWord = { ...word, metadata: { color: { fill: "#FFF9C4", text: "#525252" } } };
       expect(deriveUniformWordPalette([staleWord])).toEqual(staleWord.metadata.color);
       expect(deriveUniformFill([staleWord])).toBe("#FFF9C4");
     });

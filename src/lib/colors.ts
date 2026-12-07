@@ -68,35 +68,8 @@ export const FALLBACK_SWATCH_GROUPS: string[][] = [
   ["#000000", "#525252", "#969696", "#D8D8D8", "#EFEFEF", "#FFFFFF", CLEAR_SWATCH],
 ] ;
 
-const loadSwatchGroups = (): string[][] | undefined => {
-  try {
-    /* eslint-disable-next-line global-require */
-    const swatchesModule = require("react-color/lib/components/swatches/Swatches");
-    const rawSwatches = swatchesModule?.Swatches;
-    const colors = rawSwatches?.defaultProps?.colors;
-    if (!Array.isArray(colors)) {
-      return undefined;
-    }
-    return colors
-      .map((group: unknown) =>
-        Array.isArray(group)
-          ? group
-              .map((color) =>
-                typeof color === "string" && color.trim().length > 0 ? color : null,
-              )
-              .filter((color): color is string => Boolean(color))
-          : [],
-      )
-      .filter((group) => group.length > 0);
-  } catch {
-    return undefined;
-  }
-};
-
-const normalizeSwatchHex = (hex: string): string => hex.trim().toUpperCase();
-
+// The colours a user can pick: the toolbar palette, minus the "No color" box.
 export const USER_SWATCH_GROUPS: readonly string[][] =
-  loadSwatchGroups()?.map((group) => group.map(normalizeSwatchHex)) ??
   FALLBACK_SWATCH_GROUPS.map((group) => group.filter((color) => color !== CLEAR_SWATCH));
 
 const USER_SWATCH_LIST = Array.from(
@@ -170,6 +143,8 @@ const colorDistance = (a: Rgb, b: Rgb): number => {
 };
 
 export const clampHexToUserSwatch = (hex: string): string => {
+  // The reserved "no border colour" value is not a colour: leave it alone.
+  if (hex.toUpperCase() === DEFAULT_BORDER_COLOR) return hex;
   const color = hexToRgb(hex);
   if (!color || USER_SWATCH_WITH_RGB.length === 0) {
     return hex;
