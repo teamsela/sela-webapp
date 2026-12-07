@@ -11,7 +11,7 @@ import { TbBoxModel2, TbBoxModel2Off } from "react-icons/tb";
 
 import { SwatchesPicker } from 'react-color';
 import { FALLBACK_SWATCH_GROUPS, CLEAR_SWATCH } from "@/lib/colors";
-import React, { useContext, useEffect, useCallback, useState } from 'react';
+import React, { useContext, useEffect, useCallback, useRef, useState } from 'react';
 
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, FormatContext, HistoryEntry, cloneHighlightCache, cloneWordsColorMap } from '../index';
 import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType, ColorPickerProps, LanguageMode, StructureUpdateType } from "@/lib/types";
@@ -158,6 +158,19 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
   const [buttonEnabled, setButtonEnabled] = useState(false);
   const [displayColor, setDisplayColor] = useState("");
   const [stagedMetadata, setStagedMetadata] = useState<StudyMetadata | undefined>(undefined);
+  const swatchesRef = useRef<HTMLDivElement>(null);
+
+  // react-color titles each swatch with its raw value, so the "no color" swatch
+  // would show "transparent" on hover. Mark it (for the red-slash style in
+  // globals.css) and give it a readable tooltip instead.
+  useEffect(() => {
+    swatchesRef.current
+      ?.querySelectorAll<HTMLElement>(`[title="${CLEAR_SWATCH}"]`)
+      .forEach((swatch) => {
+        swatch.dataset.noColor = "true";
+        swatch.title = "No color";
+      });
+  });
 
   const refreshDisplayColor = useCallback(() => {
     (colorAction === ColorActionType.colorFill) && setDisplayColor(ctxColorFill || DEFAULT_COLOR_FILL);
@@ -470,7 +483,7 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
       {
         ctxColorAction === colorAction && buttonEnabled && (
           <div className="relative z-10">
-            <div className="absolute top-6 -left-6">
+            <div className="absolute top-6 -left-6 selaSwatches" ref={swatchesRef}>
               <SwatchesPicker
                 width={580}
                 height={210}
