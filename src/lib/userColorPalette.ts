@@ -1,3 +1,5 @@
+import { DEFAULT_TEXT_COLOR } from "@/lib/colors";
+
 export const IDENTICAL_WORD_COLOR_PALETTE: readonly string[] = [
   "#F5626A",
   "#64B5F6",
@@ -30,3 +32,37 @@ export const IDENTICAL_WORD_COLOR_PALETTE: readonly string[] = [
   "#E91E63",
   "#795548",
 ];
+
+// Font colour for fills where the automatic light/dark pick isn't what the set
+// calls for. The first six colours are a set with black text; red (#F5626A)
+// sits just under the automatic cut-off and would otherwise get white text.
+export const IDENTICAL_WORD_TEXT_COLOR: Readonly<Record<string, string>> = {
+  "#F5626A": "#000000",
+};
+
+const hexToRgb = (hex: string) => {
+  const normalized = hex?.trim().toUpperCase();
+  if (!normalized || !/^#?[0-9A-F]{6}$/.test(normalized.replace("#", ""))) {
+    return null;
+  }
+  const value = normalized.replace("#", "");
+  return {
+    r: parseInt(value.slice(0, 2), 16),
+    g: parseInt(value.slice(2, 4), 16),
+    b: parseInt(value.slice(4, 6), 16),
+  };
+};
+
+/** Font colour for a Motif repeated-word fill: a preset, else black/white by lightness. */
+export const identicalWordTextColor = (fill: string): string => {
+  const preset = IDENTICAL_WORD_TEXT_COLOR[fill?.trim().toUpperCase()];
+  if (preset) {
+    return preset;
+  }
+  const rgb = hexToRgb(fill);
+  if (!rgb) {
+    return DEFAULT_TEXT_COLOR;
+  }
+  const luminance = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+  return luminance > 0.6 ? "#000000" : "#FFFFFF";
+};

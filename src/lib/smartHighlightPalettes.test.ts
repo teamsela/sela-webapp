@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CLEAR_SWATCH, DEFAULT_BORDER_COLOR, FALLBACK_SWATCH_GROUPS } from "./colors";
 import { LETTER_CHIPS, SOUND_CHIPS } from "./hebrewHighlights";
 import { PERSON_GENDER_NUMBER_CHIPS } from "./personGenderNumber";
-import { IDENTICAL_WORD_COLOR_PALETTE } from "./userColorPalette";
+import { IDENTICAL_WORD_COLOR_PALETTE, identicalWordTextColor } from "./userColorPalette";
 import {
   CATEGORY_PALETTE,
   PAUSAL_FILL,
@@ -57,5 +57,17 @@ describe("Smart Highlight palettes", () => {
     expect(new Set(PERSON_GENDER_NUMBER_CHIPS.map((chip) => chip.fill)).size).toBe(10);
     expect(new Set(IDENTICAL_WORD_COLOR_PALETTE).size).toBe(IDENTICAL_WORD_COLOR_PALETTE.length);
     expect(new Set(fillsOf(SOUND_CHIPS.map((chip) => chip.palette))).size).toBe(SOUND_CHIPS.length);
+  });
+});
+
+describe("Motif repeated-word colours", () => {
+  it("gives the first six colours (the most frequent words) black text, as one set", () => {
+    const firstSix = IDENTICAL_WORD_COLOR_PALETTE.slice(0, 6).map(identicalWordTextColor);
+    expect(firstSix).toEqual(Array(6).fill("#000000"));
+  });
+
+  it("still picks white text for dark fills", () => {
+    expect(identicalWordTextColor("#D0021B")).toBe("#FFFFFF");
+    expect(identicalWordTextColor("#1976D2")).toBe("#FFFFFF");
   });
 });
