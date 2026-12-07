@@ -3,6 +3,7 @@ import { LuTextSelect } from "react-icons/lu";
 import { IoIosArrowForward, IoIosArrowBack, IoIosArrowDown } from "react-icons/io";
 import { PiNotePencil } from "react-icons/pi";
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, FormatContext } from '../index';
+import { CLEAR_SWATCH } from '@/lib/colors';
 import { WordBlock } from './WordBlock';
 import { ColorActionType, BoxDisplayStyle, LanguageMode } from "@/lib/types";
 import { ColorData, StropheProps } from '@/lib/data';
@@ -118,7 +119,17 @@ export const StropheBlock = ({
 
   useEffect(() => {
     if (ctxColorAction != ColorActionType.none ) {
-      if (ctxColorAction === ColorActionType.colorFill && colorFillLocal != ctxSelectedColor && ctxSelectedColor != "" && selected) {
+      if (ctxSelectedColor === CLEAR_SWATCH) {
+        // "No color" swatch: drop the stored colour so the strophe shows its default.
+        // (The toolbar's colour handler removes it from metadata.)
+        if (selected && ctxColorAction === ColorActionType.colorFill && colorFillLocal != DEFAULT_COLOR_FILL) {
+          setColorFillLocal(DEFAULT_COLOR_FILL);
+        }
+        else if (selected && ctxColorAction === ColorActionType.borderColor && borderColorLocal != DEFAULT_BORDER_COLOR) {
+          setBorderColorLocal(DEFAULT_BORDER_COLOR);
+        }
+      }
+      else if (ctxColorAction === ColorActionType.colorFill && colorFillLocal != ctxSelectedColor && ctxSelectedColor != "" && selected) {
         setColorFillLocal(ctxSelectedColor);
         persistStropheColor({ fill: ctxSelectedColor });
       }

@@ -10,7 +10,7 @@ import { CgArrowsBreakeV, CgArrowsBreakeH, CgFormatIndentIncrease, CgFormatInden
 import { TbBoxModel2, TbBoxModel2Off } from "react-icons/tb";
 
 import { SwatchesPicker } from 'react-color';
-import { FALLBACK_SWATCH_GROUPS } from "@/lib/colors";
+import { FALLBACK_SWATCH_GROUPS, CLEAR_SWATCH } from "@/lib/colors";
 import React, { useContext, useEffect, useCallback, useState } from 'react';
 
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, FormatContext, HistoryEntry, cloneHighlightCache, cloneWordsColorMap } from '../index';
@@ -201,9 +201,73 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
 
   const handleColorPickerChange = (color: any) => {
     //console.log("Changing " + colorActionType + " color to " + color.hex);
+    // The checkerboard swatch clears this one colour instead of setting it.
+    const isClear = color.hex === CLEAR_SWATCH;
+    const colorProp: keyof ColorData | null =
+      colorAction === ColorActionType.colorFill ? "fill"
+      : colorAction === ColorActionType.borderColor ? "border"
+      : colorAction === ColorActionType.textColor ? "text"
+      : null;
+    const channelDefault =
+      colorAction === ColorActionType.borderColor ? DEFAULT_BORDER_COLOR
+      : colorAction === ColorActionType.textColor ? DEFAULT_TEXT_COLOR
+      : DEFAULT_COLOR_FILL;
     setColorAction(colorAction);
     setSelectedColor(color.hex);
-    setDisplayColor(color.hex);
+    setDisplayColor(isClear ? channelDefault : color.hex);
+
+    if (isClear) {
+      if (!colorProp) return;
+      let cleared = false;
+      const clearWord = (wordId: number) => {
+        const wordColor = ctxStudyMetadata.words[wordId]?.color;
+        if (wordColor && wordColor[colorProp] !== undefined) {
+          delete wordColor[colorProp];
+          cleared = true;
+        }
+      };
+      ctxSelectedWords.forEach((word) => clearWord(word.wordId));
+      // Clearing a fill also clears the mirrored accent border (see below).
+      const selectedIds = new Set(ctxSelectedWords.map((word) => word.wordId));
+      const accentIds = colorAction === ColorActionType.colorFill ? (ctxAccentBorderWordIds ?? []) : [];
+      accentIds.forEach((wordId) => {
+        if (selectedIds.has(wordId)) return;
+        const wordColor = ctxStudyMetadata.words[wordId]?.color;
+        if (wordColor?.border !== undefined) {
+          delete wordColor.border;
+          cleared = true;
+        }
+      });
+
+      if (colorProp !== "text") {
+        ctxSelectedStrophes.forEach((strophe) => {
+          const firstWordId = strophe.lines.at(0)?.words.at(0)?.wordId || 0;
+          const stropheColor = ctxStudyMetadata.words[firstWordId]?.stropheMd?.color;
+          if (stropheColor && stropheColor[colorProp] !== undefined) {
+            delete stropheColor[colorProp];
+            cleared = true;
+          }
+          if (strophe.metadata?.color && strophe.metadata.color[colorProp] !== undefined) {
+            delete strophe.metadata.color[colorProp];
+          }
+        });
+      }
+
+      if (cleared) {
+        const nextColorMap = new Map(ctxWordsColorMap);
+        [...selectedIds, ...accentIds].forEach((wordId) => {
+          const { source: _src, ...normalized } = ctxStudyMetadata.words[wordId]?.color || {};
+          if (Object.keys(normalized).length > 0) {
+            nextColorMap.set(wordId, { ...normalized });
+          } else {
+            nextColorMap.delete(wordId);
+          }
+        });
+        ctxSetWordsColorMap(nextColorMap);
+        setStagedMetadata(ctxStudyMetadata);
+      }
+      return;
+    }
     let colorObj : ColorData = {};
     switch (colorAction) {
       case (ColorActionType.colorFill): { colorObj = { fill: color.hex }; break; }

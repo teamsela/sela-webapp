@@ -8,6 +8,11 @@ export const DEFAULT_LAYER_FILL = "#D9D9D9";
 export const DEFAULT_LAYER_BORDER = "transparent";
 export const DEFAULT_LAYER_TEXT = "#000000";
 
+// The "no color" swatch (bottom-right of the palette). react-color renders it
+// as a checkerboard; choosing it removes that one colour (fill, border or font)
+// from the selection, returning it to its default.
+export const CLEAR_SWATCH = "transparent";
+
 export const FALLBACK_SWATCH_GROUPS: string[][] = [
   ["#B71C1C", "#D32F2F", "#F44336", "#E57373", "#FFCDD2", "#FFE6E9", "#FFF2F4"],
   ["#880E4F", "#C2185B", "#E91E63", "#F06292", "#F8BBD0", "#FCE0EA", "#FEF0F4"],
@@ -27,7 +32,7 @@ export const FALLBACK_SWATCH_GROUPS: string[][] = [
   ["#BF360C", "#E64A19", "#FF5722", "#FF8A65", "#FFCCBC", "#FFE6DF", "#FFF2EF"],
   ["#3E2723", "#5D4037", "#795548", "#A1887F", "#D7CCC8", "#EEEAE7", "#F6F4F3"],
   ["#263238", "#455A64", "#607D8B", "#90A4AE", "#CFD8DC", "#E7EEF2", "#F3F6F8"],
-  ["#000000", "#525252", "#969696", "#D9D9D9", "#EFEFEF", "#F7F7F7", "#FFFFFF"],
+  ["#000000", "#525252", "#969696", "#D9D9D9", "#EFEFEF", "#FFFFFF", CLEAR_SWATCH],
 ] ;
 
 const loadSwatchGroups = (): string[][] | undefined => {
@@ -59,7 +64,7 @@ const normalizeSwatchHex = (hex: string): string => hex.trim().toUpperCase();
 
 export const USER_SWATCH_GROUPS: readonly string[][] =
   loadSwatchGroups()?.map((group) => group.map(normalizeSwatchHex)) ??
-  FALLBACK_SWATCH_GROUPS;
+  FALLBACK_SWATCH_GROUPS.map((group) => group.filter((color) => color !== CLEAR_SWATCH));
 
 const USER_SWATCH_LIST = Array.from(
   new Set(USER_SWATCH_GROUPS.flat()),
