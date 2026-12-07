@@ -50,9 +50,10 @@ export const indicatorColor = (
 // below the word-box shades so coloured words still stand out on it. Hues are
 // kept apart so the swatches are distinguishable from one another.
 export const FALLBACK_SWATCH_GROUPS: string[][] = [
-  // Red: more saturated and slightly cooler than Material Red, whose muted
-  // shades read as brick/orange next to the deep-orange column.
-  ["#A00010", "#D0021B", "#EE1C25", "#F5626A", "#FFC2C6", "#FFE0E2", "#FFEEEE"],
+  // Red: fully saturated true reds. The dark rows lean very slightly cool to
+  // stay clear of deep orange; the light rows sit on pure red (hue 0) so they
+  // read as red rather than pink.
+  ["#B0000E", "#E0001B", "#FF1A22", "#FF5A5F", "#FFB3B3", "#FFD8D8", "#FFEAEA"],
   ["#880E4F", "#C2185B", "#E91E63", "#F06292", "#F8BBD0", "#FCE0EA", "#FFEEF4"],
   ["#4A148C", "#7B1FA2", "#9C27B0", "#BA68C8", "#E1BEE7", "#EFE4F5", "#F9EEFF"],
   ["#311B92", "#512DA8", "#673AB7", "#9575CD", "#D1C4E9", "#E9E3F6", "#F5F0FF"],

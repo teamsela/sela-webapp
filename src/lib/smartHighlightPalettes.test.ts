@@ -67,7 +67,7 @@ describe("Motif repeated-word colours", () => {
   });
 
   it("still picks white text for dark fills", () => {
-    expect(identicalWordTextColor("#D0021B")).toBe("#FFFFFF");
+    expect(identicalWordTextColor("#E0001B")).toBe("#FFFFFF");
     expect(identicalWordTextColor("#1976D2")).toBe("#FFFFFF");
   });
 });

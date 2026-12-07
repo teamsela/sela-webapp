@@ -17,15 +17,15 @@ export const partsOfSpeechPalette: Record<string, Palette> = {
   "pos-verb": { fill: "#F8BBD0", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
   "pos-noun": { fill: "#B3E5FC", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
   "pos-adjective": { fill: "#DCEDC8", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
-  "pos-negative-particle": { fill: "#A00010", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" },
-  "pos-adverb": { fill: "#C2185B", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" },
+  "pos-negative-particle": { fill: "#E0001B", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" },
+  "pos-adverb": { fill: "#E91E63", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" },
   "pos-object-marker": { fill: "#1A237E", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" },
-  "pos-pronoun": { fill: "#4DD0E1", border: DEFAULT_BORDER_COLOR, text: "#000000" },
+  "pos-pronoun": { fill: "#00BCD4", border: DEFAULT_BORDER_COLOR, text: "#000000" },
   "pos-preposition": { border: "#000000" },
   "pos-interjection": { fill: "#FFF176", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
   "pos-interrogative": { fill: "#FFB74D", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
   "pos-conjunction": { fill: DEFAULT_COLOR_FILL, border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
-  "pos-proper-noun": { fill: "#3F51B5", text: "#FFFFFF" },
+  "pos-proper-noun": { fill: "#1976D2", text: "#FFFFFF" },
 };
 
 export const verbConjugationPalette: Record<string, Palette> = {
@@ -59,10 +59,10 @@ type CategoryPalette = { fill: string; border: string; text: string };
  * red (strongest) -> light pink (weakest); conjunctives use light green.
  */
 export const CATEGORY_PALETTE: Record<CategoryKey, CategoryPalette> = {
-  "level-1": { fill: "#A00010", border: "#A00010", text: "#FFFFFF" },
-  "level-2": { fill: "#D0021B", border: "#D0021B", text: "#FFFFFF" },
-  "level-3": { fill: "#FFC2C6", border: "#FFC2C6", text: "#000000" },
-  "level-4": { fill: "#FFE0E2", border: "#FFE0E2", text: "#000000" },
+  "level-1": { fill: "#B0000E", border: "#B0000E", text: "#FFFFFF" },
+  "level-2": { fill: "#E0001B", border: "#E0001B", text: "#FFFFFF" },
+  "level-3": { fill: "#FFB3B3", border: "#FFB3B3", text: "#000000" },
+  "level-4": { fill: "#FFD8D8", border: "#FFD8D8", text: "#000000" },
   conjunctive: { fill: "#C8E6C9", border: "#C8E6C9", text: "#525252" },
 };
 

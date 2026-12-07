@@ -551,7 +551,7 @@ describe("Person, Gender, Number acceptance", () => {
     const recolor = (ids: number[]) => act(() => {
       const ctx = context();
       const words = { ...ctx.ctxStudyMetadata.words };
-      ids.forEach((id) => { words[id] = { color: { fill: "#D0021B", text: "#FFFFFF" } }; });
+      ids.forEach((id) => { words[id] = { color: { fill: "#E0001B", text: "#FFFFFF" } }; });
       ctx.ctxSetStudyMetadata({ ...ctx.ctxStudyMetadata, words });
       const map = new Map(ctx.ctxWordsColorMap);
       ids.forEach((id) => map.delete(id));
@@ -561,7 +561,7 @@ describe("Person, Gender, Number acceptance", () => {
     recolor([1]);
     expectPalette(chip("3ms"), "#FFFFFF", "#666666");
     recolor([2]);
-    expectPalette(chip("3ms"), "#D0021B", "#FFFFFF");
+    expectPalette(chip("3ms"), "#E0001B", "#FFFFFF");
     expectPalette(chip("2ms"), "#FFFFFF", "#666666");
   });
 

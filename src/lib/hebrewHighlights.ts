@@ -52,8 +52,8 @@ export const SOUND_CHIPS: SoundChip[] = [
   { id: "g", label: "g", palette: createPalette("#9C27B0") },          // purple
   { id: "d", label: "d", palette: createPalette("#81C784") },          // light green
   { id: "t", label: "t", palette: createPalette("#388E3C", "#FFFFFF") }, // dark green
-  { id: "n", label: "n", palette: createPalette("#FFC2C6") },          // light red/pink
-  { id: "m", label: "m", palette: createPalette("#EE1C25", "#FFFFFF") }, // red
+  { id: "n", label: "n", palette: createPalette("#FFB3B3") },          // light red/pink
+  { id: "m", label: "m", palette: createPalette("#FF1A22", "#FFFFFF") }, // red
   { id: "v", label: "v", palette: createPalette("#A1887F", "#FFFFFF") }, // medium brown
   { id: "b", label: "b", palette: createPalette("#795548", "#FFFFFF") }, // brown
   { id: "f", label: "f", palette: createPalette("#969696", "#FFFFFF") }, // medium gray
@@ -78,10 +78,10 @@ export const LETTER_CHIPS: LetterChip[] = [
   { id: "kaf", label: "כ", palette: createPalette("#9575CD") },                      // kh/ch sound (most common without dagesh)
   { id: "final-kaf", label: "ך", palette: createPalette("#9575CD") },               // kh/ch sound (same as kaf)
   { id: "lamed", label: "ל", palette: createPalette("#2196F3", "#FFFFFF") },         // l sound
-  { id: "mem", label: "מ", palette: createPalette("#EE1C25", "#FFFFFF") },           // m sound
-  { id: "final-mem", label: "ם", palette: createPalette("#EE1C25", "#FFFFFF") },     // m sound (same as mem)
-  { id: "nun", label: "נ", palette: createPalette("#FFC2C6") },                      // n sound
-  { id: "final-nun", label: "ן", palette: createPalette("#FFC2C6") },               // n sound (same as nun)
+  { id: "mem", label: "מ", palette: createPalette("#FF1A22", "#FFFFFF") },           // m sound
+  { id: "final-mem", label: "ם", palette: createPalette("#FF1A22", "#FFFFFF") },     // m sound (same as mem)
+  { id: "nun", label: "נ", palette: createPalette("#FFB3B3") },                      // n sound
+  { id: "final-nun", label: "ן", palette: createPalette("#FFB3B3") },               // n sound (same as nun)
   { id: "samekh", label: "ס", palette: createPalette("#FFF176") },                   // s sound
   { id: "ayin", label: "ע", palette: createPalette("#C5CAE9") },                     // silent
   { id: "pe", label: "פ", palette: createPalette("#525252", "#FFFFFF") },            // p sound
@@ -125,8 +125,8 @@ export const LETTER_CHIP_GROUPS: LetterChipGroup[] = [
   { id: "yod", label: "י", memberIds: ["yod"], palette: createPalette("#B3E5FC") },                                         // y sound
   { id: "kaf-group", label: "כ ך", memberIds: ["kaf", "final-kaf"], palette: createPalette("#9575CD") },                   // kh/ch sound (most common for kaf)
   { id: "lamed", label: "ל", memberIds: ["lamed"], palette: createPalette("#2196F3", "#FFFFFF") },                          // l sound
-  { id: "mem-group", label: "מ ם", memberIds: ["mem", "final-mem"], palette: createPalette("#EE1C25", "#FFFFFF") },         // m sound
-  { id: "nun-group", label: "נ ן", memberIds: ["nun", "final-nun"], palette: createPalette("#FFC2C6") },                    // n sound
+  { id: "mem-group", label: "מ ם", memberIds: ["mem", "final-mem"], palette: createPalette("#FF1A22", "#FFFFFF") },         // m sound
+  { id: "nun-group", label: "נ ן", memberIds: ["nun", "final-nun"], palette: createPalette("#FFB3B3") },                    // n sound
   { id: "samekh", label: "ס", memberIds: ["samekh"], palette: createPalette("#FFF176") },                                   // s sound
   { id: "ayin", label: "ע", memberIds: ["ayin"], palette: createPalette("#C5CAE9") },                                       // silent
   { id: "pe", label: "פ", memberIds: ["pe"], palette: createPalette("#525252", "#FFFFFF") },                                // p sound

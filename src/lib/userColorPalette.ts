@@ -1,7 +1,7 @@
 import { DEFAULT_TEXT_COLOR } from "@/lib/colors";
 
 export const IDENTICAL_WORD_COLOR_PALETTE: readonly string[] = [
-  "#F5626A",
+  "#FF5A5F",
   "#64B5F6",
   "#81C784",
   "#FFEB3B",
@@ -21,7 +21,7 @@ export const IDENTICAL_WORD_COLOR_PALETTE: readonly string[] = [
   "#B2EBF2",
   "#F8BBD0",
   "#D7CCC8",
-  "#D0021B",
+  "#E0001B",
   "#1976D2",
   "#388E3C",
   "#AFB42B",
@@ -34,10 +34,10 @@ export const IDENTICAL_WORD_COLOR_PALETTE: readonly string[] = [
 ];
 
 // Font colour for fills where the automatic light/dark pick isn't what the set
-// calls for. The first six colours are a set with black text; red (#F5626A)
+// calls for. The first six colours are a set with black text; red (#FF5A5F)
 // sits just under the automatic cut-off and would otherwise get white text.
 export const IDENTICAL_WORD_TEXT_COLOR: Readonly<Record<string, string>> = {
-  "#F5626A": "#000000",
+  "#FF5A5F": "#000000",
 };
 
 const hexToRgb = (hex: string) => {
