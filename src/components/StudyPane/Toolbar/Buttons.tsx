@@ -138,8 +138,9 @@ export const RedoBtn = () => {
   );
 };
 
-// A mixed selection ticks no swatch: give the picker a colour that isn't in it.
-const MIXED_PICKER_COLOR = "#FFFFFE";
+// No tick when the selection has no colour (or mixed colours): the absence of
+// a tick says it. Give the picker a colour that isn't one of its swatches.
+const NO_TICK_PICKER_COLOR = "#FFFFFE";
 
 const COLOR_ACTION_TOOLTIPS: Partial<Record<ColorActionType, string>> = {
   [ColorActionType.colorFill]: "Fill color",
@@ -488,7 +489,7 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
               <SwatchesPicker
                 width={580}
                 height={210}
-                color={displayColor === MIXED_COLOR ? MIXED_PICKER_COLOR : displayColor}
+                color={displayColor === MIXED_COLOR || displayColor === CLEAR_SWATCH ? NO_TICK_PICKER_COLOR : displayColor}
                 colors={FALLBACK_SWATCH_GROUPS}
                 onChange={handleColorPickerChange}
               />

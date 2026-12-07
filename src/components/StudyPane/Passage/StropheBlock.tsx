@@ -3,7 +3,7 @@ import { LuTextSelect } from "react-icons/lu";
 import { IoIosArrowForward, IoIosArrowBack, IoIosArrowDown } from "react-icons/io";
 import { PiNotePencil } from "react-icons/pi";
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, FormatContext } from '../index';
-import { CLEAR_SWATCH } from '@/lib/colors';
+import { CLEAR_SWATCH, hasBorderColor } from '@/lib/colors';
 import { WordBlock } from './WordBlock';
 import { ColorActionType, BoxDisplayStyle, LanguageMode } from "@/lib/types";
 import { ColorData, StropheProps } from '@/lib/data';
@@ -371,7 +371,11 @@ export const StropheBlock = ({
       style={
         {
           background: `${colorFillLocal}`,
-          border: `2px solid ${borderColorLocal}`
+          border: `2px solid ${borderColorLocal}`,
+          // A chosen border colour draws twice as thick (like word boxes) so it
+          // reads from a distance. Drawn as an inner shadow so the strophe's
+          // size and text position don't change.
+          boxShadow: hasBorderColor(borderColorLocal) ? `inset 0 0 0 2px ${borderColorLocal}` : undefined,
         }
       }
     >
