@@ -12,7 +12,7 @@ import SyntaxSmartHighlight from "./SmartHighlight";
 import { HighlightGroup, useHighlightManager } from "../useHighlightManager";
 import { PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT } from "@/lib/featureFlags";
 import PersonGenderNumber from "./PersonGenderNumber";
-import { decideSmartHighlight, decodeHighlightId, isClearHighlightState } from "../smartHighlight";
+import { decideSmartHighlight, isClearHighlightState } from "../smartHighlight";
 
 export type MorphFeatures = {
   tokens: Set<string>;
@@ -447,25 +447,9 @@ export const buildMorphFeatures = (morphology?: string | null): MorphFeatures | 
   };
 };
 
-const isLabelHighlightFullyApplied = (
-  words: WordProps[],
-  isLabelHighlighted: boolean,
-  colorMap: Map<number, ColorData>,
-) => {
-  if (!words.length || !isLabelHighlighted) {
-    return false;
-  }
-  return words.every((word) => {
-    const color = colorMap.get(word.wordId);
-    return Boolean(color && color.source === "syntax");
-  });
-};
-
 const getLabelDisplayPalette = (
   words: WordProps[],
   uniformPalette: LabelPalette | undefined,
-  labelPalette: LabelPalette | undefined,
-  isLabelHighlighted: boolean,
   colorMap: Map<number, ColorData>,
   metadataMap: Record<number, { color?: LabelPalette }> | Record<string, { color?: LabelPalette }>,
 ): LabelPalette | undefined => {
@@ -478,10 +462,8 @@ const getLabelDisplayPalette = (
     return { fill: uniformFill };
   }
 
-  if (isLabelHighlightFullyApplied(words, isLabelHighlighted, colorMap)) {
-    return labelPalette;
-  }
-  // Mixed or partial coverage should keep chips blank.
+  // A chip shows only the colour every one of its words actually has; mixed or
+  // partial coverage keeps it blank (same rule as every Smart tool chip).
   return undefined;
 };
 
@@ -630,9 +612,6 @@ const Syntax = () => {
           const selectedSectionKeys = sectionKeys.filter((key) =>
             sectionGroupsByKey.get(key)!.words.every((word) => selectedWordIds.has(word.wordId)),
           );
-          const highlightedSectionKeys = new Set(
-            decodeHighlightId(activeHighlightId, section.id, sectionKeys),
-          );
           return (
             <div
               key={section.id}
@@ -663,8 +642,6 @@ const Syntax = () => {
                       const displayPalette = getLabelDisplayPalette(
                         words,
                         uniformPalette,
-                        label.palette,
-                        highlightedSectionKeys.has(label.id),
                         ctxWordsColorMap,
                         ctxStudyMetadata.words,
                       );

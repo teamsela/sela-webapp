@@ -1,7 +1,7 @@
 import React, { useContext, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ContextType } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import type {
@@ -535,7 +535,34 @@ describe("Person, Gender, Number acceptance", () => {
     expectPalette(wordBlock(1), "#E91E63", "#FFFFFF");
     expectPalette(wordBlock(2), "#BBDEFB", "#525252");
     expectPalette(chip("3ms"), "#BBDEFB", "#525252");
-    expectPalette(chip("2mp"), "#FFFFFF", "#666666");
+    expectPalette(chip("2mp"), "#E91E63", "#FFFFFF");
+  });
+
+  it("chips show a manual recolor only once every word under the chip has it", async () => {
+    const { user, context } = renderHarness({
+      words: [makeWord(1, "Pro-3ms"), makeWord(2, "Pro-3ms"), makeWord(3, "Pro-2ms")],
+    });
+    await openPerson(user);
+    await user.click(chip("3ms"));
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expectPalette(chip("3ms"), "#BBDEFB", "#525252");
+
+    // Recolor the way the toolbar does: write metadata and drop the highlight entry.
+    const recolor = (ids: number[]) => act(() => {
+      const ctx = context();
+      const words = { ...ctx.ctxStudyMetadata.words };
+      ids.forEach((id) => { words[id] = { color: { fill: "#D0021B", text: "#FFFFFF" } }; });
+      ctx.ctxSetStudyMetadata({ ...ctx.ctxStudyMetadata, words });
+      const map = new Map(ctx.ctxWordsColorMap);
+      ids.forEach((id) => map.delete(id));
+      ctx.ctxSetWordsColorMap(map);
+    });
+
+    recolor([1]);
+    expectPalette(chip("3ms"), "#FFFFFF", "#666666");
+    recolor([2]);
+    expectPalette(chip("3ms"), "#D0021B", "#FFFFFF");
+    expectPalette(chip("2ms"), "#FFFFFF", "#666666");
   });
 
   it("includes new mappings in whole-section highlighting, undo/redo and deterministic reapplication", async () => {
@@ -808,8 +835,8 @@ describe("Person, Gender, Number acceptance", () => {
     expect(context().ctxActiveHighlightIds.syntax).toBe("person-gender-number__2ms");
     expectSelection(context(), []);
     expect([...context().ctxWordsColorMap.keys()]).toEqual([2]);
-    expectPalette(chip("2ms"), "#3F51B5", "#FFFFFF");
-    expectPalette(chip("1cs"), "#FFFFFF", "#666666");
+    expectPalette(chip("2ms"), "#FFFFFF", "#666666");
+    expectPalette(chip("1cs"), "#FFF9C4", "#525252");
     expectPalette(wordBlock(2), "#FFF9C4", "#525252");
     expectDefaultWord(1);
     expect(saveMetadata).toHaveBeenCalledTimes(1);
@@ -853,8 +880,8 @@ describe("Person, Gender, Number acceptance", () => {
     expectSelection(second.context(), []);
     expect(second.context().ctxActiveHighlightIds.syntax).toBe("person-gender-number__2ms");
     expect([...second.context().ctxWordsColorMap.keys()]).toEqual([2]);
-    expectPalette(chip("2ms"), "#3F51B5", "#FFFFFF");
-    expectPalette(chip("1cs"), "#FFFFFF", "#666666");
+    expectPalette(chip("2ms"), "#FFFFFF", "#666666");
+    expectPalette(chip("1cs"), "#FFF9C4", "#525252");
     expectPalette(chip("3ms"), "#FFFFFF", "#666666");
     expectPalette(wordBlock(2), "#FFF9C4", "#525252");
     expectDefaultWord(1);
