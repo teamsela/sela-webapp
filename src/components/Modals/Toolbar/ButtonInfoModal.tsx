@@ -23,7 +23,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 
-export type InfoModalSection = "Format" | "Word Box" | "Line" | "Strophe" | "Stanza";
+export type InfoModalSection = "Color" | "Word Box" | "Line" | "Strophe" | "Stanza";
 
 type ButtonInfoModalProps = {
   section: InfoModalSection;
@@ -45,8 +45,8 @@ type InfoSection = {
 };
 
 const INFO_SECTIONS: Record<InfoModalSection, InfoSection> = {
-  Format: {
-    title: "Format",
+  Color: {
+    title: "Color",
     items: [
       {
         icon: BiSolidColorFill,
@@ -65,12 +65,12 @@ const INFO_SECTIONS: Record<InfoModalSection, InfoSection> = {
       },
       {
         icon: AiOutlineClear,
-        title: "Clear Format",
+        title: "Clear Color",
         description: "Remove fill, border, and font colors from the selection.",
       },
       {
         icon: VscClearAll,
-        title: "Clear All Format",
+        title: "Clear All Color",
         description: "Remove all fill, border, and font colors from the entire text.",
       },
     ],

@@ -138,6 +138,12 @@ export const RedoBtn = () => {
   );
 };
 
+const COLOR_ACTION_TOOLTIPS: Partial<Record<ColorActionType, string>> = {
+  [ColorActionType.colorFill]: "Fill color",
+  [ColorActionType.borderColor]: "Border color",
+  [ColorActionType.textColor]: "Font color",
+};
+
 export const ColorActionBtn: React.FC<ColorPickerProps> = ({
   colorAction,
   setSelectedColor,
@@ -364,7 +370,7 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
   } 
 
   return (
-    <div className="flex flex-col items-center justify-center px-2 xsm:flex-row ClickBlock">
+    <div className="flex flex-col group relative inline-block items-center justify-center px-2 xsm:flex-row ClickBlock">
       <button
         className={`hover:text-primary ${buttonEnabled ? '' : 'pointer-events-none'} ClickBlock`}
         onClick={handleClick} >
@@ -390,6 +396,12 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
         >
         </div>
       </button>
+      {
+        // hide the tooltip while this button's palette is open so they don't overlap
+        !(ctxColorAction === colorAction && buttonEnabled) && (
+          <ToolTip text={COLOR_ACTION_TOOLTIPS[colorAction] ?? ""} />
+        )
+      }
 
       {
         ctxColorAction === colorAction && buttonEnabled && (
@@ -537,7 +549,7 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
         onClick={handleClick} >
         <AiOutlineClear className="ClickBlock" fillOpacity={buttonEnabled ? "1" : "0.4"} fontSize="1.4em" />
       </button>
-      <ToolTip text="Clear format" />
+      <ToolTip text="Clear color" />
     </div>
   );
 };
@@ -610,7 +622,7 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
         onClick={handleClick} >
         <VscClearAll className="ClickBlock" fontSize="1.4em" opacity={(buttonEnabled) ? `1` : `0.4`} />
       </button>
-      <ToolTip text="Clear all format" />
+      <ToolTip text="Clear all color" />
     </div>
   );
 };
