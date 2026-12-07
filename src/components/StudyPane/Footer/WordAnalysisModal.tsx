@@ -1,7 +1,9 @@
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
 import { IconInfoCircle, IconX } from "@tabler/icons-react";
 
 import { WordInformation } from "@/lib/data";
+import { applyVocalization } from "@/lib/vocalization";
+import { FormatContext } from "../index";
 
 type WordAnalysisModalProps = {
   open: boolean;
@@ -10,6 +12,7 @@ type WordAnalysisModalProps = {
 };
 
 const WordAnalysisModal = ({ open, onClose, wordInformation }: WordAnalysisModalProps) => {
+  const { ctxVocalization } = useContext(FormatContext);
   useEffect(() => {
     if (!open) {
       return;
@@ -68,7 +71,7 @@ const WordAnalysisModal = ({ open, onClose, wordInformation }: WordAnalysisModal
 
         <div className="mt-4 space-y-3 text-sm text-gray-700 dark:text-gray-300">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-2xl font-semibold text-gray-900 dark:text-gray-100">
-            <span className="tracking-tight">{wordInformation.hebrew}</span>
+            <span className="tracking-tight">{applyVocalization(wordInformation.hebrew ?? "", ctxVocalization)}</span>
             {wordInformation.transliteration && (
               <span className="text-base font-normal text-gray-600 dark:text-gray-400">
                 ({wordInformation.transliteration})
