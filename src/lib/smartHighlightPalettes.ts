@@ -18,7 +18,7 @@ export const partsOfSpeechPalette: Record<string, Palette> = {
   "pos-noun": { fill: "#B3E5FC", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
   "pos-adjective": { fill: "#DCEDC8", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
   "pos-negative-particle": { fill: "#E0001B", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" },
-  "pos-adverb": { fill: "#E91E63", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" },
+  "pos-adverb": { fill: "#F06292", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" },
   "pos-object-marker": { fill: "#1A237E", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" },
   "pos-pronoun": { fill: "#00BCD4", border: DEFAULT_BORDER_COLOR, text: "#000000" },
   "pos-preposition": { border: "#000000" },
