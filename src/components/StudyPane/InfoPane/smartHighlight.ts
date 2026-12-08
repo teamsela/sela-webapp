@@ -9,7 +9,8 @@
 //   1. Chips selected → merge them into the already-highlighted chips, apply the
 //      union as one highlight, then clear the selection.
 //   2. Nothing selected, this tool highlighted → clear (restore prior colours).
-//   3. Nothing selected, nothing highlighted → highlight every chip.
+//   3. Nothing selected, nothing highlighted → highlight every chip (or the
+//      tool's `defaultKeys`, when some chips are opt-in only).
 
 export const HIGHLIGHT_SUBSET_SEPARATOR = "::";
 
@@ -66,12 +67,15 @@ export type SmartHighlightDecision<K extends string> =
 export const decideSmartHighlight = <K extends string>({
   baseId,
   allKeys,
+  defaultKeys,
   selectedKeys,
   activeHighlightId,
 }: {
   baseId: string;
   /** Every chip key of the tool, in display order (used for colour/ordering). */
   allKeys: readonly K[];
+  /** Chips covered when nothing is selected; defaults to every chip. */
+  defaultKeys?: readonly K[];
   selectedKeys: readonly K[];
   activeHighlightId: string | null;
 }): SmartHighlightDecision<K> => {
@@ -92,7 +96,8 @@ export const decideSmartHighlight = <K extends string>({
     return { kind: "clear", id: ownActiveId };
   }
 
-  return { kind: "apply", id: baseId, keys: [...allKeys], clearSelection: false };
+  const keys = defaultKeys ? allKeys.filter((key) => defaultKeys.includes(key)) : [...allKeys];
+  return { kind: "apply", id: encodeHighlightId(baseId, keys, allKeys), keys, clearSelection: false };
 };
 
 /** "Clear Highlight" shows only when this tool is highlighted and nothing is selected. */

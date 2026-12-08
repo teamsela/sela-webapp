@@ -26,6 +26,11 @@ type SyntaxLabelDefinition = {
   palette?: LabelPalette;
   predicate: (features: MorphFeatures) => boolean;
   highlightable?: boolean;
+  /**
+   * False keeps the chip out of the whole-section Smart Highlight; it is still
+   * selectable and is coloured when selected before pressing Smart Highlight.
+   */
+  inDefaultHighlight?: boolean;
 };
 
 type SyntaxSectionDefinition = {
@@ -226,6 +231,9 @@ const partsOfSpeechLabels: SyntaxLabelDefinition[] = [
   },
 ];
 
+const isCohortative = ({ tokens }: MorphFeatures) =>
+  tokens.has("COHORT") || tokens.has("COHORTATIVE");
+
 const getVerbConjugation = ({ tokens }: MorphFeatures) => {
   if (tokens.has("CONSECIMPERF")) return "consecutive-imperfect";
   if (tokens.has("CONJPERF")) return "consecutive-perfect";
@@ -244,7 +252,10 @@ export const verbConjugationLabels: SyntaxLabelDefinition[] = [
     id: "vc-imperfect",
     label: "Imperfect",
     palette: verbConjugationPalette["vc-imperfect"],
-    predicate: (features) => getVerbConjugation(features) === "imperfect",
+    // Cohortatives have their own chip (their ה ending can appear on almost any
+    // first-person verb), so they are not counted as imperfects here.
+    predicate: (features) =>
+      getVerbConjugation(features) === "imperfect" && !isCohortative(features),
   },
   {
     id: "vc-consecutive-imperfect",
@@ -282,8 +293,7 @@ export const verbConjugationLabels: SyntaxLabelDefinition[] = [
     id: "vc-cohortative",
     label: "Cohortative",
     palette: verbConjugationPalette["vc-cohortative"],
-    predicate: (features) =>
-      features.tokens.has("COHORT") || features.tokens.has("COHORTATIVE"),
+    predicate: (features) => isCohortative(features),
   },
   {
     id: "vc-jussive",
@@ -291,6 +301,10 @@ export const verbConjugationLabels: SyntaxLabelDefinition[] = [
     palette: verbConjugationPalette["vc-jussive"],
     predicate: (features) =>
       features.tokens.has("JUS") || features.tokens.has("JUSSIVE"),
+    // The jussive tag marks a shortened form that only some verbs have (mostly
+    // Hifil and weak verbs), not the mood, so tagged words stay in the Imperfect
+    // chain by default. Select this chip to colour them with the volitives.
+    inDefaultHighlight: false,
   },
 ];
 
@@ -538,10 +552,12 @@ const Syntax = () => {
     allKeys: string[],
     selectedKeys: string[],
     groupsByKey: Map<string, HighlightGroup>,
+    defaultKeys: string[],
   ) => {
     const decision = decideSmartHighlight({
       baseId: sectionId,
       allKeys,
+      defaultKeys,
       selectedKeys,
       activeHighlightId,
     });
@@ -609,6 +625,9 @@ const Syntax = () => {
           }
           const sectionGroupsForToggle = Array.from(sectionGroupsByKey.values());
           const sectionKeys = Array.from(sectionGroupsByKey.keys());
+          const sectionDefaultKeys = sectionKeys.filter(
+            (key) => section.labels.find((label) => label.id === key)?.inDefaultHighlight !== false,
+          );
           const selectedSectionKeys = sectionKeys.filter((key) =>
             sectionGroupsByKey.get(key)!.words.every((word) => selectedWordIds.has(word.wordId)),
           );
@@ -681,6 +700,7 @@ const Syntax = () => {
                             sectionKeys,
                             selectedSectionKeys,
                             sectionGroupsByKey,
+                            sectionDefaultKeys,
                           )
                         }
                       />

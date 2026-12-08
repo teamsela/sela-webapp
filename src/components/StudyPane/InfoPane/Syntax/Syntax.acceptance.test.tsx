@@ -1318,7 +1318,7 @@ describe("existing Syntax section regressions", () => {
     ["Genesis 1:3", "V-Qal-ConsecImperf-3ms", "Consecutive Imperfect"],
     ["Genesis 1:1", "V-Qal-Perf-3ms", "Perfect"],
     ["Psalm 1:2", "V-Qal-Imperf-3ms", "Imperfect"],
-    ["Genesis 12:2", "V-Piel-ConjImperf.Cohort-1cs", "Imperfect"],
+    ["Psalm 147:18", "V-Hifil-Imperf.Jus-3ms", "Imperfect"],
     ["case-insensitive", "v-qal-consecimperf-3ms", "Consecutive Imperfect"],
     ["case-insensitive", "V-QAL-CONJPERF-3MS", "Consecutive Perfect"],
     ["conjunction prefix", "Conj-w | V-Qal-ConsecImperf-3ms | 1cs", "Consecutive Imperfect"],
@@ -1330,7 +1330,9 @@ describe("existing Syntax section regressions", () => {
       .filter((label) => label.predicate(features)).map((label) => label.label)).toEqual([expected]);
   });
 
-  it.each([undefined, "", "N-ms", "V-Qal-Imp-ms", "V-Qal-Inf", "V-Qal-Prtcpl-ms"])(
+  it.each([undefined, "", "N-ms", "V-Qal-Imp-ms", "V-Qal-Inf", "V-Qal-Prtcpl-ms",
+    // Cohortatives have their own chip, not Imperfect (Genesis 12:2).
+    "V-Piel-ConjImperf.Cohort-1cs"])(
     "does not put unrelated morphology into the four tense chips: %s",
     (morphology) => {
       const features = buildMorphFeatures(morphology);
@@ -1339,12 +1341,29 @@ describe("existing Syntax section regressions", () => {
     },
   );
 
+  it("colours jussives with the volitives only when the Jussive chip is selected", async () => {
+    const { user } = renderHarness({
+      words: [
+        makeWord(1, "V-Qal-Imperf-3ms"), makeWord(2, "V-Hifil-Imperf.Jus-3ms"),
+        makeWord(3, "V-Piel-Imp-mp"), makeWord(4, "V-Qal-Imperf.Cohort-1cs"),
+      ],
+    });
+    await user.click(screen.getByRole("button", { name: "Verb Conjugations" }));
+    await user.click(legacyChip("Imperative", 1));
+    await user.click(legacyChip("Cohortative", 1));
+    await user.click(legacyChip("Jussive", 1));
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    for (const id of [2, 3, 4]) expectPalette(wordBlock(id), "#FFF176", "#000000");
+    expectDefaultWord(1);
+    expectPalette(legacyChip("Jussive", 1), "#FFF176", "#000000");
+  });
+
   it("renders nine conjugation chips in the requested two-column order and keeps their word groups exclusive", async () => {
     const morphologies = [
       "V-Qal-Perf-3ms", "V-Qal-Imperf-3ms",
       "V-Qal-ConsecImperf-3ms", "V-Qal-ConjPerf-3ms",
       "V-Qal-Prtcpl-ms", "V-Qal-Inf", "V-Qal-Imp-ms",
-      "V-Piel-ConjImperf.Cohort-1cs", "V-Qal-Jus-3ms",
+      "V-Piel-ConjImperf.Cohort-1cs", "V-Hifil-Imperf.Jus-3ms",
     ];
     const { user, context } = renderHarness({
       words: morphologies.map((morphology, i) => makeWord(i + 1, morphology)),
@@ -1360,7 +1379,7 @@ describe("existing Syntax section regressions", () => {
     expect(buttons[0].parentElement?.parentElement).toHaveClass("grid", "grid-cols-2");
     expect([...buttons[0].parentElement!.parentElement!.querySelectorAll("button")]).toEqual(buttons);
     for (const [label, ids] of [
-      ["Perfect", [1]], ["Imperfect", [2, 8]],
+      ["Perfect", [1]], ["Imperfect", [2, 9]],
       ["Consecutive Imperfect", [3]], ["Consecutive Perfect", [4]],
     ] as const) {
       await user.click(legacyChip(label, ids.length));
@@ -1371,6 +1390,12 @@ describe("existing Syntax section regressions", () => {
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
     expect(context().ctxWordsColorMap.size).toBe(9);
     const saved = structuredClone(lastSavedMetadata());
+    // Jussive is left out of the default highlight: the tagged word stays in
+    // the imperfect chain, and the Imperfect chip still shows its colour.
+    expect(saved.words[9].color).toEqual(saved.words[2].color);
+    expectPalette(legacyChip("Imperfect", 2), saved.words[2].color!.fill!, saved.words[2].color!.text!);
+    // The Jussive chip reflects its words' actual colour (here, imperfect blue).
+    expectPalette(legacyChip("Jussive", 1), saved.words[2].color!.fill!, saved.words[2].color!.text!);
     expect(saved.words[3].color).toEqual(saved.words[1].color);
     expect(saved.words[4].color).toEqual(saved.words[2].color);
     expect(saved.words[8].color).toEqual(saved.words[7].color);
