@@ -4,6 +4,10 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import RichTextEditor from "./RichTextEditor";
 import { toRichDoc, type RichDoc } from "@/lib/richText";
 
+// react-color draws its transparent-swatch checkerboard on a canvas, which jsdom
+// does not implement; a null context makes it fall back silently.
+HTMLCanvasElement.prototype.getContext = vi.fn(() => null) as unknown as HTMLCanvasElement["getContext"];
+
 const sampleDoc: RichDoc = {
   type: "doc",
   content: [
@@ -47,28 +51,34 @@ describe("RichTextEditor", () => {
     expect(screen.getByText("Hello notes")).toBeInTheDocument();
   });
 
-  it("lays the highlight palette out in two even rows (5 + 5)", async () => {
+  it("text color and highlight each open the main toolbar palette", async () => {
     render(<RichTextEditor value={sampleDoc} onChange={() => {}} editable />);
     fireEvent.click(await screen.findByLabelText("Formatting options"));
-
-    // Open the highlight swatch dropdown (ToolbarButton fires on mousedown).
-    fireEvent.mouseDown(await screen.findByLabelText("Highlight"));
-
-    // 10 highlight colours arranged in 5 columns → two balanced rows.
-    const grid = (await screen.findByTitle("#FFF176")).parentElement as HTMLElement;
-    expect(grid.querySelectorAll("button")).toHaveLength(10);
-    expect(grid.style.gridTemplateColumns).toBe("repeat(5, 1.25rem)");
+    for (const label of ["Highlight", "Text color"]) {
+      fireEvent.mouseDown(await screen.findByLabelText(label));
+      // Same swatches as the toolbar (incl. new palette colours) and its "No color" box.
+      expect(await screen.findByTitle("#E0001B")).toBeInTheDocument();
+      expect(screen.getByTitle("#FFFDEC")).toBeInTheDocument();
+      expect(screen.getByTitle("No color")).toHaveAttribute("data-no-color", "true");
+      fireEvent.mouseDown(screen.getByLabelText(label)); // close
+      await waitFor(() => expect(screen.queryByTitle("No color")).toBeNull());
+    }
   });
 
-  it("keeps the 12-colour text palette in two even rows (6 + 6)", async () => {
-    render(<RichTextEditor value={sampleDoc} onChange={() => {}} editable />);
-    fireEvent.click(await screen.findByLabelText("Formatting options"));
+  it("applies a palette highlight to the selected text, and No color removes it", async () => {
+    const onChange = vi.fn();
+    render(<RichTextEditor value={sampleDoc} onChange={onChange} editable />);
+    const area = (await screen.findByText("Hello notes")).closest(".tiptap-prose") as HTMLElement;
+    area.focus();
+    fireEvent.keyDown(area, { key: "a", ctrlKey: true });
+    fireEvent.click(screen.getByLabelText("Formatting options"));
+    fireEvent.mouseDown(await screen.findByLabelText("Highlight"));
+    fireEvent.click(await screen.findByTitle("#1976D2"));
+    await waitFor(() => expect(JSON.stringify(onChange.mock.lastCall?.[0])).toContain("#1976D2"));
 
-    fireEvent.mouseDown(await screen.findByLabelText("Text color"));
-
-    const grid = (await screen.findByTitle("#000000")).parentElement as HTMLElement;
-    expect(grid.querySelectorAll("button")).toHaveLength(12);
-    expect(grid.style.gridTemplateColumns).toBe("repeat(6, 1.25rem)");
+    fireEvent.mouseDown(await screen.findByLabelText("Highlight"));
+    fireEvent.click(await screen.findByTitle("No color"));
+    await waitFor(() => expect(JSON.stringify(onChange.mock.lastCall?.[0])).not.toContain("highlight"));
   });
 
   it("opens the formatting menu on right-click inside the editor", async () => {

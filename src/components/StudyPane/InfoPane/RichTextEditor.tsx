@@ -19,13 +19,10 @@ import {
   FaFont,
 } from "react-icons/fa";
 
-import {
-  FONT_SIZE_OPTIONS,
-  HIGHLIGHT_PALETTE,
-  RichDoc,
-  TEXT_COLOR_PALETTE,
-  toRichDoc,
-} from "@/lib/richText";
+import { SwatchesPicker } from "react-color";
+
+import { CLEAR_SWATCH, FALLBACK_SWATCH_GROUPS } from "@/lib/colors";
+import { FONT_SIZE_OPTIONS, RichDoc, toRichDoc } from "@/lib/richText";
 
 // ---------------------------------------------------------------------------
 // Custom font-size extension: registers a `fontSize` attribute on the built-in
@@ -98,17 +95,23 @@ const ToolbarButton = ({ onClick, active, title, children }: ToolbarButtonProps)
 type ColorMenuProps = {
   icon: React.ReactNode;
   title: string;
-  palette: readonly string[];
+  /** The selected text's current colour, ticked in the palette (none = no tick). */
+  current?: string | null;
   onSelect: (hex: string) => void;
   onClear: () => void;
 };
 
-const ColorMenu = ({ icon, title, palette, onSelect, onClear }: ColorMenuProps) => {
+// A colour that is not a swatch, so nothing is ticked when the text has no colour
+// (same as the toolbar picker).
+const NO_TICK_PICKER_COLOR = "#FFFFFE";
+
+// Text colour / highlight dropdown: the same palette as the toolbar colour tools,
+// including its "No color" box.
+const ColorMenu = ({ icon, title, current, onSelect, onClear }: ColorMenuProps) => {
   const [open, setOpen] = useState(false);
+  const [shift, setShift] = useState({ x: 0, flipUp: false });
   const menuRef = useRef<HTMLDivElement | null>(null);
-  // Split the swatches into two balanced rows (e.g. 10 → 5+5, 12 → 6+6) instead
-  // of packing a fixed column count that leaves a ragged final row.
-  const columns = Math.ceil(palette.length / 2);
+  const pickerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -121,45 +124,51 @@ const ColorMenu = ({ icon, title, palette, onSelect, onClear }: ColorMenuProps) 
     return () => document.removeEventListener("mousedown", onDocMouseDown, true);
   }, [open]);
 
+  // Keep the (wide) palette inside the window, and give the "no color" swatch
+  // its icon and a readable tooltip, as in the toolbar.
+  useLayoutEffect(() => {
+    if (!open) {
+      setShift({ x: 0, flipUp: false });
+      return;
+    }
+    const el = pickerRef.current;
+    if (!el) return;
+    el.querySelectorAll<HTMLElement>(`[title="${CLEAR_SWATCH}"]`).forEach((swatch) => {
+      swatch.dataset.noColor = "true";
+      swatch.title = "No color";
+    });
+    const rect = el.getBoundingClientRect();
+    const margin = 8;
+    setShift({
+      x: Math.min(0, window.innerWidth - margin - rect.right),
+      flipUp: rect.bottom > window.innerHeight - margin,
+    });
+  }, [open]);
+
   return (
     <div ref={menuRef} className="relative">
       <ToolbarButton onClick={() => setOpen((v) => !v)} active={open} title={title}>
         {icon}
       </ToolbarButton>
       {open && (
-        <div className="absolute left-0 top-9 z-50 w-max rounded border border-stroke bg-white p-2 shadow-default dark:border-strokedark dark:bg-boxdark">
-          <div
-            className="grid gap-1"
-            // Fixed tracks sized to the swatch (w-5 = 1.25rem) keep both rows snug
-            // and evenly filled; the popover (w-max) shrink-wraps to match.
-            style={{ gridTemplateColumns: `repeat(${columns}, 1.25rem)` }}
-          >
-            {palette.map((hex) => (
-              <button
-                key={hex}
-                type="button"
-                title={hex}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  onSelect(hex);
-                  setOpen(false);
-                }}
-                className="h-5 w-5 rounded border border-black/10"
-                style={{ backgroundColor: hex }}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            onMouseDown={(e) => {
-              e.preventDefault();
-              onClear();
+        <div
+          ref={pickerRef}
+          className={`selaSwatches absolute left-0 z-50 ${shift.flipUp ? "bottom-9" : "top-9"}`}
+          style={{ transform: `translateX(${shift.x}px)` }}
+          // Keep the editor's text selection while choosing a colour.
+          onMouseDown={(e) => e.preventDefault()}
+        >
+          <SwatchesPicker
+            width={580}
+            height={210}
+            colors={FALLBACK_SWATCH_GROUPS}
+            color={current ?? NO_TICK_PICKER_COLOR}
+            onChange={(color) => {
+              if (color.hex === CLEAR_SWATCH) onClear();
+              else onSelect(color.hex.toUpperCase());
               setOpen(false);
             }}
-            className="mt-2 w-full rounded border border-stroke py-1 text-xs text-black hover:bg-gray-2 dark:border-strokedark dark:text-white dark:hover:bg-meta-4"
-          >
-            None
-          </button>
+          />
         </div>
       )}
     </div>
@@ -215,14 +224,14 @@ const FormatControls = ({ editor }: { editor: Editor }) => (
     <ColorMenu
       icon={<FaPalette />}
       title="Text color"
-      palette={TEXT_COLOR_PALETTE}
+      current={editor.getAttributes("textStyle").color}
       onSelect={(hex) => editor.chain().focus().setColor(hex).run()}
       onClear={() => editor.chain().focus().unsetColor().run()}
     />
     <ColorMenu
       icon={<FaHighlighter />}
       title="Highlight"
-      palette={HIGHLIGHT_PALETTE}
+      current={editor.getAttributes("highlight").color}
       onSelect={(hex) => editor.chain().focus().setHighlight({ color: hex }).run()}
       onClear={() => editor.chain().focus().unsetHighlight().run()}
     />
