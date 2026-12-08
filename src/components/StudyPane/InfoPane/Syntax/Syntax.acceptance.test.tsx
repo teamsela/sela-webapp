@@ -1256,6 +1256,19 @@ describe("Person, Gender, Number acceptance", () => {
     expect(screen.getByRole("dialog", { name: "Person, Gender, Number" })).toHaveAttribute("open");
   });
 
+  it("Verb Conjugations has an info dialog explaining the Jussive opt-in", async () => {
+    const { user } = renderHarness();
+    const info = screen.getByRole("button", { name: "About Verb Conjugations" });
+    expect(screen.getByRole("button", { name: "Verb Conjugations" }).nextElementSibling).toBe(info);
+    await user.click(info);
+    const dialog = screen.getByRole("dialog", { name: "Verb Conjugations" });
+    for (const heading of ["Overview", "Legend", "Disclaimer"]) {
+      expect(within(dialog).getByRole("heading", { name: heading })).toBeVisible();
+    }
+    expect(dialog).toHaveTextContent("Jussive is left out of Smart Highlight by default.");
+    expect(screen.queryByRole("button", { name: "About Parts of Speech" })).not.toBeInTheDocument();
+  });
+
   it("opens/closes a native dialog containing the full Overview, Legend and Disclaimer", async () => {
     const { user } = renderHarness();
     const info = screen.getByRole("button", { name: "About Person, Gender, Number" });

@@ -12,6 +12,7 @@ import SyntaxSmartHighlight from "./SmartHighlight";
 import { HighlightGroup, useHighlightManager } from "../useHighlightManager";
 import { PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT } from "@/lib/featureFlags";
 import PersonGenderNumber from "./PersonGenderNumber";
+import VerbConjugationsInfo from "./VerbConjugationsInfo";
 import { decideSmartHighlight, isClearHighlightState } from "../smartHighlight";
 
 export type MorphFeatures = {
@@ -39,6 +40,8 @@ type SyntaxSectionDefinition = {
   title: string;
   labels: SyntaxLabelDefinition[];
   highlightable?: boolean;
+  /** Optional info button shown beside the section title. */
+  Info?: React.ComponentType;
 };
 
 const derivedMorphTokenPatterns = [
@@ -369,6 +372,7 @@ const syntaxSections: SyntaxSectionDefinition[] = [
     type: SyntaxType.verbalConjugations,
     title: "Verb Conjugations",
     labels: verbConjugationLabels,
+    Info: VerbConjugationsInfo,
     highlightable: true,
   },
   {
@@ -636,16 +640,32 @@ const Syntax = () => {
               key={section.id}
               className="mx-4 border-b border-stroke dark:border-strokedark"
             >
-              <button
-                type="button"
-                className="ClickBlock flex w-full items-center gap-2 py-4 px-2 text-left text-sm font-medium md:text-base"
-                onClick={() => toggleSection(section.type)}
-              >
-                <AccordionToggleIcon isOpen={isOpen} />
-                <span className={isOpen ? "text-primary" : "text-black dark:text-white"}>
-                  {section.title}
-                </span>
-              </button>
+              {section.Info ? (
+                <div className="flex items-center gap-2 px-2 py-4">
+                  <button
+                    type="button"
+                    className="ClickBlock flex min-w-0 items-center gap-2 text-left text-sm font-medium md:text-base"
+                    onClick={() => toggleSection(section.type)}
+                  >
+                    <AccordionToggleIcon isOpen={isOpen} />
+                    <span className={isOpen ? "text-primary" : "text-black dark:text-white"}>
+                      {section.title}
+                    </span>
+                  </button>
+                  <section.Info />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="ClickBlock flex w-full items-center gap-2 py-4 px-2 text-left text-sm font-medium md:text-base"
+                  onClick={() => toggleSection(section.type)}
+                >
+                  <AccordionToggleIcon isOpen={isOpen} />
+                  <span className={isOpen ? "text-primary" : "text-black dark:text-white"}>
+                    {section.title}
+                  </span>
+                </button>
+              )}
 
               {isOpen && (
                 <div className="space-y-4 p-4">
