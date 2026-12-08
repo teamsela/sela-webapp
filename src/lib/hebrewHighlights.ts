@@ -43,7 +43,7 @@ const createPalette = (fill: string, text = DEFAULT_TEXT_COLOR): InlinePalette =
 // curated colour.
 export const SOUND_CHIPS: SoundChip[] = [
   { id: "s", label: "s", palette: createPalette("#FFF176") },          // yellow
-  { id: "sh", label: "sh", palette: createPalette("#FFDE6E") },        // gold/amber
+  { id: "sh", label: "sh", palette: createPalette("#FFE678") },        // gold/amber
   { id: "ts", label: "ts", palette: createPalette("#FFB461") },        // orange (between sh and z)
   { id: "z", label: "z", palette: createPalette("#FF9E05") },          // dark orange
   { id: "h", label: "h", palette: createPalette("#E1BEE7") },          // light purple/lilac
@@ -90,7 +90,7 @@ export const LETTER_CHIPS: LetterChip[] = [
   { id: "qof", label: "ק", palette: createPalette("#BA68C8") },                      // k/q sound
   { id: "resh", label: "ר", palette: createPalette("#64B5F6") },                     // r sound
   { id: "sin", label: "שׂ", palette: createPalette("#FFF176") },                     // s sound
-  { id: "shin", label: "שׁ", palette: createPalette("#FFDE6E") },                    // sh sound
+  { id: "shin", label: "שׁ", palette: createPalette("#FFE678") },                    // sh sound
   { id: "tav", label: "ת", palette: createPalette("#388E3C", "#FFFFFF") },           // t sound
 ];
 
@@ -133,7 +133,7 @@ export const LETTER_CHIP_GROUPS: LetterChipGroup[] = [
   { id: "tsadi-group", label: "צ ץ", memberIds: ["tsadi", "final-tsadi"], palette: createPalette("#FFB461") },              // ts sound
   { id: "qof", label: "ק", memberIds: ["qof"], palette: createPalette("#BA68C8") },                                         // k/q sound
   { id: "resh", label: "ר", memberIds: ["resh"], palette: createPalette("#64B5F6") },                                       // r sound
-  { id: "shin-sin-group", label: "שׂ שׁ", memberIds: ["sin", "shin"], palette: createPalette("#FFDE6E") },                  // sh/s sound (sin first per spec)
+  { id: "shin-sin-group", label: "שׂ שׁ", memberIds: ["sin", "shin"], palette: createPalette("#FFE678") },                  // sh/s sound (sin first per spec)
   { id: "tav", label: "ת", memberIds: ["tav"], palette: createPalette("#388E3C", "#FFFFFF") },                              // t sound
 ];
 

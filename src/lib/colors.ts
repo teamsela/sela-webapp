@@ -66,10 +66,11 @@ export const FALLBACK_SWATCH_GROUPS: string[][] = [
   ["#33691E", "#689F38", "#8BC34A", "#AED581", "#DCEDC8", "#EBF5E0", "#F3F9EC"],
   ["#827717", "#AFB42B", "#CDDC39", "#DCE775", "#F0F4C3", "#F6F9DD", "#FAFBEA"],
   ["#D59D11", "#F0C617", "#FFEB3B", "#FFF176", "#FFF9C4", "#FFFCDF", "#FFFDEC"],
-  // Warm yellow (daisy, darkening to mustard), then two clean oranges. Each
-  // base swatch sits at the most saturated colour sRGB has for its hue, and the
-  // darker rows keep full saturation so none of them turn brown.
-  ["#D69004", "#F0B306", "#FFD208", "#FFDE6E", "#FEECB3", "#FFF5D6", "#FFF9E7"],
+  // Warm yellow (daisy, darkening to mustard; kept on the yellow side of
+  // amber), then two clean oranges. Each base swatch sits at the most
+  // saturated colour sRGB has for its hue, and the darker rows keep full
+  // saturation so none of them turn brown.
+  ["#C89704", "#E8BB06", "#FFDB08", "#FFE678", "#FBEEB4", "#FDF6D6", "#FDFAE7"],
   ["#BD6C03", "#E08604", "#FF9E05", "#FFB461", "#FFDDB5", "#FFEBD4", "#FFF3E5"],
   ["#C05102", "#E16503", "#FE7904", "#FF985B", "#FFCFB5", "#FFE4D5", "#FFEEE5"],
   ["#3E2723", "#5D4037", "#795548", "#A1887F", "#D7CCC8", "#E3DBD9", "#EDE8E6"],

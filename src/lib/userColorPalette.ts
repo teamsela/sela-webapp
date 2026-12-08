@@ -25,7 +25,7 @@ export const IDENTICAL_WORD_COLOR_PALETTE: readonly string[] = [
   "#1976D2",
   "#388E3C",
   "#AFB42B",
-  "#D69004",
+  "#C89704",
   "#607D8B",
   "#673AB7",
   "#0097A7",
