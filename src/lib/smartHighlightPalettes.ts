@@ -33,9 +33,9 @@ export const verbConjugationPalette: Record<string, Palette> = {
   "vc-imperfect": { fill: "#1976D2", border: "#3F51B5", text: "#FFFFFF" },
   "vc-participle": { fill: "#4CAF50", border: "#388E3C", text: "#FFFFFF" },
   "vc-infinitive": { fill: "#9575CD", border: "#673AB7", text: "#FFFFFF" },
-  "vc-imperative": { fill: "#FFF176", border: "#F0C617", text: "#000000" },
-  "vc-cohortative": { fill: "#FFF176", border: "#F0C617", text: "#000000" },
-  "vc-jussive": { fill: "#FFF176", border: "#F0C617", text: "#000000" },
+  "vc-imperative": { fill: "#FFF176", border: "#EBD107", text: "#000000" },
+  "vc-cohortative": { fill: "#FFF176", border: "#EBD107", text: "#000000" },
+  "vc-jussive": { fill: "#FFF176", border: "#EBD107", text: "#000000" },
 };
 
 export const verbalStemPalette: Record<string, Palette> = {
