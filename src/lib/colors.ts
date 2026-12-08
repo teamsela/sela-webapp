@@ -66,9 +66,12 @@ export const FALLBACK_SWATCH_GROUPS: string[][] = [
   ["#33691E", "#689F38", "#8BC34A", "#AED581", "#DCEDC8", "#EBF5E0", "#F3F9EC"],
   ["#827717", "#AFB42B", "#CDDC39", "#DCE775", "#F0F4C3", "#F6F9DD", "#FAFBEA"],
   ["#D59D11", "#F0C617", "#FFEB3B", "#FFF176", "#FFF9C4", "#FFFCDF", "#FFFDEC"],
-  ["#D2840E", "#EDA913", "#FECA1B", "#FFD54F", "#FFECB3", "#FFF5D6", "#FFF9E7"],
-  ["#D45E0A", "#EB7D0F", "#FF9800", "#FFB74D", "#FFE0B2", "#FFEDD3", "#FFF4E4"],
-  ["#B73D06", "#D6550A", "#F06A13", "#FF955B", "#FFCFB5", "#FFE4D4", "#FFEEE5"],
+  // Amber, orange, deep orange: evenly spaced in hue (OKLCH) from the yellow
+  // column above, with lightness and chroma stepping evenly too, so the four
+  // warm columns read as one gradual gradient.
+  ["#CA8100", "#E8A300", "#FFC200", "#FFD46F", "#FFEBBF", "#FFF4DB", "#FFF8E9"],
+  ["#BD6500", "#DC8100", "#F59B00", "#FFB65B", "#FFDEB7", "#FFECD6", "#FFF3E6"],
+  ["#AF4700", "#CE5E00", "#E87200", "#FC9851", "#FDD0B2", "#FEE5D3", "#FEEFE4"],
   ["#3E2723", "#5D4037", "#795548", "#A1887F", "#D7CCC8", "#E3DBD9", "#EDE8E6"],
   ["#263238", "#455A64", "#607D8B", "#90A4AE", "#CFD8DC", "#DFE5E7", "#E9EDEF"],
   ["#000000", "#525252", "#969696", "#D8D8D8", "#EFEFEF", "#FFFFFF", CLEAR_SWATCH],

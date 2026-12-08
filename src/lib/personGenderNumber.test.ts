@@ -19,7 +19,7 @@ describe("Person, Gender, Number specification (pages 121-126)", () => {
       { code: "2ms", gloss: "You Your", fill: "#3F51B5", text: "#FFFFFF" },
       { code: "2mp", gloss: "You Your", fill: "#E91E63", text: "#FFFFFF" },
       { code: "1cs", gloss: "I Me My", fill: "#FFF9C4", text: "#525252" },
-      { code: "1cp", gloss: "We Us Our", fill: "#FFD54F", text: "#525252" },
+      { code: "1cp", gloss: "We Us Our", fill: "#FFD46F", text: "#525252" },
       { code: "2fs", gloss: "You Your (f)", fill: "#9C27B0", text: "#FFFFFF" },
       { code: "2fp", gloss: "You Your (f)", fill: "#607D8B", text: "#FFFFFF" },
       { code: "3fs", gloss: "She Her Her", fill: "#E1BEE7", text: "#525252" },
