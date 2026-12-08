@@ -7,7 +7,7 @@ import { ColorActionType } from "@/lib/types";
 import { RichDoc, toRichDoc, firstLineText } from "@/lib/richText";
 import RichTextEditor from "./RichTextEditor";
 import DeleteLayerModal from "@/components/Modals/DeleteLayer";
-import { DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT } from "@/lib/colors";
+import { DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT, CLEAR_SWATCH } from "@/lib/colors";
 
 const ACTION_ICON_SIZE = 22;
 
@@ -227,17 +227,23 @@ const Layers = () => {
 
     if (ctxSelectedColor === "") return;
 
+    // "No color" swatch resets the layer's colour to its default.
+    const isClear = ctxSelectedColor === CLEAR_SWATCH;
+    const fill = isClear ? DEFAULT_LAYER_FILL : ctxSelectedColor;
+    const border = isClear ? DEFAULT_LAYER_BORDER : ctxSelectedColor;
+    const text = isClear ? DEFAULT_LAYER_TEXT : ctxSelectedColor;
+
     // Skip if the active layer already has the requested colour (prevents loop).
-    if (ctxColorAction === ColorActionType.colorFill && activeLayer.fill === ctxSelectedColor) return;
-    if (ctxColorAction === ColorActionType.borderColor && activeLayer.border === ctxSelectedColor) return;
-    if (ctxColorAction === ColorActionType.textColor && activeLayer.text === ctxSelectedColor) return;
+    if (ctxColorAction === ColorActionType.colorFill && activeLayer.fill === fill) return;
+    if (ctxColorAction === ColorActionType.borderColor && activeLayer.border === border) return;
+    if (ctxColorAction === ColorActionType.textColor && activeLayer.text === text) return;
 
     ctxSetLayers(
       ctxLayers.map((layer) => {
         if (layer.id !== ctxActiveLayerId) return layer;
-        if (ctxColorAction === ColorActionType.colorFill) return { ...layer, fill: ctxSelectedColor };
-        if (ctxColorAction === ColorActionType.borderColor) return { ...layer, border: ctxSelectedColor };
-        if (ctxColorAction === ColorActionType.textColor) return { ...layer, text: ctxSelectedColor };
+        if (ctxColorAction === ColorActionType.colorFill) return { ...layer, fill };
+        if (ctxColorAction === ColorActionType.borderColor) return { ...layer, border };
+        if (ctxColorAction === ColorActionType.textColor) return { ...layer, text };
         return layer;
       })
     );

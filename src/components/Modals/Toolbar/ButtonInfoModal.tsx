@@ -11,9 +11,10 @@ import { TbArrowAutofitContent, TbEdit } from "react-icons/tb";
 import { CgArrowsBreakeV, CgArrowsBreakeH, CgFormatIndentIncrease, CgFormatIndentDecrease } from "react-icons/cg";
 import { TbBoxModel2 } from "react-icons/tb";
 import { BsInfoCircle } from "react-icons/bs";
-import { IconInfoCircle, IconX } from "@tabler/icons-react";
+import { IconX } from "@tabler/icons-react";
 
 import { createPortal } from "react-dom";
+import { INFO_BODY, InfoTitle } from "@/components/StudyPane/InfoPane/common/infoModalStyles";
 
 import {
   useEffect,
@@ -23,7 +24,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 
-export type InfoModalSection = "Format" | "Word Box" | "Line" | "Strophe" | "Stanza";
+export type InfoModalSection = "Color" | "Word Box" | "Line" | "Strophe" | "Stanza";
 
 type ButtonInfoModalProps = {
   section: InfoModalSection;
@@ -45,8 +46,8 @@ type InfoSection = {
 };
 
 const INFO_SECTIONS: Record<InfoModalSection, InfoSection> = {
-  Format: {
-    title: "Format",
+  Color: {
+    title: "Color",
     items: [
       {
         icon: BiSolidColorFill,
@@ -65,12 +66,12 @@ const INFO_SECTIONS: Record<InfoModalSection, InfoSection> = {
       },
       {
         icon: AiOutlineClear,
-        title: "Clear Format",
+        title: "Clear Color",
         description: "Remove fill, border, and font colors from the selection.",
       },
       {
         icon: VscClearAll,
-        title: "Clear All Format",
+        title: "Clear All Color",
         description: "Remove all fill, border, and font colors from the entire text.",
       },
     ],
@@ -253,14 +254,9 @@ const ButtonInfoModal = ({
             <IconX size={18} stroke={2} />
           </button>
 
-            <div className="flex items-center gap-2 text-primary">
-            <BsInfoCircle size={22} />
-            <h3 id="toolbar-info-title" className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-                {infoSection.title}
-            </h3>
-            </div>
+            <InfoTitle id="toolbar-info-title">{infoSection.title}</InfoTitle>
 
-            <div className="mt-2 space-y-2 text-sm text-gray-700 dark:text-gray-300">
+            <div className={`mt-2 space-y-2 ${INFO_BODY}`}>
             {infoSection.description && (
                 <div className="space-y-2 rounded-lg bg-gray-50 p-4 leading-relaxed dark:bg-gray-800/60">
                 {infoSection.description.map((paragraph) => (
@@ -274,9 +270,9 @@ const ButtonInfoModal = ({
                 <div key={item.title} className="p-2 shadow-sm dark:border-gray-800 dark:bg-white/[0.03] sm:p-3">
                     <div className="flex items-center gap-1">
                         <item.icon style={item.iconStyle} />
-                        <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">{item.title}</span>
+                        <span className="text-sm font-semibold text-primary">{item.title}</span>
                     </div>
-                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{item.description}</p>
+                    <p className={`mt-1 ${INFO_BODY}`}>{item.description}</p>
                 </div>
                 ))}
             </div>

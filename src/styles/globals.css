@@ -252,3 +252,17 @@ html:not([data-hebrew-font="system"]) body {
   border-radius: 0.2em;
   padding: 0 0.1em;
 }
+
+/* Color palette: the "no color" swatch (bottom-right) is drawn as a white box
+   with a gray crossed-out droplet (Material "format_color_reset", the icon
+   Google Docs uses for "None") instead of react-color's checkerboard. */
+.selaSwatches [title="transparent"],
+.selaSwatches [data-no-color="true"] {
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23757575' d='M18 14c0-4-6-10.8-6-10.8s-1.33 1.51-2.73 3.52l8.59 8.59c.09-.42.14-.86.14-1.31zm-.88 3.12L12.5 12.5 5.27 5.27 4 6.55l3.32 3.32C6.55 11.32 6 12.79 6 14c0 3.31 2.69 6 6 6 1.52 0 2.9-.57 3.96-1.5l2.63 2.63 1.27-1.27-2.74-2.74z'/%3E%3C/svg%3E") center / 16px 16px no-repeat !important;
+  box-shadow: inset 0 0 0 1px #ddd;
+}
+/* hide react-color's checkerboard layer (the check-mark layer stays) */
+.selaSwatches [title="transparent"] > div:last-child,
+.selaSwatches [data-no-color="true"] > div:last-child {
+  display: none;
+}

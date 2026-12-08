@@ -51,6 +51,14 @@ const PersonGenderNumber = ({
     });
     return map;
   }, [wordCodes]);
+  // Words grouped by the code that colours them (their first code).
+  const primaryWordsByCode = useMemo(() => {
+    const map = new Map<PersonGenderNumberCode, WordProps[]>();
+    wordCodes.forEach(({ word, codes }) => {
+      if (codes[0]) map.set(codes[0], [...(map.get(codes[0]) ?? []), word]);
+    });
+    return map;
+  }, [wordCodes]);
   const selectedWordIds = useMemo(
     () => new Set(ctxSelectedWords.map((word) => word.wordId)),
     [ctxSelectedWords],
@@ -166,9 +174,13 @@ const PersonGenderNumber = ({
           >
             {PERSON_GENDER_NUMBER_CHIPS.map((chip) => {
               const matches = wordsByCode.get(chip.code) ?? [];
-              const palette = matches.length === 0 ? undefined : activeId
-                ? highlightedCodes.has(chip.code) ? { fill: chip.fill, text: chip.text } : undefined
-                : deriveUniformWordPalette(matches, {
+              // Like every Smart tool's chips: show the words' actual colour, and
+              // only when all of them share it (never the preset just because
+              // the highlight is on). A word with two codes is coloured by its
+              // first code, so it counts towards that chip's colour only.
+              const colouredByChip = (primaryWordsByCode.get(chip.code) ?? []);
+              const palette = colouredByChip.length === 0 ? undefined
+                : deriveUniformWordPalette(colouredByChip, {
                     colorMap: ctxWordsColorMap,
                     metadataMap: ctxStudyMetadata.words,
                   });

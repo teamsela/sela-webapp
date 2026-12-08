@@ -31,16 +31,6 @@ export const FONT_SIZE_OPTIONS: ReadonlyArray<{ label: string; value: string }> 
 ];
 const ALLOWED_FONT_SIZES = new Set(FONT_SIZE_OPTIONS.map((o) => o.value));
 
-/** Curated palettes (hex values mirror the app swatch palette in colors.ts). */
-export const TEXT_COLOR_PALETTE: readonly string[] = [
-  "#000000", "#525252", "#F44336", "#E91E63", "#9C27B0", "#673AB7",
-  "#2196F3", "#00BCD4", "#009688", "#4CAF50", "#FF9800", "#795548",
-];
-export const HIGHLIGHT_PALETTE: readonly string[] = [
-  "#FFF176", "#FFCDD2", "#F8BBD0", "#E1BEE7", "#C5CAE9", "#BBDEFB",
-  "#B2EBF2", "#C8E6C9", "#FFECB3", "#FFCCBC",
-];
-
 const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 /**

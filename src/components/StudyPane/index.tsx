@@ -13,7 +13,7 @@ import { ColorActionType, InfoPaneActionType, StructureUpdateType, BoxDisplaySty
 import { mergeData } from "@/lib/utils";
 import { CounterMode } from "@/lib/counter";
 import { updateMetadataInDb } from '@/lib/actions';
-import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT } from "@/lib/colors";
+import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT, CLEAR_SWATCH, MIXED_COLOR, indicatorColor } from "@/lib/colors";
 import { getPersonGenderNumberHighlightState, PersonGenderNumberCode } from "@/lib/personGenderNumber";
 import { DEFAULT_VOCALIZATION, Vocalization } from "@/lib/vocalization";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
@@ -231,9 +231,11 @@ const StudyPane = ({
   const [colorAction, setColorAction] = useState(ColorActionType.none);
   const [selectedColor, setSelectedColor] = useState("");
 
-  const [colorFill, setColorFill] = useState(DEFAULT_COLOR_FILL);
-  const [borderColor, setBorderColor] = useState(DEFAULT_BORDER_COLOR);
-  const [textColor, setTextColor] = useState(DEFAULT_TEXT_COLOR);
+  // Toolbar colour indicators: a stored colour, CLEAR_SWATCH ("No color") or
+  // MIXED_COLOR when the selection differs.
+  const [colorFill, setColorFill] = useState(CLEAR_SWATCH);
+  const [borderColor, setBorderColor] = useState(CLEAR_SWATCH);
+  const [textColor, setTextColor] = useState(CLEAR_SWATCH);
   const [boxDisplayConfig, setBoxDisplayConfig] = useState<BoxDisplayConfig>({ style: BoxDisplayStyle.box });
   const [indentNum, setIndentNum] = useState(0);
 
@@ -484,53 +486,50 @@ const StudyPane = ({
   );
 
   useEffect(() => {
-    if (selectedWords.length === 0) {
-      // When a layer is selected for colouring, reflect its colours in the
-      // palette (consistent with word/strophe selection).
-      if (numSelectedLayers > 0) {
-        const activeLayer = layerDefs.find((l) => l.id === activeLayerId);
-        if (activeLayer) {
-          setColorFill(activeLayer.fill || DEFAULT_COLOR_FILL);
-          setBorderColor(activeLayer.border || DEFAULT_BORDER_COLOR);
-          setTextColor(activeLayer.text || DEFAULT_TEXT_COLOR);
-          return;
-        }
-      }
-      setColorFill(DEFAULT_COLOR_FILL);
-      setBorderColor(DEFAULT_BORDER_COLOR);
-      setTextColor(DEFAULT_TEXT_COLOR);
+    // One value per kind across the selection: the shared colour,
+    // CLEAR_SWATCH if none of them has one, or MIXED_COLOR if they differ.
+    const summarize = (colors: (ColorData | undefined)[], kind: "fill" | "border" | "text") => {
+      const values = new Set(colors.map((color) => indicatorColor(color?.[kind], kind)));
+      return values.size === 1 ? [...values][0] : MIXED_COLOR;
+    };
+    const showColors = (colors: (ColorData | undefined)[]) => {
+      setColorFill(summarize(colors, "fill"));
+      setBorderColor(summarize(colors, "border"));
+      setTextColor(summarize(colors, "text"));
+    };
+
+    if (selectedWords.length > 0) {
+      showColors(selectedWords.map((word) =>
+        wordsColorMap.get(word.wordId) ?? studyMetadata.words[word.wordId]?.color));
       return;
     }
 
-    const getEffectiveColor = (wordId: number) => {
-      const mapColor = wordsColorMap.get(wordId);
-      if (mapColor) return mapColor;
-      return studyMetadata.words[wordId]?.color;
-    };
-
-    const firstWordId = selectedWords[0].wordId;
-    const firstColor = getEffectiveColor(firstWordId);
-
-    let sameFill = true;
-    let sameBorder = true;
-    let sameText = true;
-
-    const targetFill = firstColor?.fill || DEFAULT_COLOR_FILL;
-    const targetBorder = firstColor?.border || DEFAULT_BORDER_COLOR;
-    const targetText = firstColor?.text || DEFAULT_TEXT_COLOR;
-
-    for (let i = 1; i < selectedWords.length; i++) {
-      const color = getEffectiveColor(selectedWords[i].wordId);
-      if ((color?.fill || DEFAULT_COLOR_FILL) !== targetFill) sameFill = false;
-      if ((color?.border || DEFAULT_BORDER_COLOR) !== targetBorder) sameBorder = false;
-      if ((color?.text || DEFAULT_TEXT_COLOR) !== targetText) sameText = false;
+    if (selectedStrophes.length > 0) {
+      showColors(selectedStrophes.map((strophe) => {
+        const firstWordId = strophe.lines.at(0)?.words.at(0)?.wordId;
+        return (firstWordId !== undefined
+          ? studyMetadata.words[firstWordId]?.stropheMd?.color
+          : undefined) ?? strophe.metadata?.color;
+      }));
+      return;
     }
 
-    setColorFill(sameFill ? targetFill : DEFAULT_COLOR_FILL);
-    setBorderColor(sameBorder ? targetBorder : DEFAULT_BORDER_COLOR);
-    setTextColor(sameText ? targetText : DEFAULT_TEXT_COLOR);
+    // When a layer is selected for colouring, reflect its colours in the
+    // palette (consistent with word/strophe selection).
+    if (numSelectedLayers > 0) {
+      const activeLayer = layerDefs.find((l) => l.id === activeLayerId);
+      if (activeLayer) {
+        setColorFill(indicatorColor(activeLayer.fill, "fill"));
+        setBorderColor(activeLayer.border && activeLayer.border !== CLEAR_SWATCH ? activeLayer.border.toUpperCase() : CLEAR_SWATCH);
+        setTextColor(indicatorColor(activeLayer.text, "text"));
+        return;
+      }
+    }
+    setColorFill(CLEAR_SWATCH);
+    setBorderColor(CLEAR_SWATCH);
+    setTextColor(CLEAR_SWATCH);
 
-  }, [selectedWords, wordsColorMap, studyMetadata, numSelectedLayers, layerDefs, activeLayerId]);
+  }, [selectedWords, selectedStrophes, wordsColorMap, studyMetadata, numSelectedLayers, layerDefs, activeLayerId]);
 
   const formatContextValue = {
     ctxStudyId: passageData.study.id,

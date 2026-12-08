@@ -23,8 +23,8 @@ const PAUSAL_BOOK = "psalms";
 
 // Yellow fill applied to pausal words (drawn from the app swatch set); black text
 // keeps the pointed Hebrew readable. Change these to adjust the highlight color.
-const PAUSAL_FILL = "#FFF176";
-const PAUSAL_TEXT = "#000000";
+import { PAUSAL_FILL, PAUSAL_TEXT } from "@/lib/smartHighlightPalettes";
+import { INFO_BODY, INFO_NOTE, InfoTitle } from "./common/infoModalStyles";
 
 // The catalogue is embedded (see @/lib/pausalFormsData); parse it once at load.
 const PAUSAL_CATALOGUE = parsePausalCatalogue(PAUSAL_FORMS_RAW);
@@ -54,23 +54,18 @@ const PausalInfoModal = ({ onClose }: { onClose: () => void }) =>
           <IconX size={18} stroke={2} />
         </button>
 
-        <h3
-          id={PAUSAL_INFO_TITLE_ID}
-          className="pr-10 text-lg font-bold text-gray-900 dark:text-gray-100"
-        >
-          Pausal Forms
-        </h3>
-        <p className="mt-2 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <InfoTitle id={PAUSAL_INFO_TITLE_ID}>Pausal Forms</InfoTitle>
+        <p className={`mt-4 ${INFO_BODY}`}>
           A <em>pausal form</em> is a word whose vowels or stress shift because it falls at a major
           prosodic break in the verse. In the Masoretic system those breaks are marked by specific
           cantillation accents, so a pausal form is located by the accent it carries.
         </p>
-        <p className="mt-4 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <p className={`mt-4 ${INFO_BODY}`}>
           The catalogue covers <strong>Psalms</strong> only, so the tool is enabled when a Psalms
           study is open.
         </p>
 
-        <p className="mt-5 border-t border-gray-200 pt-3 text-xs leading-relaxed text-gray-500 dark:border-gray-700 dark:text-gray-400">
+        <p className={`mt-5 border-t border-gray-200 pt-3 dark:border-gray-700 ${INFO_NOTE}`}>
           Source: E. J. Revell,{" "}
           <a
             href="http://www.pericope.net/Assets/pericope_texts/Pausal_Forms_Revell/PausalTNK.pdf"

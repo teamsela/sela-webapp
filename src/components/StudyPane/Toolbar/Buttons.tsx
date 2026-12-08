@@ -10,15 +10,15 @@ import { CgArrowsBreakeV, CgArrowsBreakeH, CgFormatIndentIncrease, CgFormatInden
 import { TbBoxModel2, TbBoxModel2Off } from "react-icons/tb";
 
 import { SwatchesPicker } from 'react-color';
-import { FALLBACK_SWATCH_GROUPS } from "@/lib/colors";
-import React, { useContext, useEffect, useCallback, useState } from 'react';
+import { FALLBACK_SWATCH_GROUPS, CLEAR_SWATCH, MIXED_COLOR } from "@/lib/colors";
+import React, { useContext, useEffect, useCallback, useRef, useState } from 'react';
 
-import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, FormatContext, HistoryEntry, cloneHighlightCache, cloneWordsColorMap } from '../index';
+import { FormatContext, HistoryEntry, cloneHighlightCache, cloneWordsColorMap } from '../index';
 import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType, ColorPickerProps, LanguageMode, StructureUpdateType } from "@/lib/types";
 import { updateMetadataInDb } from "@/lib/actions";
 
 import { ColorSource, StudyMetadata, StropheProps, WordProps, ColorData } from '@/lib/data';
-import { clearAllFormattingState } from "@/lib/formatting";
+import { clearAllFormattingState, hasAnyColorFormatting } from "@/lib/formatting";
 
 export const ToolTip = ({ text }: { text: string }) => {
   return (
@@ -138,6 +138,16 @@ export const RedoBtn = () => {
   );
 };
 
+// No tick when the selection has no colour (or mixed colours): the absence of
+// a tick says it. Give the picker a colour that isn't one of its swatches.
+const NO_TICK_PICKER_COLOR = "#FFFFFE";
+
+const COLOR_ACTION_TOOLTIPS: Partial<Record<ColorActionType, string>> = {
+  [ColorActionType.colorFill]: "Fill color",
+  [ColorActionType.borderColor]: "Border color",
+  [ColorActionType.textColor]: "Font color",
+};
+
 export const ColorActionBtn: React.FC<ColorPickerProps> = ({
   colorAction,
   setSelectedColor,
@@ -152,11 +162,26 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
   const [buttonEnabled, setButtonEnabled] = useState(false);
   const [displayColor, setDisplayColor] = useState("");
   const [stagedMetadata, setStagedMetadata] = useState<StudyMetadata | undefined>(undefined);
+  const swatchesRef = useRef<HTMLDivElement>(null);
+
+  // react-color titles each swatch with its raw value, so the "no color" swatch
+  // would show "transparent" on hover. Mark it (for the "no color" icon style in
+  // globals.css) and give it a readable tooltip instead.
+  useEffect(() => {
+    swatchesRef.current
+      ?.querySelectorAll<HTMLElement>(`[title="${CLEAR_SWATCH}"]`)
+      .forEach((swatch) => {
+        swatch.dataset.noColor = "true";
+        swatch.title = "No color";
+      });
+  });
 
   const refreshDisplayColor = useCallback(() => {
-    (colorAction === ColorActionType.colorFill) && setDisplayColor(ctxColorFill || DEFAULT_COLOR_FILL);
-    (colorAction === ColorActionType.borderColor) && setDisplayColor(ctxBorderColor || DEFAULT_BORDER_COLOR);
-    (colorAction === ColorActionType.textColor) && setDisplayColor(ctxTextColor || DEFAULT_TEXT_COLOR);
+    // ctx values are already indicator values: a colour, CLEAR_SWATCH ("No
+    // color") or MIXED_COLOR. No colour is never shown as white or grey.
+    (colorAction === ColorActionType.colorFill) && setDisplayColor(ctxColorFill);
+    (colorAction === ColorActionType.borderColor) && setDisplayColor(ctxBorderColor);
+    (colorAction === ColorActionType.textColor) && setDisplayColor(ctxTextColor);
   }, [colorAction, ctxColorFill, ctxBorderColor, ctxTextColor]);
   
   useEffect(() => {
@@ -195,9 +220,69 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
 
   const handleColorPickerChange = (color: any) => {
     //console.log("Changing " + colorActionType + " color to " + color.hex);
+    // The checkerboard swatch clears this one colour instead of setting it.
+    const isClear = color.hex === CLEAR_SWATCH;
+    const colorProp: keyof ColorData | null =
+      colorAction === ColorActionType.colorFill ? "fill"
+      : colorAction === ColorActionType.borderColor ? "border"
+      : colorAction === ColorActionType.textColor ? "text"
+      : null;
     setColorAction(colorAction);
     setSelectedColor(color.hex);
-    setDisplayColor(color.hex);
+    setDisplayColor(isClear ? CLEAR_SWATCH : color.hex.toUpperCase());
+
+    if (isClear) {
+      if (!colorProp) return;
+      let cleared = false;
+      const clearWord = (wordId: number) => {
+        const wordColor = ctxStudyMetadata.words[wordId]?.color;
+        if (wordColor && wordColor[colorProp] !== undefined) {
+          delete wordColor[colorProp];
+          cleared = true;
+        }
+      };
+      ctxSelectedWords.forEach((word) => clearWord(word.wordId));
+      // Clearing a fill also clears the mirrored accent border (see below).
+      const selectedIds = new Set(ctxSelectedWords.map((word) => word.wordId));
+      const accentIds = colorAction === ColorActionType.colorFill ? (ctxAccentBorderWordIds ?? []) : [];
+      accentIds.forEach((wordId) => {
+        if (selectedIds.has(wordId)) return;
+        const wordColor = ctxStudyMetadata.words[wordId]?.color;
+        if (wordColor?.border !== undefined) {
+          delete wordColor.border;
+          cleared = true;
+        }
+      });
+
+      if (colorProp !== "text") {
+        ctxSelectedStrophes.forEach((strophe) => {
+          const firstWordId = strophe.lines.at(0)?.words.at(0)?.wordId || 0;
+          const stropheColor = ctxStudyMetadata.words[firstWordId]?.stropheMd?.color;
+          if (stropheColor && stropheColor[colorProp] !== undefined) {
+            delete stropheColor[colorProp];
+            cleared = true;
+          }
+          if (strophe.metadata?.color && strophe.metadata.color[colorProp] !== undefined) {
+            delete strophe.metadata.color[colorProp];
+          }
+        });
+      }
+
+      if (cleared) {
+        const nextColorMap = new Map(ctxWordsColorMap);
+        [...selectedIds, ...accentIds].forEach((wordId) => {
+          const { source: _src, ...normalized } = ctxStudyMetadata.words[wordId]?.color || {};
+          if (Object.keys(normalized).length > 0) {
+            nextColorMap.set(wordId, { ...normalized });
+          } else {
+            nextColorMap.delete(wordId);
+          }
+        });
+        ctxSetWordsColorMap(nextColorMap);
+        setStagedMetadata(ctxStudyMetadata);
+      }
+      return;
+    }
     let colorObj : ColorData = {};
     switch (colorAction) {
       case (ColorActionType.colorFill): { colorObj = { fill: color.hex }; break; }
@@ -364,7 +449,7 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
   } 
 
   return (
-    <div className="flex flex-col items-center justify-center px-2 xsm:flex-row ClickBlock">
+    <div className="flex flex-col group relative inline-block items-center justify-center px-2 xsm:flex-row ClickBlock">
       <button
         className={`hover:text-primary ${buttonEnabled ? '' : 'pointer-events-none'} ClickBlock`}
         onClick={handleClick} >
@@ -390,15 +475,21 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
         >
         </div>
       </button>
+      {
+        // hide the tooltip while this button's palette is open so they don't overlap
+        !(ctxColorAction === colorAction && buttonEnabled) && (
+          <ToolTip text={COLOR_ACTION_TOOLTIPS[colorAction] ?? ""} />
+        )
+      }
 
       {
         ctxColorAction === colorAction && buttonEnabled && (
           <div className="relative z-10">
-            <div className="absolute top-6 -left-6">
+            <div className="absolute top-6 -left-6 selaSwatches" ref={swatchesRef}>
               <SwatchesPicker
                 width={580}
-                height={180}
-                color={displayColor || "#FFFFFF"}
+                height={210}
+                color={displayColor === MIXED_COLOR || displayColor === CLEAR_SWATCH ? NO_TICK_PICKER_COLOR : displayColor}
                 colors={FALLBACK_SWATCH_GROUPS}
                 onChange={handleColorPickerChange}
               />
@@ -487,32 +578,36 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
   const handleClick = () => {
     if (buttonEnabled) {
       setColorAction(ColorActionType.resetColor);
-      ctxSetColorFill(DEFAULT_COLOR_FILL);
-      ctxSetBorderColor(DEFAULT_BORDER_COLOR);
+      // After clearing, the selection has no colour: tick "No color".
+      ctxSetColorFill(CLEAR_SWATCH);
+      ctxSetBorderColor(CLEAR_SWATCH);
+      ctxSetTextColor(CLEAR_SWATCH);
 
+      // Anything stored counts as a colour, whatever its value (white, grey...).
       let isChanged = false;
-      if (ctxSelectedWords.length > 0) {
-        ctxSetTextColor(DEFAULT_TEXT_COLOR);
-        ctxSelectedWords.map((word) => {
-          const wordMetadata = ctxStudyMetadata.words[word.wordId];
-          if (wordMetadata && wordMetadata?.color) {
-            isChanged = 
-              (wordMetadata?.color?.fill !== undefined && wordMetadata?.color?.fill != DEFAULT_COLOR_FILL) ||
-              (wordMetadata?.color?.border !== undefined && wordMetadata?.color?.border != DEFAULT_BORDER_COLOR) ||
-              (wordMetadata?.color?.text !== undefined && wordMetadata?.color?.text != DEFAULT_TEXT_COLOR);
-            delete wordMetadata["color"];
-          }
-        })
-      }     
-      if (ctxSelectedStrophes.length > 0) {
-        const selectedWordId = ctxSelectedStrophes[0].lines.at(0)?.words.at(0)?.wordId || 0;
-        if (ctxStudyMetadata.words[selectedWordId].color) {
-          isChanged = isChanged ||
-            (ctxStudyMetadata.words[selectedWordId].color?.fill != DEFAULT_COLOR_FILL) ||
-            (ctxStudyMetadata.words[selectedWordId].color?.border != DEFAULT_BORDER_COLOR);
-          delete ctxStudyMetadata.words[selectedWordId].color;
+      ctxSelectedWords.forEach((word) => {
+        const wordMetadata = ctxStudyMetadata.words[word.wordId];
+        if (wordMetadata?.color) {
+          delete wordMetadata.color;
+          isChanged = true;
         }
-      }
+        if (ctxWordsColorMap.has(word.wordId)) {
+          isChanged = true;
+        }
+      });
+      ctxSelectedStrophes.forEach((strophe) => {
+        const firstWordId = strophe.lines.at(0)?.words.at(0)?.wordId || 0;
+        const stropheMd = ctxStudyMetadata.words[firstWordId]?.stropheMd;
+        if (stropheMd?.color && Object.keys(stropheMd.color).length > 0) {
+          isChanged = true;
+        }
+        if (stropheMd?.color) {
+          delete stropheMd.color;
+        }
+        if (strophe.metadata?.color) {
+          delete strophe.metadata.color;
+        }
+      });
       if (isChanged) {
         const nextColorMap = new Map(ctxWordsColorMap);
         ctxSelectedWords.forEach((word) => nextColorMap.delete(word.wordId));
@@ -537,42 +632,30 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
         onClick={handleClick} >
         <AiOutlineClear className="ClickBlock" fillOpacity={buttonEnabled ? "1" : "0.4"} fontSize="1.4em" />
       </button>
-      <ToolTip text="Clear format" />
+      <ToolTip text="Clear color" />
     </div>
   );
 };
 
 export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: number) => void }) => {
 
-  const { ctxStudyId, ctxStudyMetadata, ctxNumSelectedWords,
+  const { ctxStudyId, ctxStudyMetadata,
     ctxSetColorFill, ctxSetBorderColor, ctxSetTextColor,
     ctxAddToHistory, ctxSetWordsColorMap,
     ctxSetActiveHighlightId, ctxHighlightCacheRef, ctxActiveHighlightIds,
     ctxWordsColorMap, ctxSetStudyMetadata,
   } = useContext(FormatContext);
 
-  const [buttonEnabled, setButtonEnabled] = useState(false);
-
-  useEffect(() => {
-
-    let hasCustomColor : boolean = false;
-    Object.values(ctxStudyMetadata.words).forEach((wordMetadata) => {
-      if (wordMetadata && wordMetadata?.color) {
-        hasCustomColor = true;
-      }
-      if (wordMetadata && wordMetadata?.stropheMd && wordMetadata.stropheMd.color) {
-        hasCustomColor = true;
-      }
-    });
-
-    setButtonEnabled(hasCustomColor);
-  }, [ctxNumSelectedWords, ctxStudyMetadata, setColorAction]);
+  // Derived on every render rather than in an effect: strophe colours are
+  // written into the metadata in place, so an effect keyed on the metadata
+  // object never re-ran and the button stayed disabled for strophe-only colours.
+  const buttonEnabled = hasAnyColorFormatting(ctxStudyMetadata, ctxWordsColorMap);
 
   const handleClick = () => {
     setColorAction(ColorActionType.resetAllColor);
-    ctxSetColorFill(DEFAULT_COLOR_FILL);
-    ctxSetBorderColor(DEFAULT_BORDER_COLOR);
-    ctxSetTextColor(DEFAULT_TEXT_COLOR);
+    ctxSetColorFill(CLEAR_SWATCH);
+    ctxSetBorderColor(CLEAR_SWATCH);
+    ctxSetTextColor(CLEAR_SWATCH);
 
     const metadataClone = structuredClone(ctxStudyMetadata);
     const colorMapClone = new Map<number, ColorData>(ctxWordsColorMap);
@@ -600,7 +683,6 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
       highlightCache: ctxHighlightCacheRef.current,
     });
     updateMetadataInDb(ctxStudyId, metadataClone);
-    setButtonEnabled(false);
   }
 
   return (
@@ -610,7 +692,7 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
         onClick={handleClick} >
         <VscClearAll className="ClickBlock" fontSize="1.4em" opacity={(buttonEnabled) ? `1` : `0.4`} />
       </button>
-      <ToolTip text="Clear all format" />
+      <ToolTip text="Clear all color" />
     </div>
   );
 };

@@ -207,8 +207,8 @@ describe("Structure panel — Accents in Poetry", () => {
 
     const byLabel = Object.fromEntries(groups.map((g: any) => [g.label, g]));
     expect(Object.keys(byLabel).sort()).toEqual(["conjunctive-fill", "level-1-fill", "level-2-fill"]);
-    expect(byLabel["level-1-fill"].palette).toMatchObject({ fill: "#B71C1C", text: "#FFFFFF" });
-    expect(byLabel["level-2-fill"].palette).toMatchObject({ fill: "#D32F2F", text: "#FFFFFF" });
+    expect(byLabel["level-1-fill"].palette).toMatchObject({ fill: "#B0000E", text: "#FFFFFF" });
+    expect(byLabel["level-2-fill"].palette).toMatchObject({ fill: "#E0001B", text: "#FFFFFF" });
     expect(byLabel["conjunctive-fill"].palette).toMatchObject({ fill: "#C8E6C9" });
     expect(byLabel["level-1-fill"].words.map((w: WordProps) => w.wordId)).toEqual([1]);
   });
@@ -232,7 +232,7 @@ describe("Structure panel — Accents in Poetry", () => {
     // Level 2 and the conjunctive row are left untouched.
     expect(Object.keys(byLabel).sort()).toEqual(["level-1-fill"]);
     expect(byLabel["level-1-fill"].words.map((w: WordProps) => w.wordId)).toEqual([1]);
-    expect(byLabel["level-1-fill"].palette).toMatchObject({ fill: "#B71C1C", text: "#FFFFFF" });
+    expect(byLabel["level-1-fill"].palette).toMatchObject({ fill: "#B0000E", text: "#FFFFFF" });
   });
 
   it("Smart Highlight colors every selected level and excludes the unselected ones", () => {
@@ -363,7 +363,7 @@ describe("Structure panel — Accents in Poetry", () => {
       const [, groups] = toggleHighlightMock.mock.calls[0];
       const byLabel = Object.fromEntries(groups.map((g: any) => [g.label, g]));
       // Border-only group holds BOTH words; the unit gets no solid fill.
-      expect(byLabel["level-3-border"].palette).toEqual({ border: "#FFCDD2" });
+      expect(byLabel["level-3-border"].palette).toEqual({ border: "#FFB3B3" });
       expect(
         byLabel["level-3-border"].words.map((w: WordProps) => w.wordId).sort((a: number, b: number) => a - b),
       ).toEqual([20, 21]);

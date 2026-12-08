@@ -21,22 +21,8 @@ const STRUCTURE_HIGHLIGHT_ID = "accents-in-poetry";
 // The poetic-accent system only applies to Job, Psalms and Proverbs.
 const POETIC_BOOKS = new Set(["psalms", "proverbs", "job"]);
 
-type CategoryKey = "level-1" | "level-2" | "level-3" | "level-4" | "conjunctive";
-
-type CategoryPalette = { fill: string; border: string; text: string };
-
-/**
- * Hardcoded Smart Highlight palette, drawn from the app's existing swatch set
- * (see FALLBACK_SWATCH_GROUPS in @/lib/colors). Disjunctive levels run darkest
- * red (strongest) -> light pink (weakest); conjunctives use light green.
- */
-const CATEGORY_PALETTE: Record<CategoryKey, CategoryPalette> = {
-  "level-1": { fill: "#B71C1C", border: "#B71C1C", text: "#FFFFFF" },
-  "level-2": { fill: "#D32F2F", border: "#D32F2F", text: "#FFFFFF" },
-  "level-3": { fill: "#FFCDD2", border: "#FFCDD2", text: "#000000" },
-  "level-4": { fill: "#FFE6E9", border: "#FFE6E9", text: "#000000" },
-  conjunctive: { fill: "#C8E6C9", border: "#C8E6C9", text: "#525252" },
-};
+import { CATEGORY_PALETTE, CategoryKey } from "@/lib/smartHighlightPalettes";
+import { INFO_BODY, INFO_HEADING, INFO_NOTE, InfoTitle } from "./common/infoModalStyles";
 
 const DISJUNCTIVE_ROWS: { key: CategoryKey; label: string; level: AccentLevel }[] = [
   { key: "level-1", label: "Level 1", level: 1 },
@@ -214,21 +200,16 @@ const AccentsInfoModal = ({ onClose }: { onClose: () => void }) =>
           <IconX size={18} stroke={2} />
         </button>
 
-        <h3
-          id={ACCENT_INFO_TITLE_ID}
-          className="pr-10 text-lg font-bold text-gray-900 dark:text-gray-100"
-        >
-          Accent Levels (Poetic System)
-        </h3>
-        <p className="mt-2 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <InfoTitle id={ACCENT_INFO_TITLE_ID}>Accent Levels (Poetic System)</InfoTitle>
+        <p className={`mt-4 ${INFO_BODY}`}>
           These are the accent marks used in the poetic books: Psalms, Job, Proverbs. Use this
           tool to highlight words in the passage by their accent function and rank.
         </p>
 
-        <h4 className="mt-5 text-base font-bold text-gray-900 dark:text-gray-100">
+        <h4 className={INFO_HEADING}>
           Disjunctive Accents
         </h4>
-        <div className="mt-1 space-y-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <div className={`mt-1 space-y-1 ${INFO_BODY}`}>
           {ACCENT_INFO_DISJUNCTIVE_LEVELS.map((row) => (
             <p key={row.level}>
               {row.level}: {row.accents}
@@ -236,15 +217,15 @@ const AccentsInfoModal = ({ onClose }: { onClose: () => void }) =>
           ))}
         </div>
 
-        <p className="mt-4 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
-          When using the smart highlighter, if a disjunctive accent is split over 2 words, the
+        <p className={`mt-4 ${INFO_NOTE} italic`}>
+          <span className="font-semibold not-italic">Note:</span> When using the smart highlighter, if a disjunctive accent is split over 2 words, the
           first word will be given a border color instead of fill color
         </p>
 
-        <h4 className="mt-5 text-base font-bold text-gray-900 dark:text-gray-100">
+        <h4 className={INFO_HEADING}>
           Conjunctives Accents
         </h4>
-        <p className="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <p className={`mt-1 ${INFO_BODY}`}>
           {ACCENT_INFO_CONJUNCTIVES}
         </p>
       </div>
