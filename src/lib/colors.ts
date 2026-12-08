@@ -71,7 +71,7 @@ export const FALLBACK_SWATCH_GROUPS: string[][] = [
   // saturated colour sRGB has for its hue, and the darker rows keep full
   // saturation so none of them turn brown.
   ["#C89704", "#E8BB06", "#FFDB08", "#FFE678", "#FBEEB4", "#FDF6D6", "#FDFAE7"],
-  ["#BD6C03", "#E08604", "#FF9E05", "#FFB461", "#FFDDB5", "#FFEBD4", "#FFF3E5"],
+  ["#BF7803", "#E19304", "#FFAC06", "#FFB74C", "#FCDFB4", "#FDECD3", "#FEF3E5"],
   ["#C05102", "#E16503", "#FE7904", "#FF985B", "#FFCFB5", "#FFE4D5", "#FFEEE5"],
   ["#3E2723", "#5D4037", "#795548", "#A1887F", "#D7CCC8", "#E3DBD9", "#EDE8E6"],
   ["#263238", "#455A64", "#607D8B", "#90A4AE", "#CFD8DC", "#DFE5E7", "#E9EDEF"],

@@ -23,7 +23,7 @@ export const partsOfSpeechPalette: Record<string, Palette> = {
   "pos-pronoun": { fill: "#00BCD4", border: DEFAULT_BORDER_COLOR, text: "#000000" },
   "pos-preposition": { border: "#000000" },
   "pos-interjection": { fill: "#FFF176", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
-  "pos-interrogative": { fill: "#FFB461", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
+  "pos-interrogative": { fill: "#FFB74C", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
   "pos-conjunction": { fill: DEFAULT_COLOR_FILL, border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR },
   "pos-proper-noun": { fill: "#1976D2", text: "#FFFFFF" },
 };
