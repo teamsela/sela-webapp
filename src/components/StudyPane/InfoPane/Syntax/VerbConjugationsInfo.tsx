@@ -54,7 +54,7 @@ const VerbConjugationsInfo = () => {
               &quot;let me sing&quot;, &quot;let him reign&quot;), all in yellow
             </p>
           </div>
-          <h4 className={INFO_HEADING}>Disclaimer</h4>
+          <h4 className={INFO_HEADING}>Notes</h4>
           <ul className={`mt-2 list-disc space-y-1.5 pl-5 ${INFO_NOTE}`}>
             <li>
               Jussive is left out of Smart Highlight by default. The jussive tag marks a shortened

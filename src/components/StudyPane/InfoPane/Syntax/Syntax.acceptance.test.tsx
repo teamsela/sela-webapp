@@ -1262,14 +1262,14 @@ describe("Person, Gender, Number acceptance", () => {
     expect(screen.getByRole("button", { name: "Verb Conjugations" }).nextElementSibling).toBe(info);
     await user.click(info);
     const dialog = screen.getByRole("dialog", { name: "Verb Conjugations" });
-    for (const heading of ["Overview", "Legend", "Disclaimer"]) {
+    for (const heading of ["Overview", "Legend", "Notes"]) {
       expect(within(dialog).getByRole("heading", { name: heading })).toBeVisible();
     }
     expect(dialog).toHaveTextContent("Jussive is left out of Smart Highlight by default.");
     expect(screen.queryByRole("button", { name: "About Parts of Speech" })).not.toBeInTheDocument();
   });
 
-  it("opens/closes a native dialog containing the full Overview, Legend and Disclaimer", async () => {
+  it("opens/closes a native dialog containing the full Overview, Legend and Notes", async () => {
     const { user } = renderHarness();
     const info = screen.getByRole("button", { name: "About Person, Gender, Number" });
     expect(info).toHaveAttribute("aria-haspopup", "dialog");
@@ -1288,7 +1288,7 @@ describe("Person, Gender, Number acceptance", () => {
     expect(dialog.tagName).toBe("DIALOG");
     expect(dialog).toHaveAttribute("open");
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(1);
-    for (const heading of ["Overview", "Legend", "Disclaimer"]) {
+    for (const heading of ["Overview", "Legend", "Notes"]) {
       expect(within(dialog).getByRole("heading", { name: heading })).toBeVisible();
     }
     expect(dialog).toHaveTextContent(

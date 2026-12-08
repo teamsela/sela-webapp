@@ -52,7 +52,7 @@ const PersonGenderNumberInfo = () => {
               &quot;you,&quot; addressing one person.
             </p>
           </div>
-          <h4 className={INFO_HEADING}>Disclaimer</h4>
+          <h4 className={INFO_HEADING}>Notes</h4>
           <ul className={`mt-2 list-disc space-y-1.5 pl-5 ${INFO_NOTE}`}>
             <li>
               Imperatives are included under 2nd person, since commands always address
