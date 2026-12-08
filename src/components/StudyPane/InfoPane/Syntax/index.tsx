@@ -3,6 +3,7 @@ import React, { useContext, useMemo, useState } from "react";
 import { partsOfSpeechPalette, verbConjugationPalette, verbalStemPalette } from "@/lib/smartHighlightPalettes";
 import { ColorData, PassageProps, WordProps } from "@/lib/data";
 import { SyntaxType } from "@/lib/types";
+import { DEFAULT_COLOR_FILL } from "@/lib/colors";
 import { deriveUniformWordPalette, deriveUniformFill } from "@/lib/utils";
 
 import { FormatContext } from "../..";
@@ -485,6 +486,24 @@ const getLabelDisplayPalette = (
   return undefined;
 };
 
+const fillKey = (fill?: string) => fill?.toUpperCase();
+
+/**
+ * A chip never wears another chip's preset: when its words all carry a colour
+ * that is some other chip's preset in the section (e.g. a jussive coloured with
+ * the imperfects), the chip stays blank. Its own preset, or a hand-picked colour
+ * that is no chip's preset, still shows.
+ */
+const hideOtherChipsPreset = (
+  palette: LabelPalette | undefined,
+  ownPreset: LabelPalette | undefined,
+  otherPresetFills: Set<string>,
+): LabelPalette | undefined => {
+  const fill = fillKey(palette?.fill);
+  if (!fill || fill === fillKey(ownPreset?.fill)) return palette;
+  return otherPresetFills.has(fill) ? undefined : palette;
+};
+
 const Syntax = () => {
   const {
     ctxPassageProps,
@@ -674,15 +693,25 @@ const Syntax = () => {
                     : "flex flex-wrap"}>
                     {section.labels.map((label) => {
                       const words = labelWordMap.get(label.id) || [];
+                      const otherPresetFills = new Set(
+                        sectionHighlightLabels
+                          .filter((other) => other.id !== label.id)
+                          .map((other) => fillKey(other.palette?.fill))
+                          .filter((fill): fill is string => Boolean(fill) && fill !== fillKey(DEFAULT_COLOR_FILL)),
+                      );
                       const uniformPalette = deriveUniformWordPalette(words, {
                         colorMap: ctxWordsColorMap,
                         metadataMap: ctxStudyMetadata.words,
                       });
-                      const displayPalette = getLabelDisplayPalette(
-                        words,
-                        uniformPalette,
-                        ctxWordsColorMap,
-                        ctxStudyMetadata.words,
+                      const displayPalette = hideOtherChipsPreset(
+                        getLabelDisplayPalette(
+                          words,
+                          uniformPalette,
+                          ctxWordsColorMap,
+                          ctxStudyMetadata.words,
+                        ),
+                        label.palette,
+                        otherPresetFills,
                       );
                       const highlightId = `${section.id}__${label.id}`;
                       const isSelected =

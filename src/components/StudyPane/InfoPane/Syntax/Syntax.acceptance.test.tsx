@@ -1371,6 +1371,36 @@ describe("existing Syntax section regressions", () => {
     expectPalette(legacyChip("Jussive", 1), "#FFF176", "#000000");
   });
 
+  it("never shows another chip's preset, but shows its own preset or a hand-picked colour", async () => {
+    const { user, context } = renderHarness({
+      words: [makeWord(1, "V-Qal-Imperf-3ms"), makeWord(2, "V-Hifil-Imperf.Jus-3ms")],
+    });
+    await user.click(screen.getByRole("button", { name: "Verb Conjugations" }));
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expectPalette(legacyChip("Imperfect", 2), "#1976D2", "#FFFFFF");
+    expectPalette(legacyChip("Jussive", 1), "#FFFFFF", "#525252");
+
+    // Adding Jussive: the word turns yellow, Jussive lights, Imperfect goes blank.
+    await user.click(legacyChip("Jussive", 1));
+    await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
+    expectPalette(wordBlock(2), "#FFF176", "#000000");
+    expectPalette(legacyChip("Jussive", 1), "#FFF176", "#000000");
+    expectPalette(legacyChip("Imperfect", 2), "#FFFFFF", "#525252");
+
+    // A hand-picked colour that is no chip's preset still shows.
+    act(() => {
+      const ctx = context();
+      ctx.ctxSetStudyMetadata({
+        ...ctx.ctxStudyMetadata,
+        words: { ...ctx.ctxStudyMetadata.words, 2: { color: { fill: "#00796B", text: "#FFFFFF" } } },
+      });
+      const map = new Map(ctx.ctxWordsColorMap);
+      map.delete(2);
+      ctx.ctxSetWordsColorMap(map);
+    });
+    expectPalette(legacyChip("Jussive", 1), "#00796B", "#FFFFFF");
+  });
+
   it("renders nine conjugation chips in the requested two-column order and keeps their word groups exclusive", async () => {
     const morphologies = [
       "V-Qal-Perf-3ms", "V-Qal-Imperf-3ms",
@@ -1407,8 +1437,8 @@ describe("existing Syntax section regressions", () => {
     // the imperfect chain, and the Imperfect chip still shows its colour.
     expect(saved.words[9].color).toEqual(saved.words[2].color);
     expectPalette(legacyChip("Imperfect", 2), saved.words[2].color!.fill!, saved.words[2].color!.text!);
-    // The Jussive chip reflects its words' actual colour (here, imperfect blue).
-    expectPalette(legacyChip("Jussive", 1), saved.words[2].color!.fill!, saved.words[2].color!.text!);
+    // The Jussive chip never wears the Imperfect preset its word carries.
+    expectPalette(legacyChip("Jussive", 1), "#FFFFFF", "#525252");
     expect(saved.words[3].color).toEqual(saved.words[1].color);
     expect(saved.words[4].color).toEqual(saved.words[2].color);
     expect(saved.words[8].color).toEqual(saved.words[7].color);
