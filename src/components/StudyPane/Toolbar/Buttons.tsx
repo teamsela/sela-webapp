@@ -18,7 +18,7 @@ import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType, ColorPickerProps, L
 import { updateMetadataInDb } from "@/lib/actions";
 
 import { ColorSource, StudyMetadata, StropheProps, WordProps, ColorData } from '@/lib/data';
-import { clearAllFormattingState } from "@/lib/formatting";
+import { clearAllFormattingState, hasAnyColorFormatting } from "@/lib/formatting";
 
 export const ToolTip = ({ text }: { text: string }) => {
   return (
@@ -639,29 +639,17 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
 
 export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: number) => void }) => {
 
-  const { ctxStudyId, ctxStudyMetadata, ctxNumSelectedWords,
+  const { ctxStudyId, ctxStudyMetadata,
     ctxSetColorFill, ctxSetBorderColor, ctxSetTextColor,
     ctxAddToHistory, ctxSetWordsColorMap,
     ctxSetActiveHighlightId, ctxHighlightCacheRef, ctxActiveHighlightIds,
     ctxWordsColorMap, ctxSetStudyMetadata,
   } = useContext(FormatContext);
 
-  const [buttonEnabled, setButtonEnabled] = useState(false);
-
-  useEffect(() => {
-
-    let hasCustomColor : boolean = false;
-    Object.values(ctxStudyMetadata.words).forEach((wordMetadata) => {
-      if (wordMetadata && wordMetadata?.color) {
-        hasCustomColor = true;
-      }
-      if (wordMetadata && wordMetadata?.stropheMd && wordMetadata.stropheMd.color) {
-        hasCustomColor = true;
-      }
-    });
-
-    setButtonEnabled(hasCustomColor);
-  }, [ctxNumSelectedWords, ctxStudyMetadata, setColorAction]);
+  // Derived on every render rather than in an effect: strophe colours are
+  // written into the metadata in place, so an effect keyed on the metadata
+  // object never re-ran and the button stayed disabled for strophe-only colours.
+  const buttonEnabled = hasAnyColorFormatting(ctxStudyMetadata, ctxWordsColorMap);
 
   const handleClick = () => {
     setColorAction(ColorActionType.resetAllColor);
@@ -695,7 +683,6 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
       highlightCache: ctxHighlightCacheRef.current,
     });
     updateMetadataInDb(ctxStudyId, metadataClone);
-    setButtonEnabled(false);
   }
 
   return (
