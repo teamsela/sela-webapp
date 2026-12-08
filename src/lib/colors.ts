@@ -66,12 +66,12 @@ export const FALLBACK_SWATCH_GROUPS: string[][] = [
   ["#33691E", "#689F38", "#8BC34A", "#AED581", "#DCEDC8", "#EBF5E0", "#F3F9EC"],
   ["#827717", "#AFB42B", "#CDDC39", "#DCE775", "#F0F4C3", "#F6F9DD", "#FAFBEA"],
   ["#D59D11", "#F0C617", "#FFEB3B", "#FFF176", "#FFF9C4", "#FFFCDF", "#FFFDEC"],
-  // Amber, orange, deep orange: evenly spaced in hue (OKLCH) from the yellow
-  // column above, with lightness and chroma stepping evenly too, so the four
-  // warm columns read as one gradual gradient.
-  ["#CA8100", "#E8A300", "#FFC200", "#FFD46F", "#FFEBBF", "#FFF4DB", "#FFF8E9"],
-  ["#BD6500", "#DC8100", "#F59B00", "#FFB65B", "#FFDEB7", "#FFECD6", "#FFF3E6"],
-  ["#AF4700", "#CE5E00", "#E87200", "#FC9851", "#FDD0B2", "#FEE5D3", "#FEEFE4"],
+  // Warm yellow (daisy, darkening to mustard), then two clean oranges. Each
+  // base swatch sits at the most saturated colour sRGB has for its hue, and the
+  // darker rows keep full saturation so none of them turn brown.
+  ["#D69004", "#F0B306", "#FFD208", "#FFDE6E", "#FEECB3", "#FFF5D6", "#FFF9E7"],
+  ["#BD6C03", "#E08604", "#FF9E05", "#FFB461", "#FFDDB5", "#FFEBD4", "#FFF3E5"],
+  ["#C05102", "#E16503", "#FE7904", "#FF985B", "#FFCFB5", "#FFE4D5", "#FFEEE5"],
   ["#3E2723", "#5D4037", "#795548", "#A1887F", "#D7CCC8", "#E3DBD9", "#EDE8E6"],
   ["#263238", "#455A64", "#607D8B", "#90A4AE", "#CFD8DC", "#DFE5E7", "#E9EDEF"],
   ["#000000", "#525252", "#969696", "#D8D8D8", "#EFEFEF", "#FFFFFF", CLEAR_SWATCH],
