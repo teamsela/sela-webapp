@@ -1,6 +1,7 @@
 import { useId, useRef } from "react";
 import { IconX } from "@tabler/icons-react";
 import InfoButton from "../common/InfoButton";
+import { INFO_BODY, INFO_HEADING, INFO_NOTE, InfoTitle } from "../common/infoModalStyles";
 
 const VerbConjugationsInfo = () => {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -15,7 +16,7 @@ const VerbConjugationsInfo = () => {
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}
-        className="ClickBlock max-h-[85vh] w-[calc(100%_-_2rem)] max-w-xl rounded-2xl bg-white p-0 text-gray-700 shadow-2xl backdrop:bg-black/60 dark:bg-gray-900 dark:text-gray-300"
+        className="ClickBlock max-h-[85vh] w-[calc(100%_-_2rem)] max-w-xl rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-black/60 dark:bg-gray-900"
         onClick={(event) => {
           if (event.target === event.currentTarget) dialogRef.current?.close();
         }}
@@ -25,24 +26,22 @@ const VerbConjugationsInfo = () => {
             type="button"
             autoFocus
             onClick={() => dialogRef.current?.close()}
-            className="absolute right-4 top-4 rounded-full p-2 hover:bg-gray-100 focus-visible:outline-primary dark:hover:bg-gray-800"
+            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200 hover:text-gray-900 focus-visible:outline-primary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
             aria-label="Close"
           >
-            <IconX size={18} />
+            <IconX size={18} stroke={2} />
           </button>
-          <h2 id={titleId} className="pr-10 text-lg font-bold">
-            Verb Conjugations
-          </h2>
-          <h3 className="mt-4 font-semibold">Overview</h3>
-          <p className="mt-2 text-sm leading-relaxed">
+          <InfoTitle id={titleId}>Verb Conjugations</InfoTitle>
+          <h4 className={INFO_HEADING}>Overview</h4>
+          <p className={`mt-2 ${INFO_BODY}`}>
             This tool colors each verb by its conjugation to surface the poem&apos;s movement in
             time and mood. Look for chains of one form (a run of imperfects describing what God
             continually does) and for shifts between forms, such as description turning into a
             call to praise (imperfect to imperative), which often mark strophe and stanza
             boundaries.
           </p>
-          <h3 className="mt-4 font-semibold">Legend</h3>
-          <div className="mt-2 space-y-1 text-sm leading-relaxed">
+          <h4 className={INFO_HEADING}>Legend</h4>
+          <div className={`mt-2 space-y-1 ${INFO_BODY}`}>
             <p>Perfect: completed action (&quot;he made&quot;)</p>
             <p>Imperfect: ongoing, habitual, or future action (&quot;he gathers&quot;)</p>
             <p>
@@ -55,8 +54,8 @@ const VerbConjugationsInfo = () => {
               &quot;let me sing&quot;, &quot;let him reign&quot;), all in yellow
             </p>
           </div>
-          <h3 className="mt-4 font-semibold">Disclaimer</h3>
-          <ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed">
+          <h4 className={INFO_HEADING}>Disclaimer</h4>
+          <ul className={`mt-2 list-disc space-y-1.5 pl-5 ${INFO_NOTE}`}>
             <li>
               Jussive is left out of Smart Highlight by default. The jussive tag marks a shortened
               form that only some verbs have, not the meaning, so many tagged words are statements

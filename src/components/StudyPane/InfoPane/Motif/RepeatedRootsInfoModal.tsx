@@ -2,6 +2,7 @@
 
 import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
+import { INFO_BODY, INFO_HEADING, INFO_NOTE, InfoTitle } from "../common/infoModalStyles";
 
 const REPEATED_ROOTS_INFO_TITLE_ID = "repeated-roots-info-title";
 
@@ -29,27 +30,22 @@ const RepeatedRootsInfoModal = ({ onClose }: { onClose: () => void }) =>
           <IconX size={18} stroke={2} />
         </button>
 
-        <h3
-          id={REPEATED_ROOTS_INFO_TITLE_ID}
-          className="pr-10 text-lg font-bold text-gray-900 dark:text-gray-100"
-        >
-          Repeated Roots
-        </h3>
-        <p className="mt-2 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <InfoTitle id={REPEATED_ROOTS_INFO_TITLE_ID}>Repeated Roots</InfoTitle>
+        <p className={`mt-4 ${INFO_BODY}`}>
           Use this tool to find words in the passage that share a Hebrew <em>root</em>: a verb
           together with the nouns and other words built from it, such as{" "}
           <span dir="rtl" lang="he">יָשַׁב</span> &ldquo;sit&rdquo; and{" "}
           <span dir="rtl" lang="he">מוֹשָׁב</span> &ldquo;seat&rdquo;. Repeated roots often mark a
           motif or tie the lines of a poem together.
         </p>
-        <p className="mt-4 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <p className={`mt-4 ${INFO_BODY}`}>
           Words are grouped by shared meaning. Words that only look alike stay separate, such as{" "}
           <span dir="rtl" lang="he">דָּבָר</span> &ldquo;word&rdquo; and{" "}
           <span dir="rtl" lang="he">דֶּבֶר</span> &ldquo;plague&rdquo;. Small words such as{" "}
           <span dir="rtl" lang="he">כִּי</span> and <span dir="rtl" lang="he">אֵת</span> are only
           matched with the same word.
         </p>
-        <p className="mt-4 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <p className={`mt-4 ${INFO_BODY}`}>
           Proper names of people and places are left out, so{" "}
           <span dir="rtl" lang="he">עֲזַרְיָה</span> &ldquo;Azariah&rdquo; is not grouped with{" "}
           <span dir="rtl" lang="he">עֵזֶר</span> &ldquo;help&rdquo;. God&apos;s names are the
@@ -60,18 +56,18 @@ const RepeatedRootsInfoModal = ({ onClose }: { onClose: () => void }) =>
           <span dir="rtl" lang="he">אַל־תַּשְׁחֵת</span>, counts once.
         </p>
 
-        <h4 className="mt-5 text-base font-bold text-gray-900 dark:text-gray-100">
+        <h4 className={INFO_HEADING}>
           Double-Click a Word
         </h4>
-        <p className="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <p className={`mt-1 ${INFO_BODY}`}>
           Double-click any word in the passage to select every word from the same root. Double-click
           it again to deselect them. You can then color the selection with the toolbar.
         </p>
 
-        <h4 className="mt-5 text-base font-bold text-gray-900 dark:text-gray-100">
+        <h4 className={INFO_HEADING}>
           Root Chips
         </h4>
-        <p className="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <p className={`mt-1 ${INFO_BODY}`}>
           Each chip is one root that appears more than once in the passage, with the number of
           times it appears. Click a chip to select all of its words. The chip shows the
           root&apos;s letters without vowels (<span dir="rtl" lang="he">ישׁב</span>), standing for
@@ -87,15 +83,15 @@ const RepeatedRootsInfoModal = ({ onClose }: { onClose: () => void }) =>
           apart: &ldquo;gather (assemble)&rdquo; and &ldquo;gather (glean)&rdquo;.
         </p>
 
-        <h4 className="mt-5 text-base font-bold text-gray-900 dark:text-gray-100">
+        <h4 className={INFO_HEADING}>
           Smart Highlight
         </h4>
-        <p className="mt-1 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <p className={`mt-1 ${INFO_BODY}`}>
           Click Smart Highlight to color every repeated root at once, each root in its own color.
           Click it again to clear the highlight.
         </p>
 
-        <p className="mt-5 border-t border-gray-200 pt-3 text-xs leading-relaxed text-gray-500 dark:border-gray-700 dark:text-gray-400">
+        <p className={`mt-5 border-t border-gray-200 pt-3 dark:border-gray-700 ${INFO_NOTE}`}>
           Source: root data derived from the{" "}
           <a
             href="https://github.com/openscriptures/HebrewLexicon"
