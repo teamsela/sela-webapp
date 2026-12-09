@@ -67,21 +67,31 @@ export function placeBubble(p: PlacementInput): CSSProperties {
   }
 
   // Once a step is done the bubble stays by the button the user pressed, which
-  // can put it over the result: try the corners (right of the panel edge
-  // first), then the other side of the screen.
+  // can put it over the result. Then it moves next to the result instead:
+  // beside it (right, then left), below it, above it; the corners are the
+  // last resort.
   if (p.showingResult && rect && typeof style.top === "number" && typeof style.left === "number") {
     const h = bubbleHeight;
     const covers = (top: number, left: number) =>
       left < rect.left + rect.width + PAD && left + BUBBLE_WIDTH > rect.left - PAD && top < rect.top + rect.height + PAD && top + h > rect.top - PAD;
+    const fits = (top: number, left: number) =>
+      top >= EDGE && top + h <= viewport.height - EDGE && left >= EDGE && left + BUBBLE_WIDTH <= rightLimit;
     if (covers(style.top, style.left)) {
+      const gap = GAP + PAD;
+      const level = Math.min(Math.max(rect.top - PAD, EDGE), viewport.height - h - EDGE);
+      const centred = Math.min(Math.max(rect.left + rect.width / 2 - BUBBLE_WIDTH / 2, EDGE), rightLimit - BUBBLE_WIDTH);
       const right = rightLimit - BUBBLE_WIDTH;
       const spots = [
+        { top: level, left: rect.left + rect.width + gap }, // beside, to the right
+        { top: level, left: rect.left - gap - BUBBLE_WIDTH }, // beside, to the left
+        { top: rect.top + rect.height + gap, left: centred }, // below
+        { top: rect.top - gap - h, left: centred }, // above
         { top: viewport.height - 80 - h, left: right }, // bottom right
         { top: 160, left: right }, // top right, under the toolbar
         { top: viewport.height - 80 - h, left: EDGE }, // bottom left
         { top: 160, left: EDGE }, // top left
-      ].filter((s) => s.top >= EDGE);
-      const free = spots.find((s) => !covers(s.top, s.left));
+      ];
+      const free = spots.find((s) => fits(s.top, s.left) && !covers(s.top, s.left));
       if (free) style = { position: "fixed", top: free.top, left: free.left, width: BUBBLE_WIDTH, zIndex: Z + 1 };
     }
   }

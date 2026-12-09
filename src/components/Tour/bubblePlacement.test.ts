@@ -70,4 +70,13 @@ describe("placeBubble", () => {
       (s.left as number) < 800 && (s.left as number) + BUBBLE_WIDTH > 400 && (s.top as number) < 350 && (s.top as number) + 180 > 150;
     expect(covers).toBe(false);
   });
+
+  it("once done, sits right beside the result rather than in a corner", () => {
+    // Wide screen: the button pressed is in the toolbar, the result is the first line below it.
+    const anchor = box(140, 740, 60, 40);
+    const result = box(300, 20, 690, 60);
+    const s = placeBubble({ ...base, viewport: { width: 2540, height: 1450 }, rightLimit: 2540 - EDGE, place: anchor, anchor, rect: result, showingResult: true });
+    expect(s.left).toBe(20 + 690 + 8 + 6);
+    expect(s.top).toBe(300 - 6);
+  });
 });
