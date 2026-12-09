@@ -219,7 +219,9 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
 
   const lit = highlight ?? target;
 
-  useEffect(() => {
+  // Measured before the browser paints, so a new step's bubble never shows
+  // for a frame where the previous step's target was.
+  useLayoutEffect(() => {
     if (!lit) {
       setMeasured(NOTHING);
       setAnchor(null);

@@ -257,6 +257,11 @@ const InterfaceTour = ({
   const [armedStepId, setArmedStepId] = useState<string | null>(null);
   const [doneStepId, setDoneStepId] = useState<string | null>(null);
   const current = !!step && startStepId === step.id && !!snapshot && !!start;
+  // A step's starting screen is taken a moment after it begins. Until then,
+  // read the step against the screen as it is now, not the previous step's
+  // start: a target worked out from that (the second strophe, before there
+  // was one) can come out empty and flash a centred card between tasks.
+  const stepStart = current ? start : snapshot;
   useEffect(() => {
     if (!current || !step || !snapshot || !start || !isActionStep(step)) return;
     if (!isStepDone(step, snapshot, start)) setArmedStepId(step.id);
@@ -343,14 +348,14 @@ const InterfaceTour = ({
     <>
       {progress.open && (
         <TourOverlay
-          target={resolveTarget(step, snapshot, start)}
+          target={resolveTarget(step, snapshot, stepStart)}
           highlight={showResult ? resultTarget : undefined}
           tone={showResult ? "result" : "target"}
           allow={step.allow}
           interactive={isActionStep(step)}
           title={step.title}
-          body={resolveBody(step, snapshot, start)}
-          action={resolveAction(step, snapshot, start)}
+          body={resolveBody(step, snapshot, stepStart)}
+          action={resolveAction(step, snapshot, stepStart)}
           checklist={checklist}
           progress={progressLabel}
           done={done}
