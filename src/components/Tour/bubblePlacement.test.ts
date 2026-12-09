@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { placeBubble, type PlacementInput } from "./bubblePlacement";
-import { BUBBLE_WIDTH, EDGE, mergeClose } from "./tourMeasure";
+import { BUBBLE_WIDTH, EDGE, PAD, mergeClose, outlinePads } from "./tourMeasure";
 
 const base: PlacementInput = {
   place: null,
@@ -95,5 +95,21 @@ describe("mergeClose", () => {
     const button = { top: 105, bottom: 140, left: 305, right: 335 };
     const picker = { top: 152, bottom: 318, left: 310, right: 890 };
     expect(mergeClose([button, picker])).toHaveLength(2);
+  });
+});
+
+describe("outlinePads", () => {
+  it("shrinks the facing sides of a button and the picker just under it", () => {
+    const button = { top: 105, left: 305, width: 30, height: 35 };
+    const picker = { top: 152, left: 310, width: 506, height: 180 };
+    const [b, p] = outlinePads([button, picker]);
+    // Outlines (3px rings) on the facing sides stay apart.
+    expect(button.top + button.height + b.bottom + 3).toBeLessThan(picker.top - p.top - 3 + 1);
+    expect(b.top).toBe(PAD);
+    expect(p.bottom).toBe(PAD);
+  });
+  it("leaves pieces far apart at the usual padding", () => {
+    const pads = outlinePads([{ top: 0, left: 0, width: 10, height: 10 }, { top: 200, left: 0, width: 10, height: 10 }]);
+    expect(pads.every((p) => p.top === PAD && p.bottom === PAD)).toBe(true);
   });
 });

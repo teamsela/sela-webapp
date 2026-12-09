@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { subscribeTourTick, useTourTick } from "./tourTicker";
 import {
   BUBBLE_WIDTH, DONE, EDGE, NOTHING, PAD, RING, Z,
-  findTargets, isRendered, measure, plainSelector, reveal, sameMeasure, sameRect,
+  findTargets, isRendered, measure, outlinePads, plainSelector, reveal, sameMeasure, sameRect,
   type Measured, type Rect,
 } from "./tourMeasure";
 import { placeBubble } from "./bubblePlacement";
@@ -117,6 +117,7 @@ const DOCK_GAP = 10; // between the bubble and what it points at, on phones
 const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
   const [measured, setMeasured] = useState<Measured>(NOTHING);
   const { rect, boxes, tips, offscreen } = measured;
+  const pads = outlinePads(boxes);
   // Where the bubble is anchored: the target itself (no tooltips), kept while
   // the highlight moves to the result.
   const [anchor, setAnchor] = useState<Rect | null>(null);
@@ -389,7 +390,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
             <mask id="tour-dim-holes">
               <rect x="0" y="0" width="100%" height="100%" fill="white" />
               {boxes.map((box, i) => (
-                <rect key={i} x={box.left - PAD} y={box.top - PAD} width={box.width + PAD * 2} height={box.height + PAD * 2} rx="8" fill="black" />
+                <rect key={i} x={box.left - pads[i].left} y={box.top - pads[i].top} width={box.width + pads[i].left + pads[i].right} height={box.height + pads[i].top + pads[i].bottom} rx="8" fill="black" />
               ))}
               {tips.map((tip, i) => (
                 // A showing tooltip is uncovered exactly, with no outline, so
@@ -410,10 +411,10 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
             className="pointer-events-none rounded-lg"
             style={{
               position: "fixed",
-              top: box.top - PAD,
-              left: box.left - PAD,
-              width: box.width + PAD * 2,
-              height: box.height + PAD * 2,
+              top: box.top - pads[i].top,
+              left: box.left - pads[i].left,
+              width: box.width + pads[i].left + pads[i].right,
+              height: box.height + pads[i].top + pads[i].bottom,
               boxShadow: tone === "result" ? `0 0 0 3px ${DONE}` : `0 0 0 2px ${RING}`,
               zIndex: Z,
             }}

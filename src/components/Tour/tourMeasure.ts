@@ -135,6 +135,39 @@ export const mergeClose = (boxes: Box[], within = PAD * 2 + 4): Box[] => {
   return out;
 };
 
+export type Pads = { top: number; right: number; bottom: number; left: number };
+
+/**
+  How far each outline is drawn outside its piece, side by side: PAD, except
+  where two pieces face each other closer than two outlines need (a button
+  and the picker just under it). There both sides shrink so the outlines
+  stay apart instead of overlapping.
+*/
+export const outlinePads = (boxes: Rect[], ring = 3): Pads[] => {
+  const pads = boxes.map(() => ({ top: PAD, right: PAD, bottom: PAD, left: PAD }));
+  const share = (gap: number) => Math.max(0, Math.min(PAD, Math.floor(gap / 2) - ring));
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = 0; j < boxes.length; j++) {
+      if (i === j) continue;
+      const a = boxes[i];
+      const b = boxes[j];
+      const overlapX = a.left < b.left + b.width && b.left < a.left + a.width;
+      const overlapY = a.top < b.top + b.height && b.top < a.top + a.height;
+      const gapBelow = b.top - (a.top + a.height); // b under a
+      const gapRight = b.left - (a.left + a.width); // b right of a
+      if (overlapX && gapBelow >= 0 && gapBelow < 2 * (PAD + ring)) {
+        pads[i].bottom = Math.min(pads[i].bottom, share(gapBelow));
+        pads[j].top = Math.min(pads[j].top, share(gapBelow));
+      }
+      if (overlapY && gapRight >= 0 && gapRight < 2 * (PAD + ring)) {
+        pads[i].right = Math.min(pads[i].right, share(gapRight));
+        pads[j].left = Math.min(pads[j].left, share(gapRight));
+      }
+    }
+  }
+  return pads;
+};
+
 export const measure = (selector?: string, withTooltips = true): Measured => {
   if (!selector) return NOTHING;
   const visible: Box[] = [];
