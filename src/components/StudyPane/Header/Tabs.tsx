@@ -44,6 +44,7 @@ export const Tabs = ({
             infoPaneAction === InfoPaneActionType.structure ? activeClasses : inactiveClasses
           }`}
         onClick={() => handleClick(InfoPaneActionType.structure)}
+        data-tour="tab-structure"
       >
         Structure
       </button>
@@ -73,6 +74,7 @@ export const Tabs = ({
             infoPaneAction === InfoPaneActionType.sounds ? activeClasses : inactiveClasses
           }`}
         onClick={() => handleClick(InfoPaneActionType.sounds)}
+        data-tour="tab-sounds"
       >
         Sounds
       </button>

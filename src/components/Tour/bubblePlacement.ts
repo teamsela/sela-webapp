@@ -13,6 +13,10 @@ import { BUBBLE_WIDTH, EDGE, GAP, PAD, Z, type Offscreen, type Rect } from "./to
   - otherwise below the target (above it when there's no room below),
     centred on it and kept left of the side panel;
   - nothing to point at: centred (in the space left of the panel).
+  With things to keep clear of (TourStep.keepClear), the bubble goes to the
+  first corner that covers none of them (nor the target's pieces): bottom right, top
+  right, bottom left, top left, then where it would have gone; failing all,
+  wherever it covers least.
   Once a step is done and the result is lit, a bubble that would cover the
   result moves to the first free corner.
 */
@@ -24,6 +28,8 @@ export type PlacementInput = {
   anchor: Rect | null;
   offscreen: Offscreen | null;
   placement?: "near" | "corner" | "over";
+  /** What the bubble must not cover: the step's keepClear and target, piece by piece (see TourStep.keepClear). */
+  avoid?: Rect[];
   /** With placement "over": what the bubble sits on (see TourStep.bubbleOver). */
   over?: Rect | null;
   targetInPanel: boolean;
@@ -72,6 +78,28 @@ export function placeBubble(p: PlacementInput): CSSProperties {
       width: BUBBLE_WIDTH + 100,
       zIndex: Z + 1,
     };
+  }
+
+  if (p.avoid?.length && place && !p.targetInPanel) {
+    const h = bubbleHeight;
+    const keep = p.avoid;
+    const covered = (top: number, left: number) =>
+      keep.reduce((sum, r) => {
+        const x = Math.min(left + BUBBLE_WIDTH, r.left + r.width + PAD) - Math.max(left, r.left - PAD);
+        const y = Math.min(top + h, r.top + r.height + PAD) - Math.max(top, r.top - PAD);
+        return sum + Math.max(0, x) * Math.max(0, y);
+      }, 0);
+    const right = rightLimit - BUBBLE_WIDTH;
+    const bottom = Math.max(EDGE, viewport.height - 80 - h);
+    const spots = [
+      { top: bottom, left: right }, // bottom right, above the footer
+      { top: 160, left: right }, // top right, under the toolbar
+      { top: bottom, left: EDGE }, // bottom left
+      { top: 160, left: EDGE }, // top left
+      ...(typeof style.top === "number" && typeof style.left === "number" ? [{ top: style.top, left: style.left }] : []),
+    ];
+    const best = spots.reduce((a, b) => (covered(b.top, b.left) < covered(a.top, a.left) ? b : a));
+    style = { position: "fixed", top: best.top, left: best.left, width: BUBBLE_WIDTH, zIndex: Z + 1 };
   }
 
   // Once a step is done the bubble stays by the button the user pressed, which

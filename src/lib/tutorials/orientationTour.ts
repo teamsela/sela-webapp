@@ -38,6 +38,10 @@ const FILL = '[data-tour="fill-color"]';
 const NEW_STROPHE = '[data-tour="structure-newStrophe"]';
 const NEW_STANZA = '[data-tour="structure-newStanza"]';
 const WORD_INFO = '[data-tour="word-info"]';
+const TAB_MOTIF = '[data-tour="tab-motif"]';
+const TAB_SYNTAX = '[data-tour="tab-syntax"]';
+/** The smart tool tabs, lit together. */
+const SMART_TOOL_TABS = ["layer", "structure", "motif", "syntax", "sounds"].map((t) => `[data-tour="tab-${t}"]`).join(", ");
 const SELECT_REPEATS = '[data-tour="select-repeats"]';
 const BORDER = '[data-tour="border-color"]';
 const FONT = '[data-tour="font-color"]';
@@ -91,6 +95,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       { label: "Turn the word boxes off", isDone: (s) => s.boxStyle === BoxDisplayStyle.noBox },
       { label: "Turn them back on", isDone: (s) => s.boxStyle === BoxDisplayStyle.box },
     ],
+    // The first two words stay lit, so the change can be seen as it happens.
+    show: (s) => s.words.slice(0, 2).map((w) => wordSelector(w)).join(", ") || undefined,
     result: firstLineEverywhere,
   },
   {
@@ -152,6 +158,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       return both(picked && block ? `outset:${block}` : stropheSelector(sp), NEW_STANZA);
     },
     controls: NEW_STANZA,
+    // Clear of every strophe, so the strophe selector can be reached.
+    keepClear: "all:[data-strophe-block]",
     title: "Try creating a new stanza",
     body: (s, start) => {
       const sp = verseFourStrophe(start);
@@ -248,6 +256,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Color tools",
     target: (_s, start) => both(wordSelector(firstNot(start)), `${FILL}, ${PICKER}`),
     controls: FILL,
+    // Every "not" lit once selected, and the bubble kept off all of them.
+    show: (s) => eachWord(nots(s).filter((w) => s.selectedWordIds.includes(w.wordId))),
+    keepClear: (_s, start) => eachWord(nots(start)),
     title: "Color every “not”",
     body: (_s, start) =>
       `Every place the same Hebrew word appears can be selected at once (all ${nots(start).length} of them) and colored together.`,
@@ -276,31 +287,33 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
 
   // IV. Smart tools
   {
-    id: "motif-tab",
-    doneText: "Motif lists every Hebrew word used more than once (Identical Words) and groups words by meaning (Categories).",
-    onStart: { clearSelection: true },
+    id: "smart-tools",
+    onStart: { clearSelection: true, closeInfoPane: true },
     section: "Smart tools",
-    target: '[data-tour="tab-motif"]',
+    target: SMART_TOOL_TABS,
     title: "What are smart tools?",
-    doneTitle: "Here are the Motif Smart Tools",
     body:
-      "The smart tools live under the Structure, Motif, Syntax and Sound tabs. They help explore Hebrew literary and linguistic patterns in the text.",
-    action: "Click Motif.",
-    checkLabel: "Open Motif",
-    isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif,
-    result: INFO_PANE,
+      "The smart tools live under these tabs: Layer, Structure, Motif, Syntax and Sounds. They help explore Hebrew literary and linguistic patterns in the text. Take a look, then click Next.",
   },
   {
     id: "way-color",
     doneText: "A chip selects every place its word appears. “Way” is now a second colored thread, framing the psalm from verse 1 to its last line.",
-    panel: InfoPaneActionType.motif,
-    onStart: { clearSelection: true },
+    onStart: { clearSelection: true, closeInfoPane: true },
     section: "Smart tools",
-    target: `[data-tour="motif-chip"][data-strong="${WAY}"], ${COLOR_BUTTONS}, ${PICKER}`,
-    title: "Select a chip and color it",
-    body: "Each chip connects to a group of words in the passage. This one stands for every “way”.",
-    action: "Click the chip to select every “way”. Then choose any color: Fill, Border or Font. Then close the color picker by clicking anywhere on the screen.",
+    target: (s) =>
+      s.infoPaneAction === InfoPaneActionType.motif
+        ? `[data-tour="motif-chip"][data-strong="${WAY}"], ${COLOR_BUTTONS}, ${PICKER}`
+        : TAB_MOTIF,
+    controls: FILL,
+    // Every "way" lit once the chip selects them, and the bubble kept off them.
+    show: (s) => eachWord(ways(s).filter((w) => s.selectedWordIds.includes(w.wordId))),
+    keepClear: (_s, start) => eachWord(ways(start)),
+    title: (s) => (s.infoPaneAction === InfoPaneActionType.motif ? "Here are the Motif Smart Tools" : "Open the Motif Smart Tools"),
+    body: "Motif lists every Hebrew word used more than once. Each chip connects to a group of words in the passage: this one stands for every “way”.",
+    action:
+      "Click Motif to open it. Then click the “way” chip to select every “way”, and choose any color: Fill, Border or Font. Then close the color picker by clicking anywhere on the screen.",
     checks: [
+      { label: "Open Motif", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
       { label: "Select every “way”: click the chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
       { label: "Color them", isDone: (s) => allColored(s, ways(s)) },
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
@@ -308,8 +321,10 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     clickOffClosesPicker: true,
     advanceWhenDone: true,
     phone: {
-      action: "Tap the chip to select every “way”. Then tap Color in the bar at the bottom and choose any color: Fill, Border or Font. Then tap Done to close the colors.",
+      action:
+        "Tap Motif in the bar at the bottom to open it. Then tap the “way” chip to select every “way”, then tap Color and choose any color: Fill, Border or Font. Then tap Done to close the colors.",
       checks: [
+        { label: "Open Motif", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
         { label: "Select every “way”: tap the chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
         { label: "Color them", isDone: (s) => allColored(s, ways(s)) },
         { label: "Close the colors: tap Done", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
@@ -318,32 +333,31 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     result: (s) => eachWord(ways(s)),
   },
   {
-    id: "syntax-tab",
-    doneText: "Syntax groups the passage’s words by grammar: parts of speech, verb forms and more.",
-    onStart: { clearSelection: true },
-    section: "Smart tools",
-    target: '[data-tour="tab-syntax"]',
-    title: "The Syntax tab",
-    body: "",
-    action: "Click Syntax.",
-    checkLabel: "Open Syntax",
-    isDone: (s) => s.infoPaneAction === InfoPaneActionType.syntax,
-    result: INFO_PANE,
-  },
-  {
+    // No separate call to action: the checklist says what to do.
     id: "verb-conjugations",
     doneText: "Each chip is a verb form, with how often it appears. Smart Highlight colors them all at once, so shifts in tense and aspect show at a glance.",
-    panel: InfoPaneActionType.syntax,
+    onStart: { clearSelection: true },
     section: "Smart tools",
-    target: `[data-tour="syntax-section"][data-section-id="${VERB_CONJUGATIONS}"], [data-tour="syntax-smart-highlight"][data-highlight-id="${VERB_CONJUGATIONS}"]`,
-    title: "Verb conjugations and the Smart Highlighter",
+    target: (s) =>
+      s.infoPaneAction === InfoPaneActionType.syntax
+        ? `[data-tour="syntax-section"][data-section-id="${VERB_CONJUGATIONS}"], [data-tour="syntax-smart-highlight"][data-highlight-id="${VERB_CONJUGATIONS}"]`
+        : TAB_SYNTAX,
+    // While the Smart Highlight is on, both stanzas are lit, to see its colors.
+    show: (s) =>
+      s.activeHighlights.syntax === VERB_CONJUGATIONS
+        ? s.stanzas.map((st) => stanzaBlock(st)).filter(Boolean).join(", ") || undefined
+        : undefined,
+    title: "Try verbal conjugations in the Syntax Smart Tools",
     body:
-      "This tool links to a Hebrew linguistic feature: verbal conjugations, like perfect and imperfect forms. The Smart Highlighter gives every chip in the tool its own high-contrast color. Note: it replaces the colors already on the passage, so your “not” and “way” colors will be cleared.",
-    action: "Click Verb Conjugations to open it. Then click Smart Highlight, look at the colors, and click the same button (now Clear Highlight) to clear them.",
+      "Syntax groups the passage’s words by grammar. Verb Conjugations links to a Hebrew linguistic feature: verbal conjugations, like perfect and imperfect forms. The Smart Highlighter gives every chip in the tool its own high-contrast color. Note: it replaces the colors already on the passage, so your “not” and “way” colors will be cleared.",
     checks: [
+      {
+        label: "Open Syntax",
+        isDone: (s) => s.infoPaneAction === InfoPaneActionType.syntax || s.activeHighlights.syntax === VERB_CONJUGATIONS,
+      },
       { label: "Open Verb Conjugations", isDone: (s) => s.openSyntaxSections.includes(VERB_CONJUGATIONS) },
       { label: "Click Smart Highlight", isDone: (s) => s.activeHighlights.syntax === VERB_CONJUGATIONS },
-      { label: "Clear the colors: Clear Highlight", isDone: (s) => s.activeHighlights.syntax !== VERB_CONJUGATIONS },
+      { label: "Clear the colors: click Clear Highlight", isDone: (s) => s.activeHighlights.syntax !== VERB_CONJUGATIONS },
     ],
     result: INFO_PANE,
   },
@@ -353,6 +367,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Smart tools",
     target: (_s, start) => both(wordSelector(walk(start)), WORD_INFO),
+    // Clear of the word and of Word Information (the target's pieces).
+    keepClear: (_s, start) => wordSelector(walk(start)),
     title: "The data behind the tools",
     body:
       "These tools draw on Hebrew linguistic data stored in each Hebrew word unit. They work beautifully with Sela’s English gloss, since it is a word-by-word rendition of the Hebrew text. Most of them don’t work with translations, which weren’t designed to reflect Hebrew syntax.",

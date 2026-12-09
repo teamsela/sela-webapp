@@ -82,6 +82,8 @@ export type TourOverlayProps = {
   dim?: boolean;
   /** "corner": bubble at the bottom right, clear of the passage; "over": on top of `over` (see TourStep.placement). */
   placement?: "near" | "corner" | "over";
+  /** What the bubble must not cover (selector list), besides the target. */
+  keepClear?: string;
   /** With placement "over": the element the bubble sits on (selector). */
   over?: string;
   /** Once done, keep the text and checklist instead of the done message (TourStep.keepTextWhenDone). */
@@ -122,13 +124,21 @@ const NICE = "Nice, that\u2019s it.";
 const DOCK_EDGE = 12;
 const DOCK_GAP = 10; // between the bubble and what it points at, on phones
 
-const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepTextWhenDone = false, onBlockedClick, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
+const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepClear, keepTextWhenDone = false, onBlockedClick, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
   const [measured, setMeasured] = useState<Measured>(NOTHING);
   const { rect, boxes, tips, offscreen } = measured;
   const pads = outlinePads(boxes);
   // Where the bubble is anchored: the target itself (no tooltips), kept while
   // the highlight moves to the result.
   const [anchor, setAnchor] = useState<Rect | null>(null);
+  // What the bubble keeps clear of, piece by piece.
+  const [avoid, setAvoid] = useState<Rect[]>([]);
+  useTourTick(() => {
+    // The target's own pieces too (a word and a button far apart are kept
+    // clear of one by one, not as the area between them).
+    const next = keepClear ? measure([keepClear, target].filter(Boolean).join(", "), false).boxes : [];
+    setAvoid((prev) => (prev.length === next.length && prev.every((r, i) => sameRect(r, next[i])) ? prev : next));
+  }, true, [keepClear, target]);
   // "over" steps: where the element the bubble sits on is.
   const [overRect, setOverRect] = useState<Rect | null>(null);
   useTourTick(() => {
@@ -415,6 +425,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       offscreen,
       placement,
       over: overRect,
+      avoid,
       targetInPanel,
       panelOpen,
       rightLimit,

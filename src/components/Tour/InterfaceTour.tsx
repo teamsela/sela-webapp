@@ -20,6 +20,9 @@ import {
   resolveAction,
   resolveBody,
   resolveBubbleOver,
+  resolveKeepClear,
+  resolveShow,
+  resolveTitle,
   resolveDoneText,
   resolveResult,
   resolveTarget,
@@ -51,6 +54,10 @@ import { withControlChips } from "./controlChips";
 */
 
 type TourProgress = { step: number; open: boolean };
+
+/** The target plus what a step also shows (TourStep.show); undefined when there is nothing extra. */
+const withShown = (target: string | undefined, shown: string | undefined) =>
+  shown ? [target, shown].filter(Boolean).join(", ") : undefined;
 
 type Checkpoints = Record<string, PracticeState>;
 
@@ -343,11 +350,11 @@ const InterfaceTour = ({
       {progress.open && (
         <TourOverlay
           target={resolveTarget(step, snapshot, stepStart)}
-          highlight={showResult ? resultTarget : undefined}
+          highlight={showResult ? resultTarget : withShown(resolveTarget(step, snapshot, stepStart), resolveShow(step, snapshot, stepStart))}
           tone={showResult ? "result" : "target"}
           allow={step.allow}
           interactive={isActionStep(step)}
-          title={done && step.doneTitle ? step.doneTitle : step.title}
+          title={done && step.doneTitle ? step.doneTitle : resolveTitle(step, snapshot, stepStart)}
           body={resolveBody(step, snapshot, stepStart)}
           action={resolveAction(step, snapshot, stepStart)}
           checklist={checklist}
@@ -358,6 +365,7 @@ const InterfaceTour = ({
           dim={step.dim}
           placement={step.placement}
           over={resolveBubbleOver(step, snapshot, stepStart)}
+          keepClear={resolveKeepClear(step, snapshot, stepStart)}
           keepTextWhenDone={step.keepTextWhenDone}
           onBlockedClick={pickerClickOff ? () => practiceRef.current.clearSelection() : undefined}
           docked={mode === "phone"}

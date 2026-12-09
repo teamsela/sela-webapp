@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { BoxDisplayStyle, ColorActionType, InfoPaneActionType, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { ORIENTATION_TOUR, ORIENTATION_TOUR_STEPS } from "./orientationTour";
-import { advanceChecks, buildTourSnapshot, isActionStep, resolveAction, resolveBody, resolveResult, resolveTarget, type TourSources } from "./tour";
+import { advanceChecks, buildTourSnapshot, resolveKeepClear, resolveShow, resolveTitle, stepChecks, isActionStep, resolveAction, resolveBody, resolveResult, resolveTarget, type TourSources } from "./tour";
 import { tourForStudy } from "./tours";
 
 // A small Psalm 1: "not" (3808) in verses 1, 3, 4 and 5, "way" (1870) in
@@ -71,7 +71,7 @@ const step = (id: string) => {
 */
 const run = (id: string, screens: ReturnType<typeof snap>[], start = screens[0]) => {
   const st = step(id);
-  const checks = st.checks?.length ? st.checks : [{ label: st.title, isDone: st.isDone! }];
+  const checks = stepChecks(st);
   let progress: Parameters<typeof advanceChecks>[3];
   let ticked: boolean[] = [];
   for (const screen of screens) ({ progress, ticked } = advanceChecks(checks, screen, start, progress));
@@ -98,7 +98,7 @@ describe("Psalm 1 orientation tour", () => {
     expect(ORIENTATION_TOUR.finish).toBe("next");
   });
 
-  it("has 12 tasks, each a checklist, related actions folded together", () => {
+  it("has 10 tasks, each a checklist, related actions folded together", () => {
     const tasks = ORIENTATION_TOUR_STEPS.filter(isActionStep).map((s) => s.id);
     expect(tasks).toEqual([
       "boxes-toggle",
@@ -107,14 +107,12 @@ describe("Psalm 1 orientation tour", () => {
       "strophe-heading",
       "stanza-heading",
       "not-color",
-      "motif-tab",
       "way-color",
-      "syntax-tab",
       "verb-conjugations",
       "word-info",
       "layers-tab",
     ]);
-    expect(step("motif-tab").checkLabel).toBe("Open Motif");
+    expect(step("layers-tab").checkLabel).toBe("Open Layer");
   });
 
   it("writes key presses as [ENTER]", () => {
@@ -123,9 +121,10 @@ describe("Psalm 1 orientation tour", () => {
     expect(texts.filter((b) => b.includes("[ENTER]"))).toHaveLength(1);
   });
 
-  it("gives every task its own call to action, and no Skip-dependent wording", () => {
+  it("gives every task a call to action, or a checklist that says what to do", () => {
     const missing = ORIENTATION_TOUR_STEPS.filter((st) => isActionStep(st) && !resolveAction(st, snap())).map((st) => st.id);
-    expect(missing).toEqual([]);
+    // Verb conjugations: the checklist alone (its call to action repeated it).
+    expect(missing).toEqual(["verb-conjugations"]);
   });
 
   it("asks questions in the titles the reader asked for", () => {
@@ -140,8 +139,9 @@ describe("Psalm 1 orientation tour", () => {
       "What are smart tools?",
       "What are layers?",
     ]) expect(titles).toContain(t);
-    expect(resolveAction(step("motif-tab"), snap())).toBe("Click Motif.");
-    expect(step("motif-tab").doneTitle).toBe("Here are the Motif Smart Tools");
+    expect(resolveTitle(step("way-color"), snap())).toBe("Open the Motif Smart Tools");
+    expect(resolveTitle(step("way-color"), snap({ infoPaneAction: InfoPaneActionType.motif }))).toBe("Here are the Motif Smart Tools");
+    expect(step("verb-conjugations").title).toBe("Try verbal conjugations in the Syntax Smart Tools");
   });
 
   it("toggles the word boxes off, then back on, in one task", () => {
@@ -150,6 +150,8 @@ describe("Psalm 1 orientation tour", () => {
     expect(run("boxes-toggle", [on])).toEqual([false, false]);
     expect(run("boxes-toggle", [on, off])).toEqual([true, false]);
     expect(run("boxes-toggle", [on, off, on])).toEqual([true, true]);
+    // The first two words stay lit while the boxes are toggled.
+    expect(resolveShow(step("boxes-toggle"), on)).toBe('[data-word-id="1"], [data-word-id="2"]');
   });
 
   it("starts a strophe at verse 4: the word, then New strophe", () => {
@@ -174,6 +176,7 @@ describe("Psalm 1 orientation tour", () => {
     // Once selected: lit a little beyond the strophe, so its yellow outline shows.
     expect(resolveTarget(step("stanza-new"), picked, split)).toBe('outset:[data-strophe-block="1"], [data-tour="structure-newStanza"]');
     expect(resolveBody(step("stanza-new"), picked, split)).toMatch(/yellow outline shows the whole strophe/);
+    expect(resolveKeepClear(step("stanza-new"), split)).toBe("all:[data-strophe-block]");
     const stanzas = snap({ passageProps: passage({ split: true, stanzas: true }) as any });
     expect(run("stanza-new", [split, picked], split)).toEqual([true, false]);
     expect(run("stanza-new", [split, picked, stanzas], split)).toEqual([true, true]);
@@ -218,6 +221,9 @@ describe("Psalm 1 orientation tour", () => {
     const closed = snap({ studyMetadata: colored(...nots) });
     expect(run("not-color", [start, some])).toEqual([false, false, false]);
     expect(run("not-color", [start, all])).toEqual([true, false, false]);
+    // Every selected "not" is lit, and the bubble keeps off all of them.
+    expect(resolveShow(step("not-color"), all)).toBe(nots.map((x) => `[data-word-id="${x.wordId}"]`).join(", "));
+    expect(resolveKeepClear(step("not-color"), start)).toBe(nots.map((x) => `[data-word-id="${x.wordId}"]`).join(", "));
     expect(run("not-color", [start, all, open])).toEqual([true, true, false]);
     expect(run("not-color", [start, all, open, closed])).toEqual([true, true, true]);
     expect(step("not-color").clickOffClosesPicker).toBe(true);
@@ -225,32 +231,51 @@ describe("Psalm 1 orientation tour", () => {
     expect(resolveAction(step("not-color"), start)).toMatch(/anywhere off the color picker/);
   });
 
-  it("selects the “way” chip, colors every “way”, and closes the picker", () => {
-    const open = snap({ studyMetadata: colored(...ways), selectedWords: ways, colorAction: ColorActionType.colorFill });
-    expect(run("way-color", [snap(), snap({ selectedWords: ways }), open, snap({ studyMetadata: colored(...ways) })])).toEqual([true, true, true]);
-    expect(run("way-color", [snap(), snap({ studyMetadata: colored(WORDS.way1) })])).toEqual([false, false, false]);
+  it("shows the smart tool tabs, to look at only", () => {
+    expect(isActionStep(step("smart-tools"))).toBe(false);
+    expect(resolveTarget(step("smart-tools"), snap())).toBe(
+      ["layer", "structure", "motif", "syntax", "sounds"].map((t) => `[data-tour="tab-${t}"]`).join(", ")
+    );
+  });
+
+  it("opens Motif, selects the “way” chip, colors every “way”, and closes the picker", () => {
+    const motif = { infoPaneAction: InfoPaneActionType.motif };
+    expect(resolveTarget(step("way-color"), snap())).toBe('[data-tour="tab-motif"]');
+    expect(resolveTarget(step("way-color"), snap(motif))).toContain('[data-tour="motif-chip"][data-strong="1870"]');
+    const picked = snap({ ...motif, selectedWords: ways });
+    const open = snap({ ...motif, studyMetadata: colored(...ways), selectedWords: ways, colorAction: ColorActionType.colorFill });
+    expect(run("way-color", [snap(), snap(motif), picked])).toEqual([true, true, false, false]);
+    expect(run("way-color", [snap(), snap(motif), picked, open, snap({ ...motif, studyMetadata: colored(...ways) })])).toEqual([true, true, true, true]);
+    // Each selected "way" is lit, and the bubble keeps off all of them.
+    expect(resolveShow(step("way-color"), picked)).toBe(ways.map((x) => `[data-word-id="${x.wordId}"]`).join(", "));
+    expect(resolveKeepClear(step("way-color"), snap())).toBe(ways.map((x) => `[data-word-id="${x.wordId}"]`).join(", "));
     expect(resolveAction(step("way-color"), snap())).toMatch(/clicking anywhere on the screen/);
   });
 
-  it("opens Verb Conjugations, turns Smart Highlight on, then off, and warns about the colors", () => {
-    const opened = snap({ openSyntaxSections: ["verb-conjugations"] });
-    const on = snap({ openSyntaxSections: ["verb-conjugations"], activeHighlights: { syntax: "verb-conjugations" } });
-    const off = snap({ openSyntaxSections: ["verb-conjugations"], activeHighlights: { syntax: null } });
-    expect(run("verb-conjugations", [snap(), opened])).toEqual([true, false, false]);
-    expect(run("verb-conjugations", [snap(), opened, on])).toEqual([true, true, false]);
-    expect(run("verb-conjugations", [snap(), opened, on, off])).toEqual([true, true, true]);
+  it("opens Syntax and Verb Conjugations, turns Smart Highlight on, then off, and warns about the colors", () => {
+    const syntax = { infoPaneAction: InfoPaneActionType.syntax };
+    const opened = snap({ ...syntax, openSyntaxSections: ["verb-conjugations"] });
+    const on = snap({ ...syntax, openSyntaxSections: ["verb-conjugations"], activeHighlights: { syntax: "verb-conjugations" } });
+    const off = snap({ ...syntax, openSyntaxSections: ["verb-conjugations"], activeHighlights: { syntax: null } });
+    expect(resolveTarget(step("verb-conjugations"), snap())).toBe('[data-tour="tab-syntax"]');
+    expect(run("verb-conjugations", [snap(), snap(syntax), opened])).toEqual([true, true, false, false]);
+    expect(run("verb-conjugations", [snap(), snap(syntax), opened, on])).toEqual([true, true, true, false]);
+    expect(run("verb-conjugations", [snap(), snap(syntax), opened, on, off])).toEqual([true, true, true, true]);
+    // While the highlight is on, both stanzas are lit.
+    const twoStanzas = snap({ ...syntax, passageProps: passage({ split: true, stanzas: true }) as any, activeHighlights: { syntax: "verb-conjugations" } });
+    expect(resolveShow(step("verb-conjugations"), twoStanzas)).toBe('[data-stanza-block="0"], [data-stanza-block="1"]');
+    expect(resolveShow(step("verb-conjugations"), opened)).toBeUndefined();
     expect(resolveBody(step("verb-conjugations"), on)).toMatch(/replaces the colors already on the passage/);
   });
 
   it("selects “does walk” and opens Word Information", () => {
     expect(resolveTarget(step("word-info"), snap())).toBe('[data-word-id="2"], [data-tour="word-info"]');
+    expect(resolveKeepClear(step("word-info"), snap())).toBe('[data-word-id="2"]');
     const picked = snap({ selectedWords: [WORDS.walk] });
     expect(run("word-info", [snap(), picked, snap({ selectedWords: [WORDS.walk], wordInfoOpen: true })])).toEqual([true, true]);
   });
 
-  it("opens the Motif, Syntax and Layer tabs, each a one-item checklist", () => {
-    expect(run("motif-tab", [snap(), snap({ infoPaneAction: InfoPaneActionType.motif })])).toEqual([true]);
-    expect(run("syntax-tab", [snap(), snap({ infoPaneAction: InfoPaneActionType.syntax })])).toEqual([true]);
+  it("opens the Layer tab, a one-item checklist", () => {
     expect(run("layers-tab", [snap(), snap({ infoPaneAction: InfoPaneActionType.layers })])).toEqual([true]);
   });
 });

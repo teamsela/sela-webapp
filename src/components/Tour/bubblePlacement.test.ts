@@ -30,6 +30,16 @@ describe("placeBubble", () => {
     expect(s.left).toBe(700 + 200 - BUBBLE_WIDTH / 2);
   });
 
+  it("goes to the first corner that covers nothing it must keep clear of, bottom right first", () => {
+    const target = box(300, 100);
+    // Nothing in the way: bottom right, above the footer.
+    let s = placeBubble({ ...base, place: target, anchor: target, avoid: [target] });
+    expect(s).toMatchObject({ top: 800 - 80 - 180, left: 1280 - EDGE - BUBBLE_WIDTH });
+    // A word down at the bottom right: top right instead.
+    s = placeBubble({ ...base, place: target, anchor: target, avoid: [target, box(600, 1000)] });
+    expect(s).toMatchObject({ top: 160, left: 1280 - EDGE - BUBBLE_WIDTH });
+  });
+
   it("centres in the space left of an open side panel", () => {
     const s = placeBubble({ ...base, panelOpen: true, rightLimit: 800 });
     expect(s.left).toBe(400);

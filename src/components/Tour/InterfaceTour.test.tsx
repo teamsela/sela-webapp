@@ -145,7 +145,7 @@ describe("InterfaceTour", () => {
     expect(screen.getByRole("dialog", { name: "The boxes can be turned off" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[stepIndex("boxes-toggle") + 1].title })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[stepIndex("boxes-toggle") + 1].title as string })).toBeTruthy();
   });
 
   it("is no longer done if the user undoes the task before Continue", () => {
@@ -188,11 +188,30 @@ describe("InterfaceTour", () => {
     expect(screen.getByRole("status").textContent).toMatch(/nice, that.s it\. take a look, then click continue/i);
   });
 
+  it("lights what a step shows besides its target, without making it clickable", () => {
+    startAt(stepIndex("boxes-toggle"));
+    render(<Harness ctx={{ ctxPassageProps: {
+      stanzaCount: 1, stropheCount: 1,
+      stanzaProps: [{ stanzaId: 0, metadata: {}, strophes: [{ stropheId: 0, metadata: {}, lines: [{ lineId: 0, words: [
+        { wordId: 11, verse: 1, gloss: "Blessed", metadata: {} }, { wordId: 12, verse: 1, gloss: "the man", metadata: {} },
+      ] }] }] }],
+    } }} />);
+    const word = document.createElement("span");
+    word.setAttribute("data-word-id", "11");
+    document.body.appendChild(word);
+    const clicked = vi.fn();
+    word.addEventListener("click", clicked);
+    act(() => { vi.advanceTimersByTime(200); });
+    fireEvent.click(word);
+    expect(clicked).not.toHaveBeenCalled();
+    word.remove();
+  });
+
   it("gives a one-action task a one-item checklist", () => {
-    startAt(stepIndex("motif-tab"));
+    startAt(stepIndex("layers-tab"));
     render(<Harness ctx={{}} />);
     act(() => { vi.advanceTimersByTime(200); });
-    expect(screen.getByText("Open Motif")).toBeTruthy();
+    expect(screen.getByText("Open Layer")).toBeTruthy();
     expect(screen.getAllByText("(to do)")).toHaveLength(1);
   });
 
@@ -269,7 +288,7 @@ describe("InterfaceTour", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close tour" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /resume tutorial/i }));
-    expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[3].title })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[3].title as string })).toBeTruthy();
   });
 
   it("ends with More tutorials and Start your own study", () => {

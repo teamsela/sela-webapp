@@ -96,7 +96,8 @@ export type TourStep = {
     keep pointing at the same word while the layout changes).
   */
   target?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
-  title: string;
+  /** May depend on the screen (e.g. once the panel it opens is open). */
+  title: string | ((s: TourSnapshot, start: TourSnapshot) => string);
   body: string | ((s: TourSnapshot, start: TourSnapshot) => string);
   /**
     What the user is to do, shown apart from the explanation as the step's
@@ -138,6 +139,19 @@ export type TourStep = {
     `isDone` gets one item, labelled `checkLabel` (default: its title).
   */
   checks?: TourCheck[];
+  /**
+    Also lit while the step is to do, but not clickable: what the action
+    changes, so the user sees it happen (the first words while the boxes
+    are toggled, the words a double-click selected).
+  */
+  show?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
+  /**
+    What the bubble must not cover (selector list; "all:" for every match),
+    besides the target: it then goes to the first free corner, bottom right
+    first. For steps where the words or strophes being worked on would
+    otherwise sit under it.
+  */
+  keepClear?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
   /** What to light up (in green) once the step is done: the result of the action. */
   result?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
   /**
@@ -286,7 +300,7 @@ export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
   if (layout === "phone" || layout === "tablet") {
     out = {
       ...out,
-      title: touchWords(out.title),
+      title: mapText(out.title, touchWords) as TourStep["title"],
       body: mapText(out.body, touchWords) as TourStep["body"],
       action: mapText(out.action, touchWords) as TourStep["action"],
       doneText: mapText(out.doneText, touchWords) as TourStep["doneText"],
@@ -317,6 +331,15 @@ export const resolveTarget = (
   start: TourSnapshot | null = s
 ): string | undefined =>
   typeof step.target === "function" ? (s ? step.target(s, start ?? s) : undefined) : step.target;
+
+export const resolveTitle = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string =>
+  typeof step.title === "function" ? (s ? step.title(s, start ?? s) : "") : step.title;
+
+export const resolveShow = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string | undefined =>
+  typeof step.show === "function" ? (s ? step.show(s, start ?? s) : undefined) : step.show;
+
+export const resolveKeepClear = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string | undefined =>
+  typeof step.keepClear === "function" ? (s ? step.keepClear(s, start ?? s) : undefined) : step.keepClear;
 
 export const resolveBody = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string =>
   typeof step.body === "function" ? (s ? step.body(s, start ?? s) : "") : step.body;
@@ -377,7 +400,7 @@ export const isStepDone = (step: TourStep, s: TourSnapshot, start: TourSnapshot)
 
 /** The step's checklist: its `checks`, or one item for an `isDone` step. */
 export const stepChecks = (step: TourStep): TourCheck[] =>
-  step.checks?.length ? step.checks : step.isDone ? [{ label: step.checkLabel ?? step.title, isDone: step.isDone }] : [];
+  step.checks?.length ? step.checks : step.isDone ? [{ label: step.checkLabel ?? (typeof step.title === "string" ? step.title : "Do this"), isDone: step.isDone }] : [];
 
 /** Per item: seen not done yet (so it may tick), and ticked for good. */
 export type CheckProgress = { armed: boolean[]; latched: boolean[] };
