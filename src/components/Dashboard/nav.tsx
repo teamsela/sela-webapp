@@ -1,12 +1,14 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
-import { LuBookOpen, LuBookmark, LuPlus, LuUsers } from "react-icons/lu";
+import { LuBookOpen, LuBookmark, LuGraduationCap, LuPlus, LuUsers, LuX } from "react-icons/lu";
 
+import { fetchTutorialStudies, type TutorialStudySummary } from "@/lib/actions";
+import { useDismissable } from "@/hooks/useDismissable";
 
 /*
   How the dashboard's five places are reached below desktop width:
@@ -14,6 +16,9 @@ import { LuBookOpen, LuBookmark, LuPlus, LuUsers } from "react-icons/lu";
     phone    a floating tab bar at the bottom, the same pill as the study
              screen's; New study is a button above it
     tablet   a dark rail of labelled icons down the left edge
+
+  Tutorials is a folder in the desktop sidebar, not a page, so here it opens
+  a list of the tutorials.
 */
 
 const ScripturaIcon = ({ size = 22 }: { size?: number }) => (
@@ -37,9 +42,76 @@ export const PLACES: Place[] = [
   { href: "/dashboard/scriptura", label: "Scriptura Studies", short: "Scriptura", icon: (s) => <ScripturaIcon size={s} />, match: "/dashboard/scriptura" },
 ];
 
+const useTutorials = (enabled: boolean) => {
+  const [tutorials, setTutorials] = useState<TutorialStudySummary[] | null>(null);
+  useEffect(() => {
+    if (!enabled || tutorials !== null) return;
+    let active = true;
+    fetchTutorialStudies()
+      .then((rows) => active && setTutorials(rows ?? []))
+      .catch(() => active && setTutorials([]));
+    return () => {
+      active = false;
+    };
+  }, [enabled, tutorials]);
+  return tutorials;
+};
+
+/** The tutorials, as a sheet on phones and a panel beside the rail on tablets. */
+export const TutorialsPanel = ({ open, onClose, beside = false }: { open: boolean; onClose: () => void; beside?: boolean }) => {
+  const tutorials = useTutorials(open);
+  const panelRef = useDismissable<HTMLElement>(open, onClose, { trap: true });
+  if (!open) return null;
+  return (
+    <>
+      <button type="button" aria-hidden="true" tabIndex={-1} onClick={onClose} className="fixed inset-0 z-[70] cursor-default bg-black/40" />
+      <section
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Tutorials"
+        className={
+          beside
+            ? "fixed left-[100px] top-4 z-[71] w-[340px] rounded-2xl bg-white p-2 shadow-2xl"
+            : "fixed inset-x-0 bottom-0 z-[71] max-h-[80dvh] overflow-y-auto rounded-t-[22px] bg-white px-2 pt-2 shadow-2xl"
+        }
+        style={beside ? undefined : { paddingBottom: "max(env(safe-area-inset-bottom), 16px)" }}
+      >
+        {!beside && (
+          <div className="flex justify-center pb-1">
+            <span className="h-1.5 w-10 rounded-full bg-bodydark" />
+          </div>
+        )}
+        <div className="flex items-center gap-2 pb-1 pl-3">
+          <h2 className="flex-1 text-lg font-bold text-black">Tutorials</h2>
+          <button type="button" aria-label="Close" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full bg-whiten text-black">
+            <LuX size={20} />
+          </button>
+        </div>
+        {tutorials === null && <p className="px-3 py-3 text-sm text-body">Loading…</p>}
+        {tutorials?.length === 0 && <p className="px-3 py-3 text-sm text-body">No tutorials yet</p>}
+        <ul className="flex flex-col">
+          {tutorials?.map((t) => (
+            <li key={t.id}>
+              <Link
+                href={`/study/${t.id.replace(/^rec_/, "")}/view`}
+                className="flex min-h-[56px] items-center gap-3 rounded-xl px-3 text-black active:bg-whiten"
+              >
+                <LuGraduationCap size={20} className="shrink-0 text-body" />
+                <span className="text-base font-semibold">{t.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  );
+};
+
 /** Phone: the floating tab bar (same pill as the study screen) and the New study button. */
 export const PhoneTabBar = ({ onNewStudy }: { onNewStudy: () => void }) => {
   const pathname = usePathname() ?? "";
+  const [tutorialsOpen, setTutorialsOpen] = useState(false);
   const tab = "flex flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold text-black";
   return (
     <>
@@ -58,7 +130,7 @@ export const PhoneTabBar = ({ onNewStudy }: { onNewStudy: () => void }) => {
       >
         <nav
           aria-label="Library"
-          className="pointer-events-auto grid h-[68px] grid-cols-4 rounded-full border border-white bg-whiten/95 p-1.5 shadow-[0_8px_28px_rgba(28,36,52,0.16)] backdrop-blur"
+          className="pointer-events-auto grid h-[68px] grid-cols-5 rounded-full border border-white bg-whiten/95 p-1.5 shadow-[0_8px_28px_rgba(28,36,52,0.16)] backdrop-blur"
         >
           {PLACES.map((p) => {
             const on = pathname.startsWith(p.match);
@@ -69,8 +141,13 @@ export const PhoneTabBar = ({ onNewStudy }: { onNewStudy: () => void }) => {
               </Link>
             );
           })}
+          <button type="button" aria-expanded={tutorialsOpen} onClick={() => setTutorialsOpen(true)} className={`${tab} ${tutorialsOpen ? "bg-stroke" : ""}`}>
+            <LuGraduationCap size={21} />
+            Tutorials
+          </button>
         </nav>
       </div>
+      <TutorialsPanel open={tutorialsOpen} onClose={() => setTutorialsOpen(false)} />
     </>
   );
 };
@@ -88,6 +165,7 @@ export const PhoneTopBar = () => (
 /** Tablet: the rail of labelled icons down the left edge. */
 export const TabletRail = ({ onNewStudy }: { onNewStudy: () => void }) => {
   const pathname = usePathname() ?? "";
+  const [tutorialsOpen, setTutorialsOpen] = useState(false);
   const item = "flex w-full flex-col items-center gap-1 py-1.5 text-[11px] font-semibold";
   const pill = (on: boolean) => `flex h-8 w-14 items-center justify-center rounded-full ${on ? "bg-graydark" : ""}`;
   return (
@@ -112,10 +190,17 @@ export const TabletRail = ({ onNewStudy }: { onNewStudy: () => void }) => {
             </Link>
           );
         })}
+        <button type="button" aria-expanded={tutorialsOpen} onClick={() => setTutorialsOpen(true)} className={`${item} ${tutorialsOpen ? "text-white" : "text-bodydark"}`}>
+          <span className={pill(tutorialsOpen)}>
+            <LuGraduationCap size={22} />
+          </span>
+          Tutorials
+        </button>
         <div className="mt-auto">
           <UserButton />
         </div>
       </nav>
+      <TutorialsPanel open={tutorialsOpen} onClose={() => setTutorialsOpen(false)} beside />
     </>
   );
 };
