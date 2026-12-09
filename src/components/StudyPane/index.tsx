@@ -19,6 +19,7 @@ import { updateMetadataInDb, setPracticeMode } from "@/lib/studyPersistence";
 import InterfaceTour from "@/components/Tour/InterfaceTour";
 import { tourForStudy } from "@/lib/tutorials/tours";
 import type { PracticeState } from "@/lib/tutorials/practiceState";
+import type { PanelSectionValue } from "./InfoPane/common/usePanelSection";
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT } from "@/lib/colors";
 import { getPersonGenderNumberHighlightState, PersonGenderNumberCode } from "@/lib/personGenderNumber";
 
@@ -107,6 +108,9 @@ export const FormatContext = createContext({
   ctxIndentNum: {} as number,
   ctxSetIndentNum: (arg: number) => {},
   ctxInViewMode: false,
+  // Open accordion sections of the side panels (see InfoPane/common/usePanelSection).
+  ctxOpenSections: undefined as Record<string, PanelSectionValue> | undefined,
+  ctxSetOpenSections: undefined as React.Dispatch<React.SetStateAction<Record<string, PanelSectionValue>>> | undefined,
   ctxPracticeMode: false,
   ctxEditingWordId: null as number | null,
   ctxSetEditingWordId: (arg: number | null) => {},
@@ -247,6 +251,7 @@ const StudyPane = ({
   const [indentNum, setIndentNum] = useState(0);
 
   const [infoPaneAction, setInfoPaneAction] = useState(InfoPaneActionType.none);
+  const [openSections, setOpenSections] = useState<Record<string, PanelSectionValue>>({});
   const [infoPaneWidth, setInfoPaneWidth] = useState(360);
 
   // Phone, tablet or desktop layout (see Responsive/layout). Desktop is the
@@ -592,6 +597,8 @@ const StudyPane = ({
     ctxIndentNum: indentNum,
     ctxSetIndentNum: setIndentNum,
     ctxInViewMode: inViewMode,
+    ctxOpenSections: openSections,
+    ctxSetOpenSections: setOpenSections,
     ctxPracticeMode: practiceMode,
     ctxEditingWordId: editingWordId,
     ctxSetEditingWordId: setEditingWordId,
@@ -711,6 +718,7 @@ const StudyPane = ({
     notes: studyNotes,
     notesOn: stropheNoteBtnOn,
     infoPaneAction,
+    openSections: { ...openSections },
     selectedWordIds: selectedWords.map((w) => w.wordId),
     selectedStropheIds: selectedStrophes.map((sp) => sp.stropheId),
     highlights: {
@@ -766,6 +774,8 @@ const StudyPane = ({
     setNoteMerge(true); // re-read notes into the editors
     setStropheNoteBtnOn(state.notesOn);
     setInfoPaneAction(state.infoPaneAction);
+    // Older checkpoints have no accordion state: panels then open as they do by default.
+    setOpenSections({ ...(state.openSections ?? {}) });
 
     // Undo history starts over from the restored state.
     setHistory([

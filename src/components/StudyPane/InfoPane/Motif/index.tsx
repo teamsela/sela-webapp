@@ -4,9 +4,10 @@ import { useState } from "react";
 import Category from "./Category";
 import IdenticalWord from "./IdenticalWord";
 import AccordionToggleIcon from "../common/AccordionToggleIcon";
+import { usePanelSection } from "../common/usePanelSection";
 
 const Motif = () => {
-  const [openSection, setOpenSection] = useState<MotifType | null>(MotifType.identical);
+  const [openSection, setOpenSection] = usePanelSection<MotifType | null>("motif", MotifType.identical);
 
   const toggleSection = (section: MotifType) => {
     setOpenSection((prev) => (prev === section ? null : section));

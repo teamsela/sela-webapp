@@ -266,6 +266,8 @@ function Harness({
     ctxIndentNum: 0,
     ctxSetIndentNum: noop,
     ctxInViewMode: inViewMode,
+    ctxOpenSections: undefined,
+    ctxSetOpenSections: undefined,
     ctxPracticeMode: false,
     ctxEditingWordId: editingWordId,
     ctxSetEditingWordId: setEditingWordId,

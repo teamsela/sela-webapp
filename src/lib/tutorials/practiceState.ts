@@ -13,6 +13,8 @@ export type PracticeState = {
   notes: string;
   notesOn: boolean;
   infoPaneAction: InfoPaneActionType;
+  /** Which side-panel accordion sections were open (Verb Conjugations...). */
+  openSections?: Record<string, string | number | boolean | null>;
   /** What was selected (a step such as "Click New strophe" builds on it). Missing in older checkpoints. */
   selectedWordIds?: number[];
   selectedStropheIds?: number[];

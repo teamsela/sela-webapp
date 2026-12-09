@@ -21,6 +21,7 @@ import {
   LETTER_CHIPS,
   SOUND_CHIPS,
 } from "@/lib/hebrewHighlights";
+import { usePanelSection } from "./common/usePanelSection";
 
 // All accordion sections rendered in the Sounds tab. "read-aloud" and
 // "wordplays" power the text-to-speech tools; "sound-distribution" and
@@ -578,7 +579,8 @@ const Sounds = () => {
     ctxSetSelectedWords,
     ctxSetNumSelectedWords,
   } = useContext(FormatContext);
-  const [openSection, setOpenSection] = useState<SoundsSectionId | null>(
+  const [openSection, setOpenSection] = usePanelSection<SoundsSectionId | null>(
+    "sounds",
     "read-aloud",
   );
 

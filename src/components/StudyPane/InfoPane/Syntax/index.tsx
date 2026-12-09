@@ -12,6 +12,7 @@ import SyntaxSmartHighlight from "./SmartHighlight";
 import { HighlightGroup, useHighlightManager } from "../useHighlightManager";
 import { PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT } from "@/lib/featureFlags";
 import PersonGenderNumber from "./PersonGenderNumber";
+import { usePanelSection } from "../common/usePanelSection";
 
 export type MorphFeatures = {
   tokens: Set<string>;
@@ -541,7 +542,7 @@ const Syntax = () => {
     preserveCustomColors: PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT,
   });
 
-  const [openSection, setOpenSection] = useState<SyntaxType | null>(SyntaxType.partsOfSpeech);
+  const [openSection, setOpenSection] = usePanelSection<SyntaxType | null>("syntax", SyntaxType.partsOfSpeech);
   const selectedWordIds = useMemo(() => {
     const ids = new Set<number>();
     ctxSelectedWords.forEach((word) => ids.add(word.wordId));

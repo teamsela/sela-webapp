@@ -15,6 +15,7 @@ import { FormatContext } from "..";
 import AccordionToggleIcon from "./common/AccordionToggleIcon";
 import PausalForms from "./PausalForms";
 import { HighlightGroup, useHighlightManager } from "./useHighlightManager";
+import { usePanelSection } from "./common/usePanelSection";
 
 const STRUCTURE_HIGHLIGHT_ID = "accents-in-poetry";
 
@@ -272,14 +273,14 @@ const Structure = () => {
   } = useContext(FormatContext);
 
   const { toggleHighlight, activeHighlightId } = useHighlightManager("structure");
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = usePanelSection<boolean>("structure.accents", true);
   const [showInfo, setShowInfo] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
 
   // Word and Line Counter. Selected Words/Lines are live off the shared selection;
   // In-Text Counter on/off + Word/Prosodic mode live in FormatContext so the
   // passage's in-text gutter can read them.
-  const [isCounterOpen, setIsCounterOpen] = useState(true);
+  const [isCounterOpen, setIsCounterOpen] = usePanelSection<boolean>("structure.counter", true);
 
   const selectedWordCount = useMemo(
     () => countSelectedWords(ctxSelectedWords ?? [], ctxSelectedStrophes ?? []),
