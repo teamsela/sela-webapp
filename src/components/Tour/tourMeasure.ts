@@ -22,9 +22,16 @@ export type Offscreen = "above" | "below" | "aside";
   things far apart (a word and a button in the bottom bar) don't light up
   everything between them.
 */
-export type Measured = { rect: Rect | null; boxes: Rect[]; offscreen: Offscreen | null; partlyHidden: boolean };
+export type Measured = {
+  rect: Rect | null;
+  boxes: Rect[];
+  /** A lit control's tooltip, while it shows: cut out of the dimming, but not outlined or merged. */
+  tips: Rect[];
+  offscreen: Offscreen | null;
+  partlyHidden: boolean;
+};
 
-export const NOTHING: Measured = { rect: null, boxes: [], offscreen: null, partlyHidden: false };
+export const NOTHING: Measured = { rect: null, boxes: [], tips: [], offscreen: null, partlyHidden: false };
 
 export const intersect = (a: Box, b: Box): Box => ({
   top: Math.max(a.top, b.top),
@@ -124,11 +131,12 @@ export const measure = (selector?: string, withTooltips = true): Measured => {
   let offscreen: Offscreen | null = null;
   let partlyHidden = false;
 
-  const elements = findTargets(selector).flatMap((el) => [
-    el,
-    ...(withTooltips ? Array.from(el.querySelectorAll("[data-tooltip]")).filter(isShowing) : []),
-  ]);
-  for (const el of elements) {
+  const targets = findTargets(selector);
+  const tips: Rect[] = (withTooltips ? targets.flatMap((el) => Array.from(el.querySelectorAll("[data-tooltip]")).filter(isShowing)) : [])
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width > 0 && r.height > 0)
+    .map((r) => ({ top: r.top, left: r.left, width: r.width, height: r.height }));
+  for (const el of targets) {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) continue; // not rendered (a closed popover)
     const area = visibleArea(el);
@@ -141,13 +149,13 @@ export const measure = (selector?: string, withTooltips = true): Measured => {
     visible.push(seen);
   }
 
-  if (visible.length === 0) return { rect: null, boxes: [], offscreen, partlyHidden: false };
+  if (visible.length === 0) return { rect: null, boxes: [], tips: [], offscreen, partlyHidden: false };
   const top = Math.min(...visible.map((b) => b.top));
   const left = Math.min(...visible.map((b) => b.left));
   const bottom = Math.max(...visible.map((b) => b.bottom));
   const right = Math.max(...visible.map((b) => b.right));
   const boxes = mergeClose(visible).map((b) => ({ top: b.top, left: b.left, width: b.right - b.left, height: b.bottom - b.top }));
-  return { rect: { top, left, width: right - left, height: bottom - top }, boxes, offscreen: null, partlyHidden };
+  return { rect: { top, left, width: right - left, height: bottom - top }, boxes, tips, offscreen: null, partlyHidden };
 };
 
 /** Scroll the (first) target to the middle of its panel. */
@@ -165,5 +173,7 @@ export const sameMeasure = (a: Measured, b: Measured) =>
   a.offscreen === b.offscreen &&
   a.partlyHidden === b.partlyHidden &&
   a.boxes.length === b.boxes.length &&
-  a.boxes.every((box, i) => sameRect(box, b.boxes[i]));
+  a.boxes.every((box, i) => sameRect(box, b.boxes[i])) &&
+  a.tips.length === b.tips.length &&
+  a.tips.every((tip, i) => sameRect(tip, b.tips[i]));
 

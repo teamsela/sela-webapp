@@ -37,10 +37,10 @@ import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, 
   A selector part written "all:<selector>" lights every match instead of the
   first (the same line in the English and Hebrew panes, several lines).
 
-  Toolbar tooltips ([data-tooltip] inside a target) join the lit area only
-  while they are showing, so the highlight hugs the button and grows to take
-  in its tooltip on hover. While the overlay is up, toolbar tooltips open
-  above their buttons, so they never land where the bubble sits.
+  Toolbar tooltips ([data-tooltip] inside a target) are uncovered while they
+  show, on their own (no outline), so the outline hugs the button. While the
+  overlay is up, toolbar tooltips open above their buttons, so they never
+  land where the bubble sits.
 
   The bubble gives way to the study screen's side panel (Layer, Structure,
   Motif...): while the panel is open the bubble stays to its left, and for a
@@ -116,7 +116,7 @@ const DOCK_GAP = 10; // between the bubble and what it points at, on phones
 
 const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
   const [measured, setMeasured] = useState<Measured>(NOTHING);
-  const { rect, boxes, offscreen } = measured;
+  const { rect, boxes, tips, offscreen } = measured;
   // Where the bubble is anchored: the target itself (no tooltips), kept while
   // the highlight moves to the result.
   const [anchor, setAnchor] = useState<Rect | null>(null);
@@ -390,6 +390,11 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
               <rect x="0" y="0" width="100%" height="100%" fill="white" />
               {boxes.map((box, i) => (
                 <rect key={i} x={box.left - PAD} y={box.top - PAD} width={box.width + PAD * 2} height={box.height + PAD * 2} rx="8" fill="black" />
+              ))}
+              {tips.map((tip, i) => (
+                // A showing tooltip is uncovered exactly, with no outline, so
+                // it doesn't light the buttons around it.
+                <rect key={`tip${i}`} x={tip.left} y={tip.top} width={tip.width} height={tip.height} rx="4" fill="black" />
               ))}
             </mask>
           </defs>
