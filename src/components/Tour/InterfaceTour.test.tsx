@@ -112,72 +112,88 @@ describe("InterfaceTour", () => {
     expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
   });
 
+  /** Turn the boxes off, then back on: the boxes task, done. (One act per reading.) */
+  const toggleBoxes = (rerender: (ui: React.ReactElement) => void) => {
+    act(() => { vi.advanceTimersByTime(200); });
+    rerender(<Harness ctx={noBoxes} />);
+    act(() => { vi.advanceTimersByTime(400); });
+    rerender(<Harness ctx={{}} />);
+    act(() => { vi.advanceTimersByTime(400); });
+  };
+
   it("waits for the action, confirms it, then continues on click", () => {
-    startAt(stepIndex("boxes-off"));
+    startAt(stepIndex("boxes-toggle"));
     const { rerender } = render(<Harness ctx={{}} />);
     // No Skip: the way forward appears once the task is done.
     expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
 
+    // Halfway: the first item is ticked, the task isn't done.
     act(() => { vi.advanceTimersByTime(200); });
     rerender(<Harness ctx={noBoxes} />);
     act(() => { vi.advanceTimersByTime(400); });
+    expect(screen.getAllByText("(done)")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+
+    rerender(<Harness ctx={{}} />);
+    act(() => { vi.advanceTimersByTime(400); });
     expect(screen.getByRole("status").textContent).toMatch(/nice, that.s it\. take a look, then click continue/i);
+    // The checklist stays, all ticked.
+    expect(screen.getAllByText("(done)")).toHaveLength(2);
 
     act(() => { vi.advanceTimersByTime(10000); });
     expect(screen.getByRole("dialog", { name: "The boxes can be turned off" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByRole("dialog", { name: "And back on" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[stepIndex("boxes-toggle") + 1].title })).toBeTruthy();
   });
 
   it("is no longer done if the user undoes the task before Continue", () => {
-    startAt(stepIndex("boxes-off"));
+    startAt(stepIndex("boxes-toggle"));
     const { rerender } = render(<Harness ctx={{}} />);
-    act(() => { vi.advanceTimersByTime(200); });
-    rerender(<Harness ctx={noBoxes} />);
-    act(() => { vi.advanceTimersByTime(400); });
+    toggleBoxes(rerender);
     expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
-    // Boxes back on: the step is to do again.
-    rerender(<Harness ctx={{}} />);
-    // (One act per reading: readings inside a single act are batched into one.)
+    // Boxes off again: the last item is to do again.
+    rerender(<Harness ctx={noBoxes} />);
     for (let i = 0; i < 3; i++) act(() => { vi.advanceTimersByTime(300); });
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
     expect(screen.queryByRole("status")?.textContent ?? "").not.toMatch(/nice, that.s it/i);
   });
 
   it("starts a step over when going back to it", () => {
-    startAt(stepIndex("boxes-off"));
+    startAt(stepIndex("boxes-toggle"));
     const { rerender } = render(<Harness ctx={{}} />);
-    act(() => { vi.advanceTimersByTime(200); });
-    rerender(<Harness ctx={noBoxes} />);
-    act(() => { vi.advanceTimersByTime(400); });
+    toggleBoxes(rerender);
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     act(() => { vi.advanceTimersByTime(400); });
     // Back puts the screen back (the practice copy is restored) and the step is to do again.
-    rerender(<Harness ctx={{}} />);
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     act(() => { vi.advanceTimersByTime(400); });
     expect(practice.restore).toHaveBeenCalled();
     expect(screen.getByRole("dialog", { name: "The boxes can be turned off" })).toBeTruthy();
     expect(screen.queryByRole("status")?.textContent ?? "").not.toMatch(/nice, that.s it/i);
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    expect(screen.queryAllByText("(done)")).toHaveLength(0);
   });
 
   it("doesn't call a step done before the user has done it", () => {
-    // The boxes are already off when the step begins: nothing to confirm yet.
-    startAt(stepIndex("boxes-off"));
-    const { rerender } = render(<Harness ctx={noBoxes} />);
+    // The boxes are on when the step begins, so "back on" is true already:
+    // nothing to confirm until they have been turned off first.
+    startAt(stepIndex("boxes-toggle"));
+    const { rerender } = render(<Harness ctx={{}} />);
     act(() => { vi.advanceTimersByTime(1000); });
-    expect(screen.queryByRole("status")?.textContent ?? "").not.toMatch(/nice, that.s it\. take a look, then click continue/i);
+    expect(screen.queryAllByText("(done)")).toHaveLength(0);
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
-
-    // Once it has been seen not done, doing it counts.
-    rerender(<Harness ctx={{}} />);
-    act(() => { vi.advanceTimersByTime(400); });
-    rerender(<Harness ctx={noBoxes} />);
-    act(() => { vi.advanceTimersByTime(400); });
+    toggleBoxes(rerender);
     expect(screen.getByRole("status").textContent).toMatch(/nice, that.s it\. take a look, then click continue/i);
+  });
+
+  it("gives a one-action task a one-item checklist", () => {
+    startAt(stepIndex("motif-tab"));
+    render(<Harness ctx={{}} />);
+    act(() => { vi.advanceTimersByTime(200); });
+    expect(screen.getByText("Open Motif")).toBeTruthy();
+    expect(screen.getAllByText("(to do)")).toHaveLength(1);
   });
 
   it("ticks checklist items one by one", () => {
@@ -300,7 +316,7 @@ describe("InterfaceTour", () => {
   });
 
   it("blocks clicks outside the step and nudges the bubble", () => {
-    startAt(stepIndex("boxes-off"));
+    startAt(stepIndex("boxes-toggle"));
     render(<Harness ctx={{}} />);
     act(() => { vi.advanceTimersByTime(200); });
     const outside = vi.fn();

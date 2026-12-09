@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { forLayout, resolveAction, resolveBody, resolveTarget, touchWords, withPanelOpen, withPhoneGroupButton, type TourStep } from "./tour";
-import { InfoPaneActionType } from "@/lib/types";
+import { buildTourSnapshot, forLayout, resolveAction, resolveBody, resolveTarget, touchWords, withPanelOpen, withPhoneGroupButton, type TourStep } from "./tour";
+import { InfoPaneActionType, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { colorKindOf, toolGroupOf } from "./tourEvents";
 import { ORIENTATION_TOUR_STEPS } from "./orientationTour";
 
@@ -77,13 +77,28 @@ describe("the tours on a phone", () => {
     }
   });
   it("use Select repeats instead of double-clicking", () => {
-    const notSelect = forLayout(ORIENTATION_TOUR_STEPS.find((s) => s.id === "not-select")!, "phone");
-    expect(resolveBody(notSelect, null)).toBe("");
-    expect(String(notSelect.allow)).toContain("select-repeats");
+    const notColor = forLayout(ORIENTATION_TOUR_STEPS.find((s) => s.id === "not-color")!, "phone");
+    expect(String(notColor.allow)).toContain("select-repeats");
+    expect(notColor.checks!.map((c) => c.label)).toContain("Select every “not”: Select repeats");
   });
 });
 
 describe("menus the user opens first", () => {
+  it("finds the menu from `controls` when the target is worked out from the passage", () => {
+    const folded = ORIENTATION_TOUR_STEPS.find((st) => st.id === "v4-new-strophe")!;
+    const phone = forLayout(folded, "phone");
+    const tablet = forLayout(folded, "tablet");
+    const s = buildTourSnapshot({
+      languageMode: LanguageMode.English, nonEnglishDisplayMode: NonEnglishDisplayMode.Hebrew,
+      passageProps: { stanzaCount: 1, stropheCount: 1, stanzaProps: [{ stanzaId: 0, metadata: {}, strophes: [{ stropheId: 0, metadata: {}, lines: [{ lineId: 0, words: [{ wordId: 6, verse: 4, gloss: "Not", metadata: {} }] }] }] }] } as any,
+      selectedWords: [], studyMetadata: { words: {} }, boxStyle: undefined, notesOn: false, studyNotes: "",
+      layers: [], activeLayerId: 0, infoPaneAction: InfoPaneActionType.none, esvOpen: false, wordInfoOpen: false,
+    });
+    expect(resolveTarget(phone, s)).toContain('[data-tour="dock-strophe"]');
+    expect(resolveTarget(tablet, s)).toContain('[data-tour="ribbon-Strophe"]');
+    expect(resolveAction(tablet, s)).toMatch(/^In the toolbar, choose Strophe\./);
+  });
+
   const newStrophe: TourStep = {
     id: "n",
     section: "S",

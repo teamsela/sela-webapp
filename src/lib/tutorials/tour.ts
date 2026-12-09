@@ -39,6 +39,9 @@ export type TourSnapshot = {
   notesOn: boolean;
   anyNoteTitle: boolean;
   anyStanzaTitle: boolean;
+  /** A stanza title is being edited (its text box is open), and what is typed in it so far. */
+  editingStanzaTitle: boolean;
+  stanzaTitleDraft: string;
   layerCount: number;
   activeLayerId: number;
   firstLayerId: number | undefined;
@@ -102,6 +105,8 @@ export type TourStep = {
   */
   action?: string | ((s: TourSnapshot, start: TourSnapshot) => string);
   isDone?: (s: TourSnapshot, start: TourSnapshot) => boolean;
+  /** The checklist label of an `isDone` step (see `checks`). */
+  checkLabel?: string;
   /**
     Shown once the step is done: what changed and what it's for in reading
     the poem. One short line for steps that only set up the next one
@@ -124,7 +129,14 @@ export type TourStep = {
     tutorial (the click is otherwise blocked by the tour).
   */
   clickOffClosesPicker?: boolean;
-  /** Several things to do in one step; done when all are ticked. */
+  /**
+    Several things to do in one step, shown as a checklist; done when all
+    are ticked. They tick in order, and an item stays ticked once done (turn
+    the boxes off, then back on), except the last, which must still be true
+    for the step to be done. An item ticks only once it has been seen not
+    done, so nothing is ticked before the user does it. A step with only
+    `isDone` gets one item, labelled `checkLabel` (default: its title).
+  */
   checks?: TourCheck[];
   /** What to light up (in green) once the step is done: the result of the action. */
   result?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
@@ -156,6 +168,12 @@ export type TourStep = {
     stays put while the target grows. Falls back to "near" when not found.
   */
   bubbleOver?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
+  /**
+    The toolbar control the step uses, when `target` is worked out from the
+    passage (a function): on phones and tablets the control can sit in a
+    menu the user opens first, and this says which (see `forLayout`).
+  */
+  controls?: string;
   /**
     What changes on a phone (under 640px), where the tools sit in the bottom
     bar and its menus instead of a toolbar. See `forLayout`.
@@ -198,9 +216,13 @@ const PHONE_GROUP_BUTTONS: [RegExp, string][] = [
   [/data-tour="(fill|border|font)-color"/, '[data-tour="dock-color"]'],
 ];
 
+/** The phone bar's menu button for the control a selector names, if it is in one. */
+const phoneGroupButtonOf = (target: string | undefined) =>
+  target ? PHONE_GROUP_BUTTONS.find(([re]) => re.test(target))?.[1] : undefined;
+
 export const withPhoneGroupButton = (target: string | undefined) => {
   if (!target) return target;
-  const extra = PHONE_GROUP_BUTTONS.find(([re]) => re.test(target))?.[1];
+  const extra = phoneGroupButtonOf(target);
   return extra && !target.includes(extra) ? `${target}, ${extra}` : target;
 };
 
@@ -248,9 +270,18 @@ const mapText = (
 */
 export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
   let out: TourStep = step;
+  // Where the step's control is named: its target, or `controls` beside a
+  // target worked out from the passage.
+  const controlOf = (t: TourStep["target"]) => (typeof t === "string" ? t : step.controls);
+  const addToTarget = (t: TourStep["target"], add: (x: string | undefined) => string | undefined): TourStep["target"] =>
+    typeof t === "function" ? (s, start) => add(t(s, start)) : add(t);
   if (layout === "phone") {
     out = { ...step, ...(step.phone ?? {}) };
     if (typeof out.target === "string") out = { ...out, target: withPhoneGroupButton(out.target) };
+    else if (out.target && step.controls) {
+      const marker = phoneGroupButtonOf(step.controls);
+      if (marker) out = { ...out, target: addToTarget(out.target, (x) => (x && !x.includes(marker) ? `${x}, ${marker}` : x)) };
+    }
   }
   if (layout === "phone" || layout === "tablet") {
     out = {
@@ -263,9 +294,9 @@ export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
     };
     // A control in a menu: say to open the menu first (unless the phone
     // wording already does), and light the menu's button.
-    const menu = isActionStep(out) && typeof step.target === "string" ? menuLeadIn(step.target, layout) : undefined;
+    const menu = isActionStep(out) ? menuLeadIn(controlOf(step.target), layout) : undefined;
     if (menu) {
-      const target = typeof out.target === "string" && !out.target.includes(menu.marker) ? `${out.target}, ${menu.marker}` : out.target;
+      const target = addToTarget(out.target, (x) => (x && !x.includes(menu.marker) ? `${x}, ${menu.marker}` : x));
       const explained = layout === "phone" && (step.phone?.body !== undefined || step.phone?.action !== undefined);
       out = explained
         ? { ...out, target }
@@ -344,6 +375,41 @@ export const isActionStep = (step: TourStep) => !!step.isDone || !!step.checks?.
 export const isStepDone = (step: TourStep, s: TourSnapshot, start: TourSnapshot) =>
   step.checks?.length ? step.checks.every((c) => c.isDone(s, start)) : !!step.isDone?.(s, start);
 
+/** The step's checklist: its `checks`, or one item for an `isDone` step. */
+export const stepChecks = (step: TourStep): TourCheck[] =>
+  step.checks?.length ? step.checks : step.isDone ? [{ label: step.checkLabel ?? step.title, isDone: step.isDone }] : [];
+
+/** Per item: seen not done yet (so it may tick), and ticked for good. */
+export type CheckProgress = { armed: boolean[]; latched: boolean[] };
+
+/**
+  One reading of a step's checklist (see TourStep.checks): what is ticked
+  now, and the progress to carry to the next reading.
+*/
+export const advanceChecks = (
+  checks: TourCheck[],
+  s: TourSnapshot,
+  start: TourSnapshot,
+  prev?: CheckProgress
+): { progress: CheckProgress; ticked: boolean[] } => {
+  const n = checks.length;
+  const armed = checks.map((_, i) => prev?.armed[i] ?? false);
+  const latched = checks.map((_, i) => prev?.latched[i] ?? false);
+  const ticked: boolean[] = [];
+  checks.forEach((c, i) => {
+    const live = c.isDone(s, start);
+    if (!live) armed[i] = true;
+    const inOrder = i === 0 || ticked[i - 1];
+    if (i < n - 1) {
+      if (!latched[i] && armed[i] && live && inOrder) latched[i] = true;
+      ticked.push(latched[i]);
+    } else {
+      ticked.push(inOrder && armed[i] && live);
+    }
+  });
+  return { progress: { armed, latched }, ticked };
+};
+
 /* ------------------------------------------------------------------------ */
 /* Snapshot                                                                  */
 /* ------------------------------------------------------------------------ */
@@ -399,6 +465,8 @@ export type TourSources = {
   openNoteStropheIds?: number[];
   openSyntaxSections?: string[];
   activeHighlights?: Record<string, string | null>;
+  /** Read from the page: an open stanza title box, and its text. */
+  stanzaTitleDraft?: string | null;
 };
 
 export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
@@ -431,6 +499,8 @@ export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
     notesOn: src.notesOn,
     anyNoteTitle: anyNoteTitleIn(src.studyNotes),
     anyStanzaTitle: stanzas.some((st) => !!st.metadata?.title?.trim()),
+    editingStanzaTitle: src.stanzaTitleDraft != null,
+    stanzaTitleDraft: src.stanzaTitleDraft ?? "",
     layerCount: src.layers?.length ?? 1,
     activeLayerId: src.activeLayerId,
     firstLayerId: src.layers?.[0]?.id,

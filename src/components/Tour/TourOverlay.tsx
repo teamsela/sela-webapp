@@ -608,7 +608,8 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
           </div>
         )}
 
-        {checklist && (!done || keepTextWhenDone) && (
+        {/* Every task has a checklist; once done, all of it shows ticked. */}
+        {checklist && (
           <ul className="mt-3 space-y-1.5">
             {checklist.map((item) => (
               <li key={item.label} className="flex items-center gap-2">

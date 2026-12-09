@@ -59,6 +59,13 @@ export const visibleArea = (el: Element): Box => {
       });
     }
   }
+  // The study header (toolbar) is fixed over the page: what is under it
+  // can't be seen, so nothing under it is lit (a side panel's top edge sits
+  // just beneath it). Not for the header's own controls.
+  const header = document.getElementById("selaHeader");
+  if (header && !header.contains(el) && window.getComputedStyle(header).position === "fixed") {
+    box = intersect(box, { top: header.getBoundingClientRect().bottom, left: -Infinity, bottom: Infinity, right: Infinity });
+  }
   return box;
 };
 

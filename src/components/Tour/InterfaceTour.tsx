@@ -14,7 +14,9 @@ import {
   forLayout,
   withPanelOpen,
   isActionStep,
-  isStepDone,
+  advanceChecks,
+  stepChecks,
+  type CheckProgress,
   resolveAction,
   resolveBody,
   resolveBubbleOver,
@@ -133,6 +135,8 @@ const InterfaceTour = ({
         document.querySelectorAll('[data-tour="syntax-section"][aria-expanded="true"]')
       ).map((el) => el.getAttribute("data-section-id") ?? ""),
       activeHighlights: { ...(c.ctxActiveHighlightIds ?? {}) },
+      stanzaTitleDraft:
+        document.querySelector<HTMLTextAreaElement>('textarea[data-tour="stanza-title"]')?.value ?? null,
     });
   }, []);
 
@@ -200,19 +204,22 @@ const InterfaceTour = ({
       // A step returned to starts over: its screen is back to how it began,
       // so it isn't done until the user does it again.
       setDoneStepId(null);
-      setArmedStepId(null);
+      checkRef.current = null;
+      setTicked(null);
       update({ step: index, open: true });
     },
     [progress?.step, steps, update]
   );
 
-  // A step counts as done only once the user has done it: the screen must
-  // first be seen not done (on this step's own readings), then done. So a
-  // step never says it's done before anything was clicked. If the user then
-  // undoes it (turns Smart Highlight back on after clearing it), it is no
-  // longer done, so Continue never moves on from a screen the next step
-  // can't build on. (Two readings in a row, so a passing glitch doesn't count.)
-  const [armedStepId, setArmedStepId] = useState<string | null>(null);
+  // A step's checklist ticks item by item (see advanceChecks): an item only
+  // once it has been seen not done, so nothing is ticked before anything
+  // was clicked, and in order. The step is done when every item is ticked.
+  // If the user then undoes the last item (turns Smart Highlight back on
+  // after clearing it), it is no longer done, so Continue never moves on
+  // from a screen the next step can't build on. (Two readings in a row, so
+  // a passing glitch doesn't count.)
+  const checkRef = useRef<{ stepId: string; progress: CheckProgress } | null>(null);
+  const [ticked, setTicked] = useState<{ stepId: string; items: boolean[] } | null>(null);
   const [doneStepId, setDoneStepId] = useState<string | null>(null);
   const current = !!step && startStepId === step.id && !!snapshot && !!start;
   // A step's starting screen is taken a moment after it begins. Until then,
@@ -222,16 +229,25 @@ const InterfaceTour = ({
   const stepStart = current ? start : snapshot;
   const undoneReadsRef = useRef(0);
   useEffect(() => {
-    if (!current || !step || !snapshot || !start || !isActionStep(step)) return;
-    if (!isStepDone(step, snapshot, start)) {
-      setArmedStepId(step.id);
+    if (!current || !step || !snapshot || !start) return;
+    const checks = stepChecks(step);
+    if (!checks.length) return;
+    const prev = checkRef.current?.stepId === step.id ? checkRef.current.progress : undefined;
+    const { progress: next, ticked: items } = advanceChecks(checks, snapshot, start, prev);
+    checkRef.current = { stepId: step.id, progress: next };
+    setTicked((old) =>
+      old?.stepId === step.id && old.items.length === items.length && old.items.every((t, i) => t === items[i])
+        ? old
+        : { stepId: step.id, items }
+    );
+    if (!items.every(Boolean)) {
       undoneReadsRef.current += 1;
       if (doneStepId === step.id && undoneReadsRef.current >= 2) setDoneStepId(null);
     } else {
       undoneReadsRef.current = 0;
-      if (armedStepId === step.id) setDoneStepId(step.id);
+      setDoneStepId(step.id);
     }
-  }, [current, step, snapshot, start, armedStepId, doneStepId]);
+  }, [current, step, snapshot, start, doneStepId]);
 
   // Steps that move on by themselves once done (closing a color picker).
   const autoAdvance = !!step?.advanceWhenDone && !!progress && doneStepId === step.id && progress.step < steps.length - 1;
@@ -244,21 +260,21 @@ const InterfaceTour = ({
   const done = doneStepId === step.id;
   // A color step: once the colors are on, a click off the picker closes it
   // (and lets go of the selection), as it does outside the tutorial.
+  const tickedNow = ticked?.stepId === step.id ? ticked.items : [];
   const pickerClickOff =
     !!step.clickOffClosesPicker &&
     !!snapshot?.colorPickerOpen &&
-    !!start &&
-    !!step.checks?.slice(0, -1).every((c) => c.isDone(snapshot, start));
+    stepChecks(step).slice(0, -1).every((_, i) => tickedNow[i]);
   const resultTarget = done ? resolveResult(step, snapshot, start) : undefined;
   const showResult = !!resultTarget;
   const close = () => update({ ...progress, open: false });
   const restart = () => goTo(0);
   const actionIndex = actionStepIds.indexOf(step.id);
 
-  const checklist =
-    step.checks && snapshot && start
-      ? step.checks.map((c) => ({ label: c.label, done: done || (current && c.isDone(snapshot, start)) }))
-      : undefined;
+  const checks = stepChecks(step);
+  const checklist = checks.length
+    ? checks.map((c, i) => ({ label: c.label, done: done || (current && !!tickedNow[i]) }))
+    : undefined;
 
   const actions = isLast && tour.finish === "next" ? (
     <>
