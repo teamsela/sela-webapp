@@ -212,7 +212,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       const st = firstStanza(s);
       return st ? `[data-tour="stanza-title"][data-stanza-id="${st.stanzaId}"]` : stanzaBlock(st);
     },
-    dim: false,
   },
 
   // III. Color tools
@@ -247,7 +246,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       allow: SELECT_REPEATS,
     },
     result: (s) => eachWord(nots(s)),
-    dim: false,
   },
   {
     id: "not-fill",
@@ -269,7 +267,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       ],
     },
     result: (s) => eachWord(nots(s)),
-    dim: false,
   },
 
   // IV. Smart tools
@@ -298,7 +295,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     action: "Click the chip to select them.",
     isDone: (s) => allSelected(s, ways(s)),
     result: (s) => eachWord(ways(s)),
-    dim: false,
   },
   {
     id: "way-color",
@@ -320,7 +316,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       ],
     },
     result: (s) => eachWord(ways(s)),
-    dim: false,
   },
   {
     id: "syntax-tab",
@@ -345,7 +340,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     action: "Click Verb Conjugations to open it.",
     isDone: (s) => s.openSyntaxSections.includes(VERB_CONJUGATIONS),
     result: INFO_PANE,
-    dim: false,
   },
   {
     id: "smart-highlight-on",
@@ -359,7 +353,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     action: "Click Smart Highlight.",
     isDone: (s) => s.activeHighlights.syntax === VERB_CONJUGATIONS,
     result: PASSAGE_AREA,
-    dim: false,
   },
   {
     id: "smart-highlight-off",
@@ -370,7 +363,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     body: "",
     action: "Click the same button (now Clear Highlight) to clear the colors.",
     isDone: (s) => s.activeHighlights.syntax !== VERB_CONJUGATIONS,
-    dim: false,
   },
   {
     id: "walk-word",
@@ -420,7 +412,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     title: "A new layer for a new idea",
     body:
       "When you want to explore a different facet of the poem, create a new layer here, with new headings and new notes.",
-    dim: false,
   },
 
   // VI. Closing

@@ -116,7 +116,7 @@ const DOCK_GAP = 10; // between the bubble and what it points at, on phones
 
 const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
   const [measured, setMeasured] = useState<Measured>(NOTHING);
-  const { rect, offscreen } = measured;
+  const { rect, boxes, offscreen } = measured;
   // Where the bubble is anchored: the target itself (no tooltips), kept while
   // the highlight moves to the result.
   const [anchor, setAnchor] = useState<Rect | null>(null);
@@ -322,8 +322,24 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
         const raw = targetLow ? avoidBox.top - DOCK_GAP - h : avoidBox.top + avoidBox.height + DOCK_GAP;
         return Math.max(header + 8, Math.min(raw, bar - 8 - h));
       };
+      // Lit in pieces far apart (a word, and Select repeats in the bar): the
+      // bubble can go in a gap between them, beside both.
+      const gapTop = (h: number): number | undefined => {
+        if (showingResult || boxes.length < 2) return undefined;
+        const sorted = [...boxes].sort((x, y) => x.top - y.top);
+        let best: { top: number; room: number } | undefined;
+        for (let i = 0; i < sorted.length - 1; i++) {
+          const from = Math.max(header + 8, sorted[i].top + sorted[i].height + PAD + DOCK_GAP);
+          const to = Math.min(bar - 8, sorted[i + 1].top - PAD - DOCK_GAP);
+          if (to - from >= h && (!best || to - from > best.room)) best = { top: from, room: to - from };
+        }
+        return best?.top;
+      };
       if (!place && !lit) {
         bubbleStyle = { ...common, top: "50%", transform: "translateY(-50%)", maxHeight: "70dvh" };
+      } else if (gapTop(fullHeight) !== undefined && !minimized) {
+        const top = gapTop(fullHeight)!;
+        bubbleStyle = { ...common, top, maxHeight: Math.max(120, bar - 8 - top) };
       } else {
         let top = topFor(fullHeight);
         // Shrink to one line when the full bubble can't fit beside what the
@@ -360,32 +376,45 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
 
   return (
     <>
-      {rect ? (
-        <div
-          aria-hidden
-          className="pointer-events-none rounded-lg transition-all duration-200"
-          style={{
-            position: "fixed",
-            top: rect.top - PAD,
-            left: rect.left - PAD,
-            width: rect.width + PAD * 2,
-            height: rect.height + PAD * 2,
-            // The ring and the dimming share one box-shadow (a separate ring
-            // class would be overridden by this inline style).
-            boxShadow: [
-              tone === "result" ? `0 0 0 3px ${DONE}` : `0 0 0 2px ${RING}`,
-              dim ? "0 0 0 9999px rgba(15, 23, 42, 0.45)" : undefined,
-            ].filter(Boolean).join(", "),
-            zIndex: Z,
-          }}
-        />
-      ) : null}
-      {rect && tone === "result" && (
-        // A tick on the result's outline: this is what the step did.
+      {rect && dim && (
+        // The dimming, with a hole cut out for each lit piece. Clicks pass
+        // through (pointer-events: none); blocking is done by the listener.
+        <svg aria-hidden className="pointer-events-none fixed inset-0 h-full w-full" style={{ zIndex: Z }}>
+          <defs>
+            <mask id="tour-dim-holes">
+              <rect x="0" y="0" width="100%" height="100%" fill="white" />
+              {boxes.map((box, i) => (
+                <rect key={i} x={box.left - PAD} y={box.top - PAD} width={box.width + PAD * 2} height={box.height + PAD * 2} rx="8" fill="black" />
+              ))}
+            </mask>
+          </defs>
+          <rect x="0" y="0" width="100%" height="100%" fill="rgba(15, 23, 42, 0.45)" mask="url(#tour-dim-holes)" />
+        </svg>
+      )}
+      {rect &&
+        boxes.map((box, i) => (
+          // An outline round each lit piece: blue for "use this", green once done.
+          <div
+            key={i}
+            aria-hidden
+            className="pointer-events-none rounded-lg"
+            style={{
+              position: "fixed",
+              top: box.top - PAD,
+              left: box.left - PAD,
+              width: box.width + PAD * 2,
+              height: box.height + PAD * 2,
+              boxShadow: tone === "result" ? `0 0 0 3px ${DONE}` : `0 0 0 2px ${RING}`,
+              zIndex: Z,
+            }}
+          />
+        ))}
+      {rect && tone === "result" && boxes[0] && (
+        // A tick on the (first) result's outline: this is what the step did.
         <span
           aria-hidden
           className="pointer-events-none flex items-center justify-center rounded-full text-white shadow"
-          style={{ position: "fixed", top: rect.top - PAD - 11, left: rect.left + rect.width + PAD - 11, width: 22, height: 22, background: DONE, zIndex: Z }}
+          style={{ position: "fixed", top: boxes[0].top - PAD - 11, left: boxes[0].left + boxes[0].width + PAD - 11, width: 22, height: 22, background: DONE, zIndex: Z }}
         >
           <IconCheck size={14} stroke={3} />
         </span>

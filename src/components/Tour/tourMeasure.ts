@@ -17,9 +17,15 @@ export const TOOLTIP_ROOM = 40; // space reserved below a toolbar control for it
 export type Rect = { top: number; left: number; width: number; height: number };
 export type Box = { top: number; left: number; bottom: number; right: number };
 export type Offscreen = "above" | "below" | "aside";
-export type Measured = { rect: Rect | null; offscreen: Offscreen | null; partlyHidden: boolean };
+/**
+  `rect` spans everything lit (the bubble is placed by it); `boxes` are the
+  lit pieces one by one, each cut out of the dimming on its own, so two
+  things far apart (a word and a button in the bottom bar) don't light up
+  everything between them.
+*/
+export type Measured = { rect: Rect | null; boxes: Rect[]; offscreen: Offscreen | null; partlyHidden: boolean };
 
-export const NOTHING: Measured = { rect: null, offscreen: null, partlyHidden: false };
+export const NOTHING: Measured = { rect: null, boxes: [], offscreen: null, partlyHidden: false };
 
 export const intersect = (a: Box, b: Box): Box => ({
   top: Math.max(a.top, b.top),
@@ -104,12 +110,13 @@ export const measure = (selector?: string, withTooltips = true): Measured => {
     visible.push(seen);
   }
 
-  if (visible.length === 0) return { rect: null, offscreen, partlyHidden: false };
+  if (visible.length === 0) return { rect: null, boxes: [], offscreen, partlyHidden: false };
   const top = Math.min(...visible.map((b) => b.top));
   const left = Math.min(...visible.map((b) => b.left));
   const bottom = Math.max(...visible.map((b) => b.bottom));
   const right = Math.max(...visible.map((b) => b.right));
-  return { rect: { top, left, width: right - left, height: bottom - top }, offscreen: null, partlyHidden };
+  const boxes = visible.map((b) => ({ top: b.top, left: b.left, width: b.right - b.left, height: b.bottom - b.top }));
+  return { rect: { top, left, width: right - left, height: bottom - top }, boxes, offscreen: null, partlyHidden };
 };
 
 /** Scroll the (first) target to the middle of its panel. */
@@ -123,5 +130,9 @@ export const sameRect = (a: Rect | null, b: Rect | null) =>
   (!!a && !!b && a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height);
 
 export const sameMeasure = (a: Measured, b: Measured) =>
-  sameRect(a.rect, b.rect) && a.offscreen === b.offscreen && a.partlyHidden === b.partlyHidden;
+  sameRect(a.rect, b.rect) &&
+  a.offscreen === b.offscreen &&
+  a.partlyHidden === b.partlyHidden &&
+  a.boxes.length === b.boxes.length &&
+  a.boxes.every((box, i) => sameRect(box, b.boxes[i]));
 
