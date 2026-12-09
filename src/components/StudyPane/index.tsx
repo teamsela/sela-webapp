@@ -7,6 +7,9 @@ import Passage from "./Passage";
 import CloneStudyModal from '../Modals/CloneStudy';
 import InfoPane from "./InfoPane";
 import { Footer } from "./Footer";
+import { LayoutContext, useStudyLayout } from "./Responsive/layout";
+import PhoneHeader from "./Responsive/PhoneHeader";
+import PhoneDock, { SIDE_PANEL } from "./Responsive/PhoneDock";
 
 import { ColorData, ColorSource, PassageData, PassageStaticData, PassageProps, StropheProps, WordProps, StudyMetadata, StanzaMetadata, StropheMetadata, WordMetadata, LayerDef, WordMap } from '@/lib/data';
 import { ColorActionType, InfoPaneActionType, StructureUpdateType, BoxDisplayStyle, BoxDisplayConfig, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
@@ -245,6 +248,23 @@ const StudyPane = ({
   // the full pointing).
   const { vocalization } = useUserPreferences();
   const [infoPaneWidth, setInfoPaneWidth] = useState(360);
+
+  // Phone, tablet or desktop layout (see Responsive/layout). Desktop is the
+  // original screen; the others measure their header and bottom bar so the
+  // passage starts below one and scrolls clear of the other.
+  const layout = useStudyLayout();
+  const [headerHeight, setHeaderHeight] = useState(108);
+  const [dockHeight, setDockHeight] = useState(76);
+  useEffect(() => {
+    if (layout.mode === "desktop" || layout.mode === "phone") return;
+    const header = document.getElementById("selaHeader");
+    if (!header) return;
+    const report = () => setHeaderHeight(header.offsetHeight);
+    report();
+    const observer = new ResizeObserver(report);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [layout.mode]);
   const [structureUpdateType, setStructureUpdateType] = useState(StructureUpdateType.none);
   const [initialPgnHighlight] = useState(() =>
     getPersonGenderNumberHighlightState(_initialStudyMetadata, passageData.bibleData),
@@ -677,12 +697,23 @@ const StudyPane = ({
     }
   }, [passageData.study, inViewMode]);
 
+
   return (
 
     <>
       <FormatContext.Provider value={formatContextValue}>
 
+        <LayoutContext.Provider value={layout}>
         {/* Header */}
+        {layout.mode === "phone" ? (
+          <PhoneHeader
+            study={passageData.study}
+            setScaleValue={setScaleValue}
+            setBoxStyle={setBoxDisplayConfig}
+            setCloneStudyOpen={setCloneStudyOpen}
+            onHeight={setHeaderHeight}
+          />
+        ) : (
         <Header
           study={passageData.study}
           setInfoPaneAction={setInfoPaneAction}
@@ -694,10 +725,28 @@ const StudyPane = ({
           setCloneStudyOpen={setCloneStudyOpen}
           isDemo={isDemo}
         />
+        )}
 
         {/* Main Content */}
-        <div className="flex flex-1 overflow-hidden pt-32 pb-14 max-[645px]:!pb-0">
-          <main className={`flex flex-row overflow-y-auto overflow-x-auto relative h-full flex-1 ${languageMode == LanguageMode.Hebrew && nonEnglishDisplayMode == NonEnglishDisplayMode.Hebrew ? "hbFont" : ""}`}>
+        <div
+          // Phones scroll the whole page rather than an inner box, so the browser
+          // can tuck its address bar and toolbar away as the reader scrolls.
+          // (flex-none: the box grows with the passage, so its bottom padding,
+          // the room for the floating bar, comes after the last line.)
+          className={`relative flex ${layout.mode === "phone" ? "flex-none" : "flex-1 overflow-hidden"} ${layout.mode === "desktop" ? "pt-32 pb-14 max-[645px]:!pb-0" : ""}`}
+          style={
+            layout.mode === "desktop"
+              ? undefined
+              : {
+                  paddingTop: headerHeight,
+                  paddingBottom: layout.mode === "phone" ? dockHeight : 56,
+                  // Sideways phone with a tool open: the passage keeps clear of the panel on the right.
+                  paddingRight: layout.landscape && infoPaneAction !== InfoPaneActionType.none ? SIDE_PANEL : undefined,
+                  paddingLeft: layout.landscape ? "env(safe-area-inset-left)" : undefined,
+                }
+          }
+        >
+          <main data-tour="passage-area" className={`flex flex-row ${layout.mode === "phone" ? "overflow-x-clip" : "overflow-y-auto overflow-x-auto h-full"} relative flex-1 ${languageMode == LanguageMode.Hebrew && nonEnglishDisplayMode == NonEnglishDisplayMode.Hebrew ? "hbFont" : ""}`}>
             {/* Scrollable Passage Pane */}
             <Passage bibleData={passageData.bibleData}/>
             {
@@ -706,20 +755,47 @@ const StudyPane = ({
           </main>
 
           {
-              infoPaneAction !== InfoPaneActionType.none && (
-                /* Scrollable Info Pane */
+              infoPaneAction !== InfoPaneActionType.none && layout.mode !== "phone" && (
+                /* Scrollable Info Pane: beside the passage on desktop; a drawer or a
+                   docked panel on tablets; beside the fold on an opened foldable */
                 <InfoPane
                   infoPaneAction={infoPaneAction}
                   setInfoPaneAction={setInfoPaneAction}
                   infoPaneWidth={infoPaneWidth}
                   setInfoPaneWidth={setInfoPaneWidth}
+                  variant={
+                    layout.mode === "desktop"
+                      ? "side"
+                      : layout.mode === "tablet" && layout.fold !== "book"
+                        ? "drawer"
+                        : "docked"
+                  }
+                  fold={layout.fold === "book"}
+                  top={headerHeight}
+                  // Stop above the fixed footer, so the drawer's end can be scrolled into view.
+                  bottom={56}
                 />
               )
           }
         </div>
 
-        {/* Footer */}
-        <Footer/>
+        {/* Footer, or on phones the bottom bar with the tools and selection actions */}
+        {layout.mode === "phone" ? (
+          <PhoneDock
+            infoPaneAction={infoPaneAction}
+            setInfoPaneAction={setInfoPaneAction}
+            infoPaneWidth={infoPaneWidth}
+            setInfoPaneWidth={setInfoPaneWidth}
+            setColorAction={setColorAction}
+            setSelectedColor={setSelectedColor}
+            headerHeight={headerHeight}
+            onHeight={setDockHeight}
+          />
+        ) : (
+          <Footer/>
+        )}
+
+        </LayoutContext.Provider>
       </FormatContext.Provider>
     </>
   );
