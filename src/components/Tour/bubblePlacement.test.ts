@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { placeBubble, type PlacementInput } from "./bubblePlacement";
-import { BUBBLE_WIDTH, EDGE } from "./tourMeasure";
+import { BUBBLE_WIDTH, EDGE, mergeClose } from "./tourMeasure";
 
 const base: PlacementInput = {
   place: null,
@@ -78,5 +78,18 @@ describe("placeBubble", () => {
     const s = placeBubble({ ...base, viewport: { width: 2540, height: 1450 }, rightLimit: 2540 - EDGE, place: anchor, anchor, rect: result, showingResult: true });
     expect(s.left).toBe(20 + 690 + 8 + 6);
     expect(s.top).toBe(300 - 6);
+  });
+});
+
+
+describe("mergeClose", () => {
+  it("lights buttons side by side as one outline", () => {
+    const b = (left: number, right: number) => ({ top: 10, bottom: 40, left, right });
+    expect(mergeClose([b(0, 30), b(34, 64), b(68, 98)])).toEqual([{ top: 10, bottom: 40, left: 0, right: 98 }]);
+  });
+  it("keeps pieces far apart separate", () => {
+    const word = { top: 300, bottom: 330, left: 90, right: 150 };
+    const button = { top: 720, bottom: 760, left: 180, right: 300 };
+    expect(mergeClose([word, button])).toHaveLength(2);
   });
 });

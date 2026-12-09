@@ -87,6 +87,38 @@ export const plainSelector = (selector: string) =>
 
 export const isShowing = (el: Element) => Number(window.getComputedStyle(el).opacity) > 0.5;
 
+/**
+  Pieces that touch or nearly touch (buttons side by side in a toolbar) are
+  lit as one: each outline is drawn PAD outside its piece, so outlines of
+  pieces closer than that would overlap.
+*/
+export const mergeClose = (boxes: Box[], within = PAD * 2 + 4): Box[] => {
+  const out = boxes.map((b) => ({ ...b }));
+  let merged = true;
+  while (merged) {
+    merged = false;
+    for (let i = 0; i < out.length && !merged; i++) {
+      for (let j = i + 1; j < out.length && !merged; j++) {
+        const a = out[i];
+        const b = out[j];
+        const near =
+          a.left - within < b.right && b.left - within < a.right && a.top - within < b.bottom && b.top - within < a.bottom;
+        if (near) {
+          out[i] = {
+            top: Math.min(a.top, b.top),
+            left: Math.min(a.left, b.left),
+            bottom: Math.max(a.bottom, b.bottom),
+            right: Math.max(a.right, b.right),
+          };
+          out.splice(j, 1);
+          merged = true;
+        }
+      }
+    }
+  }
+  return out;
+};
+
 export const measure = (selector?: string, withTooltips = true): Measured => {
   if (!selector) return NOTHING;
   const visible: Box[] = [];
@@ -115,7 +147,7 @@ export const measure = (selector?: string, withTooltips = true): Measured => {
   const left = Math.min(...visible.map((b) => b.left));
   const bottom = Math.max(...visible.map((b) => b.bottom));
   const right = Math.max(...visible.map((b) => b.right));
-  const boxes = visible.map((b) => ({ top: b.top, left: b.left, width: b.right - b.left, height: b.bottom - b.top }));
+  const boxes = mergeClose(visible).map((b) => ({ top: b.top, left: b.left, width: b.right - b.left, height: b.bottom - b.top }));
   return { rect: { top, left, width: right - left, height: bottom - top }, boxes, offscreen: null, partlyHidden };
 };
 
