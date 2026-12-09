@@ -208,8 +208,12 @@ describe("InterfaceTour", () => {
   });
 
   it("gives a one-action task a one-item checklist", () => {
-    startAt(stepIndex("layers-tab"));
-    render(<Harness ctx={{}} />);
+    const oneTour: TourDefinition = {
+      ...MINI_TOUR,
+      steps: [MINI_TOUR.steps[0], { id: "one", section: "Test", title: "One thing", body: "Open it.", checkLabel: "Open the Layer tab", isDone: () => false }],
+    };
+    startAt(1);
+    render(<Harness ctx={{}} tour={oneTour} />);
     act(() => { vi.advanceTimersByTime(200); });
     expect(screen.getByText(/Open the/)).toBeTruthy();
     expect(screen.getAllByText("(to do)")).toHaveLength(1);

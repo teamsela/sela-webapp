@@ -608,6 +608,7 @@ const Layers = () => {
             <input
               autoFocus
               type="text"
+              data-tour="new-layer-name"
               value={newLayerName}
               placeholder="New Layer"
               onChange={(e) => setNewLayerName(e.target.value)}

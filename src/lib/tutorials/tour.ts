@@ -45,6 +45,11 @@ export type TourSnapshot = {
   layerCount: number;
   activeLayerId: number;
   firstLayerId: number | undefined;
+  /** The layers, in order, by id and name. */
+  layers: { id: number; name: string }[];
+  /** A new layer's name box is open (after clicking +), and what is typed in it so far. */
+  creatingLayer: boolean;
+  newLayerDraft: string;
   /** The passage's words in reading order. */
   words: TourWord[];
   /**
@@ -500,6 +505,8 @@ export type TourSources = {
   activeHighlights?: Record<string, string | null>;
   /** Read from the page: an open stanza title box, and its text. */
   stanzaTitleDraft?: string | null;
+  /** Read from the page: an open new-layer name box, and its text. */
+  newLayerDraft?: string | null;
 };
 
 export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
@@ -537,6 +544,9 @@ export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
     layerCount: src.layers?.length ?? 1,
     activeLayerId: src.activeLayerId,
     firstLayerId: src.layers?.[0]?.id,
+    layers: (src.layers ?? []).map((l) => ({ id: l.id, name: l.name })),
+    creatingLayer: src.newLayerDraft != null,
+    newLayerDraft: src.newLayerDraft ?? "",
     words: lines.flatMap((l) =>
       l.words.map((w) => ({
         wordId: w.wordId,

@@ -40,6 +40,8 @@ const NEW_STANZA = '[data-tour="structure-newStanza"]';
 const WORD_INFO = '[data-tour="word-info"]';
 const TAB_MOTIF = '[data-tour="tab-motif"]';
 const TAB_SYNTAX = '[data-tour="tab-syntax"]';
+const TAB_LAYER = '[data-tour="tab-layer"]';
+const NEW_LAYER = '[data-tour="new-layer"]';
 /** The smart tool tabs, lit together. */
 const SMART_TOOL_TABS = ["layer", "structure", "motif", "syntax", "sounds"].map((t) => `[data-tour="tab-${t}"]`).join(", ");
 const SELECT_REPEATS = '[data-tour="select-repeats"]';
@@ -61,6 +63,12 @@ const walk = (s: TourSnapshot) => wordsWithStrong(s, WALK)[0];
 const verseFourStrophe = (s: TourSnapshot) => stropheStartingAt(s, firstWordOfVerse(s, 4)) ?? s.strophes[1];
 const firstStrophe = (s: TourSnapshot) => s.strophes[0];
 const firstStanza = (s: TourSnapshot) => s.stanzas[0];
+/** A layer was added since the step began. */
+const madeLayer = (s: TourSnapshot, start: TourSnapshot) => s.layerCount > start.layerCount;
+/** The new layer is the one showing. */
+const onNewLayer = (s: TourSnapshot, start: TourSnapshot) => madeLayer(s, start) && s.activeLayerId !== start.activeLayerId;
+/** The layer the step began on (normally "Default"). */
+const layerName = (start: TourSnapshot) => start.layers.find((l) => l.id === start.activeLayerId)?.name ?? "Default";
 const noteOpen = (s: TourSnapshot, stropheId: number | undefined) =>
   stropheId !== undefined && s.openNoteStropheIds.includes(stropheId);
 
@@ -322,7 +330,11 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "verb-conjugations",
-    doneText: "Each chip is a verb form, with how often it appears. Smart Highlight colors them all at once, so shifts in tense and aspect show at a glance.",
+    // Only once Smart Highlight is on: it replaced the earlier colors, and
+    // Clear Highlight would bring them back (no step to undo it, so the colors
+    // stay for the next task).
+    doneText:
+      "Each verb form now has its own color. Smart Highlight replaced your earlier colors, “not” and “way” among them. To bring them back, click Clear Highlight.",
     onStart: { clearSelection: true },
     section: "Smart tools",
     target: (s) =>
@@ -336,7 +348,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
         : undefined,
     title: "Try verbal conjugations in the Syntax Smart Tools",
     body:
-      "Syntax groups the passage’s words by grammar. Verb Conjugations links to a Hebrew linguistic feature: verbal conjugations, like perfect and imperfect forms. The Smart Highlighter gives every chip in the tool its own high-contrast color. Note: it replaces the colors already on the passage, so your “not” and “way” colors will be cleared.",
+      "Syntax groups the passage’s words by grammar. Verb Conjugations covers one Hebrew feature: the verb’s conjugation, such as perfect or imperfect. Each chip is one form, with how often it appears, and Smart Highlight gives every chip its own high-contrast color.",
     checks: [
       {
         label: "Open the Syntax tab",
@@ -344,7 +356,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       },
       { label: "Open Verb Conjugations", isDone: (s) => s.openSyntaxSections.includes(VERB_CONJUGATIONS) },
       { label: "Click Smart Highlight", isDone: (s) => s.activeHighlights.syntax === VERB_CONJUGATIONS },
-      { label: "Undo Smart Highlight: click Clear Highlight", isDone: (s) => s.activeHighlights.syntax !== VERB_CONJUGATIONS },
     ],
     result: INFO_PANE,
   },
@@ -376,25 +387,36 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
 
   // V. Layers
   {
+    // Open the tab, make a layer, see it start clean, then go back to the
+    // first layer and find the colors still there.
     id: "layers-tab",
-    doneText: "Layer keeps each reading of the poem separate, with its own divisions, colors and notes.",
+    doneText: (_s, start) =>
+      `Your earlier colors were never lost: they’re saved to the ${layerName(start)} layer. Click any layer to switch between readings of the poem.`,
     onStart: { clearSelection: true },
     section: "Layers",
-    target: '[data-tour="tab-layer"]',
+    target: (s, start) => {
+      if (s.infoPaneAction !== InfoPaneActionType.layers) return TAB_LAYER;
+      if (!madeLayer(s, start)) return NEW_LAYER;
+      return `[data-tour="layer-card"][data-layer-id="${start.activeLayerId}"]`;
+    },
+    // On the new layer, the whole workspace is lit, to see what it kept.
+    show: (s, start) => (onNewLayer(s, start) ? PASSAGE_AREA : undefined),
     title: "What are layers?",
-    body: "All strophe divisions and colors are saved to individual layers, where you can also write detailed notes.",
-    checkLabel: "Open the Layer tab",
-    isDone: (s) => s.infoPaneAction === InfoPaneActionType.layers,
-    result: INFO_PANE,
-  },
-  {
-    id: "layers-new",
-    panel: InfoPaneActionType.layers,
-    section: "Layers",
-    target: '[data-tour="new-layer"]',
-    title: "A new layer for a new idea",
-    body:
-      "When you want to explore a different facet of the poem, create a new layer here, with new headings and new notes.",
+    body: (s, start) =>
+      onNewLayer(s, start)
+        ? "This is your new layer. It keeps the stanza and strophe divisions, but starts with no colors: a clean slate for a new reading."
+        : "A layer holds one reading of the poem: its divisions, colors and notes. Make a new layer to explore a different idea without losing your work.",
+    checks: [
+      { label: "Open the Layer tab", isDone: (s, start) => s.infoPaneAction === InfoPaneActionType.layers || madeLayer(s, start) },
+      { label: "Click + to create a new layer", isDone: (s, start) => s.creatingLayer || madeLayer(s, start) },
+      { label: "Name it, for example “Repetition”", isDone: (s, start) => !!s.newLayerDraft.trim() || madeLayer(s, start) },
+      { label: "Press [ENTER]", isDone: (s, start) => madeLayer(s, start) },
+      {
+        label: (_s, start) => `Click the “${layerName(start)}” layer to switch back`,
+        isDone: (s, start) => madeLayer(s, start) && s.activeLayerId === start.activeLayerId,
+      },
+    ],
+    result: PASSAGE_AREA,
   },
 
   // VI. Closing

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { BoxDisplayStyle, ColorActionType, InfoPaneActionType, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { ORIENTATION_TOUR, ORIENTATION_TOUR_STEPS } from "./orientationTour";
-import { advanceChecks, buildTourSnapshot, resolveKeepClear, resolveShow, resolveLabel, resolveTitle, stepChecks, isActionStep, resolveAction, resolveBody, resolveResult, resolveTarget, type TourSources } from "./tour";
+import { advanceChecks, buildTourSnapshot, resolveKeepClear, resolveShow, resolveLabel, resolveTitle, stepChecks, isActionStep, resolveAction, resolveBody, resolveDoneText, resolveResult, resolveTarget, type TourSources } from "./tour";
 import { tourForStudy } from "./tours";
 
 // A small Psalm 1: "not" (3808) in verses 1, 3, 4 and 5, "way" (1870) in
@@ -114,7 +114,7 @@ describe("Psalm 1 orientation tour", () => {
       "word-info",
       "layers-tab",
     ]);
-    expect(step("layers-tab").checkLabel).toBe("Open the Layer tab");
+    expect(labels("layers-tab")).toHaveLength(5);
   });
 
   it("writes key presses as [ENTER]", () => {
@@ -122,7 +122,8 @@ describe("Psalm 1 orientation tour", () => {
       (s) => `${resolveBody(s, snap())} ${resolveAction(s, snap()) ?? ""} ${stepChecks(s).map((c) => resolveLabel(c, snap())).join(" ")}`
     );
     expect(texts.join(" ")).not.toMatch(/press enter/i);
-    expect(texts.filter((b) => b.includes("[ENTER]"))).toHaveLength(1);
+    // The stanza heading and the new layer's name.
+    expect(texts.filter((b) => b.includes("[ENTER]"))).toHaveLength(2);
   });
 
   it("says what to do in each task's checklist, with no separate call to action repeating it", () => {
@@ -136,7 +137,7 @@ describe("Psalm 1 orientation tour", () => {
     expect(labels("strophe-heading")[0]).toContain("the note button");
     expect(labels("not-color")[1]).toContain("Fill color");
     expect(labels("way-color")[2]).toMatch(/Fill color, Border color or Font color/);
-    expect(labels("verb-conjugations")[3]).toBe("Undo Smart Highlight: click Clear Highlight");
+    expect(labels("verb-conjugations")[2]).toBe("Click Smart Highlight");
   });
 
   it("asks questions in the titles the reader asked for", () => {
@@ -264,20 +265,21 @@ describe("Psalm 1 orientation tour", () => {
     expect(labels("way-color")[3]).toMatch(/click anywhere off it/);
   });
 
-  it("opens Syntax and Verb Conjugations, turns Smart Highlight on, then off, and warns about the colors", () => {
+  it("opens Syntax and Verb Conjugations and turns Smart Highlight on, with no step to undo it", () => {
     const syntax = { infoPaneAction: InfoPaneActionType.syntax };
     const opened = snap({ ...syntax, openSyntaxSections: ["verb-conjugations"] });
     const on = snap({ ...syntax, openSyntaxSections: ["verb-conjugations"], activeHighlights: { syntax: "verb-conjugations" } });
-    const off = snap({ ...syntax, openSyntaxSections: ["verb-conjugations"], activeHighlights: { syntax: null } });
     expect(resolveTarget(step("verb-conjugations"), snap())).toBe('[data-tour="tab-syntax"]');
-    expect(run("verb-conjugations", [snap(), snap(syntax), opened])).toEqual([true, true, false, false]);
-    expect(run("verb-conjugations", [snap(), snap(syntax), opened, on])).toEqual([true, true, true, false]);
-    expect(run("verb-conjugations", [snap(), snap(syntax), opened, on, off])).toEqual([true, true, true, true]);
+    expect(labels("verb-conjugations")).toEqual(["Open the Syntax tab", "Open Verb Conjugations", "Click Smart Highlight"]);
+    expect(run("verb-conjugations", [snap(), snap(syntax), opened])).toEqual([true, true, false]);
+    expect(run("verb-conjugations", [snap(), snap(syntax), opened, on])).toEqual([true, true, true]);
     // While the highlight is on, both stanzas are lit.
     const twoStanzas = snap({ ...syntax, passageProps: passage({ split: true, stanzas: true }) as any, activeHighlights: { syntax: "verb-conjugations" } });
     expect(resolveShow(step("verb-conjugations"), twoStanzas)).toBe('[data-stanza-block="0"], [data-stanza-block="1"]');
     expect(resolveShow(step("verb-conjugations"), opened)).toBeUndefined();
-    expect(resolveBody(step("verb-conjugations"), on)).toMatch(/replaces the colors already on the passage/);
+    // The warning comes only once the colors have been replaced, in the done message.
+    expect(resolveBody(step("verb-conjugations"), on)).not.toMatch(/replace/);
+    expect(step("verb-conjugations").doneText).toMatch(/replaced your earlier colors.*Clear Highlight/);
   });
 
   it("selects “does walk” and opens Word Information", () => {
@@ -287,8 +289,35 @@ describe("Psalm 1 orientation tour", () => {
     expect(run("word-info", [snap(), picked, snap({ selectedWords: [WORDS.walk], wordInfoOpen: true })])).toEqual([true, true]);
   });
 
-  it("opens the Layer tab, a one-item checklist", () => {
-    expect(run("layers-tab", [snap(), snap({ infoPaneAction: InfoPaneActionType.layers })])).toEqual([true]);
+  it("makes a new layer, sees it start clean, then switches back to Default", () => {
+    const def = { id: 0, name: "Default" } as any;
+    const mine = { id: 1, name: "Repetition" } as any;
+    const layers = InfoPaneActionType.layers;
+    const begin = snap({ layers: [def] });
+    const tab = snap({ layers: [def], infoPaneAction: layers });
+    const plus = snap({ layers: [def], infoPaneAction: layers, newLayerDraft: "" });
+    const typed = snap({ layers: [def], infoPaneAction: layers, newLayerDraft: "Repetition" });
+    const made = snap({ layers: [def, mine], activeLayerId: 1, infoPaneAction: layers });
+    const back = snap({ layers: [def, mine], activeLayerId: 0, infoPaneAction: layers });
+    expect(labels("layers-tab", begin)).toEqual([
+      "Open the Layer tab",
+      "Click + to create a new layer",
+      "Name it, for example “Repetition”",
+      "Press [ENTER]",
+      "Click the “Default” layer to switch back",
+    ]);
+    expect(run("layers-tab", [begin, tab, plus, typed])).toEqual([true, true, true, false, false]);
+    expect(run("layers-tab", [begin, tab, plus, typed, made])).toEqual([true, true, true, true, false]);
+    expect(run("layers-tab", [begin, tab, plus, typed, made, back])).toEqual([true, true, true, true, true]);
+    // The target moves from the tab, to +, to the Default layer.
+    expect(resolveTarget(step("layers-tab"), begin, begin)).toBe('[data-tour="tab-layer"]');
+    expect(resolveTarget(step("layers-tab"), tab, begin)).toBe('[data-tour="new-layer"]');
+    expect(resolveTarget(step("layers-tab"), made, begin)).toBe('[data-tour="layer-card"][data-layer-id="0"]');
+    // On the new layer, the whole workspace is lit and the text says what it kept.
+    expect(resolveShow(step("layers-tab"), made, begin)).toBe('[data-tour="passage-area"]');
+    expect(resolveShow(step("layers-tab"), back, begin)).toBeUndefined();
+    expect(resolveBody(step("layers-tab"), made, begin)).toMatch(/keeps the stanza and strophe divisions.*no colors/);
+    expect(resolveDoneText(step("layers-tab"), back, begin)).toMatch(/saved to the Default layer/);
   });
 });
 

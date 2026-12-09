@@ -10,6 +10,7 @@ import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from './PassageBlock';
 import { StropheAlignContext } from './stropheAlign';
 import { StropheNotes } from './StropheNotes';
+import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
 import { useLayout } from '../Responsive/layout';
 
@@ -408,6 +409,7 @@ export const StropheBlock = ({
       {
       /* The select icon only enables color editing, so hide it for read-only users. */
       !ctxInViewMode &&
+      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} text="Select strophe">
       <button
         key={"strophe" + stropheProps.stropheId + "Selector"}
         data-tour="strophe-select"
@@ -423,9 +425,11 @@ export const StropheBlock = ({
           style={{pointerEvents:'none'}}
         />
       </button>
+      </PassageTip>
       }
       {
       expanded && stanzaExpanded && !ctxStropheNoteBtnOn && !ctxInViewMode ?
+      <PassageTip text={showNote ? "Close note" : "Open note"}>
       <button
         key={"strophe" + stropheProps.stropheId + "notepad"}
         data-tour="strophe-note-open"
@@ -437,11 +441,13 @@ export const StropheBlock = ({
       >
         <LuNotebookPen size={ACTION_ICON_SIZE - 2} color={contrastingForegroundColor} style={{pointerEvents:'none'}} />
       </button>
+      </PassageTip>
       :
       <></>
       }
       {
         stanzaExpanded?
+        <PassageTip text={expanded ? "Collapse strophe" : "Expand strophe"}>
         <button
           key={"strophe" + stropheProps.stropheId + "CollapseButton"}
           data-tour="strophe-collapse"
@@ -456,6 +462,7 @@ export const StropheBlock = ({
           { (!expanded && !ctxIsHebrew)  && <LuChevronLeft size={ACTION_ICON_SIZE} color={contrastingForegroundColor} style={{pointerEvents:'none'}} /> }
           { expanded && <LuChevronDown size={ACTION_ICON_SIZE} color={contrastingForegroundColor} style={{pointerEvents:'none'}} /> }
         </button>
+        </PassageTip>
         :
         <></>
       }

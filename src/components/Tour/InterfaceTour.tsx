@@ -145,6 +145,7 @@ const InterfaceTour = ({
       activeHighlights: { ...(c.ctxActiveHighlightIds ?? {}) },
       stanzaTitleDraft:
         document.querySelector<HTMLTextAreaElement>('textarea[data-tour="stanza-title"]')?.value ?? null,
+      newLayerDraft: document.querySelector<HTMLInputElement>('input[data-tour="new-layer-name"]')?.value ?? null,
     });
   }, []);
 

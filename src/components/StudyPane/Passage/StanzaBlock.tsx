@@ -9,6 +9,7 @@ import { useLayout } from "../Responsive/layout";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from "./PassageBlock";
 import { getReadableTextColor } from "@/lib/color";
+import { PassageTip } from './PassageTip';
 
 export const StanzaBlock = ({
   stanzaProps,
@@ -267,16 +268,18 @@ export const StanzaBlock = ({
       <div
         className={`z-1 absolute top-0 p-[0.5] m-[0.5] bg-transparent ${stanzaCollapseButtonSideClass}`}
         >
+      <PassageTip text={expanded ? "Collapse stanza" : "Expand stanza"}>
       <button
         key={"strophe" + stanzaProps.stanzaId + "Selector"}
         className={`p-2 m-1 hover:bg-theme active:bg-transparent`}
         onClick={() => handleCollapseBlockClick()}
+        aria-label={expanded ? "Collapse stanza" : "Expand stanza"}
+        aria-expanded={expanded}
         data-clicktype={'clickable'}
       >
-        
         { renderArrow() }
-
       </button>
+      </PassageTip>
       </div>
       {/* Expanded title display (parallel + single-no-counter). In the
           side-by-side counter layout the title is rendered in-flow inside the
