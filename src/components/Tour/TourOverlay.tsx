@@ -588,7 +588,8 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
           </div>
         ) : (
           <>
-            {body && <p className="mt-2 leading-[1.65]">{formatText(body)}</p>}
+            {/* A line break in the text starts a new line (e.g. "Take a look…" on its own). */}
+            {body && <p className="mt-2 whitespace-pre-line leading-[1.65]">{formatText(body)}</p>}
             {action ? (
               <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-primary/10 px-3 py-2.5 font-semibold leading-relaxed text-primary">
                 <IconHandFinger size={22} stroke={2} className="mt-0.5 shrink-0" aria-hidden />

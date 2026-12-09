@@ -45,6 +45,15 @@ describe("control names drawn as the controls", () => {
     expect(clear.className).toContain("text-slate-500");
   });
 
+  it("bolds and underlines Double-click, and Double-tap on touch", () => {
+    for (const [text, layout] of [["Double-click “not” in verse 1", "desktop"], ["Double-tap “not” in verse 1", "tablet"]] as const) {
+      const { container } = render(<p>{withControlChips(text, layout)}</p>);
+      const strong = container.querySelector("strong");
+      expect(strong?.textContent).toBe(text.split(" ")[0]);
+      expect(strong?.className).toContain("underline");
+    }
+  });
+
   it("leaves ordinary words alone", () => {
     expect(chips("Word boxes can be toggled. A strophe is a group of lines. Each word has a gloss.").names).toEqual([]);
     expect(chips("Open Word Information to see that data.").names).toEqual(["Word Information"]);

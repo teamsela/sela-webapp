@@ -168,7 +168,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     },
     checks: [
       {
-        label: "Select strophe 2 (from verse 4): click its strophe selector",
+        label: "Select strophe 2: click its strophe selector",
         isDone: (s, start) => {
           const sp = verseFourStrophe(start);
           return (!!sp && s.selectedStropheIds.includes(sp.stropheId)) || s.stanzas.some((st) => st.firstVerse === 4);
@@ -195,7 +195,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     title: "You can give strophes headings",
     body: "The first line of a strophe’s note is its heading. Once the note is closed, the heading shows above the strophe.",
     checks: [
-      { label: "Open the first strophe’s note: click the note button", isDone: (s, start) => noteOpen(s, firstStrophe(start)?.stropheId) || s.titledNoteStropheIds.length > 0 },
+      { label: "Open strophe 1’s note: click the note button", isDone: (s, start) => noteOpen(s, firstStrophe(start)?.stropheId) || s.titledNoteStropheIds.length > 0 },
       { label: "Type a heading, for example “The righteous”", isDone: (s) => s.titledNoteStropheIds.length > 0 },
       {
         label: "Close the note: click the note button again",
@@ -219,7 +219,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     title: "You can give stanzas headings",
     body: "Stanzas have headings too, in the space just above a stanza’s first strophe (it reads “Add stanza title…”).",
     checks: [
-      { label: "Click the space above the first stanza (“Add stanza title…”)", isDone: (s) => s.editingStanzaTitle || s.anyStanzaTitle },
+      { label: "Click “Add stanza title…” above stanza 1", isDone: (s) => s.editingStanzaTitle || s.anyStanzaTitle },
       { label: "Type a heading, for example “Stanza One”", isDone: (s) => !!s.stanzaTitleDraft.trim() || s.anyStanzaTitle },
       { label: "Press [ENTER]", isDone: (s) => s.anyStanzaTitle },
     ],
@@ -247,7 +247,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "not-color",
-    doneText: "Every “not” now shares one color, including the two glossed “nor”. The run of negatives stands out: the blessed man is first described by what he does not do.",
+    doneText: "Every “not” (לא) now shares one color, including the two glossed “nor”. The run of negatives stands out: the blessed man is first described by what he does not do.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Color tools",
     target: (_s, start) => both(wordSelector(firstNot(start)), `${FILL}, ${PICKER}`),
@@ -257,7 +257,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     keepClear: (_s, start) => eachWord(nots(start)),
     title: "Color every “not”",
     body: (_s, start) =>
-      `Every place the same Hebrew word appears can be selected at once (all ${nots(start).length} of them) and colored together.`,
+      `“Not” is one Hebrew word, לא. Every place it appears can be selected at once (all ${nots(start).length} of them) and colored together.`,
     checks: [
       { label: (_s, start) => `Select every “not”: double-click ${quoted(firstNot(start))} in verse 1`, isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
       { label: "Fill them: click Fill color and pick a color", isDone: (s) => allColored(s, nots(s)) },
@@ -285,11 +285,11 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: SMART_TOOL_TABS,
     title: "What are smart tools?",
     body:
-      "The smart tools live under these tabs: Layer, Structure, Motif, Syntax and Sounds. They help explore Hebrew literary and linguistic patterns in the text. Take a look, then click Next.",
+      "The smart tools live under these tabs: Layer, Structure, Motif, Syntax and Sounds. They help explore Hebrew literary and linguistic patterns in the text.\nTake a look, then click Next.",
   },
   {
     id: "way-color",
-    doneText: "A chip selects every place its word appears. “Way” is now a second colored thread, framing the psalm from verse 1 to its last line.",
+    doneText: "A chip selects every place its word appears. “Way” (דרך) is now a second colored thread, framing the psalm from verse 1 to its last line.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Smart tools",
     target: (s) =>
@@ -301,11 +301,11 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     show: (s) => eachWord(ways(s).filter((w) => s.selectedWordIds.includes(w.wordId))),
     keepClear: (_s, start) => eachWord(ways(start)),
     title: (s) => (s.infoPaneAction === InfoPaneActionType.motif ? "Here are the Motif Smart Tools" : "Open the Motif Smart Tools"),
-    body: "Motif lists every Hebrew word used more than once. Each chip connects to a group of words in the passage: this one stands for every “way”.",
+    body: "Motif lists the Hebrew words used more than once, the most frequent first. Each chip selects every place its word appears: this one is “way” (דרך).",
     checks: [
       { label: "Open the Motif tab", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
       { label: "Select every “way”: click the “way” chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
-      { label: "Color them: click Fill color, Border color or Font color and pick a color", isDone: (s) => allColored(s, ways(s)) },
+      { label: "Use Fill color, Border color or Font color", isDone: (s) => allColored(s, ways(s)) },
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
     ],
     clickOffClosesPicker: true,
@@ -358,10 +358,10 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     keepClear: (_s, start) => wordSelector(walk(start)),
     title: "The data behind the tools",
     body:
-      "These tools draw on Hebrew linguistic data stored in each Hebrew word unit. They work beautifully with Sela’s English gloss, since it is a word-by-word rendition of the Hebrew text. Most of them don’t work with translations, which weren’t designed to reflect Hebrew syntax.",
+      "These tools draw on Hebrew linguistic data stored in each Hebrew word unit: “does walk”, for example, is one Hebrew word, הלך. They work beautifully with Sela’s English gloss, since it is a word-by-word rendition of the Hebrew text. Most of them don’t work with translations, which weren’t designed to reflect Hebrew syntax.",
     checks: [
       { label: (_s, start) => `Click ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) || s.wordInfoOpen },
-      { label: "Open Word Information to see its data", isDone: (s) => s.wordInfoOpen },
+      { label: "Open Word Information", isDone: (s) => s.wordInfoOpen },
     ],
     result: "#word-information-bar",
     phone: {

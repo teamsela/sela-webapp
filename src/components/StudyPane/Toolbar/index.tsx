@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import React, { useContext, useState } from "react";
 
 import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn, 
   IndentBtn, UniformWidthBtn, StructureUpdateBtn, CloneStudyBtn, 
@@ -11,6 +11,33 @@ import { StudyData } from '@/lib/data';
 
 import LanguageSwitcher from "../Header/LanguageSwitcher";
 import ButtonInfoModal, { InfoModalSection } from "@/components/Modals/Toolbar/ButtonInfoModal";
+
+/*
+  One group of toolbar buttons. Every group has the same two rows, so all
+  the icons sit on one line: a heading row (the group's name and its ⓘ, or
+  empty for zoom and undo/redo) and a row of buttons, each the same square,
+  evenly spaced. Groups are divided by a thin line.
+*/
+const Group = ({
+  section,
+  tour,
+  info,
+  last = false,
+  children,
+}: {
+  section?: InfoModalSection;
+  tour?: string;
+  info?: { activeSection: InfoModalSection | null; setActiveSection: (s: InfoModalSection | null) => void };
+  last?: boolean;
+  children: React.ReactNode;
+}) => (
+  <div className={`flex flex-col items-center px-2 ${last ? "" : "border-r border-stroke"}`} data-tour={tour}>
+    <div className="flex h-4 w-full items-center">
+      {section && info && <ButtonInfoModal section={section} activeSection={info.activeSection} setActiveSection={info.setActiveSection} />}
+    </div>
+    <div className="flex h-10 flex-row items-center gap-1">{children}</div>
+  </div>
+);
 
 const Toolbar = ({
   study,
@@ -34,6 +61,7 @@ const Toolbar = ({
   const [activeInfoSection, setActiveInfoSection] = useState<InfoModalSection | null>(null);
 
   const isHebrew = (ctxLanguageMode == LanguageMode.Hebrew);
+  const info = { activeSection: activeInfoSection, setActiveSection: setActiveInfoSection };
 
   /* TODO: may need to refactor this part after more features are added to view mode*/
   return (
@@ -59,85 +87,47 @@ const Toolbar = ({
             </div>
           )
         : (
-            <div className="flex justify-between">
+            <div className="flex items-end justify-between">
+              {/* Bottoms aligned: the controls on the right sit level with the icon row. */}
               <div className="flex">
-                <div className="border-r border-stroke flex flex-col items-center pt-2 px-2">
-                  <div className="flex flex-row">
-                    <ScaleDropDown setScaleValue={setScaleValue} />
-                  </div>
-                </div>
-                <div className="border-r border-stroke flex flex-col items-center pt-3 px-2">
-                  <div className="flex flex-row">
-                    <UndoBtn />
-                    <RedoBtn />
-                  </div>
-                </div>
-                <div className="border-r border-stroke flex flex-col items-center px-2" data-tour="group-format">
-                  <ButtonInfoModal
-                    section="Color"
-                    activeSection={activeInfoSection}
-                    setActiveSection={setActiveInfoSection}
-                  />
-                  <div className="flex flex-row">
-                    <ColorActionBtn colorAction={ColorActionType.colorFill} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
-                    <ColorActionBtn colorAction={ColorActionType.borderColor} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
-                    <ColorActionBtn colorAction={ColorActionType.textColor} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
-                    <ClearFormatBtn setColorAction={setColorAction} />
-                    <ClearAllFormatBtn setColorAction={setColorAction} />
-                  </div>
-                </div>
-                <div className="border-r border-stroke flex flex-col items-center px-2" data-tour="group-word">
-                  <ButtonInfoModal
-                    section="Word Box"
-                    activeSection={activeInfoSection}
-                    setActiveSection={setActiveInfoSection}
-                  />
-                  <div className="flex flex-row">
-                    <BoxlessBtn setBoxStyle={setBoxStyle}/>
-                    <UniformWidthBtn setBoxStyle={setBoxStyle} />
-                    <IndentBtn leftIndent={true} />
-                    <IndentBtn leftIndent={false} />
-                    <EditWordBtn />
-                  </div>
-                </div>
-                <div className="border-r border-stroke flex flex-col items-center px-2" data-tour="group-line">
-                  <ButtonInfoModal
-                    section="Line"
-                    activeSection={activeInfoSection}
-                    setActiveSection={setActiveInfoSection}
-                  />
-                  <div className="flex flex-row">
-                    <StructureUpdateBtn updateType={StructureUpdateType.newLine} toolTip="New line" />
-                    <StructureUpdateBtn updateType={StructureUpdateType.mergeWithPrevLine} toolTip="Merge with previous line" />
-                    <StructureUpdateBtn updateType={StructureUpdateType.mergeWithNextLine} toolTip="Merge with next line" />
-                  </div>
-                </div>
-                <div className="border-r border-stroke flex flex-col items-center px-2" data-tour="group-strophe">
-                  <ButtonInfoModal
-                    section="Strophe"
-                    activeSection={activeInfoSection}
-                    setActiveSection={setActiveInfoSection}
-                  />
-                  <div className="flex flex-row">
-                    <StructureUpdateBtn updateType={StructureUpdateType.newStrophe} toolTip="New strophe" />
-                    <StructureUpdateBtn updateType={StructureUpdateType.mergeWithPrevStrophe} toolTip="Merge with previous strophe" />
-                    <StructureUpdateBtn updateType={StructureUpdateType.mergeWithNextStrophe} toolTip="Merge with next strophe" />
-                  </div>
-                </div>
-                <div className="border-r border-stroke flex flex-col items-center px-2" data-tour="group-stanza">
-                  <ButtonInfoModal
-                    section="Stanza"
-                    activeSection={activeInfoSection}
-                    setActiveSection={setActiveInfoSection}
-                  />
-                  <div className="flex flex-row">
-                    <StructureUpdateBtn updateType={StructureUpdateType.newStanza} toolTip="New stanza" />
-                    <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithNextStanza : StructureUpdateType.mergeWithPrevStanza} toolTip={isHebrew ? "Merge with next stanza" : "Merge with previous stanza"} />
-                    <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithPrevStanza : StructureUpdateType.mergeWithNextStanza} toolTip={isHebrew ? "Merge with previous stanza" : "Merge with next stanza"} />
-                  </div>
-                </div>
+                <Group>
+                  <ScaleDropDown setScaleValue={setScaleValue} />
+                </Group>
+                <Group>
+                  <UndoBtn />
+                  <RedoBtn />
+                </Group>
+                <Group section="Color" tour="group-format" info={info}>
+                  <ColorActionBtn colorAction={ColorActionType.colorFill} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
+                  <ColorActionBtn colorAction={ColorActionType.borderColor} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
+                  <ColorActionBtn colorAction={ColorActionType.textColor} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
+                  <ClearFormatBtn setColorAction={setColorAction} />
+                  <ClearAllFormatBtn setColorAction={setColorAction} />
+                </Group>
+                <Group section="Word Box" tour="group-word" info={info}>
+                  <BoxlessBtn setBoxStyle={setBoxStyle}/>
+                  <UniformWidthBtn setBoxStyle={setBoxStyle} />
+                  <IndentBtn leftIndent={true} />
+                  <IndentBtn leftIndent={false} />
+                  <EditWordBtn />
+                </Group>
+                <Group section="Line" tour="group-line" info={info}>
+                  <StructureUpdateBtn updateType={StructureUpdateType.newLine} toolTip="New line" />
+                  <StructureUpdateBtn updateType={StructureUpdateType.mergeWithPrevLine} toolTip="Merge with previous line" />
+                  <StructureUpdateBtn updateType={StructureUpdateType.mergeWithNextLine} toolTip="Merge with next line" />
+                </Group>
+                <Group section="Strophe" tour="group-strophe" info={info}>
+                  <StructureUpdateBtn updateType={StructureUpdateType.newStrophe} toolTip="New strophe" />
+                  <StructureUpdateBtn updateType={StructureUpdateType.mergeWithPrevStrophe} toolTip="Merge with previous strophe" />
+                  <StructureUpdateBtn updateType={StructureUpdateType.mergeWithNextStrophe} toolTip="Merge with next strophe" />
+                </Group>
+                <Group section="Stanza" tour="group-stanza" info={info}>
+                  <StructureUpdateBtn updateType={StructureUpdateType.newStanza} toolTip="New stanza" />
+                  <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithNextStanza : StructureUpdateType.mergeWithPrevStanza} toolTip={isHebrew ? "Merge with next stanza" : "Merge with previous stanza"} />
+                  <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithPrevStanza : StructureUpdateType.mergeWithNextStanza} toolTip={isHebrew ? "Merge with previous stanza" : "Merge with next stanza"} />
+                </Group>
               </div>
-              <div className="flex flex-row items-center">
+              <div className="flex h-10 flex-row items-center">
                 <ReadmeBtn />
                 <StropheNoteBtn />
                 <LanguageSwitcher />

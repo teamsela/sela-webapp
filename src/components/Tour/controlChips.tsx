@@ -123,6 +123,8 @@ const RULES: Rule[] = [
   { re: /\b(Layers?|Structure|Motif|Syntax|Sounds?)\b(?= (?:tab|in the bar|panel|\(|and|,|\.|:)|[.,:])/g, render: (m, layout) => tab(m, layout) },
   { re: /Done(?= to| in the| \(|\.|,)/g, render: (m) => <Chip label={m} className={`${chip} rounded-full border-stroke bg-white px-2.5 text-black`} /> },
   { re: /Aא|(?<=(?:Tap|Click|tap|click) )א(?= )|(?<=(?:Tap|Click|tap|click) )A(?= )|\bAbc\b/g, render: (m) => <Chip label={m} className={`${chip} bg-white px-2 text-primary`} /> },
+  // The gesture to use, where it isn't a plain click: bold and underlined.
+  { re: /\b[Dd]ouble-(?:click|tap)\b/g, render: (m) => <strong className="font-bold underline underline-offset-2">{m}</strong> },
   { re: /⋯/g, render: () => <Chip icon={<LuEllipsis size={ICON} />} label="" className={`${chip} px-1`} /> },
 ];
 

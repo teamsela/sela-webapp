@@ -73,7 +73,7 @@ export const UndoBtn = () => {
   }
 
   return (
-    <ToolbarButton label="Undo" shortLabel="Undo" availability={undoAvailability(buttonEnabled)} onClick={handleClick} wrapperClassName="pl-2">
+    <ToolbarButton label="Undo" shortLabel="Undo" availability={undoAvailability(buttonEnabled)} onClick={handleClick}>
       <LuUndo2 fontSize="1.5em" />
     </ToolbarButton>
   );
@@ -122,7 +122,7 @@ export const RedoBtn = () => {
     }
   }
   return (
-    <ToolbarButton label="Redo" shortLabel="Redo" availability={redoAvailability(buttonEnabled)} onClick={handleClick} wrapperClassName="px-2">
+    <ToolbarButton label="Redo" shortLabel="Redo" availability={redoAvailability(buttonEnabled)} onClick={handleClick}>
       <LuRedo2 fontSize="1.5em" />
     </ToolbarButton>
   );
@@ -495,9 +495,9 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
         )
       }
     >
-      {colorAction === ColorActionType.colorFill && <LuPaintBucket className="ClickBlock" fontSize="1.4em" />}
-      {colorAction === ColorActionType.borderColor && <BorderColorIcon className="ClickBlock" size="1.4em" />}
-      {colorAction === ColorActionType.textColor && <LuBaseline className="ClickBlock" fontSize="1.4em" />}
+      {colorAction === ColorActionType.colorFill && <LuPaintBucket className="ClickBlock" fontSize="1.5em" />}
+      {colorAction === ColorActionType.borderColor && <BorderColorIcon className="ClickBlock" size="1.5em" />}
+      {colorAction === ColorActionType.textColor && <LuBaseline className="ClickBlock" fontSize="1.5em" />}
       <div
         className="ClickBlock"
         style={{
@@ -544,7 +544,7 @@ export const EditWordBtn = () => {
       onClick={handleClick}
       dataTour="edit-gloss"
     >
-      <LuTextCursorInput className="ClickBlock" fontSize="1.4em" />
+      <LuTextCursorInput className="ClickBlock" fontSize="1.5em" />
     </ToolbarButton>
   );
 };
@@ -628,7 +628,7 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
       availability={clearFormatAvailability({ words: ctxNumSelectedWords, strophes: ctxNumSelectedStrophes })}
       onClick={handleClick}
     >
-      <LuRemoveFormatting className="ClickBlock" fontSize="1.4em" />
+      <LuRemoveFormatting className="ClickBlock" fontSize="1.5em" />
     </ToolbarButton>
   );
 };
@@ -683,7 +683,7 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
 
   return (
     <ToolbarButton label="Clear all color" shortLabel="Clear all" availability={clearAllAvailability(buttonEnabled)} onClick={handleClick}>
-      <LuEraser className="ClickBlock" fontSize="1.4em" />
+      <LuEraser className="ClickBlock" fontSize="1.5em" />
     </ToolbarButton>
   );
 };
@@ -814,7 +814,7 @@ export const IndentBtn = ({ leftIndent }: { leftIndent: boolean }) => {
       availability={buttonEnabled ? { enabled: true } : availability.enabled ? { enabled: false, reason: "Select exactly one word." } : availability}
       onClick={handleClick}
       dataTour={leftIndent ? "indent-add" : "indent-remove"}
-      wrapperClassName="px-1 hbFontExemption"
+      wrapperClassName="hbFontExemption"
     >
       {showIncrease ? <LuIndentIncrease fontSize="1.5em" /> : <LuIndentDecrease fontSize="1.5em" />}
     </ToolbarButton>

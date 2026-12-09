@@ -27,8 +27,9 @@ export const ToolTip = ({ text, reason, show = false, id }: { text: string; reas
 }
 
 /*
-  One toolbar button: icon (with a short label under it on screens 1800px
-  and wider, or always in the tablet ribbon), a tooltip with its name, and,
+  One toolbar button: icon (a short label under it only in the tablet
+  ribbon; the desktop toolbar is icons only, each in the same square so
+  they line up and space evenly), a tooltip with its name, and,
   when it can't be used, the reason. A disabled button still takes clicks and
   taps so it can show that reason for a moment: touch screens have no hover.
   It is marked aria-disabled and points screen readers at the reason.
@@ -45,7 +46,7 @@ export const ToolbarButton = ({
   onClick,
   children,
   dataTour,
-  wrapperClassName = "px-1",
+  wrapperClassName = "",
   tooltip = true,
   extra,
 }: {
@@ -113,24 +114,21 @@ export const ToolbarButton = ({
 
   const ribbon = variant === "ribbon";
   return (
-    <div className={`ClickBlock flex flex-col group relative inline-block items-center justify-center xsm:flex-row ${wrapperClassName}`} data-tour={dataTour}>
+    <div className={`ClickBlock flex flex-col group relative inline-block items-center justify-center xsm:flex-row ${ribbon ? "px-1" : ""} ${wrapperClassName}`} data-tour={dataTour}>
       <button
         type="button"
         aria-label={label}
         aria-disabled={enabled ? undefined : true}
         aria-pressed={pressed}
         aria-describedby={reason ? tipId : undefined}
-        className={`ClickBlock flex flex-col items-center rounded-md px-1 py-0.5 ${ribbon ? 'min-h-[44px] min-w-[44px] justify-center' : ''} ${enabled ? 'hover:text-primary' : 'cursor-not-allowed'} ${pressed ? 'bg-primary/10 text-primary' : ''}`}
+        className={`ClickBlock flex flex-col items-center rounded-md ${ribbon ? 'min-h-[44px] min-w-[44px] justify-center px-1 py-0.5' : 'h-9 w-9 justify-center'} ${enabled ? 'hover:text-primary' : 'cursor-not-allowed'} ${pressed ? 'bg-primary/10 text-primary' : ''}`}
         onClick={handleClick}
       >
         <span className="ClickBlock flex w-full flex-col items-center" style={{ opacity: enabled ? 1 : 0.4 }}>
           {children}
         </span>
-        {shortLabel && (
-          <span
-            className={`ClickBlock mt-1 whitespace-nowrap leading-3 ${ribbon ? 'block text-[11px] text-body' : 'hidden text-[10px] text-body min-[1800px]:block'}`}
-            style={ribbon ? { opacity: enabled ? 1 : 0.5 } : undefined}
-          >
+        {shortLabel && ribbon && (
+          <span className="ClickBlock mt-1 block whitespace-nowrap text-[11px] leading-3 text-body" style={{ opacity: enabled ? 1 : 0.5 }}>
             {shortLabel}
           </span>
         )}
