@@ -17,6 +17,7 @@ import {
   isStepDone,
   resolveAction,
   resolveBody,
+  resolveBubbleOver,
   resolveDoneText,
   resolveResult,
   resolveTarget,
@@ -32,67 +33,24 @@ import { withControlChips } from "./controlChips";
 /*
   Runs a tutorial's guided tour (see lib/tutorials/tours.ts) while a tutorial study is in practice mode.
 
-  Progress (current step, closed or not) is kept per browser, so leaving and
-  coming back resumes the tour. A step the user has to do is checked a few
-  times a second against what the study screen shows; once it is done the
-  bubble confirms it and the button becomes Continue, and the tour waits for
-  the user. Steps can compare against a snapshot taken when they began (for
-  "make two more strophes" or "merge two stanzas"). A small pill above the
-  footer says this is a practice copy and reopens the tour.
+  Every time the study is opened the tour starts from the beginning, on a
+  fresh practice copy: nothing from an earlier attempt is kept (practice
+  changes are never saved, and the tour's place isn't either). A step the
+  user has to do is checked a few times a second against what the study
+  screen shows; once it is done the bubble confirms it and the button
+  becomes Continue, and the tour waits for the user. Steps can compare
+  against a snapshot taken when they began (for "make two more strophes" or
+  "merge two stanzas"). A small pill above the footer says this is a
+  practice copy and reopens the tour.
 
-  Checkpoints: practice changes are never saved to the database, so the study
-  state is saved here (per browser) at the start of every step. Back puts the
-  previous step's starting state back, and a reload puts the current step's
-  starting state back, so the passage always matches the step being shown.
+  Checkpoints: the study state is captured (in memory, for this visit only)
+  at the start of every step, so Back puts the previous step's starting
+  state back and the passage always matches the step being shown.
 */
 
 type TourProgress = { step: number; open: boolean };
 
-const storageKey = (tourId: string, studyId: string) => `sela.tour.${tourId}.${studyId}`;
-
-const readProgress = (key: string, stepCount: number): TourProgress => {
-  try {
-    const parsed = JSON.parse(window.localStorage.getItem(key) ?? "null");
-    if (parsed && typeof parsed.step === "number" && typeof parsed.open === "boolean") {
-      return {
-        step: Math.min(Math.max(parsed.step, 0), stepCount - 1),
-        open: parsed.open,
-      };
-    }
-  } catch {
-    // fall through to a fresh start
-  }
-  return { step: 0, open: true };
-};
-
-const writeProgress = (key: string, progress: TourProgress) => {
-  try {
-    window.localStorage.setItem(key, JSON.stringify(progress));
-  } catch {
-    // progress just won't survive a reload
-  }
-};
-
 type Checkpoints = Record<string, PracticeState>;
-
-const checkpointKey = (key: string) => `${key}.checkpoints`;
-
-const readCheckpoints = (key: string): Checkpoints => {
-  try {
-    const parsed = JSON.parse(window.localStorage.getItem(checkpointKey(key)) ?? "{}");
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch {
-    return {};
-  }
-};
-
-const writeCheckpoints = (key: string, checkpoints: Checkpoints) => {
-  try {
-    window.localStorage.setItem(checkpointKey(key), JSON.stringify(checkpoints));
-  } catch {
-    // too big or storage blocked: Back/reload just won't restore
-  }
-};
 
 /** Keep checkpoints up to and including `step`; later ones are out of date. */
 const keepUpTo = (checkpoints: Checkpoints, step: number): Checkpoints =>
@@ -107,16 +65,19 @@ const tidyFor = (steps: TourStep[], index: number, practice: PracticeControls) =
 
 const InterfaceTour = ({
   tour,
-  studyId,
   infoPaneAction,
   setCloneStudyOpen,
   practice,
+  initialStep = 0,
 }: {
   tour: TourDefinition;
+  /** The study the tour runs on (progress isn't stored, so it isn't needed now). */
   studyId: string;
   infoPaneAction: InfoPaneActionType;
   setCloneStudyOpen: (open: boolean) => void;
   practice: PracticeControls;
+  /** Where the tour begins (tests only; a real visit always starts at the welcome card). */
+  initialStep?: number;
 }) => {
   const practiceRef = useRef(practice);
   practiceRef.current = practice;
@@ -125,7 +86,8 @@ const InterfaceTour = ({
   const { mode } = useLayout();
   const steps = useMemo(() => tour.steps.map((st) => forLayout(st, mode)), [tour.steps, mode]);
   const touch = mode === "phone" || mode === "tablet";
-  const key = storageKey(tour.id, studyId);
+  // This visit's step checkpoints (see the note at the top); never stored.
+  const checkpointsRef = useRef<Checkpoints>({});
   const actionStepIds = useMemo(() => steps.filter(isActionStep).map((s) => s.id), [steps]);
   const [newStudyOpen, setNewStudyOpen] = useState(false);
 
@@ -174,30 +136,20 @@ const InterfaceTour = ({
     });
   }, []);
 
-  // Start (or resume) the tour, putting back the passage as it was when the
-  // current step began.
+  // Start the tour from scratch when the study opens. (`steps` also changes
+  // when the screen changes size; the tour then carries on where it is.)
+  const startedRef = useRef(false);
   useEffect(() => {
-    const saved = readProgress(key, steps.length);
-    let checkpoints = readCheckpoints(key);
-    if (!checkpoints["0"]) {
-      checkpoints = { "0": practiceRef.current.capture() };
-      writeCheckpoints(key, checkpoints);
-    }
-    const resumeAt = checkpoints[String(saved.step)] ? saved.step : 0;
-    if (resumeAt > 0) practiceRef.current.restore(checkpoints[String(resumeAt)]);
-    tidyFor(steps, resumeAt, practiceRef.current);
-    const next = { step: resumeAt, open: saved.open };
-    setProgress(next);
-    writeProgress(key, next);
-  }, [key, steps]);
+    if (startedRef.current) return;
+    startedRef.current = true;
+    const first = Math.min(Math.max(initialStep, 0), steps.length - 1);
+    checkpointsRef.current = { "0": practiceRef.current.capture() };
+    if (first > 0) checkpointsRef.current[String(first)] = practiceRef.current.capture();
+    tidyFor(steps, first, practiceRef.current);
+    setProgress({ step: first, open: true });
+  }, [steps, initialStep]);
 
-  const update = useCallback(
-    (next: TourProgress) => {
-      setProgress(next);
-      writeProgress(key, next);
-    },
-    [key]
-  );
+  const update = useCallback((next: TourProgress) => setProgress(next), []);
 
   // A panel step whose panel isn't open points at the panel's tab instead.
   const step = progress && steps[progress.step] ? withPanelOpen(steps[progress.step], snapshot, mode) : undefined;
@@ -233,7 +185,7 @@ const InterfaceTour = ({
   const goTo = useCallback(
     (index: number) => {
       const current = progress?.step ?? 0;
-      let checkpoints = readCheckpoints(key);
+      let checkpoints = checkpointsRef.current;
       if (index > current) {
         // Moving on: remember how the passage looks as the new step begins.
         checkpoints = { ...keepUpTo(checkpoints, current), [String(index)]: practiceRef.current.capture() };
@@ -243,7 +195,7 @@ const InterfaceTour = ({
         if (saved) practiceRef.current.restore(saved);
         checkpoints = keepUpTo(checkpoints, index);
       }
-      writeCheckpoints(key, checkpoints);
+      checkpointsRef.current = checkpoints;
       if (index !== current) tidyFor(steps, index, practiceRef.current);
       // A step returned to starts over: its screen is back to how it began,
       // so it isn't done until the user does it again.
@@ -251,7 +203,7 @@ const InterfaceTour = ({
       setArmedStepId(null);
       update({ step: index, open: true });
     },
-    [progress?.step, key, steps, update]
+    [progress?.step, steps, update]
   );
 
   // A step counts as done only once the user has done it: the screen must
@@ -281,9 +233,22 @@ const InterfaceTour = ({
     }
   }, [current, step, snapshot, start, armedStepId, doneStepId]);
 
+  // Steps that move on by themselves once done (closing a color picker).
+  const autoAdvance = !!step?.advanceWhenDone && !!progress && doneStepId === step.id && progress.step < steps.length - 1;
+  useEffect(() => {
+    if (autoAdvance && progress) goTo(progress.step + 1);
+  }, [autoAdvance, progress, goTo]);
+
   if (!progress || !step) return null;
 
   const done = doneStepId === step.id;
+  // A color step: once the colors are on, a click off the picker closes it
+  // (and lets go of the selection), as it does outside the tutorial.
+  const pickerClickOff =
+    !!step.clickOffClosesPicker &&
+    !!snapshot?.colorPickerOpen &&
+    !!start &&
+    !!step.checks?.slice(0, -1).every((c) => c.isDone(snapshot, start));
   const resultTarget = done ? resolveResult(step, snapshot, start) : undefined;
   const showResult = !!resultTarget;
   const close = () => update({ ...progress, open: false });
@@ -366,7 +331,7 @@ const InterfaceTour = ({
           tone={showResult ? "result" : "target"}
           allow={step.allow}
           interactive={isActionStep(step)}
-          title={step.title}
+          title={done && step.doneTitle ? step.doneTitle : step.title}
           body={resolveBody(step, snapshot, stepStart)}
           action={resolveAction(step, snapshot, stepStart)}
           checklist={checklist}
@@ -376,6 +341,9 @@ const InterfaceTour = ({
           clearance={step.clearance}
           dim={step.dim}
           placement={step.placement}
+          over={resolveBubbleOver(step, snapshot, stepStart)}
+          keepTextWhenDone={step.keepTextWhenDone}
+          onBlockedClick={pickerClickOff ? () => practiceRef.current.clearSelection() : undefined}
           docked={mode === "phone"}
           // Control names drawn as the controls (same icons and labels).
           formatText={(text) => withControlChips(text, mode)}

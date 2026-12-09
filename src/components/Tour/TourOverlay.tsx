@@ -80,8 +80,14 @@ export type TourOverlayProps = {
   clearance?: number;
   /** Dim everything but the target (default true). */
   dim?: boolean;
-  /** "corner": bubble at the bottom right, clear of the passage (see TourStep.placement). */
-  placement?: "near" | "corner";
+  /** "corner": bubble at the bottom right, clear of the passage; "over": on top of `over` (see TourStep.placement). */
+  placement?: "near" | "corner" | "over";
+  /** With placement "over": the element the bubble sits on (selector). */
+  over?: string;
+  /** Once done, keep the text and checklist instead of the done message (TourStep.keepTextWhenDone). */
+  keepTextWhenDone?: boolean;
+  /** A click that the tour blocks (outside the step), e.g. to close a color picker. */
+  onBlockedClick?: () => void;
   /** Extra places the user may click (selector list); see the note at the top. */
   allow?: string;
   /** Whether the target can be clicked (false on read-only cards). Default true. */
@@ -111,16 +117,24 @@ const FOCUSABLE =
 const BLOCKED_EVENTS = ["pointerdown", "mousedown", "click", "dblclick", "contextmenu", "touchstart", "keydown"] as const;
 
 const PHONE_TOOLS = "[data-phone-tools]";
+/** The done message's opening; a step's doneText may start with it (drawn bold). */
+const NICE = "Nice, that\u2019s it.";
 const DOCK_EDGE = 12;
 const DOCK_GAP = 10; // between the bubble and what it points at, on phones
 
-const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
+const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepTextWhenDone = false, onBlockedClick, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
   const [measured, setMeasured] = useState<Measured>(NOTHING);
   const { rect, boxes, tips, offscreen } = measured;
   const pads = outlinePads(boxes);
   // Where the bubble is anchored: the target itself (no tooltips), kept while
   // the highlight moves to the result.
   const [anchor, setAnchor] = useState<Rect | null>(null);
+  // "over" steps: where the element the bubble sits on is.
+  const [overRect, setOverRect] = useState<Rect | null>(null);
+  useTourTick(() => {
+    const r = placement === "over" && over ? measure(over, false).rect : null;
+    setOverRect((prev) => (sameRect(prev, r) ? prev : r));
+  }, true, [placement, over]);
   // Toolbar tooltips open above their buttons while a step shows (see
   // ToolbarButton), so they don't land where this bubble sits.
   useEffect(() => {
@@ -130,6 +144,8 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   // The side panel's left edge, while it is open (the bubble stays left of it).
   const [panelLeft, setPanelLeft] = useState<number | null>(null);
   const [nudge, setNudge] = useState(false);
+  const onBlockedClickRef = useRef(onBlockedClick);
+  onBlockedClickRef.current = onBlockedClick;
   const bubbleRef = useRef<HTMLDivElement>(null);
 
   // What may be used during this step (the bubble aside): the target on an
@@ -196,6 +212,11 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       event.preventDefault();
       event.stopImmediatePropagation();
       if (event.type === "pointerdown" || event.type === "touchstart") {
+        if (onBlockedClickRef.current) {
+          // The click did something the step wants (closing a picker): no nudge.
+          onBlockedClickRef.current();
+          return;
+        }
         setNudge(true);
         window.clearTimeout(nudgeTimer);
         nudgeTimer = window.setTimeout(() => setNudge(false), 700);
@@ -393,6 +414,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       anchor,
       offscreen,
       placement,
+      over: overRect,
       targetInPanel,
       panelOpen,
       rightLimit,
@@ -530,12 +552,21 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
           {done && <IconCircleCheckFilled size={22} className="shrink-0" style={{ color: DONE }} aria-hidden />}
           <span>{formatText(title)}</span>
         </h3>
-        {done ? (
+        {done && !keepTextWhenDone ? (
           // The step is done: one short message in place of the instruction.
           // (The title already carries the tick.)
           <div className="mt-3 rounded-xl px-3 py-2.5" style={{ background: "#E7F6EF", color: "#0B6E4F" }} role="status">
             <p className="leading-relaxed">
-              {doneText ? formatText(doneText) : <span className="font-semibold">Nice, that&rsquo;s it.</span>}{" "}
+              {doneText && doneText.startsWith(NICE) ? (
+                <>
+                  <span className="font-semibold">{NICE}</span>
+                  {formatText(doneText.slice(NICE.length))}
+                </>
+              ) : doneText ? (
+                formatText(doneText)
+              ) : (
+                <span className="font-semibold">{NICE}</span>
+              )}{" "}
               Take a look, then {touch ? "tap" : "click"} Continue.
             </p>
           </div>
@@ -577,7 +608,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
           </div>
         )}
 
-        {checklist && !done && (
+        {checklist && (!done || keepTextWhenDone) && (
           <ul className="mt-3 space-y-1.5">
             {checklist.map((item) => (
               <li key={item.label} className="flex items-center gap-2">

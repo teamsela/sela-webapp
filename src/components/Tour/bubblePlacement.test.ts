@@ -24,6 +24,12 @@ describe("placeBubble", () => {
     expect(s.left).toBe("50%");
   });
 
+  it("sits on top of the given element for \"over\" steps, whatever the target", () => {
+    const s = placeBubble({ ...base, place: box(200, 100, 300, 400), anchor: box(200, 100, 300, 400), placement: "over", over: box(150, 700, 400, 500) });
+    expect(s.top).toBe(150);
+    expect(s.left).toBe(700 + 200 - BUBBLE_WIDTH / 2);
+  });
+
   it("centres in the space left of an open side panel", () => {
     const s = placeBubble({ ...base, panelOpen: true, rightLimit: 800 });
     expect(s.left).toBe(400);

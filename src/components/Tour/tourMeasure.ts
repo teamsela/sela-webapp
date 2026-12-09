@@ -68,6 +68,16 @@ export const isRendered = (el: Element) => {
 };
 
 /**
+  Selector parts can start with "inset:" or "outset:" to draw the outline
+  inside the element (a side panel that sits right under the toolbar, whose
+  outline would otherwise cover the toolbar's lower edge) or further out
+  (a selected strophe, whose own yellow outline sits just outside it).
+*/
+export const INSET = 12;
+export const OUTSET = 8;
+const SIZE_PREFIX = /^(inset|outset):/;
+
+/**
   Each part's first rendered match (hidden copies, e.g. in a collapsed
   strophe, are skipped), or every match for "all:" parts.
 */
@@ -76,6 +86,7 @@ export const findTargets = (selector: string): Element[] =>
     .split(",")
     .map((part) => part.trim())
     .filter(Boolean)
+    .map((part) => part.replace(SIZE_PREFIX, ""))
     .flatMap((part) => {
       if (part.startsWith("all:")) return Array.from(document.querySelectorAll(part.slice(4)));
       const matches = Array.from(document.querySelectorAll(part));
@@ -87,7 +98,7 @@ export const findTargets = (selector: string): Element[] =>
 export const plainSelector = (selector: string) =>
   selector
     .split(",")
-    .map((part) => part.trim().replace(/^all:/, ""))
+    .map((part) => part.trim().replace(SIZE_PREFIX, "").replace(/^all:/, ""))
     .filter(Boolean)
     .join(", ");
 
@@ -175,6 +186,10 @@ export const measure = (selector?: string, withTooltips = true): Measured => {
   let partlyHidden = false;
 
   const targets = findTargets(selector);
+  const partsWith = (prefix: string) =>
+    selector.split(",").map((part) => part.trim()).filter((part) => part.startsWith(prefix)).join(", ");
+  const inset = new Set(findTargets(partsWith("inset:")));
+  const outset = new Set(findTargets(partsWith("outset:")));
   const tips: Rect[] = (withTooltips ? targets.flatMap((el) => Array.from(el.querySelectorAll("[data-tooltip]")).filter(isShowing)) : [])
     .map((el) => el.getBoundingClientRect())
     .filter((r) => r.width > 0 && r.height > 0)
@@ -189,7 +204,10 @@ export const measure = (selector?: string, withTooltips = true): Measured => {
       continue;
     }
     if (seen.top > r.top + 1 || seen.bottom < r.bottom - 1) partlyHidden = true;
-    visible.push(seen);
+    // Grown or shrunk after clipping, so an outset outline isn't cut back
+    // to the scrolling panel's edge.
+    const by = inset.has(el) ? -INSET : outset.has(el) ? OUTSET : 0;
+    visible.push({ top: seen.top - by, left: seen.left - by, bottom: seen.bottom + by, right: seen.right + by });
   }
 
   if (visible.length === 0) return { rect: null, boxes: [], tips: [], offscreen, partlyHidden: false };

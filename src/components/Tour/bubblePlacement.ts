@@ -8,6 +8,7 @@ import { BUBBLE_WIDTH, EDGE, GAP, PAD, Z, type Offscreen, type Rect } from "./to
 
   In order of preference:
   - for a target inside the open side panel: beside the panel, level with it;
+  - "over" steps: on top of the given element (top-aligned, centred on it);
   - "corner" steps, or a target scrolled away: bottom right, above the footer;
   - otherwise below the target (above it when there's no room below),
     centred on it and kept left of the side panel;
@@ -22,7 +23,9 @@ export type PlacementInput = {
   rect: Rect | null;
   anchor: Rect | null;
   offscreen: Offscreen | null;
-  placement?: "near" | "corner";
+  placement?: "near" | "corner" | "over";
+  /** With placement "over": what the bubble sits on (see TourStep.bubbleOver). */
+  over?: Rect | null;
   targetInPanel: boolean;
   panelOpen: boolean;
   /** How far right the bubble may reach (the panel's edge, or the window's). */
@@ -40,6 +43,12 @@ export function placeBubble(p: PlacementInput): CSSProperties {
   if (p.targetInPanel && place) {
     const top = Math.min(Math.max(place.top + place.height / 2 - bubbleHeight / 2, EDGE), viewport.height - bubbleHeight - EDGE);
     style = { position: "fixed", top, left: rightLimit - BUBBLE_WIDTH, width: BUBBLE_WIDTH, zIndex: Z + 1 };
+  } else if (p.placement === "over" && p.over) {
+    const o = p.over;
+    const top = Math.min(Math.max(o.top, EDGE), viewport.height - bubbleHeight - EDGE);
+    const centered = o.left + o.width / 2 - BUBBLE_WIDTH / 2;
+    const left = Math.min(Math.max(centered, EDGE), rightLimit - BUBBLE_WIDTH);
+    style = { position: "fixed", top: Math.max(top, EDGE), left, width: BUBBLE_WIDTH, zIndex: Z + 1 };
   } else if ((place && p.placement === "corner") || (p.offscreen && !p.anchor)) {
     // Above the study footer (about 64px tall), at the right edge (or the panel's).
     style = { position: "fixed", right: viewport.width - rightLimit, bottom: 80, width: BUBBLE_WIDTH, zIndex: Z + 1 };

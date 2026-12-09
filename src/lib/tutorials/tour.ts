@@ -108,6 +108,22 @@ export type TourStep = {
     (selecting a word before New strophe).
   */
   doneText?: string | ((s: TourSnapshot, start: TourSnapshot) => string);
+  /** The title once the step is done, in place of `title` (e.g. once a panel it asked about is open). */
+  doneTitle?: string;
+  /**
+    Once done, keep the step's own text and checklist (all ticked) on screen
+    instead of swapping to the "Nice, that's it" message; Continue appears.
+    For steps the user may still be busy in (typing a heading).
+  */
+  keepTextWhenDone?: boolean;
+  /** Move on to the next step by itself as soon as this one is done (no Continue). */
+  advanceWhenDone?: boolean;
+  /**
+    A color step: once every check but the last (closing the picker) is
+    done, a click anywhere off the picker closes it, as it does outside the
+    tutorial (the click is otherwise blocked by the tour).
+  */
+  clickOffClosesPicker?: boolean;
   /** Several things to do in one step; done when all are ticked. */
   checks?: TourCheck[];
   /** What to light up (in green) once the step is done: the result of the action. */
@@ -133,7 +149,13 @@ export type TourStep = {
     target, for steps where the user works in the passage and the toolbar
     together and the bubble would otherwise cover the words.
   */
-  placement?: "near" | "corner";
+  placement?: "near" | "corner" | "over";
+  /**
+    With placement "over": what the bubble sits on top of (top-aligned,
+    centred), e.g. the stanza beside the one being worked on, so the bubble
+    stays put while the target grows. Falls back to "near" when not found.
+  */
+  bubbleOver?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
   /**
     What changes on a phone (under 640px), where the tools sit in the bottom
     bar and its menus instead of a toolbar. See `forLayout`.
@@ -256,7 +278,8 @@ export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
 };
 
 export const PASSAGE_AREA = '[data-tour="passage-area"]';
-export const INFO_PANE = '[data-tour="info-pane"]';
+/** The side panel, outlined just inside its edges so the outline stays clear of the toolbar above it. */
+export const INFO_PANE = 'inset:[data-tour="info-pane"]';
 export const resolveTarget = (
   step: TourStep,
   s: TourSnapshot | null,
@@ -272,6 +295,9 @@ export const resolveAction = (step: TourStep, s: TourSnapshot | null, start: Tou
 
 export const resolveDoneText = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string | undefined =>
   typeof step.doneText === "function" ? (s ? step.doneText(s, start ?? s) : undefined) : step.doneText;
+
+export const resolveBubbleOver = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string | undefined =>
+  typeof step.bubbleOver === "function" ? (s ? step.bubbleOver(s, start ?? s) : undefined) : step.bubbleOver;
 
 export const resolveResult = (
   step: TourStep,

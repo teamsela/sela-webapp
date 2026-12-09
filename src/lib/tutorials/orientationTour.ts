@@ -124,6 +124,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     body: "Verse 4 turns from the righteous to the wicked. A new strophe starts at the selected word.",
     action: (_s, start) => `Click ${quoted(firstWordOfVerse(start, 4))}, the first word of verse 4.`,
     isDone: (s, start) => selected(s, firstWordOfVerse(start, 4)),
+    doneText: "Nice, that\u2019s it. The yellow outline shows the word you\u2019ve selected.",
   },
   {
     id: "v4-new-strophe",
@@ -134,7 +135,12 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     body: "Verse 4 and everything after it moves into a new strophe.",
     action: "Click New strophe.",
     isDone: (s) => !!stropheStartingAt(s, firstWordOfVerse(s, 4)),
-    result: (s) => stropheBlock(stropheStartingAt(s, firstWordOfVerse(s, 4))),
+    // Both strophes (verses 1–6), so the new one is seen beside the old.
+    result: (s) => {
+      const sp = stropheStartingAt(s, firstWordOfVerse(s, 4));
+      const st = sp ? s.stanzas.find((x) => x.stropheIds.includes(sp.stropheId)) : undefined;
+      return stanzaBlock(st) ?? stropheBlock(sp);
+    },
   },
   {
     id: "stanza-select",
@@ -148,6 +154,12 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       const sp = verseFourStrophe(start);
       return !!sp && s.selectedStropheIds.includes(sp.stropheId);
     },
+    doneText: "Nice, that\u2019s it. The yellow outline shows the whole strophe is selected.",
+    // A little beyond the strophe, so its yellow outline shows in full.
+    result: (_s, start) => {
+      const block = stropheBlock(verseFourStrophe(start));
+      return block ? `outset:${block}` : undefined;
+    },
   },
   {
     id: "stanza-new",
@@ -158,7 +170,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     body: "The selected strophe becomes a stanza of its own: verses 1–3 and verses 4–6.",
     action: "Click New stanza.",
     isDone: (s) => s.stanzas.some((st) => st.firstVerse === 4),
-    result: (s) => stanzaBlock(s.stanzas.find((st) => st.firstVerse === 4)),
+    // Both stanzas (verses 1–6).
+    result: (s) => s.stanzas.map((st) => stanzaBlock(st)).filter(Boolean).join(", ") || undefined,
   },
   {
     // Opening the note and typing in it are one step, so the note can be typed
@@ -176,11 +189,16 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     },
     title: "You can give strophes headings",
     body: "The first line of a strophe’s note is its heading.",
-    action: "Click this pencil to open the first strophe’s note, then type a short heading (for example “The righteous”) and press [ENTER].",
+    action: "Click this pencil to open the first strophe’s note, then type a short heading (for example “The righteous”).",
     checks: [
       { label: "Open the first strophe’s note", isDone: (s, start) => noteOpen(s, firstStrophe(start)?.stropheId) || s.titledNoteStropheIds.length > 0 },
-      { label: "Type a heading and press [ENTER]", isDone: (s) => s.titledNoteStropheIds.length > 0 },
+      { label: "Type a heading", isDone: (s) => s.titledNoteStropheIds.length > 0 },
     ],
+    // The text stays as it is while typing; Continue appears once a heading is there.
+    keepTextWhenDone: true,
+    // Over the second stanza, so the bubble stays put as the note opens.
+    placement: "over",
+    bubbleOver: (_s, start) => stanzaBlock(start.stanzas[1]),
     result: (_s, start) => stropheBlock(firstStrophe(start)),
   },
   {
@@ -208,7 +226,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     },
     title: "You can give stanzas headings",
     body: "Stanzas have headings too, in the space just above a stanza’s first strophe (it reads “Add stanza title…”).",
-    action: "Click that space above the first stanza, type a heading and press [ENTER].",
+    action: "Click that space above the first stanza, type a heading (for example “Stanza One”) and press [ENTER].",
     isDone: (s) => s.anyStanzaTitle,
     // The title itself (the whole stanza would scroll it off screen).
     result: (s) => {
@@ -257,11 +275,13 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: `${FILL}, ${PICKER}`,
     title: "Pick a fill color",
     body: "",
-    action: "Click Fill color and pick a color. Then click Fill color again to close the color picker.",
+    action: "Click Fill color and pick a color. Then click anywhere off the color picker to close it.",
     checks: [
       { label: "Fill every “not” with a color", isDone: (s) => allColored(s, nots(s)) },
-      { label: "Close the picker: click Fill color again", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
+      { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
     ],
+    clickOffClosesPicker: true,
+    advanceWhenDone: true,
     phone: {
       action: "Tap Color in the bar at the bottom and pick a fill color. Then tap Done to close the colors.",
       checks: [
@@ -280,6 +300,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Smart tools",
     target: '[data-tour="tab-motif"]',
     title: "What are smart tools?",
+    doneTitle: "Here are the Motif Smart Tools",
     body:
       "The smart tools live under the Structure, Motif, Syntax and Sound tabs. They help explore Hebrew literary and linguistic patterns in the text.",
     action: "Click Motif.",
@@ -306,11 +327,13 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: `${COLOR_BUTTONS}, ${PICKER}`,
     title: "Color the “way” words",
     body: "",
-    action: "Choose any color: Fill, Border or Font. Then click the same button again to close the color picker.",
+    action: "Choose any color: Fill, Border or Font. Then close the color picker by clicking anywhere on the screen.",
     checks: [
       { label: "Color every “way”", isDone: (s) => allColored(s, ways(s)) },
-      { label: "Close the picker", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
+      { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
     ],
+    clickOffClosesPicker: true,
+    advanceWhenDone: true,
     phone: {
       action: "Tap Color in the bar at the bottom and choose any color: Fill, Border or Font. Then tap Done to close the colors.",
       checks: [

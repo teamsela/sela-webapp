@@ -13,11 +13,10 @@ vi.mock("@/components/Modals/NewStudy", () => ({
 
 import { FormatContext } from "@/components/StudyPane";
 import { ColorActionType, InfoPaneActionType, LanguageMode, NonEnglishDisplayMode, BoxDisplayStyle } from "@/lib/types";
-import { ORIENTATION_TOUR, ORIENTATION_TOUR_ID, ORIENTATION_TOUR_STEPS } from "@/lib/tutorials/orientationTour";
+import { ORIENTATION_TOUR, ORIENTATION_TOUR_STEPS } from "@/lib/tutorials/orientationTour";
 import type { TourDefinition } from "@/lib/tutorials/tour";
 import InterfaceTour from "./InterfaceTour";
 
-const KEY = `sela.tour.${ORIENTATION_TOUR_ID}.rec_t`;
 const stepIndex = (id: string) => ORIENTATION_TOUR_STEPS.findIndex((s) => s.id === id);
 
 // A tiny tour for engine behaviour the Psalm 1 tour doesn't exercise in a
@@ -42,7 +41,6 @@ const MINI_TOUR: TourDefinition = {
     { id: "end", section: "Test", title: "The end", body: "Bye." },
   ],
 };
-const MINI_KEY = `sela.tour.${MINI_TOUR.id}.rec_t`;
 
 const baseCtx = {
   ctxLanguageMode: LanguageMode.English,
@@ -64,6 +62,9 @@ const practice = {
   closeInfoPane: vi.fn(),
 };
 
+/** Where the next Harness starts its tour (a real visit always starts at 0). */
+let initialStep = 0;
+
 const Harness = ({
   ctx,
   setCloneStudyOpen = vi.fn(),
@@ -78,7 +79,7 @@ const Harness = ({
     <div data-tour="language-switcher"><span data-tour="lang-English">A</span><span data-tour="lang-Hebrew">א</span></div>
     <div data-tour="group-format">Format</div>
     <button type="button" data-tour="boxes">Boxes</button>
-    <InterfaceTour tour={tour} studyId="rec_t" infoPaneAction={InfoPaneActionType.none} setCloneStudyOpen={setCloneStudyOpen} practice={practice as any} />
+    <InterfaceTour tour={tour} studyId="rec_t" infoPaneAction={InfoPaneActionType.none} setCloneStudyOpen={setCloneStudyOpen} practice={practice as any} initialStep={initialStep} />
   </FormatContext.Provider>
 );
 
@@ -87,6 +88,7 @@ describe("InterfaceTour", () => {
     // jsdom reports the page as hidden, which pauses the tour's watching clock.
     Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
     window.localStorage.clear();
+    initialStep = 0;
     vi.useFakeTimers();
     practice.capture.mockClear();
     practice.restore.mockClear();
@@ -94,10 +96,9 @@ describe("InterfaceTour", () => {
 
   const checkpoint = (n: number) => ({ metadata: { words: { [n]: {} } }, notes: `cp${n}`, notesOn: false, infoPaneAction: InfoPaneActionType.none });
 
-  /** Start a tour at `step`, with a saved starting passage for it. */
-  const startAt = (step: number, open = true, key = KEY) => {
-    window.localStorage.setItem(key, JSON.stringify({ step, open }));
-    window.localStorage.setItem(`${key}.checkpoints`, JSON.stringify({ "0": checkpoint(0), [String(step)]: checkpoint(step) }));
+  /** Start the next Harness's tour at `step`. */
+  const startAt = (step: number) => {
+    initialStep = step;
   };
   afterEach(() => vi.useRealTimers());
 
@@ -180,7 +181,7 @@ describe("InterfaceTour", () => {
   });
 
   it("ticks checklist items one by one", () => {
-    startAt(1, true, MINI_KEY);
+    startAt(1);
     const { rerender } = render(<Harness ctx={{}} tour={MINI_TOUR} />);
     act(() => { vi.advanceTimersByTime(200); });
     expect(screen.getAllByText("(to do)")).toHaveLength(2);
@@ -199,13 +200,58 @@ describe("InterfaceTour", () => {
     expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
   });
 
+  const withStep = (changes: Partial<TourDefinition["steps"][number]>): TourDefinition => ({
+    ...MINI_TOUR,
+    steps: MINI_TOUR.steps.map((st) => (st.id === "two" ? { ...st, ...changes } : st)),
+  });
+  const bothDone = {
+    ctxStudyMetadata: { words: { 1: { color: { fill: "#ff0" } } } },
+    ctxPassageProps: { stanzaProps: [], stanzaCount: 1, stropheCount: 2 },
+  };
+
+  it("keeps the step's text and ticked checklist once done, when asked to", () => {
+    startAt(1);
+    const tour = withStep({ keepTextWhenDone: true, doneTitle: "All done" });
+    const { rerender } = render(<Harness ctx={{}} tour={tour} />);
+    act(() => { vi.advanceTimersByTime(200); });
+    rerender(<Harness ctx={bothDone} tour={tour} />);
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(screen.getByRole("dialog", { name: "All done" })).toBeTruthy();
+    expect(screen.getAllByText("(done)")).toHaveLength(2);
+    expect(screen.queryByText(/both done\./i)).toBeNull();
+    expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+  });
+
+  it("moves on by itself once done, when asked to", () => {
+    startAt(1);
+    const tour = withStep({ advanceWhenDone: true });
+    const { rerender } = render(<Harness ctx={{}} tour={tour} />);
+    act(() => { vi.advanceTimersByTime(200); });
+    rerender(<Harness ctx={bothDone} tour={tour} />);
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(screen.getByRole("dialog", { name: "The end" })).toBeTruthy();
+  });
+
+  it("closes the color picker on a click off it, once the color is on", () => {
+    startAt(1);
+    const tour = withStep({ clickOffClosesPicker: true });
+    const colored = { ...bothDone, ctxColorAction: ColorActionType.colorFill };
+    const { rerender } = render(<Harness ctx={{}} tour={tour} />);
+    act(() => { vi.advanceTimersByTime(200); });
+    rerender(<Harness ctx={colored} tour={tour} />);
+    act(() => { vi.advanceTimersByTime(400); });
+    const clear = vi.fn();
+    practice.clearSelection = clear;
+    fireEvent.pointerDown(screen.getByText("line one"));
+    expect(clear).toHaveBeenCalled();
+  });
+
   it("closes to a resume pill and remembers where it was", () => {
     startAt(3);
     render(<Harness ctx={{}} />);
     act(() => { vi.advanceTimersByTime(200); });
     fireEvent.click(screen.getByRole("button", { name: "Close tour" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({ step: 3, open: false });
     fireEvent.click(screen.getByRole("button", { name: /resume tutorial/i }));
     expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[3].title })).toBeTruthy();
   });
@@ -222,41 +268,35 @@ describe("InterfaceTour", () => {
 
   it("offers Copy to My Studies at the end of a \"copy\" tour", () => {
     const setCloneStudyOpen = vi.fn();
-    startAt(MINI_TOUR.steps.length - 1, true, MINI_KEY);
+    startAt(MINI_TOUR.steps.length - 1);
     render(<Harness ctx={{}} setCloneStudyOpen={setCloneStudyOpen} tour={MINI_TOUR} />);
     expect(screen.getByRole("dialog", { name: "The end" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Copy to My Studies" }));
     expect(setCloneStudyOpen).toHaveBeenCalledWith(true);
   });
 
-  it("keeps each tour's progress separately", () => {
-    startAt(3);
-    render(<Harness ctx={{}} tour={MINI_TOUR} />);
-    expect(screen.getByRole("dialog", { name: MINI_TOUR.steps[0].title })).toBeTruthy();
+  it("starts from the beginning every time the study is opened", () => {
+    // Even after an earlier visit got further (older versions kept the place).
+    window.localStorage.setItem(`sela.tour.${ORIENTATION_TOUR.id}.rec_t`, JSON.stringify({ step: 5, open: false }));
+    const first = render(<Harness ctx={{}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    first.unmount();
+    render(<Harness ctx={{}} />);
+    expect(screen.getByRole("dialog", { name: "Orienting to the interface" })).toBeTruthy();
+    expect(practice.restore).not.toHaveBeenCalled();
   });
 
   it("saves the passage at the start of each step and puts it back on Back", () => {
-    window.localStorage.setItem(KEY, JSON.stringify({ step: 1, open: true }));
-    window.localStorage.setItem(`${KEY}.checkpoints`, JSON.stringify({ "0": checkpoint(0), "1": checkpoint(1) }));
     render(<Harness ctx={{}} />);
-    // Resuming at step 1 restores step 1's starting passage.
-    expect(practice.restore).toHaveBeenCalledWith(checkpoint(1));
-
+    practice.capture.mockReturnValueOnce(checkpoint(1) as any);
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
     practice.capture.mockReturnValueOnce(checkpoint(2) as any);
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(JSON.parse(window.localStorage.getItem(`${KEY}.checkpoints`)!)["2"]).toEqual(checkpoint(2));
 
-    practice.restore.mockClear();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(practice.restore).toHaveBeenCalledWith(checkpoint(1));
-    expect(Object.keys(JSON.parse(window.localStorage.getItem(`${KEY}.checkpoints`)!))).toEqual(["0", "1"]);
-  });
-
-  it("starts over when a step's starting passage was never saved", () => {
-    window.localStorage.setItem(KEY, JSON.stringify({ step: 5, open: true }));
-    render(<Harness ctx={{}} />);
-    expect(practice.restore).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "Orienting to the interface" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(practice.restore).toHaveBeenLastCalledWith(expect.objectContaining({ notes: "" }));
   });
 
   it("blocks clicks outside the step and nudges the bubble", () => {

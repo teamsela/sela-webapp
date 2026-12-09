@@ -97,7 +97,7 @@ describe("Psalm 1 orientation tour", () => {
   it("writes key presses as [ENTER]", () => {
     const texts = ORIENTATION_TOUR_STEPS.map((s) => `${resolveBody(s, snap())} ${resolveAction(s, snap()) ?? ""}`);
     expect(texts.join(" ")).not.toMatch(/press enter/i);
-    expect(texts.filter((b) => b.includes("[ENTER]"))).toHaveLength(2);
+    expect(texts.filter((b) => b.includes("[ENTER]"))).toHaveLength(1);
   });
 
   it("gives every task its own call to action, and no Skip-dependent wording", () => {
@@ -135,7 +135,9 @@ describe("Psalm 1 orientation tour", () => {
     expect(isStepDone(step("v4-new-strophe"), start, start)).toBe(false);
     const split = snap({ passageProps: passage({ split: true }) as any });
     expect(isStepDone(step("v4-new-strophe"), split, start)).toBe(true);
-    expect(resolveResult(step("v4-new-strophe"), split)).toBe('[data-strophe-block="1"]');
+    // The whole stanza (verses 1–6), so both strophes show.
+    expect(resolveResult(step("v4-new-strophe"), split)).toBe('[data-stanza-block="0"]');
+    expect(resolveResult(step("stanza-select"), split, split)).toBe('outset:[data-strophe-block="1"]');
 
     expect(resolveTarget(step("stanza-select"), split)).toBe('[data-tour="strophe-select"][data-strophe-id="1"]');
     expect(isStepDone(step("stanza-select"), snap({ passageProps: passage({ split: true }) as any, selectedStropheIds: [1] }), split)).toBe(true);
@@ -143,7 +145,7 @@ describe("Psalm 1 orientation tour", () => {
     const stanzas = snap({ passageProps: passage({ split: true, stanzas: true }) as any });
     expect(isStepDone(step("stanza-new"), split, split)).toBe(false);
     expect(isStepDone(step("stanza-new"), stanzas, split)).toBe(true);
-    expect(resolveResult(step("stanza-new"), stanzas)).toBe('[data-stanza-block="1"]');
+    expect(resolveResult(step("stanza-new"), stanzas)).toBe('[data-stanza-block="0"], [data-stanza-block="1"]');
   });
 
   it("opens a strophe note and waits for a heading in one step, then closes it", () => {
