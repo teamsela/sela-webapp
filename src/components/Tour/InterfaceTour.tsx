@@ -245,6 +245,10 @@ const InterfaceTour = ({
       }
       writeCheckpoints(key, checkpoints);
       if (index !== current) tidyFor(steps, index, practiceRef.current);
+      // A step returned to starts over: its screen is back to how it began,
+      // so it isn't done until the user does it again.
+      setDoneStepId(null);
+      setArmedStepId(null);
       update({ step: index, open: true });
     },
     [progress?.step, key, steps, update]

@@ -1,10 +1,11 @@
-import type { StudyMetadata } from "@/lib/data";
+import type { ColorData, ColorSource, StudyMetadata } from "@/lib/data";
 import type { InfoPaneActionType } from "@/lib/types";
 
 /*
   Everything the tutorial needs to put the study screen back the way it was
   at the start of a step: the study's metadata (words, structure, colors,
-  layers, language, box style), the notes, and two pieces of screen state.
+  layers, language, box style), the notes, what was selected, any smart
+  highlight colors, and two pieces of screen state.
   Plain JSON, so it can be kept in localStorage.
 */
 export type PracticeState = {
@@ -12,6 +13,19 @@ export type PracticeState = {
   notes: string;
   notesOn: boolean;
   infoPaneAction: InfoPaneActionType;
+  /** What was selected (a step such as "Click New strophe" builds on it). Missing in older checkpoints. */
+  selectedWordIds?: number[];
+  selectedStropheIds?: number[];
+  /**
+    Smart Highlight / chip colors laid over the passage, which live outside
+    the metadata: which highlight is on, the colors it painted, and the
+    colors it covered (put back when it is cleared). Maps as entry lists.
+  */
+  highlights?: {
+    activeHighlightIds: Record<ColorSource, string | null>;
+    wordsColorMap: [number, ColorData][];
+    highlightCache: [string, [number, ColorData | undefined][]][];
+  };
 };
 
 export type PracticeControls = {

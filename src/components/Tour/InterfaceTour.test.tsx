@@ -128,6 +128,24 @@ describe("InterfaceTour", () => {
     expect(screen.getByRole("dialog", { name: "And back on" })).toBeTruthy();
   });
 
+  it("starts a step over when going back to it", () => {
+    startAt(stepIndex("boxes-off"));
+    const { rerender } = render(<Harness ctx={{}} />);
+    act(() => { vi.advanceTimersByTime(200); });
+    rerender(<Harness ctx={noBoxes} />);
+    act(() => { vi.advanceTimersByTime(400); });
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    act(() => { vi.advanceTimersByTime(400); });
+    // Back puts the screen back (the practice copy is restored) and the step is to do again.
+    rerender(<Harness ctx={{}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(practice.restore).toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: "The boxes can be turned off" })).toBeTruthy();
+    expect(screen.queryByRole("status")?.textContent ?? "").not.toMatch(/nice, that.s it/i);
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+  });
+
   it("doesn't call a step done before the user has done it", () => {
     // The boxes are already off when the step begins: nothing to confirm yet.
     startAt(stepIndex("boxes-off"));

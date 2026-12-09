@@ -711,12 +711,43 @@ const StudyPane = ({
     notes: studyNotes,
     notesOn: stropheNoteBtnOn,
     infoPaneAction,
+    selectedWordIds: selectedWords.map((w) => w.wordId),
+    selectedStropheIds: selectedStrophes.map((sp) => sp.stropheId),
+    highlights: {
+      activeHighlightIds: { ...activeHighlightIds },
+      wordsColorMap: Array.from(cloneWordsColorMap(wordsColorMap).entries()),
+      highlightCache: Array.from(cloneHighlightCache(highlightCacheRef.current).entries()).map(
+        ([key, colors]) => [key, Array.from(colors.entries())] as [string, [number, ColorData | undefined][]],
+      ),
+    },
   });
+
+  // A restored selection is put back once the passage has been rebuilt from
+  // the restored metadata (selections refer to the rebuilt words and strophes).
+  const pendingSelectionRef = useRef<{ words: number[]; strophes: number[] } | null>(null);
+  useEffect(() => {
+    const pending = pendingSelectionRef.current;
+    if (!pending) return;
+    pendingSelectionRef.current = null;
+    const strophes = passageProps.stanzaProps.flatMap((st) => st.strophes);
+    const words = strophes.flatMap((sp) => sp.lines.flatMap((l) => l.words));
+    const pickedWords = pending.words.flatMap((id) => words.filter((w) => w.wordId === id).slice(0, 1));
+    const pickedStrophes = pending.strophes.flatMap((id) => strophes.filter((sp) => sp.stropheId === id).slice(0, 1));
+    setSelectedWords(pickedWords);
+    setNumSelectedWords(pickedWords.length);
+    setSelectedStrophes(pickedStrophes);
+    setNumSelectedStrophes(pickedStrophes.length);
+  }, [passageProps]);
 
   const restorePracticeState = (state: PracticeState) => {
     const metadata = structuredClone(state.metadata);
     if (!metadata.words) metadata.words = {};
     const noHighlights = { syntax: null, motif: null, structure: null, pausal: null };
+    const highlightIds = state.highlights ? { ...noHighlights, ...state.highlights.activeHighlightIds } : noHighlights;
+    const colorMap = new Map<number, ColorData>(state.highlights?.wordsColorMap ?? []);
+    const cache = new Map<string, Map<number, ColorData | undefined>>(
+      (state.highlights?.highlightCache ?? []).map(([key, colors]) => [key, new Map(colors)]),
+    );
 
     setSelectedWords([]);
     setNumSelectedWords(0);
@@ -725,9 +756,10 @@ const StudyPane = ({
     setEditingWordId(null);
     setColorAction(ColorActionType.none);
     setStructureUpdateType(StructureUpdateType.none);
-    setWordsColorMap(new Map());
-    setActiveHighlightIds(noHighlights);
-    highlightCacheRef.current = new Map();
+    setWordsColorMap(colorMap);
+    setActiveHighlightIds(highlightIds);
+    highlightCacheRef.current = cache;
+    pendingSelectionRef.current = { words: state.selectedWordIds ?? [], strophes: state.selectedStropheIds ?? [] };
 
     setStudyMetadata(metadata);
     setStudyNotes(state.notes);
@@ -738,9 +770,9 @@ const StudyPane = ({
     // Undo history starts over from the restored state.
     setHistory([
       snapshotHistoryEntry(metadata, {
-        wordsColorMap: new Map(),
-        activeHighlightIds: noHighlights,
-        highlightCache: new Map(),
+        wordsColorMap: colorMap,
+        activeHighlightIds: highlightIds,
+        highlightCache: cache,
       }),
     ]);
     setPointer(0);
@@ -858,6 +890,8 @@ const StudyPane = ({
               capture: capturePracticeState,
               restore: restorePracticeState,
               clearSelection: () => {
+                // (Also drops a selection a restore was about to put back.)
+                pendingSelectionRef.current = null;
                 setSelectedWords([]);
                 setNumSelectedWords(0);
                 setSelectedStrophes([]);
