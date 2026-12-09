@@ -211,7 +211,7 @@ describe("InterfaceTour", () => {
     startAt(stepIndex("layers-tab"));
     render(<Harness ctx={{}} />);
     act(() => { vi.advanceTimersByTime(200); });
-    expect(screen.getByText("Open Layer")).toBeTruthy();
+    expect(screen.getByText(/Open the/)).toBeTruthy();
     expect(screen.getAllByText("(to do)")).toHaveLength(1);
   });
 

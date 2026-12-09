@@ -84,7 +84,10 @@ export type TourWord = {
 export type TourStrophe = { stropheId: number; firstWordId: number | undefined; firstVerse: number | undefined };
 export type TourStanza = { stanzaId: number; firstVerse: number | undefined; stropheIds: number[] };
 
-export type TourCheck = { label: string; isDone: (s: TourSnapshot, start: TourSnapshot) => boolean };
+export type TourCheck = {
+  /** May name a word from the passage (“Click “Not”…”). */
+  label: string | ((s: TourSnapshot, start: TourSnapshot) => string);
+  isDone: (s: TourSnapshot, start: TourSnapshot) => boolean };
 
 export type TourStep = {
   id: string;
@@ -304,19 +307,23 @@ export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
       body: mapText(out.body, touchWords) as TourStep["body"],
       action: mapText(out.action, touchWords) as TourStep["action"],
       doneText: mapText(out.doneText, touchWords) as TourStep["doneText"],
-      checks: out.checks?.map((c) => ({ ...c, label: touchWords(c.label) })),
+      checks: out.checks?.map((c) => ({ ...c, label: mapText(c.label, touchWords) as TourCheck["label"] })),
     };
     // A control in a menu: say to open the menu first (unless the phone
     // wording already does), and light the menu's button.
     const menu = isActionStep(out) ? menuLeadIn(controlOf(step.target), layout) : undefined;
     if (menu) {
       const target = addToTarget(out.target, (x) => (x && !x.includes(menu.marker) ? `${x}, ${menu.marker}` : x));
-      const explained = layout === "phone" && (step.phone?.body !== undefined || step.phone?.action !== undefined);
+      const explained =
+        layout === "phone" && (step.phone?.body !== undefined || step.phone?.action !== undefined || step.phone?.checks !== undefined);
       out = explained
         ? { ...out, target }
         : out.action !== undefined
           ? { ...out, target, action: mapText(out.action, withLeadIn(menu.lead)) as TourStep["action"] }
-          : { ...out, target, body: mapText(out.body, withLeadIn(menu.lead)) as TourStep["body"] };
+          : out.checks?.length
+            ? // A checklist task: the explanation ends with where the control is.
+              { ...out, target, body: mapText(out.body, (text) => (text ? `${text} ${menu.lead}` : menu.lead)) as TourStep["body"] }
+            : { ...out, target, body: mapText(out.body, withLeadIn(menu.lead)) as TourStep["body"] };
     }
   }
   return out;
@@ -397,6 +404,9 @@ export const isActionStep = (step: TourStep) => !!step.isDone || !!step.checks?.
 
 export const isStepDone = (step: TourStep, s: TourSnapshot, start: TourSnapshot) =>
   step.checks?.length ? step.checks.every((c) => c.isDone(s, start)) : !!step.isDone?.(s, start);
+
+export const resolveLabel = (check: TourCheck, s: TourSnapshot | null, start: TourSnapshot | null = s): string =>
+  typeof check.label === "function" ? (s ? check.label(s, start ?? s) : "") : check.label;
 
 /** The step's checklist: its `checks`, or one item for an `isDone` step. */
 export const stepChecks = (step: TourStep): TourCheck[] =>

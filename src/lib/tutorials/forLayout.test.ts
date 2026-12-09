@@ -79,7 +79,9 @@ describe("the tours on a phone", () => {
   it("use Select repeats instead of double-clicking", () => {
     const notColor = forLayout(ORIENTATION_TOUR_STEPS.find((s) => s.id === "not-color")!, "phone");
     expect(String(notColor.allow)).toContain("select-repeats");
-    expect(notColor.checks!.map((c) => c.label)).toContain("Select every “not”: Select repeats");
+    expect(String((notColor.checks![0].label as (a: unknown, b: unknown) => string)(
+      { words: [{ wordId: 1, verse: 1, gloss: "not", strongNumber: 3808 }] }, { words: [{ wordId: 1, verse: 1, gloss: "not", strongNumber: 3808 }] },
+    ))).toMatch(/then Select repeats$/);
   });
 });
 
@@ -96,7 +98,8 @@ describe("menus the user opens first", () => {
     });
     expect(resolveTarget(phone, s)).toContain('[data-tour="dock-strophe"]');
     expect(resolveTarget(tablet, s)).toContain('[data-tour="ribbon-Strophe"]');
-    expect(resolveAction(tablet, s)).toMatch(/^In the toolbar, choose Strophe\./);
+    // A checklist task: the explanation ends with where the control is.
+    expect(resolveBody(tablet, s)).toMatch(/In the toolbar, choose Strophe\.$/);
   });
 
   const newStrophe: TourStep = {

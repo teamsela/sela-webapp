@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { BoxDisplayStyle, ColorActionType, InfoPaneActionType, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { ORIENTATION_TOUR, ORIENTATION_TOUR_STEPS } from "./orientationTour";
-import { advanceChecks, buildTourSnapshot, resolveKeepClear, resolveShow, resolveTitle, stepChecks, isActionStep, resolveAction, resolveBody, resolveResult, resolveTarget, type TourSources } from "./tour";
+import { advanceChecks, buildTourSnapshot, resolveKeepClear, resolveShow, resolveLabel, resolveTitle, stepChecks, isActionStep, resolveAction, resolveBody, resolveResult, resolveTarget, type TourSources } from "./tour";
 import { tourForStudy } from "./tours";
 
 // A small Psalm 1: "not" (3808) in verses 1, 3, 4 and 5, "way" (1870) in
@@ -77,6 +77,8 @@ const run = (id: string, screens: ReturnType<typeof snap>[], start = screens[0])
   for (const screen of screens) ({ progress, ticked } = advanceChecks(checks, screen, start, progress));
   return ticked;
 };
+/** A step's checklist labels as shown on this screen. */
+const labels = (id: string, s = snap(), start = s) => stepChecks(step(id)).map((c) => resolveLabel(c, s, start));
 const colored = (...words: any[]) => ({ words: Object.fromEntries(words.map((x) => [x.wordId, { color: { fill: "#f00" } }])) });
 const nots = [WORDS.not1, WORDS.not2, WORDS.not3, WORDS.not4, WORDS.not5];
 const ways = [WORDS.way1, WORDS.way2, WORDS.way3];
@@ -112,19 +114,29 @@ describe("Psalm 1 orientation tour", () => {
       "word-info",
       "layers-tab",
     ]);
-    expect(step("layers-tab").checkLabel).toBe("Open Layer");
+    expect(step("layers-tab").checkLabel).toBe("Open the Layer tab");
   });
 
   it("writes key presses as [ENTER]", () => {
-    const texts = ORIENTATION_TOUR_STEPS.map((s) => `${resolveBody(s, snap())} ${resolveAction(s, snap()) ?? ""}`);
+    const texts = ORIENTATION_TOUR_STEPS.map(
+      (s) => `${resolveBody(s, snap())} ${resolveAction(s, snap()) ?? ""} ${stepChecks(s).map((c) => resolveLabel(c, snap())).join(" ")}`
+    );
     expect(texts.join(" ")).not.toMatch(/press enter/i);
     expect(texts.filter((b) => b.includes("[ENTER]"))).toHaveLength(1);
   });
 
-  it("gives every task a call to action, or a checklist that says what to do", () => {
-    const missing = ORIENTATION_TOUR_STEPS.filter((st) => isActionStep(st) && !resolveAction(st, snap())).map((st) => st.id);
-    // Verb conjugations: the checklist alone (its call to action repeated it).
-    expect(missing).toEqual(["verb-conjugations"]);
+  it("says what to do in each task's checklist, with no separate call to action repeating it", () => {
+    const tasks = ORIENTATION_TOUR_STEPS.filter(isActionStep);
+    expect(tasks.filter((st) => resolveAction(st, snap())).map((st) => st.id)).toEqual([]);
+    expect(tasks.filter((st) => stepChecks(st).length === 0).map((st) => st.id)).toEqual([]);
+  });
+
+  it("names the controls in checklist items, so they are drawn with their icons", () => {
+    expect(labels("stanza-new")[0]).toContain("strophe selector");
+    expect(labels("strophe-heading")[0]).toContain("the note button");
+    expect(labels("not-color")[1]).toContain("Fill color");
+    expect(labels("way-color")[2]).toMatch(/Fill color, Border color or Font color/);
+    expect(labels("verb-conjugations")[3]).toBe("Undo Smart Highlight: click Clear Highlight");
   });
 
   it("asks questions in the titles the reader asked for", () => {
@@ -157,7 +169,7 @@ describe("Psalm 1 orientation tour", () => {
   it("starts a strophe at verse 4: the word, then New strophe", () => {
     const start = snap();
     expect(resolveTarget(step("v4-new-strophe"), start)).toBe('[data-word-id="6"], [data-tour="structure-newStrophe"]');
-    expect(resolveAction(step("v4-new-strophe"), start)).toContain("“Not”");
+    expect(labels("v4-new-strophe", start)[0]).toContain("“Not”");
     const picked = snap({ selectedWords: [WORDS.not4] });
     expect(resolveBody(step("v4-new-strophe"), picked, start)).toMatch(/yellow outline shows the word/);
     const split = snap({ passageProps: passage({ split: true }) as any });
@@ -208,7 +220,7 @@ describe("Psalm 1 orientation tour", () => {
     expect(run("stanza-heading", [start, editing])).toEqual([true, false, false]);
     expect(run("stanza-heading", [start, editing, typed])).toEqual([true, true, false]);
     expect(run("stanza-heading", [start, editing, typed, titled])).toEqual([true, true, true]);
-    expect(resolveAction(step("stanza-heading"), start)).toContain("Stanza One");
+    expect(labels("stanza-heading", start)[1]).toContain("Stanza One");
   });
 
   it("selects every “not”, fills them, and closes the picker, in one task", () => {
@@ -228,7 +240,7 @@ describe("Psalm 1 orientation tour", () => {
     expect(run("not-color", [start, all, open, closed])).toEqual([true, true, true]);
     expect(step("not-color").clickOffClosesPicker).toBe(true);
     expect(step("not-color").advanceWhenDone).toBe(true);
-    expect(resolveAction(step("not-color"), start)).toMatch(/anywhere off the color picker/);
+    expect(labels("not-color", start)[2]).toMatch(/click anywhere off it/);
   });
 
   it("shows the smart tool tabs, to look at only", () => {
@@ -249,7 +261,7 @@ describe("Psalm 1 orientation tour", () => {
     // Each selected "way" is lit, and the bubble keeps off all of them.
     expect(resolveShow(step("way-color"), picked)).toBe(ways.map((x) => `[data-word-id="${x.wordId}"]`).join(", "));
     expect(resolveKeepClear(step("way-color"), snap())).toBe(ways.map((x) => `[data-word-id="${x.wordId}"]`).join(", "));
-    expect(resolveAction(step("way-color"), snap())).toMatch(/clicking anywhere on the screen/);
+    expect(labels("way-color")[3]).toMatch(/click anywhere off it/);
   });
 
   it("opens Syntax and Verb Conjugations, turns Smart Highlight on, then off, and warns about the colors", () => {

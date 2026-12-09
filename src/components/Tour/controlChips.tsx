@@ -14,6 +14,7 @@ import {
   LuPaintBucket,
   LuShapes,
   LuTextCursorInput,
+  LuTextSelect,
   LuType,
 } from "react-icons/lu";
 
@@ -106,7 +107,11 @@ const RULES: Rule[] = [
   { re: /Word Information/g, render: (m) => <Chip icon={<LuInfo size={ICON} />} label={m} className={`${chip} rounded-full border-primary/40 bg-white text-body`} /> },
   { re: /Select repeats/g, render: (m) => <Chip label={m} className={`${chip} border-transparent bg-whiten text-primary`} /> },
   // Only where it's the button to press ("Tap Smart Highlight", "(now Clear Highlight)").
-  { re: /(?<=\b(?:Click|Tap|click|tap|now) )(?:Smart|Clear) Highlight\b/g, render: (m) => <Chip label={m} className={`${chip} rounded-full border-primary bg-primary text-white`} /> },
+  { re: /(?<=\b(?:Click|Tap|click|tap|now) )Smart Highlight\b/g, render: (m) => <Chip label={m} className={`${chip} rounded-full border-primary bg-primary text-white`} /> },
+  // Clear Highlight: the same button once on, drawn plain (white, grey letters).
+  { re: /(?<=\b(?:Click|Tap|click|tap|now) )Clear Highlight\b/g, render: (m) => <Chip label={m} className={`${chip} rounded-full border-stroke bg-white text-slate-500`} /> },
+  // The icon at a strophe's corner that selects it.
+  { re: /strophe selector/g, render: (m) => <Chip icon={<LuTextSelect size={ICON} />} label={m} /> },
   { re: /Verb Conjugations/g, render: (m) => <Chip icon={<LuChevronDown size={ICON} className="text-primary" />} label={m} /> },
   // The bottom bar's groups and the ribbon's (only as the thing to open or tap).
   {

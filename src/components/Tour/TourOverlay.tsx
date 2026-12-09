@@ -168,14 +168,19 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   // instead of a hand, so the screen doesn't invite clicks it will refuse
   // (see html[data-tour-blocking] in globals.css). The usable ones are marked
   // data-tour-allowed, refreshed as they appear (menus, pickers, sheets).
+  // (Not while a click anywhere is what the step wants: closing a picker.)
+  const clickAnywhere = !!onBlockedClick;
   useEffect(() => {
     const root = document.documentElement;
-    root.setAttribute("data-tour-blocking", "");
+    if (!clickAnywhere) root.setAttribute("data-tour-blocking", "");
     return () => {
       root.removeAttribute("data-tour-blocking");
-      document.querySelectorAll("[data-tour-allowed]").forEach((el) => el.removeAttribute("data-tour-allowed"));
     };
-  }, []);
+  }, [clickAnywhere]);
+  useEffect(
+    () => () => document.querySelectorAll("[data-tour-allowed]").forEach((el) => el.removeAttribute("data-tour-allowed")),
+    []
+  );
   useTourTick(() => {
     const now = new Set<Element>(allowedSelector ? Array.from(document.querySelectorAll(allowedSelector)) : []);
     document.querySelectorAll("[data-tour-allowed]").forEach((el) => {
@@ -592,14 +597,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
                   {formatText(action)}
                 </p>
               </div>
-            ) : (
-              interactive && !!target && !!rect && (
-                <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-primary">
-                  <span aria-hidden className="h-3 w-3 shrink-0 rounded-[3px] ring-2 ring-primary" />
-                  Your turn: what to use is outlined in blue.
-                </p>
-              )
-            )}
+            ) : null}
           </>
         )}
 

@@ -21,6 +21,7 @@ import {
   resolveBody,
   resolveBubbleOver,
   resolveKeepClear,
+  resolveLabel,
   resolveShow,
   resolveTitle,
   resolveDoneText,
@@ -280,7 +281,7 @@ const InterfaceTour = ({
 
   const checks = stepChecks(step);
   const checklist = checks.length
-    ? checks.map((c, i) => ({ label: c.label, done: done || (current && !!tickedNow[i]) }))
+    ? checks.map((c, i) => ({ label: resolveLabel(c, snapshot, stepStart), done: done || (current && !!tickedNow[i]) }))
     : undefined;
 
   const actions = isLast && tour.finish === "next" ? (

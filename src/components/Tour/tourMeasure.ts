@@ -82,7 +82,25 @@ export const isRendered = (el: Element) => {
 */
 export const INSET = 12;
 export const OUTSET = 8;
-const SIZE_PREFIX = /^(inset|outset):/;
+const SIZE_PREFIX = /^(inset|outset|fit):/;
+
+/*
+  "fit:" lights only what is drawn inside the element (the union of its
+  innermost visible pieces), not its whole box: a color palette whose card
+  is wider than its swatches.
+*/
+const fitted = (el: Element): DOMRect | { top: number; left: number; bottom: number; right: number; width: number; height: number } => {
+  const leaves = Array.from(el.querySelectorAll("*")).filter((x) => x.childElementCount === 0);
+  const rects = leaves.map((x) => x.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+  if (!rects.length) return el.getBoundingClientRect();
+  // The pieces share one scrolling box: what of them can be seen.
+  const area = visibleArea(leaves.find((x) => x.getBoundingClientRect().width > 0) ?? el);
+  const top = Math.max(Math.min(...rects.map((r) => r.top)), area.top);
+  const left = Math.max(Math.min(...rects.map((r) => r.left)), area.left);
+  const bottom = Math.min(Math.max(...rects.map((r) => r.bottom)), area.bottom);
+  const right = Math.min(Math.max(...rects.map((r) => r.right)), area.right);
+  return { top, left, bottom, right, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
+};
 
 /**
   Each part's first rendered match (hidden copies, e.g. in a collapsed
@@ -197,12 +215,13 @@ export const measure = (selector?: string, withTooltips = true): Measured => {
     selector.split(",").map((part) => part.trim()).filter((part) => part.startsWith(prefix)).join(", ");
   const inset = new Set(findTargets(partsWith("inset:")));
   const outset = new Set(findTargets(partsWith("outset:")));
+  const fit = new Set(findTargets(partsWith("fit:")));
   const tips: Rect[] = (withTooltips ? targets.flatMap((el) => Array.from(el.querySelectorAll("[data-tooltip]")).filter(isShowing)) : [])
     .map((el) => el.getBoundingClientRect())
     .filter((r) => r.width > 0 && r.height > 0)
     .map((r) => ({ top: r.top, left: r.left, width: r.width, height: r.height }));
   for (const el of targets) {
-    const r = el.getBoundingClientRect();
+    const r = fit.has(el) ? fitted(el) : el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) continue; // not rendered (a closed popover)
     const area = visibleArea(el);
     const seen = intersect({ top: r.top, left: r.left, bottom: r.bottom, right: r.right }, area);

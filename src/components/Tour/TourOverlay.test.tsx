@@ -86,3 +86,23 @@ describe("TourOverlay", () => {
     }, 600));
   });
 });
+
+describe("tourMeasure", () => {
+  const rect = (left: number, top: number, width: number, height: number) =>
+    ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) }) as DOMRect;
+
+  it("fits a fit: part to what is drawn inside it (the swatches, not the card)", async () => {
+    const { measure } = await import("./tourMeasure");
+    const card = document.createElement("div");
+    card.setAttribute("data-tour", "palette");
+    card.innerHTML = '<div><span class="a"></span><span class="b"></span></div><div class="clear"></div>';
+    document.body.appendChild(card);
+    card.getBoundingClientRect = () => rect(100, 100, 580, 210);
+    (card.querySelector(".a") as HTMLElement).getBoundingClientRect = () => rect(116, 116, 24, 24);
+    (card.querySelector(".b") as HTMLElement).getBoundingClientRect = () => rect(600, 116, 24, 168);
+    (card.querySelector(".clear") as HTMLElement).getBoundingClientRect = () => rect(100, 300, 580, 0);
+    expect(measure('fit:[data-tour="palette"]').rect).toEqual({ top: 116, left: 116, width: 508, height: 168 });
+    expect(measure('[data-tour="palette"]').rect).toEqual({ top: 100, left: 100, width: 580, height: 210 });
+    card.remove();
+  });
+});

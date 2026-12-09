@@ -48,7 +48,8 @@ const FONT = '[data-tour="font-color"]';
 const COLOR_BUTTONS = [FILL, BORDER, FONT].join(", ");
 /** The swatches that open under a color button (desktop and tablet), lit with it so the bubble keeps clear. */
 // (Its card, inside react-color's wider box.)
-const PICKER = '[data-tour="color-picker"] .swatches-picker > div';
+// "fit:": just the swatches, not the wider card around them.
+const PICKER = 'fit:[data-tour="color-picker"] .swatches-picker > div';
 const VERB_CONJUGATIONS = "verb-conjugations";
 
 /** "not" in verse 1: the word to double-click. */
@@ -90,10 +91,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: '[data-tour="boxes"]',
     title: "The boxes can be turned off",
     body: "Word boxes can be toggled off and on, to read the English as plain text. The rest of the tutorial uses the boxes.",
-    action: "Click the box button to turn them off, then click it again to bring them back.",
     checks: [
-      { label: "Turn the word boxes off", isDone: (s) => s.boxStyle === BoxDisplayStyle.noBox },
-      { label: "Turn them back on", isDone: (s) => s.boxStyle === BoxDisplayStyle.box },
+      { label: "Turn the word boxes off: click the box button", isDone: (s) => s.boxStyle === BoxDisplayStyle.noBox },
+      { label: "Turn them back on: click the box button again", isDone: (s) => s.boxStyle === BoxDisplayStyle.box },
     ],
     // The first two words stay lit, so the change can be seen as it happens.
     show: (s) => s.words.slice(0, 2).map((w) => wordSelector(w)).join(", ") || undefined,
@@ -130,10 +130,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       selected(s, firstWordOfVerse(start, 4))
         ? "Nice, the yellow outline shows the word you’ve selected. A new strophe starts at the selected word."
         : "Verse 4 turns from the righteous to the wicked. A new strophe starts at the selected word.",
-    action: (_s, start) => `Click ${quoted(firstWordOfVerse(start, 4))}, the first word of verse 4, then click New strophe.`,
     checks: [
       {
-        label: "Select the first word of verse 4",
+        label: (_s, start) => `Click ${quoted(firstWordOfVerse(start, 4))}, the first word of verse 4`,
         isDone: (s, start) => selected(s, firstWordOfVerse(start, 4)) || !!stropheStartingAt(s, firstWordOfVerse(s, 4)),
       },
       { label: "Click New strophe", isDone: (s) => !!stropheStartingAt(s, firstWordOfVerse(s, 4)) },
@@ -167,10 +166,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
         ? "Nice, the yellow outline shows the whole strophe is selected. New stanza makes it a stanza of its own: verses 1–3 and verses 4–6."
         : "The icon at the strophe’s corner is a strophe selector: it selects a whole strophe at once. Strophes can be grouped into stanzas.";
     },
-    action: "Click the strophe selector of strophe 2 (the one that begins at verse 4), then click New stanza.",
     checks: [
       {
-        label: "Select strophe 2 with its strophe selector",
+        label: "Select strophe 2 (from verse 4): click its strophe selector",
         isDone: (s, start) => {
           const sp = verseFourStrophe(start);
           return (!!sp && s.selectedStropheIds.includes(sp.stropheId)) || s.stanzas.some((st) => st.firstVerse === 4);
@@ -196,12 +194,11 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     },
     title: "You can give strophes headings",
     body: "The first line of a strophe’s note is its heading. Once the note is closed, the heading shows above the strophe.",
-    action: "Click this pencil to open the first strophe’s note, type a short heading (for example “The righteous”), then click the pencil again to close the note.",
     checks: [
-      { label: "Open the first strophe’s note", isDone: (s, start) => noteOpen(s, firstStrophe(start)?.stropheId) || s.titledNoteStropheIds.length > 0 },
-      { label: "Type a heading", isDone: (s) => s.titledNoteStropheIds.length > 0 },
+      { label: "Open the first strophe’s note: click the note button", isDone: (s, start) => noteOpen(s, firstStrophe(start)?.stropheId) || s.titledNoteStropheIds.length > 0 },
+      { label: "Type a heading, for example “The righteous”", isDone: (s) => s.titledNoteStropheIds.length > 0 },
       {
-        label: "Close the note: click the pencil again",
+        label: "Close the note: click the note button again",
         isDone: (s, start) => s.titledNoteStropheIds.length > 0 && !noteOpen(s, firstStrophe(start)?.stropheId),
       },
     ],
@@ -221,10 +218,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     },
     title: "You can give stanzas headings",
     body: "Stanzas have headings too, in the space just above a stanza’s first strophe (it reads “Add stanza title…”).",
-    action: "Click that space above the first stanza, type a heading (for example “Stanza One”) and press [ENTER].",
     checks: [
-      { label: "Click the space above the first stanza", isDone: (s) => s.editingStanzaTitle || s.anyStanzaTitle },
-      { label: "Type a heading", isDone: (s) => !!s.stanzaTitleDraft.trim() || s.anyStanzaTitle },
+      { label: "Click the space above the first stanza (“Add stanza title…”)", isDone: (s) => s.editingStanzaTitle || s.anyStanzaTitle },
+      { label: "Type a heading, for example “Stanza One”", isDone: (s) => !!s.stanzaTitleDraft.trim() || s.anyStanzaTitle },
       { label: "Press [ENTER]", isDone: (s) => s.anyStanzaTitle },
     ],
     // The title itself (the whole stanza would scroll it off screen).
@@ -262,23 +258,19 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     title: "Color every “not”",
     body: (_s, start) =>
       `Every place the same Hebrew word appears can be selected at once (all ${nots(start).length} of them) and colored together.`,
-    action: (_s, start) =>
-      `Double-click ${quoted(firstNot(start))} in verse 1. Then click Fill color and pick a color. Then click anywhere off the color picker to close it.`,
     checks: [
-      { label: "Select every “not”: double-click it", isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
-      { label: "Fill them with a color", isDone: (s) => allColored(s, nots(s)) },
+      { label: (_s, start) => `Select every “not”: double-click ${quoted(firstNot(start))} in verse 1`, isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
+      { label: "Fill them: click Fill color and pick a color", isDone: (s) => allColored(s, nots(s)) },
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
     ],
     clickOffClosesPicker: true,
     advanceWhenDone: true,
     phone: {
       target: (_s, start) => both(wordSelector(firstNot(start)), `${SELECT_REPEATS}, [data-tour="dock-color"]`),
-      action: (_s, start) =>
-        `Tap ${quoted(firstNot(start))} in verse 1, then Select repeats in the bar at the bottom. Then tap Color and pick a fill color, and tap Done to close the colors.`,
       allow: SELECT_REPEATS,
       checks: [
-        { label: "Select every “not”: Select repeats", isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
-        { label: "Fill them with a color", isDone: (s) => allColored(s, nots(s)) },
+        { label: (_s, start) => `Select every “not”: tap ${quoted(firstNot(start))} in verse 1, then Select repeats`, isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
+        { label: "Fill them: tap Color and pick a fill color", isDone: (s) => allColored(s, nots(s)) },
         { label: "Close the colors: tap Done", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
       ],
     },
@@ -310,30 +302,25 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     keepClear: (_s, start) => eachWord(ways(start)),
     title: (s) => (s.infoPaneAction === InfoPaneActionType.motif ? "Here are the Motif Smart Tools" : "Open the Motif Smart Tools"),
     body: "Motif lists every Hebrew word used more than once. Each chip connects to a group of words in the passage: this one stands for every “way”.",
-    action:
-      "Click Motif to open it. Then click the “way” chip to select every “way”, and choose any color: Fill, Border or Font. Then close the color picker by clicking anywhere on the screen.",
     checks: [
-      { label: "Open Motif", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
-      { label: "Select every “way”: click the chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
-      { label: "Color them", isDone: (s) => allColored(s, ways(s)) },
+      { label: "Open the Motif tab", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
+      { label: "Select every “way”: click the “way” chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
+      { label: "Color them: click Fill color, Border color or Font color and pick a color", isDone: (s) => allColored(s, ways(s)) },
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
     ],
     clickOffClosesPicker: true,
     advanceWhenDone: true,
     phone: {
-      action:
-        "Tap Motif in the bar at the bottom to open it. Then tap the “way” chip to select every “way”, then tap Color and choose any color: Fill, Border or Font. Then tap Done to close the colors.",
       checks: [
-        { label: "Open Motif", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
-        { label: "Select every “way”: tap the chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
-        { label: "Color them", isDone: (s) => allColored(s, ways(s)) },
+        { label: "Open Motif in the bar at the bottom", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
+        { label: "Select every “way”: tap the “way” chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
+        { label: "Color them: tap Color and choose any color", isDone: (s) => allColored(s, ways(s)) },
         { label: "Close the colors: tap Done", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
       ],
     },
     result: (s) => eachWord(ways(s)),
   },
   {
-    // No separate call to action: the checklist says what to do.
     id: "verb-conjugations",
     doneText: "Each chip is a verb form, with how often it appears. Smart Highlight colors them all at once, so shifts in tense and aspect show at a glance.",
     onStart: { clearSelection: true },
@@ -352,12 +339,12 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       "Syntax groups the passage’s words by grammar. Verb Conjugations links to a Hebrew linguistic feature: verbal conjugations, like perfect and imperfect forms. The Smart Highlighter gives every chip in the tool its own high-contrast color. Note: it replaces the colors already on the passage, so your “not” and “way” colors will be cleared.",
     checks: [
       {
-        label: "Open Syntax",
+        label: "Open the Syntax tab",
         isDone: (s) => s.infoPaneAction === InfoPaneActionType.syntax || s.activeHighlights.syntax === VERB_CONJUGATIONS,
       },
       { label: "Open Verb Conjugations", isDone: (s) => s.openSyntaxSections.includes(VERB_CONJUGATIONS) },
       { label: "Click Smart Highlight", isDone: (s) => s.activeHighlights.syntax === VERB_CONJUGATIONS },
-      { label: "Clear the colors: click Clear Highlight", isDone: (s) => s.activeHighlights.syntax !== VERB_CONJUGATIONS },
+      { label: "Undo Smart Highlight: click Clear Highlight", isDone: (s) => s.activeHighlights.syntax !== VERB_CONJUGATIONS },
     ],
     result: INFO_PANE,
   },
@@ -372,15 +359,17 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     title: "The data behind the tools",
     body:
       "These tools draw on Hebrew linguistic data stored in each Hebrew word unit. They work beautifully with Sela’s English gloss, since it is a word-by-word rendition of the Hebrew text. Most of them don’t work with translations, which weren’t designed to reflect Hebrew syntax.",
-    action: (_s, start) => `Click ${quoted(walk(start))} in verse 1 to select it, then open Word Information to see its data.`,
     checks: [
-      { label: "Select the word", isDone: (s, start) => selected(s, walk(start)) || s.wordInfoOpen },
-      { label: "Open Word Information", isDone: (s) => s.wordInfoOpen },
+      { label: (_s, start) => `Click ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) || s.wordInfoOpen },
+      { label: "Open Word Information to see its data", isDone: (s) => s.wordInfoOpen },
     ],
     result: "#word-information-bar",
     phone: {
       target: (_s, start) => both(wordSelector(walk(start)), '[data-tour="word-info"]'),
-      action: (_s, start) => `Tap ${quoted(walk(start))} in verse 1 to select it, then tap Info in the bar at the bottom to see its data.`,
+      checks: [
+        { label: (_s, start) => `Tap ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) || s.wordInfoOpen },
+        { label: "Tap Info in the bar at the bottom to see its data", isDone: (s) => s.wordInfoOpen },
+      ],
       result: '[data-tour="word-info-sheet"]',
     },
   },
@@ -394,8 +383,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: '[data-tour="tab-layer"]',
     title: "What are layers?",
     body: "All strophe divisions and colors are saved to individual layers, where you can also write detailed notes.",
-    action: "Click Layer.",
-    checkLabel: "Open Layer",
+    checkLabel: "Open the Layer tab",
     isDone: (s) => s.infoPaneAction === InfoPaneActionType.layers,
     result: INFO_PANE,
   },

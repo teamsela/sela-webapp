@@ -31,6 +31,20 @@ describe("control names drawn as the controls", () => {
     expect(chips("Click Fill color and pick a color.").names).toEqual(["Fill color"]);
   });
 
+  it("draws the strophe selector and the note button with their icons", () => {
+    expect(chips("Select strophe 2: click its strophe selector")).toMatchObject({ names: ["strophe selector"], icons: 1 });
+    expect(chips("Open the note: click the note button")).toMatchObject({ names: ["Note"], icons: 1 });
+  });
+
+  it("draws Clear Highlight as the plain button it becomes, Smart Highlight as the blue one", () => {
+    const { container } = render(<p>{withControlChips("Click Smart Highlight. Undo it: click Clear Highlight", "desktop")}</p>);
+    const [smart, clear] = Array.from(container.querySelectorAll("span.inline-flex"));
+    expect(smart.className).toContain("bg-primary");
+    expect(clear.textContent).toBe("Clear Highlight");
+    expect(clear.className).toContain("bg-white");
+    expect(clear.className).toContain("text-slate-500");
+  });
+
   it("leaves ordinary words alone", () => {
     expect(chips("Word boxes can be toggled. A strophe is a group of lines. Each word has a gloss.").names).toEqual([]);
     expect(chips("Open Word Information to see that data.").names).toEqual(["Word Information"]);
