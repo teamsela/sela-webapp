@@ -91,12 +91,17 @@ export const StropheBlock = ({
         }
         return `${base} inset-0 flex items-center justify-center`;
       }
-      return `${base} top-0 ${ctxIsHebrew ? 'left-0' : 'right-0'}`;
+      // Select, note and collapse sit in one evenly spaced row.
+      return `${base} top-0 ${ctxIsHebrew ? 'left-0' : 'right-0'} flex items-center gap-0.5`;
     },
     [ctxIsHebrew, stanzaExpanded, ctxStropheNoteBtnOn, ctxLanguageMode, phoneActionRow]
   );
   // Touch-size buttons on phones.
-  const actionButtonClass = phoneActionRow ? 'flex h-10 w-10 items-center justify-center rounded-lg' : '';
+  // Elsewhere each button is the same square, so icons of different sizes
+  // still line up on their centres.
+  const actionButtonClass = phoneActionRow
+    ? 'flex h-10 w-10 items-center justify-center rounded-lg'
+    : stanzaExpanded ? 'flex h-7 w-6 items-center justify-center rounded' : '';
 
   const handleNoteAreaMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     // Stop bubbling so drag-select handler does not steal the first click
@@ -407,7 +412,7 @@ export const StropheBlock = ({
         key={"strophe" + stropheProps.stropheId + "Selector"}
         data-tour="strophe-select"
         data-strophe-id={stropheProps.stropheId}
-        className={`${stanzaExpanded ? 'mx-[0.5]' : 'mx-1'} hover:bg-theme active:bg-transparent ${actionButtonClass}`}
+        className={`${stanzaExpanded ? '' : 'mx-1'} hover:bg-theme active:bg-transparent ${actionButtonClass}`}
         aria-label="Select strophe"
         onClick={() => handleStropheBlockClick()}
         data-clicktype={'clickable'}
@@ -425,7 +430,7 @@ export const StropheBlock = ({
         key={"strophe" + stropheProps.stropheId + "notepad"}
         data-tour="strophe-note-open"
         data-strophe-id={stropheProps.stropheId}
-        className={`mx-[0.5] hover:bg-theme active:bg-transparent ${actionButtonClass}`}
+        className={`hover:bg-theme active:bg-transparent ${actionButtonClass}`}
         onClick={() => setShowNote(!showNote)}
         aria-label="Strophe note"
         aria-pressed={showNote}
@@ -441,7 +446,7 @@ export const StropheBlock = ({
           key={"strophe" + stropheProps.stropheId + "CollapseButton"}
           data-tour="strophe-collapse"
           data-strophe-id={stropheProps.stropheId}
-          className={`${phoneActionRow ? '' : 'mt-2'} mx-[0.5] hover:bg-theme active:bg-transparent ${actionButtonClass}`}
+          className={`hover:bg-theme active:bg-transparent ${actionButtonClass}`}
           onClick={() => handleCollapseBlockClick()}
           aria-label={expanded ? "Collapse strophe" : "Expand strophe"}
           aria-expanded={expanded}
