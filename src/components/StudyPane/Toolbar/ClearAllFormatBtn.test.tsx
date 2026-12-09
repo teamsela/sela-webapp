@@ -33,7 +33,8 @@ const makeContext = (metadata: StudyMetadata, tick: number) => ({
   tick, // stands in for any other context change (e.g. the selected colour)
 });
 
-const icon = (c: HTMLElement) => c.querySelector("svg") as SVGElement;
+// The toolbar marks an unusable button aria-disabled (it still explains why on click).
+const disabled = (c: HTMLElement) => c.querySelector("button")!.getAttribute("aria-disabled") === "true";
 
 describe("ClearAllFormatBtn", () => {
   it("turns on for a strophe-only border written in place, and clears it", () => {
@@ -43,7 +44,7 @@ describe("ClearAllFormatBtn", () => {
         <ClearAllFormatBtn setColorAction={vi.fn()} />
       </FormatContext.Provider>,
     );
-    expect(icon(container).getAttribute("opacity")).toBe("0.4");
+    expect(disabled(container)).toBe(true);
 
     // The toolbar colours a strophe by mutating the same metadata object.
     metadata.words[1]!.stropheMd!.color = { border: "#E0001B" };
@@ -53,7 +54,7 @@ describe("ClearAllFormatBtn", () => {
         <ClearAllFormatBtn setColorAction={vi.fn()} />
       </FormatContext.Provider>,
     );
-    expect(icon(container).getAttribute("opacity")).toBe("1");
+    expect(disabled(container)).toBe(false);
 
     fireEvent.click(container.querySelector("button")!);
     const saved = ctx.ctxSetStudyMetadata.mock.calls[0][0] as StudyMetadata;
@@ -68,6 +69,6 @@ describe("ClearAllFormatBtn", () => {
         <ClearAllFormatBtn setColorAction={vi.fn()} />
       </FormatContext.Provider>,
     );
-    expect(icon(container).getAttribute("opacity")).toBe("1");
+    expect(disabled(container)).toBe(false);
   });
 });
