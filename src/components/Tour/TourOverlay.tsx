@@ -206,7 +206,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       BLOCKED_EVENTS.forEach((type) => window.removeEventListener(type, block, true));
       window.clearTimeout(nudgeTimer);
     };
-  }, [target, interactive, allow, docked]);
+  }, [allowedSelector, interactive, target]);
 
   const [bubbleHeight, setBubbleHeight] = useState(180);
   // Phones: the bubble's full height (measured while it is full), and whether
