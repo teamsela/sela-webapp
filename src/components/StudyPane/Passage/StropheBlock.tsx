@@ -92,7 +92,7 @@ export const StropheBlock = ({
         return `${base} inset-0 flex items-center justify-center`;
       }
       // Select, note and collapse sit in one evenly spaced row.
-      return `${base} top-0 ${ctxIsHebrew ? 'left-0' : 'right-0'} flex items-center gap-0.5`;
+      return `${base} top-0 ${ctxIsHebrew ? 'left-0' : 'right-0'} flex items-center`;
     },
     [ctxIsHebrew, stanzaExpanded, ctxStropheNoteBtnOn, ctxLanguageMode, phoneActionRow]
   );
@@ -101,7 +101,7 @@ export const StropheBlock = ({
   // still line up on their centres.
   const actionButtonClass = phoneActionRow
     ? 'flex h-10 w-10 items-center justify-center rounded-lg'
-    : stanzaExpanded ? 'flex h-7 w-6 items-center justify-center rounded' : '';
+    : stanzaExpanded ? 'flex h-7 w-[22px] items-center justify-center rounded' : '';
 
   const handleNoteAreaMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     // Stop bubbling so drag-select handler does not steal the first click
