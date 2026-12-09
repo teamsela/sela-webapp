@@ -93,7 +93,7 @@ export const StropheBlock = ({
         return `${base} inset-0 flex items-center justify-center`;
       }
       // Select, note and collapse sit in one evenly spaced row.
-      return `${base} top-0 ${ctxIsHebrew ? 'left-0' : 'right-0'} flex items-center`;
+      return `${base} top-1 ${ctxIsHebrew ? 'left-0' : 'right-0'} flex items-center`;
     },
     [ctxIsHebrew, stanzaExpanded, ctxStropheNoteBtnOn, ctxLanguageMode, phoneActionRow]
   );
