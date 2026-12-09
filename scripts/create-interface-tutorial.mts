@@ -1,9 +1,12 @@
 /*
-  Create a tutorial study for the dashboard sidebar's Tutorials folder:
-    --tutorial interface    "Interface Tutorial" on Psalm 23 (the default)
-    --tutorial orientation  "Orienting to the Interface" on Psalm 1
-  The app picks each study's guided tour by its passage
-  (src/lib/tutorials/tours.ts).
+  Create the tutorial study for the dashboard sidebar's Tutorials folder:
+  "Orienting to the Interface" on Psalm 1, the one tutorial the app has
+  (src/lib/tutorials/tours.ts runs its guided tour on every tutorial study).
+
+  --unlist-psalm-23 takes the retired Psalm 23 "Interface Tutorial" off the
+  Tutorials list instead: it sets tutorial = false on it, so it becomes an
+  ordinary study of its owner (who can delete it from My Studies). Nothing
+  else about the study changes.
 
   What it does, in order:
     1. Adds a boolean `tutorial` column to the `study` table (default false)
@@ -29,8 +32,11 @@
     # or take the owner from one of your studies (id from its URL, with rec_)
     node scripts/create-interface-tutorial.mts --owner-from-study rec_abc123 --apply
 
-    # the Psalm 1 tutorial, owned by whoever owns the existing tutorial(s)
-    node scripts/create-interface-tutorial.mts --tutorial orientation --owner-from-tutorial --apply
+    # owned by whoever owns the existing tutorial(s)
+    node scripts/create-interface-tutorial.mts --owner-from-tutorial --apply
+
+    # retire the old Psalm 23 tutorial
+    node scripts/create-interface-tutorial.mts --unlist-psalm-23 --apply
 */
 
 import { randomInt } from "node:crypto";
@@ -42,11 +48,8 @@ import pg from "pg";
 dotenv.config({ path: ".env.local", quiet: true });
 dotenv.config({ path: ".env", quiet: true });
 
-const TUTORIALS = {
-  interface: { book: "psalms", passage: "23", name: "Interface Tutorial" },
-  orientation: { book: "psalms", passage: "1", name: "Orienting to the Interface" },
-} as const;
-type TutorialKind = keyof typeof TUTORIALS;
+const TUTORIAL = { book: "psalms", passage: "1", name: "Orienting to the Interface" } as const;
+const RETIRED = { book: "psalms", passage: "23" } as const;
 
 // Same id shape the app uses for new studies: "rec_" + nanoid(20).
 const NANOID_ALPHABET = "useandom-26T198340PX75pxJACKVERYMINDBUSHWOLF_GQZbfghjklqvwyzrict";
@@ -72,7 +75,7 @@ const { values: args } = parseArgs({
     owner: { type: "string" },
     "owner-from-study": { type: "string" },
     "owner-from-tutorial": { type: "boolean", default: false },
-    tutorial: { type: "string", default: "interface" },
+    "unlist-psalm-23": { type: "boolean", default: false },
     name: { type: "string" },
     apply: { type: "boolean", default: false },
     help: { type: "boolean", short: "h", default: false },
@@ -80,20 +83,17 @@ const { values: args } = parseArgs({
 });
 
 if (args.help) {
-  console.log("Usage: node scripts/create-interface-tutorial.mts (--owner <clerk user id> | --owner-from-study <rec_id> | --owner-from-tutorial) [--tutorial interface|orientation] [--name <name>] [--apply]");
+  console.log("Usage: node scripts/create-interface-tutorial.mts (--owner <clerk user id> | --owner-from-study <rec_id> | --owner-from-tutorial) [--name <name>] [--apply]");
+  console.log("       node scripts/create-interface-tutorial.mts --unlist-psalm-23 [--apply]");
   process.exit(0);
 }
-if ([!!args.owner, !!args["owner-from-study"], args["owner-from-tutorial"]].filter(Boolean).length !== 1) {
+if (!args["unlist-psalm-23"] && [!!args.owner, !!args["owner-from-study"], args["owner-from-tutorial"]].filter(Boolean).length !== 1) {
   fail("Give exactly one of --owner <clerk user id>, --owner-from-study <rec_id> or --owner-from-tutorial.");
 }
 
-if (!(args.tutorial in TUTORIALS)) {
-  fail(`--tutorial must be one of: ${Object.keys(TUTORIALS).join(", ")}`);
-}
-const tutorial = TUTORIALS[args.tutorial as TutorialKind];
-const BOOK = tutorial.book;
-const PASSAGE = tutorial.passage;
-const NAME = args.name ?? tutorial.name;
+const BOOK = TUTORIAL.book;
+const PASSAGE = TUTORIAL.passage;
+const NAME = args.name ?? TUTORIAL.name;
 
 const connectionString = process.env.DATABASE_URL ?? fail("DATABASE_URL is not set in .env.local or .env.");
 const client = new pg.Client({ connectionString });
@@ -103,6 +103,31 @@ const run = async (): Promise<void> => {
   console.log(args.apply ? "== APPLY" : "== DRY RUN (add --apply to write)");
 
   await client.query("BEGIN");
+
+  if (args["unlist-psalm-23"]) {
+    const res = await client.query<{ xata_id: string; name: string | null }>(
+      `SELECT xata_id, name FROM study WHERE tutorial = true AND book = $1 AND passage = $2`,
+      [RETIRED.book, RETIRED.passage],
+    );
+    if (res.rows.length === 0) {
+      console.log("No Psalm 23 tutorial is listed. Nothing to do.");
+      await client.query("ROLLBACK");
+      return;
+    }
+    for (const row of res.rows) console.log(`Unlist ${row.xata_id} "${row.name ?? ""}" (tutorial -> false)`);
+    if (!args.apply) {
+      await client.query("ROLLBACK");
+      console.log("Nothing written.");
+      return;
+    }
+    await client.query(
+      `UPDATE study SET tutorial = false WHERE tutorial = true AND book = $1 AND passage = $2`,
+      [RETIRED.book, RETIRED.passage],
+    );
+    await client.query("COMMIT");
+    console.log("Unlisted. Its owner finds it in My Studies.");
+    return;
+  }
 
   // Owner
   let owner = args.owner;
@@ -114,7 +139,7 @@ const run = async (): Promise<void> => {
     owner = res.rows[0]?.owner ?? fail(`No study ${args["owner-from-study"]} (or it has no owner).`);
   }
   if (args["owner-from-tutorial"]) {
-    // The owner of the first tutorial made (e.g. the Psalm 23 Interface Tutorial).
+    // The owner of the first tutorial made.
     const res = await client.query<{ owner: string | null }>(
       `SELECT owner FROM study WHERE tutorial = true AND owner IS NOT NULL ORDER BY "createdTime" LIMIT 1`,
     ).catch(() => fail("Couldn't read existing tutorials (is the tutorial column there yet?)."));

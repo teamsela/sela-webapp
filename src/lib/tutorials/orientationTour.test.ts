@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { BoxDisplayStyle, ColorActionType, InfoPaneActionType, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { ORIENTATION_TOUR, ORIENTATION_TOUR_STEPS } from "./orientationTour";
-import { INTERFACE_TOUR } from "./interfaceTour";
 import { buildTourSnapshot, isActionStep, isStepDone, resolveBody, resolveResult, resolveTarget, type TourSources } from "./tour";
 import { tourForStudy } from "./tours";
 
@@ -71,11 +70,10 @@ const nots = [WORDS.not1, WORDS.not2, WORDS.not3, WORDS.not4, WORDS.not5];
 const ways = [WORDS.way1, WORDS.way2, WORDS.way3];
 
 describe("tourForStudy", () => {
-  it("runs the orientation tour on Psalm 1 and the interface tour otherwise", () => {
+  it("runs the Psalm 1 orientation tour on every tutorial study", () => {
     expect(tourForStudy({ book: "psalms", passage: "1" })).toBe(ORIENTATION_TOUR);
-    expect(tourForStudy({ book: "Psalms", passage: " 1 " })).toBe(ORIENTATION_TOUR);
-    expect(tourForStudy({ book: "psalms", passage: "23" })).toBe(INTERFACE_TOUR);
-    expect(tourForStudy({})).toBe(INTERFACE_TOUR);
+    expect(tourForStudy({ book: "psalms", passage: "23" })).toBe(ORIENTATION_TOUR);
+    expect(tourForStudy({})).toBe(ORIENTATION_TOUR);
   });
 });
 
@@ -190,5 +188,21 @@ describe("Psalm 1 orientation tour", () => {
     expect(isStepDone(step("motif-tab"), snap({ infoPaneAction: InfoPaneActionType.motif }), snap())).toBe(true);
     expect(isStepDone(step("syntax-tab"), snap({ infoPaneAction: InfoPaneActionType.syntax }), snap())).toBe(true);
     expect(isStepDone(step("layers-tab"), snap({ infoPaneAction: InfoPaneActionType.layers }), snap())).toBe(true);
+  });
+});
+
+describe("buildTourSnapshot", () => {
+  it("reads structure from the passage", () => {
+    const s = buildTourSnapshot(sources({ passageProps: passage({ split: true }) as any }));
+    expect(s.stropheCount).toBe(2);
+    expect(s.stanzaCount).toBe(1);
+    expect(s.lineCount).toBe(4);
+    expect(s.strophes.map((sp) => sp.firstVerse)).toEqual([1, 4]);
+  });
+
+  it("finds note titles in any layer", () => {
+    const notes = JSON.stringify({ main: "", layerStrophes: { "0": [{ title: "" }, { title: "The righteous" }] } });
+    expect(buildTourSnapshot(sources({ studyNotes: notes })).anyNoteTitle).toBe(true);
+    expect(buildTourSnapshot(sources({ studyNotes: "not json" })).anyNoteTitle).toBe(false);
   });
 });

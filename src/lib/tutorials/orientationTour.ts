@@ -24,8 +24,8 @@ import {
 /*
   The guided tour for the Psalm 1 tutorial, "Orienting to the Interface":
   the study screen, structure, colors, the smart tools and layers, in the
-  order of the teaching outline. Same rules as the Psalm 23 tour: one word or
-  button per step, the result lit up in blue, and Continue to move on.
+  order of the teaching outline. One word or button per step, the result lit
+  up in green with a tick, and Continue to move on.
 */
 
 /** Strong's numbers of the words the tour points at. */

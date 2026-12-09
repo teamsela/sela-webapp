@@ -2,31 +2,29 @@
 
 ## create-interface-tutorial.mts
 
-Sets up the Psalm 23 "Interface Tutorial" study listed in the dashboard
-sidebar's Tutorials folder. Adds a `tutorial` boolean column to `study`
-(default `false`) if it is missing, then creates the study with
-`tutorial = true`, owned by the account that will write the tutorial. Uses
-`DATABASE_URL` from `.env.local` / `.env`. Dry run unless `--apply` is given;
-re-running finds the existing tutorial instead of creating a duplicate.
-
-Run it before deploying the `tutorials` branch: the app's study queries read
-the new column.
+Sets up the Psalm 1 "Orienting to the Interface" tutorial listed in the
+dashboard sidebar's Tutorials folder (the app's one tutorial; every tutorial
+study runs its guided tour, see `src/lib/tutorials/tours.ts`). Adds a
+`tutorial` boolean column to `study` (default `false`) if it is missing, then
+creates the study with `tutorial = true`, owned by the account that will
+look after the tutorial. Uses `DATABASE_URL` from `.env.local` / `.env`. Dry
+run unless `--apply` is given; re-running finds the existing tutorial instead
+of creating a duplicate.
 
 ```bash
 npm run tutorial:create -- --owner user_2abc...            # dry run
 npm run tutorial:create -- --owner user_2abc... --apply
+npm run tutorial:create -- --owner-from-tutorial --apply  # same owner as an existing tutorial
 ```
 
-Add `--tutorial orientation` to create the Psalm 1 "Orienting to the
-Interface" tutorial instead (the default, `--tutorial interface`, is Psalm 23).
-`--owner-from-tutorial` gives it the same owner as the existing tutorial:
+The Psalm 23 "Interface Tutorial" has been retired. To take it off the
+Tutorials list (it becomes an ordinary study of its owner, who can delete it
+from My Studies):
 
 ```bash
-npm run tutorial:create -- --tutorial orientation --owner-from-tutorial --apply
+npm run tutorial:create -- --unlist-psalm-23            # dry run
+npm run tutorial:create -- --unlist-psalm-23 --apply
 ```
-
-The app chooses each tutorial's guided tour by its passage
-(`src/lib/tutorials/tours.ts`).
 
 Needs Node 22.18+ (runs TypeScript directly); on older Node use
 `npx tsx scripts/create-interface-tutorial.mts ...`.

@@ -3,8 +3,7 @@ import type { LayerDef, PassageProps, StudyMetadata, WordProps } from "@/lib/dat
 
 /*
   The tutorial tour engine, shared by every tutorial (see ./tours.ts for which
-  tour a tutorial study runs, and ./interfaceTour.ts, ./orientationTour.ts for
-  the steps).
+  tour a tutorial study runs, and ./orientationTour.ts for the steps).
 
   Each step points at one element (a CSS selector, usually a data-tour
   marker), says what to do, and says how to tell it was done. Steps with no
@@ -26,11 +25,7 @@ export type TourSnapshot = {
   stropheCount: number;
   stanzaCount: number;
   lineCount: number;
-  firstStropheWordCount: number;
-  anyStropheCollapsed: boolean;
-  verseSixLineCount: number;
   selectedWordCount: number;
-  identicalWordsSelected: boolean;
   wordInfoOpen: boolean;
   infoPaneAction: InfoPaneActionType;
   anyFill: boolean;
@@ -49,14 +44,11 @@ export type TourSnapshot = {
   firstLayerId: number | undefined;
   /** The passage's words in reading order. */
   words: TourWord[];
-  /** Verse 6 as shown: one list of its words per line. */
-  verseSixLines: TourWord[][];
   /**
     Lines, identified by the id of their first word: unique across the
     passage and shared by the English and Hebrew panes.
   */
   firstLineStart: number | undefined;
-  verseSixLineStarts: number[];
   /** Each strophe and where it starts. */
   strophes: TourStrophe[];
   /** Each stanza, where it starts and its strophes. */
@@ -254,11 +246,6 @@ export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
 
 export const PASSAGE_AREA = '[data-tour="passage-area"]';
 export const INFO_PANE = '[data-tour="info-pane"]';
-export const WORK_IN_PASSAGE = { dim: false, placement: "corner", allow: PASSAGE_AREA } as const;
-
-// Verse 1's number (the only one marked) and any open ESV box.
-export const ESV_WITH_POPOVER = '[data-tour="verse-number"], [data-tour="esv-popover"][data-open="true"]';
-
 export const resolveTarget = (
   step: TourStep,
   s: TourSnapshot | null,
@@ -374,16 +361,9 @@ export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
   const stanzas = src.passageProps?.stanzaProps ?? [];
   const strophes = stanzas.flatMap((st) => st.strophes ?? []);
   const lines = strophes.flatMap((sp) => sp.lines ?? []);
-  const firstStrophe = strophes[0];
   const words = Object.values(src.studyMetadata?.words ?? {});
 
   const selected = src.selectedWords ?? [];
-  const seenStrong = new Set<number>();
-  let identicalWordsSelected = false;
-  for (const w of selected) {
-    if (seenStrong.has(w.strongNumber)) identicalWordsSelected = true;
-    seenStrong.add(w.strongNumber);
-  }
 
   return {
     languageMode: src.languageMode,
@@ -392,11 +372,7 @@ export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
     stropheCount: src.passageProps?.stropheCount ?? strophes.length,
     stanzaCount: src.passageProps?.stanzaCount ?? stanzas.length,
     lineCount: lines.length,
-    firstStropheWordCount: firstStrophe ? firstStrophe.lines.reduce((n, l) => n + l.words.length, 0) : 0,
-    anyStropheCollapsed: strophes.some((sp) => sp.metadata?.expanded === false),
-    verseSixLineCount: lines.filter((l) => l.words.some((w) => w.verse === 6)).length,
     selectedWordCount: selected.length,
-    identicalWordsSelected,
     wordInfoOpen: src.wordInfoOpen,
     infoPaneAction: src.infoPaneAction,
     anyFill: words.some((w) => !!w?.color?.fill),
@@ -424,16 +400,6 @@ export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
       }))
     ),
     firstLineStart: lines[0]?.words[0]?.wordId,
-    verseSixLineStarts: lines
-      .filter((l) => l.words.some((w) => w.verse === 6))
-      .flatMap((l) => (l.words[0] ? [l.words[0].wordId] : [])),
-    verseSixLines: lines
-      .map((l) =>
-        l.words
-          .filter((w) => w.verse === 6)
-          .map((w) => ({ wordId: w.wordId, verse: w.verse, gloss: (w.metadata?.glossOverride || w.gloss || "").trim() }))
-      )
-      .filter((l) => l.length > 0),
     strophes: strophes.map((sp) => {
       const first = sp.lines?.[0]?.words?.[0];
       return { stropheId: sp.stropheId, firstWordId: first?.wordId, firstVerse: first?.verse };
@@ -467,19 +433,8 @@ export const quoted = (w: TourWord | undefined) => (w?.gloss ? `\u201c${w.gloss}
 export const firstWordOfVerse = (s: TourSnapshot, verse: number) => s.words.find((w) => w.verse === verse);
 export const stropheStartingAt = (s: TourSnapshot, w: TourWord | undefined) =>
   w ? s.strophes.find((sp) => sp.firstWordId === w.wordId) : undefined;
-/** The heading ends after the first two words ("A Psalm" "of David"). */
-export const firstWordAfterHeading = (s: TourSnapshot) => s.words[2];
-
-/** Last word on line `index` of verse 6 (negative counts from the end). */
-export const lastWordOnVerseSixLine = (s: TourSnapshot, index: number) => {
-  const line = s.verseSixLines.at(index);
-  return line?.[line.length - 1];
-};
 
 export const selected = (s: TourSnapshot, w: TourWord | undefined) => !!w && s.selectedWordIds.includes(w.wordId);
-
-export const ALL_TOOL_GROUPS =
-  '[data-tour="group-format"], [data-tour="group-word"], [data-tour="group-line"], [data-tour="group-strophe"], [data-tour="group-stanza"]';
 
 export const wordById = (id: number | undefined) => (id === undefined ? undefined : `[data-word-id="${id}"]`);
 export const stropheBlock = (sp: TourStrophe | undefined) => (sp ? `[data-strophe-block="${sp.stropheId}"]` : undefined);
@@ -487,34 +442,14 @@ export const stanzaBlock = (st: TourStanza | undefined) => (st ? `[data-stanza-b
 export const stropheSelector = (sp: TourStrophe | undefined) =>
   sp ? `[data-tour="strophe-select"][data-strophe-id="${sp.stropheId}"]` : undefined;
 export const both = (a: string | undefined, b: string | undefined) => [a, b].filter(Boolean).join(", ") || undefined;
-/** Verse 6 from its first to its last word. */
-export const verseSixArea = (s: TourSnapshot) => {
-  const v6 = s.words.filter((w) => w.verse === 6);
-  return both(wordSelector(v6[0]), wordSelector(v6[v6.length - 1]));
-};
 export const firstLine = '[data-strophe-line="true"]';
 /** Whole lines, in every pane (English and Hebrew), from edge to edge. */
 export const linesStartingWith = (wordIds: number[]) =>
   wordIds.map((id) => `all:[data-line-start="${id}"]`).join(", ") || undefined;
 export const firstLineEverywhere = (s: TourSnapshot) =>
   s.firstLineStart === undefined ? firstLine : linesStartingWith([s.firstLineStart]);
-export const verseSixLinesEverywhere = (s: TourSnapshot) => linesStartingWith(s.verseSixLineStarts);
-/** Where verse 6's lines start in the passage's original layout. */
-export const verseSixOriginalLineStart = (s: TourSnapshot, index: number) =>
-  s.words.filter((w) => w.verse === 6 && w.lineStart).at(index);
-export const coloredWords = (s: TourSnapshot) =>
-  both(wordById(s.coloredWordIds[0]), wordById(s.coloredWordIds[s.coloredWordIds.length - 1]));
-
-/** God's name in verse 1 (glossed "Yahweh [is]"), else the first word after the heading. */
-export const yahwehInVerseOne = (s: TourSnapshot) =>
-  s.words.find((w) => w.verse === 1 && /yahweh/i.test(w.gloss)) ?? firstWordAfterHeading(s);
 
 /** The strophe to move into a new stanza: the one starting at verse 4, else the second. */
-export const stanzaStrophe = (s: TourSnapshot) =>
-  stropheStartingAt(s, firstWordOfVerse(s, 4)) ?? s.strophes[1];
-
-export const structureOf = (s: TourSnapshot) => `${s.stanzaCount}/${s.stropheCount}/${s.lineCount}`;
-
 /** Every occurrence of a Hebrew word (by Strong's number), in reading order. */
 export const wordsWithStrong = (s: TourSnapshot, strongNumber: number) =>
   s.words.filter((w) => w.strongNumber === strongNumber);

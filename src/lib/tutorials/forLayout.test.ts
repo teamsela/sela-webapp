@@ -3,7 +3,6 @@ import { forLayout, resolveBody, resolveTarget, touchWords, withPanelOpen, withP
 import { InfoPaneActionType } from "@/lib/types";
 import { colorKindOf, toolGroupOf } from "./tourEvents";
 import { ORIENTATION_TOUR_STEPS } from "./orientationTour";
-import { INTERFACE_TOUR_STEPS } from "./interfaceTour";
 
 describe("touchWords", () => {
   it("says tap instead of click", () => {
@@ -61,7 +60,7 @@ describe("forLayout", () => {
 });
 
 describe("the tours on a phone", () => {
-  const all = [...ORIENTATION_TOUR_STEPS, ...INTERFACE_TOUR_STEPS];
+  const all = ORIENTATION_TOUR_STEPS;
   it("never mention clicking, hovering or right-clicking", () => {
     for (const step of all) {
       const p = forLayout(step, "phone");
@@ -81,9 +80,6 @@ describe("the tours on a phone", () => {
     const notSelect = forLayout(ORIENTATION_TOUR_STEPS.find((s) => s.id === "not-select")!, "phone");
     expect(resolveBody(notSelect, null)).toBe("");
     expect(String(notSelect.allow)).toContain("select-repeats");
-    const yahweh = forLayout(INTERFACE_TOUR_STEPS.find((s) => s.id === "identical-select")!, "phone");
-    expect(resolveTarget(yahweh, null)).toBeUndefined();
-    expect(String(yahweh.allow)).toContain("select-repeats");
   });
 });
 
@@ -140,7 +136,7 @@ describe("steps that work in a side panel", () => {
 
 describe("messages when a task is done", () => {
   it("every task says what it did", () => {
-    const missing = [...ORIENTATION_TOUR_STEPS, ...INTERFACE_TOUR_STEPS]
+    const missing = ORIENTATION_TOUR_STEPS
       .filter((st) => !!st.isDone || !!st.checks?.length)
       .filter((st) => !st.doneText)
       .map((st) => st.id);
