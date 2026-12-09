@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, createContext, useEffect, useRef, MutableRefObject, useCallback } from "react";
+import { useState, createContext, useEffect, useRef, MutableRefObject, useCallback, useMemo } from "react";
 
 import Header from "./Header";
 import Passage from "./Passage";
@@ -15,7 +15,11 @@ import { ColorData, ColorSource, PassageData, PassageStaticData, PassageProps, S
 import { ColorActionType, InfoPaneActionType, StructureUpdateType, BoxDisplayStyle, BoxDisplayConfig, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { mergeData } from "@/lib/utils";
 import { CounterMode } from "@/lib/counter";
-import { updateMetadataInDb } from '@/lib/actions';
+import { updateMetadataInDb, setPracticeMode } from "@/lib/studyPersistence";
+import InterfaceTour from "@/components/Tour/InterfaceTour";
+import { tourForStudy } from "@/lib/tutorials/tours";
+import type { PracticeState } from "@/lib/tutorials/practiceState";
+import { PanelSectionsContext, type PanelSectionValue } from "./InfoPane/common/usePanelSection";
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT, CLEAR_SWATCH, MIXED_COLOR, indicatorColor } from "@/lib/colors";
 import { getPersonGenderNumberHighlightState, PersonGenderNumberCode } from "@/lib/personGenderNumber";
 import { DEFAULT_VOCALIZATION, Vocalization } from "@/lib/vocalization";
@@ -107,6 +111,7 @@ export const FormatContext = createContext({
   ctxSetIndentNum: (arg: number) => {},
   ctxInViewMode: false,
   ctxVocalization: DEFAULT_VOCALIZATION as Vocalization,
+  ctxPracticeMode: false,
   ctxEditingWordId: null as number | null,
   ctxSetEditingWordId: (arg: number | null) => {},
   ctxStructureUpdateType: {} as StructureUpdateType,
@@ -187,12 +192,17 @@ const cloneWordMapWithoutColorAndNotes = (words: WordMap): WordMap => {
 };
 
 const StudyPane = ({
-  passageData, inViewMode, isDemo = false
+  passageData, inViewMode, isDemo = false, practiceMode = false
 }: {
   passageData: PassageStaticData, // heb word data
   inViewMode: boolean;
   isDemo?: boolean;
+  // Practice mode: a non-owner using every tool on a tutorial study. Nothing
+  // is saved (see lib/studyPersistence) and the guided tour runs.
+  practiceMode?: boolean;
 }) => {
+  // Set during render so it is in place before any child component saves.
+  setPracticeMode(practiceMode);
 
   const [passageProps, setPassageProps] = useState<PassageProps>({ stanzaProps: [], stanzaCount: 0, stropheCount: 0 });
 
@@ -247,6 +257,8 @@ const StudyPane = ({
   // The user's vocalization choice (display only; every panel still analyses
   // the full pointing).
   const { vocalization } = useUserPreferences();
+  const [openSections, setOpenSections] = useState<Record<string, PanelSectionValue>>({});
+  const panelSections = useMemo(() => ({ open: openSections, setOpen: setOpenSections }), [openSections]);
   const [infoPaneWidth, setInfoPaneWidth] = useState(360);
 
   // Phone, tablet or desktop layout (see Responsive/layout). Desktop is the
@@ -590,6 +602,7 @@ const StudyPane = ({
     ctxSetIndentNum: setIndentNum,
     ctxInViewMode: inViewMode,
     ctxVocalization: vocalization,
+    ctxPracticeMode: practiceMode,
     ctxEditingWordId: editingWordId,
     ctxSetEditingWordId: setEditingWordId,
     ctxStructureUpdateType: structureUpdateType,
@@ -697,11 +710,92 @@ const StudyPane = ({
     }
   }, [passageData.study, inViewMode]);
 
+  /*
+    Practice mode: the tutorial saves the study state at the start of each step
+    and puts it back on Back or after a reload (practice changes are never
+    saved to the database). Restoring works like undo: replacing the metadata
+    also resets language, box style, layers and structure.
+  */
+  const capturePracticeState = (): PracticeState => ({
+    metadata: structuredClone(studyMetadata),
+    notes: studyNotes,
+    notesOn: stropheNoteBtnOn,
+    infoPaneAction,
+    openSections: { ...openSections },
+    selectedWordIds: selectedWords.map((w) => w.wordId),
+    selectedStropheIds: selectedStrophes.map((sp) => sp.stropheId),
+    highlights: {
+      activeHighlightIds: { ...activeHighlightIds },
+      wordsColorMap: Array.from(cloneWordsColorMap(wordsColorMap).entries()),
+      highlightCache: Array.from(cloneHighlightCache(highlightCacheRef.current).entries()).map(
+        ([key, colors]) => [key, Array.from(colors.entries())] as [string, [number, ColorData | undefined][]],
+      ),
+    },
+  });
+
+  // A restored selection is put back once the passage has been rebuilt from
+  // the restored metadata (selections refer to the rebuilt words and strophes).
+  const pendingSelectionRef = useRef<{ words: number[]; strophes: number[] } | null>(null);
+  useEffect(() => {
+    const pending = pendingSelectionRef.current;
+    if (!pending) return;
+    pendingSelectionRef.current = null;
+    const strophes = passageProps.stanzaProps.flatMap((st) => st.strophes);
+    const words = strophes.flatMap((sp) => sp.lines.flatMap((l) => l.words));
+    const pickedWords = pending.words.flatMap((id) => words.filter((w) => w.wordId === id).slice(0, 1));
+    const pickedStrophes = pending.strophes.flatMap((id) => strophes.filter((sp) => sp.stropheId === id).slice(0, 1));
+    setSelectedWords(pickedWords);
+    setNumSelectedWords(pickedWords.length);
+    setSelectedStrophes(pickedStrophes);
+    setNumSelectedStrophes(pickedStrophes.length);
+  }, [passageProps]);
+
+  const restorePracticeState = (state: PracticeState) => {
+    const metadata = structuredClone(state.metadata);
+    if (!metadata.words) metadata.words = {};
+    const noHighlights = { syntax: null, motif: null, structure: null, pausal: null };
+    const highlightIds = state.highlights ? { ...noHighlights, ...state.highlights.activeHighlightIds } : noHighlights;
+    const colorMap = new Map<number, ColorData>(state.highlights?.wordsColorMap ?? []);
+    const cache = new Map<string, Map<number, ColorData | undefined>>(
+      (state.highlights?.highlightCache ?? []).map(([key, colors]) => [key, new Map(colors)]),
+    );
+
+    setSelectedWords([]);
+    setNumSelectedWords(0);
+    setSelectedStrophes([]);
+    setNumSelectedStrophes(0);
+    setEditingWordId(null);
+    setColorAction(ColorActionType.none);
+    setStructureUpdateType(StructureUpdateType.none);
+    setWordsColorMap(colorMap);
+    setActiveHighlightIds(highlightIds);
+    highlightCacheRef.current = cache;
+    pendingSelectionRef.current = { words: state.selectedWordIds ?? [], strophes: state.selectedStropheIds ?? [] };
+
+    setStudyMetadata(metadata);
+    setStudyNotes(state.notes);
+    setNoteMerge(true); // re-read notes into the editors
+    setStropheNoteBtnOn(state.notesOn);
+    setInfoPaneAction(state.infoPaneAction);
+    // Older checkpoints have no accordion state: panels then open as they do by default.
+    setOpenSections({ ...(state.openSections ?? {}) });
+
+    // Undo history starts over from the restored state.
+    setHistory([
+      snapshotHistoryEntry(metadata, {
+        wordsColorMap: colorMap,
+        activeHighlightIds: highlightIds,
+        highlightCache: cache,
+      }),
+    ]);
+    setPointer(0);
+  };
 
   return (
 
     <>
       <FormatContext.Provider value={formatContextValue}>
+      <PanelSectionsContext.Provider value={panelSections}>
 
         <LayoutContext.Provider value={layout}>
         {/* Header */}
@@ -750,7 +844,12 @@ const StudyPane = ({
             {/* Scrollable Passage Pane */}
             <Passage bibleData={passageData.bibleData}/>
             {
-            <CloneStudyModal originalStudy={passageData.study} open={cloneStudyOpen} setOpen={setCloneStudyOpen} />
+            <CloneStudyModal
+              // In practice mode the copy keeps what the visitor has done so far.
+              originalStudy={practiceMode ? { ...passageData.study, metadata: studyMetadata, notes: studyNotes } : passageData.study}
+              open={cloneStudyOpen}
+              setOpen={setCloneStudyOpen}
+            />
             }
           </main>
 
@@ -795,7 +894,31 @@ const StudyPane = ({
           <Footer/>
         )}
 
+        {practiceMode && (
+          <InterfaceTour
+            tour={tourForStudy(passageData.study)}
+            studyId={passageData.study.id}
+            infoPaneAction={infoPaneAction}
+            setCloneStudyOpen={setCloneStudyOpen}
+            practice={{
+              capture: capturePracticeState,
+              restore: restorePracticeState,
+              clearSelection: () => {
+                // (Also drops a selection a restore was about to put back.)
+                pendingSelectionRef.current = null;
+                setSelectedWords([]);
+                setNumSelectedWords(0);
+                setSelectedStrophes([]);
+                setNumSelectedStrophes(0);
+                setEditingWordId(null);
+                setColorAction(ColorActionType.none);
+              },
+              closeInfoPane: () => setInfoPaneAction(InfoPaneActionType.none),
+            }}
+          />
+        )}
         </LayoutContext.Provider>
+      </PanelSectionsContext.Provider>
       </FormatContext.Provider>
     </>
   );

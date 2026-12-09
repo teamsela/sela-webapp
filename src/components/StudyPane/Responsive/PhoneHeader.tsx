@@ -7,11 +7,12 @@ import { LuChevronLeft, LuEllipsis } from "react-icons/lu";
 
 import type { StudyData } from "@/lib/data";
 import { BoxDisplayConfig, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
-import { updateMetadataInDb } from "@/lib/actions";
+import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { FormatContext } from "../index";
 import ScaleDropDown from "../Toolbar/ScaleDropDown";
 import { BoxlessBtn, RedoBtn, UndoBtn, UniformWidthBtn } from "../Toolbar/Buttons";
 import CopyrightLinks from "@/components/Footer/CopyrightLinks";
+import { useTourStep } from "@/lib/tutorials/tourEvents";
 import { useLayout } from "./layout";
 
 /*
@@ -50,6 +51,7 @@ const Segmented = <T extends string | number>({
   value: T;
   onChange: (value: T) => void;
   disabled?: boolean;
+  /** data-tour marker, for the tutorial. */
   tour?: string;
 }) => (
   <div role="radiogroup" aria-label={label} data-tour={tour} className={`flex rounded-lg bg-whiten p-[3px] ${disabled ? "opacity-50" : ""}`}>
@@ -92,6 +94,7 @@ export const PhoneHeader = ({
     ctxStudyId,
     ctxStudyMetadata,
     ctxInViewMode,
+    ctxPracticeMode,
     ctxLanguageMode,
     ctxSetLanguageMode,
     ctxNonEnglishDisplayMode,
@@ -120,6 +123,12 @@ export const PhoneHeader = ({
     if (ctxStropheNoteBtnOn) ctxSetStropheNoteBtnOn(false);
   }, [ctxStropheNoteBtnOn, ctxSetStropheNoteBtnOn]);
 
+  // A tutorial step about anything else starts with this menu closed (its
+  // backdrop would otherwise cover what the step points at).
+  useTourStep((target) => {
+    if (!target?.includes("more-menu") && !target?.includes("hebrew-display")) setMenuOpen(false);
+  });
+
   const setLanguage = (mode: LanguageMode) => {
     if (mode === ctxLanguageMode) return;
     ctxStudyMetadata.lang = mode;
@@ -140,6 +149,7 @@ export const PhoneHeader = ({
       tour="language-switcher"
       value={ctxLanguageMode}
       onChange={setLanguage}
+      // Same markers as the desktop language switch, for the tutorial.
       options={[
         { value: LanguageMode.English, label: "A", ariaLabel: "English gloss", tour: "lang-English" },
         { value: LanguageMode.Parallel, label: "Aא", ariaLabel: "English and Hebrew", tour: "lang-Parallel" },
@@ -148,7 +158,7 @@ export const PhoneHeader = ({
     />
   );
 
-  const canCopy = ctxInViewMode && (study.model || study.scriptura);
+  const canCopy = ctxPracticeMode || (ctxInViewMode && (study.model || study.scriptura || study.tutorial));
   const hebrewShown = ctxLanguageMode !== LanguageMode.English;
 
   return (

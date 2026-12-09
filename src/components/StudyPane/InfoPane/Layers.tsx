@@ -1,4 +1,5 @@
 'use client'
+import { isPracticeMode } from "@/lib/practiceMode";
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LuTextSelect, LuChevronUp } from "react-icons/lu";
 import { IconTrash } from "@tabler/icons-react";
@@ -49,6 +50,7 @@ const Layers = () => {
     ctxCreateLayer,
     ctxDeleteLayer,
     ctxInViewMode,
+    ctxPracticeMode,
   } = useContext(FormatContext);
 
   const [selectMode, setSelectMode] = useState<SelectMode>("plain");
@@ -81,6 +83,11 @@ const Layers = () => {
   });
 
   const editable = !ctxInViewMode;
+  // Practice mode as it was when this editor opened. The save on unmount runs
+  // after the next screen has rendered, so it must not ask the shared flag
+  // (which that screen may already have turned off) whether it may save.
+  const practiceRef = useRef(ctxPracticeMode || isPracticeMode());
+  if (ctxPracticeMode) practiceRef.current = true;
 
   // Save infrastructure for layer notes — mirrors the Notes / StropheNotes pattern.
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -88,7 +95,7 @@ const Layers = () => {
   const lastSavedPayloadRef = useRef<string | null>(null);
 
   const saveNow = useCallback(async (payload: string, { keepalive = false } = {}) => {
-    if (!ctxStudyId) return;
+    if (!ctxStudyId || practiceRef.current) return;
     if (lastSavedPayloadRef.current === payload) return;
     try {
       const res = await fetch("/api/noteSync", {
@@ -478,6 +485,8 @@ const Layers = () => {
               {/* Header row: dot, name, action icons */}
               <div
                 className="flex items-center gap-3 px-5 py-4"
+                data-tour="layer-card"
+                data-layer-id={layer.id}
                 onClick={() => handleBoxClick(layer.id)}
               >
                 {/* Active/inactive status dot */}
@@ -593,6 +602,7 @@ const Layers = () => {
         <div
           className="flex gap-3 px-5 py-4 cursor-pointer items-center justify-center rounded-xl border border-dashed border-stroke text-gray-400 transition hover:border-primary hover:text-primary dark:border-strokedark"
           onClick={() => !creating && setCreating(true)}
+          data-tour="new-layer"
         >
           {creating ? (
             <input

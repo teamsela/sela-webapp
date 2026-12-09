@@ -52,7 +52,7 @@ export const TabletToolbar = ({
   setBoxStyle: (arg: BoxDisplayConfig) => void;
   setCloneStudyOpen: (arg: boolean) => void;
 }) => {
-  const { ctxInViewMode, ctxLanguageMode } = useContext(FormatContext);
+  const { ctxInViewMode, ctxLanguageMode, ctxPracticeMode } = useContext(FormatContext);
   const [group, setGroup] = useState<InfoModalSection>("Color");
   const [infoSection, setInfoSection] = useState<InfoModalSection | null>(null);
   const isHebrew = ctxLanguageMode == LanguageMode.Hebrew;
@@ -85,6 +85,7 @@ export const TabletToolbar = ({
               key={g}
               type="button"
               role="tab"
+              // The tutorial lights the group to open (lib/tutorials/tour.ts forLayout).
               data-tour={`ribbon-${g}`}
               aria-selected={group === g}
               onClick={() => {
@@ -154,6 +155,11 @@ export const TabletToolbar = ({
           <StropheNoteBtn />
           <ScaleDropDown setScaleValue={setScaleValue} />
           <LanguageSwitcher />
+          {ctxPracticeMode && (
+            <div className="ml-2">
+              <CloneStudyBtn setCloneStudyOpen={setCloneStudyOpen} />
+            </div>
+          )}
         </div>
       </ToolbarVariantContext.Provider>
     </div>

@@ -6,9 +6,10 @@ import Category from "./Category";
 import IdenticalWord from "./IdenticalWord";
 import RepeatedRootsInfoModal from "./RepeatedRootsInfoModal";
 import AccordionToggleIcon from "../common/AccordionToggleIcon";
+import { usePanelSection } from "../common/usePanelSection";
 
 const Motif = () => {
-  const [openSection, setOpenSection] = useState<MotifType | null>(MotifType.identical);
+  const [openSection, setOpenSection] = usePanelSection<MotifType | null>("motif", MotifType.identical);
   const [showInfo, setShowInfo] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
 

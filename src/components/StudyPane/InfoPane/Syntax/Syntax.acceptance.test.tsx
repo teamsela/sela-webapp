@@ -267,6 +267,7 @@ function Harness({
     ctxSetIndentNum: noop,
     ctxInViewMode: inViewMode,
     ctxVocalization: "full" as const,
+    ctxPracticeMode: false,
     ctxEditingWordId: editingWordId,
     ctxSetEditingWordId: setEditingWordId,
     ctxStructureUpdateType: StructureUpdateType.none,

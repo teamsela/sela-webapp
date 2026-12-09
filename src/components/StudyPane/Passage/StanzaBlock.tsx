@@ -6,7 +6,7 @@ import { StropheBlock } from "./StropheBlock";
 import { CounterStropheBlock } from "./CounterStropheBlock";
 import { LuArrowLeftToLine, LuArrowRightToLine } from "react-icons/lu";
 import { useLayout } from "../Responsive/layout";
-import { updateMetadataInDb } from "@/lib/actions";
+import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from "./PassageBlock";
 import { getReadableTextColor } from "@/lib/color";
 
@@ -207,6 +207,7 @@ export const StanzaBlock = ({
           onMouseDown={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
           onBlur={saveTitle}
+          // The tutorial points at the title; it stays the target while typed in.
           data-tour="stanza-title"
           data-stanza-id={stanzaProps.stanzaId}
           dir="auto"
