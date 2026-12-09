@@ -15,6 +15,7 @@ import {
   withPanelOpen,
   isActionStep,
   isStepDone,
+  resolveAction,
   resolveBody,
   resolveDoneText,
   resolveResult,
@@ -321,9 +322,13 @@ const InterfaceTour = ({
           Back
         </button>
       )}
-      <button type="button" className={tourPrimaryButton} onClick={() => goTo(progress.step + 1)}>
-        {progress.step === 0 ? "Start" : !isActionStep(step) ? "Next" : done ? "Continue" : "Skip"}
-      </button>
+      {/* No Skip: a task's result is what the next task builds on, so the way
+          forward appears once the task is done. */}
+      {(!isActionStep(step) || done) && (
+        <button type="button" className={tourPrimaryButton} onClick={() => goTo(progress.step + 1)}>
+          {progress.step === 0 ? "Start" : !isActionStep(step) ? "Next" : "Continue"}
+        </button>
+      )}
     </>
   );
 
@@ -345,6 +350,7 @@ const InterfaceTour = ({
           interactive={isActionStep(step)}
           title={step.title}
           body={resolveBody(step, snapshot, start)}
+          action={resolveAction(step, snapshot, start)}
           checklist={checklist}
           progress={progressLabel}
           done={done}

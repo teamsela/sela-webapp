@@ -68,28 +68,28 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     id: "word-boxes",
     section: "Study screen",
     target: firstLine,
-    title: "Word boxes",
+    title: "What are word boxes?",
     body:
       "These word boxes are an English rendition of the Hebrew text. They make closer observations possible, right down to the word unit, because the Hebrew word count and word order are preserved.",
   },
   {
     id: "boxes-off",
-    doneText: "Plain text reads like an ordinary translation. The boxes matter for analysis: each one is a single Hebrew word, so it can be colored, moved and compared.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Study screen",
     target: '[data-tour="boxes"]',
-    title: "Turn the boxes off",
-    body: "Word boxes can be toggled off and on. Click the box button to hide them and read the English as plain text.",
+    title: "The boxes can be turned off",
+    body: "Word boxes can be toggled off and on, to read the English as plain text.",
+    action: "Click the box button to turn them off.",
     isDone: (s) => s.boxStyle === BoxDisplayStyle.noBox,
     result: firstLine,
   },
   {
     id: "boxes-on",
-    doneText: "The boxes are back; the rest of the tutorial uses them.",
     section: "Study screen",
     target: '[data-tour="boxes"]',
     title: "And back on",
-    body: "Click the box button again to bring the word boxes back.",
+    body: "The rest of the tutorial uses the boxes.",
+    action: "Click the box button again to bring them back.",
     isDone: (s) => s.boxStyle === BoxDisplayStyle.box,
     result: firstLineEverywhere,
   },
@@ -108,19 +108,18 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Structure",
     target: (s) => stanzaBlock(firstStanza(s)),
-    title: "Lines, strophes and stanzas",
+    title: "What are lines, strophes, and stanzas?",
     body:
       "In this passage, the structure has lines, strophes, and stanzas. A line is one row of word boxes, a strophe is a group of lines that belong together, and a stanza is a group of strophes.",
   },
   {
     id: "v4-word",
-    doneText: "Selected. Divisions start at the selected word.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Structure",
     target: (_s, start) => wordSelector(firstWordOfVerse(start, 4)),
     title: "Try creating a new strophe",
-    body: (_s, start) =>
-      `Verse 4 turns from the righteous to the wicked. Click ${quoted(firstWordOfVerse(start, 4))}, the first word of verse 4.`,
+    body: "Verse 4 turns from the righteous to the wicked. A new strophe starts at the selected word.",
+    action: (_s, start) => `Click ${quoted(firstWordOfVerse(start, 4))}, the first word of verse 4.`,
     isDone: (s, start) => selected(s, firstWordOfVerse(start, 4)),
   },
   {
@@ -129,18 +128,19 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Structure",
     target: '[data-tour="structure-newStrophe"]',
     title: "Click New strophe",
-    body: "Click New strophe. Verse 4 and everything after it moves into a new strophe, so verses 1–3 and 4–6 are now two strophes.",
+    body: "Verse 4 and everything after it moves into a new strophe.",
+    action: "Click New strophe.",
     isDone: (s) => !!stropheStartingAt(s, firstWordOfVerse(s, 4)),
     result: (s) => stropheBlock(stropheStartingAt(s, firstWordOfVerse(s, 4))),
   },
   {
     id: "stanza-select",
-    doneText: "Strophe 2 is selected.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Structure",
     target: (_s, start) => stropheSelector(verseFourStrophe(start)),
-    title: "Select strophe 2",
-    body: "Strophes can be grouped into stanzas. Try creating a new stanza: click this icon to select strophe 2, the one that begins at verse 4.",
+    title: "What is a strophe selector?",
+    body: "This icon is a strophe selector: it selects a whole strophe at once. Strophes can be grouped into stanzas, so try creating a new stanza.",
+    action: "Click it to select strophe 2, the one that begins at verse 4.",
     isDone: (s, start) => {
       const sp = verseFourStrophe(start);
       return !!sp && s.selectedStropheIds.includes(sp.stropheId);
@@ -152,7 +152,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Structure",
     target: '[data-tour="structure-newStanza"]',
     title: "Click New stanza",
-    body: "Click New stanza. The selected strophe becomes a stanza of its own: verses 1–3 and verses 4–6.",
+    body: "The selected strophe becomes a stanza of its own: verses 1–3 and verses 4–6.",
+    action: "Click New stanza.",
     isDone: (s) => s.stanzas.some((st) => st.firstVerse === 4),
     result: (s) => stanzaBlock(s.stanzas.find((st) => st.firstVerse === 4)),
   },
@@ -170,9 +171,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
         ? `[data-tour="strophe-note-open"][data-strophe-id="${sp.stropheId}"], [data-strophe-block="${sp.stropheId}"] [data-tour="strophe-note"]`
         : undefined;
     },
-    title: "Give a strophe a heading",
-    body:
-      "Strophes and stanzas can be labeled with headings. Click this pencil to open the first strophe’s note, then click into the note, type a short heading (for example “The righteous”) and press [ENTER]. The first line of a note is the strophe’s heading.",
+    title: "You can give strophes headings",
+    body: "The first line of a strophe’s note is its heading.",
+    action: "Click this pencil to open the first strophe’s note, then type a short heading (for example “The righteous”) and press [ENTER].",
     checks: [
       { label: "Open the first strophe’s note", isDone: (s, start) => noteOpen(s, firstStrophe(start)?.stropheId) || s.titledNoteStropheIds.length > 0 },
       { label: "Type a heading and press [ENTER]", isDone: (s) => s.titledNoteStropheIds.length > 0 },
@@ -188,7 +189,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       return sp ? `[data-tour="strophe-note-open"][data-strophe-id="${sp.stropheId}"]` : undefined;
     },
     title: "Close the note",
-    body: "Click the pencil again to close the note. Your heading now sits above the strophe’s words.",
+    body: "Your heading then sits above the strophe’s words.",
+    action: "Click the pencil again to close the note.",
     isDone: (s, start) => !noteOpen(s, firstStrophe(start)?.stropheId),
     result: (_s, start) => stropheBlock(firstStrophe(start)),
   },
@@ -201,8 +203,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       const st = firstStanza(start);
       return st ? `[data-tour="stanza-title"][data-stanza-id="${st.stanzaId}"]` : '[data-tour="stanza-title"]';
     },
-    title: "Give a stanza a heading",
-    body: "Stanzas have headings too. Click the space just above the first stanza’s first strophe (it reads “Add stanza title…”), type a heading and press [ENTER].",
+    title: "You can give stanzas headings",
+    body: "Stanzas have headings too, in the space just above a stanza’s first strophe (it reads “Add stanza title…”).",
+    action: "Click that space above the first stanza, type a heading and press [ENTER].",
     isDone: (s) => s.anyStanzaTitle,
     // The title itself (the whole stanza would scroll it off screen).
     result: (s) => {
@@ -218,7 +221,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Color tools",
     target: COLOR_BUTTONS,
-    title: "Color tools",
+    title: "Here are your color tools",
     body:
       "Sela includes a variety of color tools to help keep track of observations: fill, border and font color. Every word unit and strophe can be selected and colored.",
     phone: {
@@ -235,17 +238,16 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: (_s, start) => wordSelector(firstNot(start)),
     title: "Select every “not”",
     body: (_s, start) =>
-      `Double-click ${quoted(firstNot(start))} in verse 1. Every place the same Hebrew word appears is selected: all ${nots(start).length} of them.`,
+      `Every place the same Hebrew word appears can be selected at once: all ${nots(start).length} of them.`,
+    action: (_s, start) => `Double-click ${quoted(firstNot(start))} in verse 1.`,
     isDone: (s) => allSelected(s, nots(s)),
     phone: {
       target: (_s, start) => `${wordSelector(firstNot(start))}, ${SELECT_REPEATS}`,
-      body: (_s, start) =>
-        `Tap ${quoted(firstNot(start))} in verse 1, then Select repeats in the bar at the bottom. Every place the same Hebrew word appears is selected: all ${nots(start).length} of them.`,
+      action: (_s, start) => `Tap ${quoted(firstNot(start))} in verse 1, then Select repeats in the bar at the bottom.`,
       allow: SELECT_REPEATS,
     },
     result: (s) => eachWord(nots(s)),
     dim: false,
-    placement: "corner",
   },
   {
     id: "not-fill",
@@ -253,13 +255,14 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Color tools",
     target: FILL,
     title: "Pick a fill color",
-    body: "Click Fill color and pick a color. Then click Fill color again to close the color picker.",
+    body: "",
+    action: "Click Fill color and pick a color. Then click Fill color again to close the color picker.",
     checks: [
       { label: "Fill every “not” with a color", isDone: (s) => allColored(s, nots(s)) },
       { label: "Close the picker: click Fill color again", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
     ],
     phone: {
-      body: "Tap Color in the bar at the bottom and pick a fill color. Then tap Done to close the colors.",
+      action: "Tap Color in the bar at the bottom and pick a fill color. Then tap Done to close the colors.",
       checks: [
         { label: "Fill every “not” with a color", isDone: (s) => allColored(s, nots(s)) },
         { label: "Close the colors: tap Done", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
@@ -267,7 +270,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     },
     result: (s) => eachWord(nots(s)),
     dim: false,
-    placement: "corner",
   },
 
   // IV. Smart tools
@@ -277,9 +279,10 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     onStart: { clearSelection: true },
     section: "Smart tools",
     target: '[data-tour="tab-motif"]',
-    title: "The smart tools",
+    title: "What are smart tools?",
     body:
-      "Here are the smart tools, under the Structure, Motif, Syntax and Sound tabs. They help explore Hebrew literary and linguistic patterns in the text. Click Motif.",
+      "The smart tools live under the Structure, Motif, Syntax and Sound tabs. They help explore Hebrew literary and linguistic patterns in the text.",
+    action: "Click Motif.",
     isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif,
     result: INFO_PANE,
   },
@@ -291,7 +294,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Smart tools",
     target: `[data-tour="motif-chip"][data-strong="${WAY}"]`,
     title: "Select a chip",
-    body: "Each chip connects to a group of words in the passage. This chip highlights all occurrences of “way”. Click it to select them.",
+    body: "Each chip connects to a group of words in the passage. This one stands for every “way”.",
+    action: "Click the chip to select them.",
     isDone: (s) => allSelected(s, ways(s)),
     result: (s) => eachWord(ways(s)),
     dim: false,
@@ -302,13 +306,14 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Smart tools",
     target: COLOR_BUTTONS,
     title: "Color the “way” words",
-    body: "Choose any color: Fill, Border or Font. Then click the same button again to close the color picker.",
+    body: "",
+    action: "Choose any color: Fill, Border or Font. Then click the same button again to close the color picker.",
     checks: [
       { label: "Color every “way”", isDone: (s) => allColored(s, ways(s)) },
       { label: "Close the picker", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
     ],
     phone: {
-      body: "Tap Color in the bar at the bottom and choose any color: Fill, Border or Text. Then tap Done to close the colors.",
+      action: "Tap Color in the bar at the bottom and choose any color: Fill, Border or Text. Then tap Done to close the colors.",
       checks: [
         { label: "Color every “way”", isDone: (s) => allColored(s, ways(s)) },
         { label: "Close the colors: tap Done", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
@@ -316,7 +321,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     },
     result: (s) => eachWord(ways(s)),
     dim: false,
-    placement: "corner",
   },
   {
     id: "syntax-tab",
@@ -325,7 +329,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Smart tools",
     target: '[data-tour="tab-syntax"]',
     title: "The Syntax tab",
-    body: "Next, click Syntax.",
+    body: "",
+    action: "Click Syntax.",
     isDone: (s) => s.infoPaneAction === InfoPaneActionType.syntax,
     result: INFO_PANE,
   },
@@ -336,8 +341,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Smart tools",
     target: `[data-tour="syntax-section"][data-section-id="${VERB_CONJUGATIONS}"]`,
     title: "Verb conjugations",
-    body:
-      "This tool links to a Hebrew linguistic feature: verbal conjugations, like perfect and imperfect forms. Click Verb Conjugations to open it.",
+    body: "This tool links to a Hebrew linguistic feature: verbal conjugations, like perfect and imperfect forms.",
+    action: "Click Verb Conjugations to open it.",
     isDone: (s) => s.openSyntaxSections.includes(VERB_CONJUGATIONS),
     result: INFO_PANE,
     dim: false,
@@ -350,31 +355,31 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: `[data-tour="syntax-smart-highlight"][data-highlight-id="${VERB_CONJUGATIONS}"]`,
     title: "Try the Smart Highlighter",
     body:
-      "This time, try the Smart Highlighter to automatically assign preset high-contrast colors to every chip in the tool. Click Smart Highlight. Note: Smart Highlight replaces the colors already on the passage, so the “not” and “way” colors you added will be cleared.",
+      "The Smart Highlighter gives every chip in the tool its own high-contrast color. Note: it replaces the colors already on the passage, so your “not” and “way” colors will be cleared.",
+    action: "Click Smart Highlight.",
     isDone: (s) => s.activeHighlights.syntax === VERB_CONJUGATIONS,
     result: PASSAGE_AREA,
     dim: false,
   },
   {
     id: "smart-highlight-off",
-    doneText: "Colors cleared.",
     panel: InfoPaneActionType.syntax,
     section: "Smart tools",
     target: `[data-tour="syntax-smart-highlight"][data-highlight-id="${VERB_CONJUGATIONS}"]`,
     title: "Clear the colors",
-    body: "Click the same button (now Clear Highlight) to clear the colors again.",
+    body: "",
+    action: "Click the same button (now Clear Highlight) to clear the colors.",
     isDone: (s) => s.activeHighlights.syntax !== VERB_CONJUGATIONS,
     dim: false,
   },
   {
     id: "walk-word",
-    doneText: "Selected.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Smart tools",
     target: (_s, start) => wordSelector(walk(start)),
     title: "The data behind the tools",
-    body: (_s, start) =>
-      `These tools draw on Hebrew linguistic data stored in each Hebrew word unit. Click ${quoted(walk(start))} in verse 1 to select it.`,
+    body: "These tools draw on Hebrew linguistic data stored in each Hebrew word unit.",
+    action: (_s, start) => `Click ${quoted(walk(start))} in verse 1 to select it.`,
     isDone: (s, start) => selected(s, walk(start)),
   },
   {
@@ -384,12 +389,12 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: '[data-tour="word-info"]',
     title: "Show Word Information",
     body:
-      "Open Word Information to see that data for the selected word. The tools work beautifully with Sela’s English gloss, since it is a word-by-word rendition of the Hebrew text. Most of the smart tools do not work with translations, because translations were not designed to reflect Hebrew syntax.",
+      "The tools work beautifully with Sela’s English gloss, since it is a word-by-word rendition of the Hebrew text. Most of them don’t work with translations, which weren’t designed to reflect Hebrew syntax.",
+    action: "Open Word Information to see that data for the selected word.",
     isDone: (s) => s.wordInfoOpen,
     result: "#word-information-bar",
     phone: {
-      body:
-        "Tap Info in the bar at the bottom to see that data for the selected word. The tools work beautifully with Sela’s English gloss, since it is a word-by-word rendition of the Hebrew text. Most of the smart tools do not work with translations, because translations were not designed to reflect Hebrew syntax.",
+      action: "Tap Info in the bar at the bottom to see that data for the selected word.",
       result: '[data-tour="word-info-sheet"]',
     },
   },
@@ -401,8 +406,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     onStart: { clearSelection: true },
     section: "Layers",
     target: '[data-tour="tab-layer"]',
-    title: "Layers",
-    body: "Click Layer. All strophe divisions and colors are saved to individual layers, where you can also write detailed notes.",
+    title: "What are layers?",
+    body: "All strophe divisions and colors are saved to individual layers, where you can also write detailed notes.",
+    action: "Click Layer.",
     isDone: (s) => s.infoPaneAction === InfoPaneActionType.layers,
     result: INFO_PANE,
   },

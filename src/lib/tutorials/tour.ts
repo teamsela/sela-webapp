@@ -95,6 +95,12 @@ export type TourStep = {
   target?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
   title: string;
   body: string | ((s: TourSnapshot, start: TourSnapshot) => string);
+  /**
+    What the user is to do, shown apart from the explanation as the step's
+    call to action ("Click Motif."). Action steps put their instruction here
+    and keep `body` for what it is and why.
+  */
+  action?: string | ((s: TourSnapshot, start: TourSnapshot) => string);
   isDone?: (s: TourSnapshot, start: TourSnapshot) => boolean;
   /**
     Shown once the step is done: what changed and what it's for in reading
@@ -229,6 +235,7 @@ export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
       ...out,
       title: touchWords(out.title),
       body: mapText(out.body, touchWords) as TourStep["body"],
+      action: mapText(out.action, touchWords) as TourStep["action"],
       doneText: mapText(out.doneText, touchWords) as TourStep["doneText"],
       checks: out.checks?.map((c) => ({ ...c, label: touchWords(c.label) })),
     };
@@ -237,8 +244,12 @@ export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
     const menu = isActionStep(out) && typeof step.target === "string" ? menuLeadIn(step.target, layout) : undefined;
     if (menu) {
       const target = typeof out.target === "string" && !out.target.includes(menu.marker) ? `${out.target}, ${menu.marker}` : out.target;
-      const explained = layout === "phone" && step.phone?.body !== undefined;
-      out = { ...out, target, body: explained ? out.body : (mapText(out.body, withLeadIn(menu.lead)) as TourStep["body"]) };
+      const explained = layout === "phone" && (step.phone?.body !== undefined || step.phone?.action !== undefined);
+      out = explained
+        ? { ...out, target }
+        : out.action !== undefined
+          ? { ...out, target, action: mapText(out.action, withLeadIn(menu.lead)) as TourStep["action"] }
+          : { ...out, target, body: mapText(out.body, withLeadIn(menu.lead)) as TourStep["body"] };
     }
   }
   return out;
@@ -255,6 +266,9 @@ export const resolveTarget = (
 
 export const resolveBody = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string =>
   typeof step.body === "function" ? (s ? step.body(s, start ?? s) : "") : step.body;
+
+export const resolveAction = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string | undefined =>
+  typeof step.action === "function" ? (s ? step.action(s, start ?? s) : undefined) : step.action;
 
 export const resolveDoneText = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string | undefined =>
   typeof step.doneText === "function" ? (s ? step.doneText(s, start ?? s) : undefined) : step.doneText;
@@ -283,14 +297,18 @@ export const withPanelOpen = (step: TourStep, s: TourSnapshot | null, layout: To
   const tab = PANEL_TABS[step.panel];
   if (!tab) return step;
   const where = layout === "phone" ? `${tab.phoneName} in the bar at the bottom` : tab.name;
-  const lead = `First open ${where}: that panel isn’t open.`;
+  const lead = `First open ${where}.`;
   return {
     ...step,
     target: `[data-tour="${tab.marker}"]`,
     // The tab can be used even on a read-and-continue step.
     allow: [step.allow, `[data-tour="${tab.marker}"]`].filter(Boolean).join(", "),
     result: undefined,
-    body: (now, start) => `${lead} ${resolveBody(step, now, start)}`,
+    body: (now, start) => resolveBody(step, now, start),
+    action: (now, start) => {
+      const then = resolveAction(step, now, start);
+      return then ? `${lead} Then ${then.charAt(0).toLowerCase()}${then.slice(1)}` : lead;
+    },
   };
 };
 

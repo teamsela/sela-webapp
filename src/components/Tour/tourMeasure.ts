@@ -4,8 +4,8 @@
   panel), and the shared sizes and colours of the highlight and bubble.
   Used by TourOverlay; see the note at the top of that file.
 */
-export const BUBBLE_WIDTH = 340;
-export const GAP = 14;
+export const BUBBLE_WIDTH = 380;
+export const GAP = 8;
 export const EDGE = 16;
 export const PAD = 6;
 export const Z = 10000; // above the study header (z-9999)

@@ -8,7 +8,7 @@ import {
   type Measured, type Rect,
 } from "./tourMeasure";
 import { placeBubble } from "./bubblePlacement";
-import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, IconCircle, IconCircleCheckFilled, IconX } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, IconCircle, IconCircleCheckFilled, IconHandFinger, IconX } from "@tabler/icons-react";
 
 /*
   Highlight-and-bubble for a guided tour, in the app's own style.
@@ -96,6 +96,8 @@ export type TourOverlayProps = {
   touch?: boolean;
   /** Once done: what changed and what it's for (TourStep.doneText). */
   doneText?: string;
+  /** What to do, shown apart from the explanation as the call to action (TourStep.action). */
+  action?: string;
   /** Draws the title, text and checklist (e.g. control names as the controls). Default: plain text. */
   formatText?: (text: string) => ReactNode;
   onClose: () => void;
@@ -110,8 +112,9 @@ const BLOCKED_EVENTS = ["pointerdown", "mousedown", "click", "dblclick", "contex
 
 const PHONE_TOOLS = "[data-phone-tools]";
 const DOCK_EDGE = 12;
+const DOCK_GAP = 10; // between the bubble and what it points at, on phones
 
-const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
+const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
   const [measured, setMeasured] = useState<Measured>(NOTHING);
   const { rect, offscreen } = measured;
   // Where the bubble is anchored: the target itself (no tooltips), kept while
@@ -302,28 +305,36 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
         compact = overlapsX && overlapsY;
       }
     } else {
-      // Upright: full width, above the bottom bar, or under the header when
-      // the target is in the lower part of the screen.
+      // Upright: full width, right next to what the step points at: below it
+      // when it is in the top half of the screen, above it otherwise, and
+      // always between the header and the bottom bar.
       const targetLow = !!avoidBox && avoidBox.top + avoidBox.height / 2 > window.innerHeight * 0.5;
       const common: React.CSSProperties = {
         position: "fixed",
         left: DOCK_EDGE,
         right: DOCK_EDGE,
-        maxHeight: "45dvh",
         overflowY: "auto",
         zIndex: Z + 1,
       };
-      bubbleStyle = !place && !lit
-        ? { ...common, top: "50%", transform: "translateY(-50%)", maxHeight: "70dvh" }
-        : targetLow
-          ? { ...common, top: header + 8 }
-          : { ...common, bottom: window.innerHeight - bar + 8 };
-      // Shrink to one line when the full bubble would cover what the step
-      // points at (a tall panel such as the colors), unless expanded. Only on
-      // steps where the user must reach it, and not once done (the message
-      // about what changed is the point then).
-      if (litBox && !expanded && interactive && !done) {
-        compact = targetLow ? header + 8 + fullHeight > litBox.top : bar - 8 - fullHeight < litBox.top + litBox.height;
+      const COMPACT_HEIGHT = 64;
+      const topFor = (h: number) => {
+        if (!avoidBox) return header + 8;
+        const raw = targetLow ? avoidBox.top - DOCK_GAP - h : avoidBox.top + avoidBox.height + DOCK_GAP;
+        return Math.max(header + 8, Math.min(raw, bar - 8 - h));
+      };
+      if (!place && !lit) {
+        bubbleStyle = { ...common, top: "50%", transform: "translateY(-50%)", maxHeight: "70dvh" };
+      } else {
+        let top = topFor(fullHeight);
+        // Shrink to one line when the full bubble can't fit beside what the
+        // step points at without covering it, unless expanded. Only on steps
+        // where the user must reach it, and not once done (the message about
+        // what changed is the point then).
+        if (litBox && !expanded && interactive && !done) {
+          compact = top < litBox.top + litBox.height && top + fullHeight > litBox.top;
+        }
+        if (compact || minimized) top = topFor(COMPACT_HEIGHT);
+        bubbleStyle = { ...common, top, maxHeight: Math.max(120, bar - 8 - top) };
       }
     }
   } else {
@@ -400,7 +411,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
         aria-label={title}
         style={bubbleStyle}
         data-compact={compact ? "true" : "false"}
-        className={`rounded-2xl bg-white ${compact ? "px-3 py-2" : docked ? "p-4" : "p-5"} text-left text-sm text-gray-700 shadow-2xl transition-shadow dark:bg-gray-900 dark:text-gray-200 ${nudge ? "ring-4 ring-primary/50" : ""}`}
+        className={`rounded-2xl bg-white ${compact ? "px-3 py-2" : docked ? "p-4" : "p-5"} text-left text-base text-gray-700 shadow-2xl transition-shadow dark:bg-gray-900 dark:text-gray-200 ${nudge ? "ring-4 ring-primary/50" : ""}`}
       >
         {compact ? (
           <div className="flex items-center gap-2">
@@ -415,10 +426,10 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
             >
               {done && <IconCircleCheckFilled size={22} className="shrink-0" style={{ color: DONE }} aria-hidden />}
               <span className="flex min-w-0 flex-col">
-                <span className="truncate text-[15px] font-semibold text-black dark:text-white" style={done ? { color: "#0B6E4F" } : undefined}>
-                  {done ? "Done, that\u2019s right" : title}
+                <span className="truncate text-base font-semibold text-black dark:text-white" style={done ? { color: "#0B6E4F" } : undefined}>
+                  {done ? "Nice, that\u2019s it" : title}
                 </span>
-                <span className="flex items-center gap-1 text-xs font-semibold text-primary">
+                <span className="flex items-center gap-1 text-sm font-semibold text-primary">
                   Show the full step
                   <IconChevronDown size={14} stroke={2.4} aria-hidden />
                 </span>
@@ -447,35 +458,41 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
         </button>
 
         {progress && (
-          <p className="pr-16 text-xs font-semibold uppercase tracking-wide text-body dark:text-bodydark">{progress}</p>
+          <p className="pr-16 text-[13px] font-semibold uppercase tracking-wide text-body dark:text-bodydark">{progress}</p>
         )}
-        <h3 className="mt-1 flex items-center gap-2 pr-16 text-lg font-semibold text-black dark:text-white">
+        <h3 className="mt-1 flex items-center gap-2 pr-16 text-xl font-semibold leading-snug text-black dark:text-white">
           {done && <IconCircleCheckFilled size={22} className="shrink-0" style={{ color: DONE }} aria-hidden />}
           <span>{formatText(title)}</span>
         </h3>
         {done ? (
-          // The step is done: say so plainly in place of the instruction.
-          <div className="mt-3 flex items-start gap-2.5 rounded-xl px-3 py-2.5" style={{ background: "#E7F6EF", color: "#0B6E4F" }} role="status">
-            <IconCircleCheckFilled size={22} className="mt-px shrink-0" aria-hidden />
-            <div className="leading-relaxed">
-              <p>
-                <span className="font-semibold">Done, that&rsquo;s right.</span>{" "}
-                {doneText ? formatText(doneText) : tone === "result" ? "What changed is outlined in green." : null}
-              </p>
-              <p className="mt-1 text-xs font-medium opacity-80">
-                {doneText && tone === "result" ? "What changed is outlined in green. " : ""}
-                {touch ? "Tap" : "Click"} Continue for the next step.
-              </p>
-            </div>
+          // The step is done: one short message in place of the instruction.
+          // (The title already carries the tick.)
+          <div className="mt-3 rounded-xl px-3 py-2.5" style={{ background: "#E7F6EF", color: "#0B6E4F" }} role="status">
+            <p className="leading-relaxed">
+              {doneText ? formatText(doneText) : <span className="font-semibold">Nice, that&rsquo;s it.</span>}{" "}
+              Take a look, then {touch ? "tap" : "click"} Continue.
+            </p>
           </div>
         ) : (
-          <p className="mt-2 leading-[1.7]">{formatText(body)}</p>
-        )}
-        {!done && interactive && !!target && !!rect && (
-          <p className="mt-3 flex items-center gap-2 text-xs font-semibold text-primary">
-            <span aria-hidden className="h-3 w-3 shrink-0 rounded-[3px] ring-2 ring-primary" />
-            Your turn: what to use is outlined in blue.
-          </p>
+          <>
+            {body && <p className="mt-2 leading-[1.65]">{formatText(body)}</p>}
+            {action ? (
+              <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-primary/10 px-3 py-2.5 font-semibold leading-relaxed text-primary">
+                <IconHandFinger size={22} stroke={2} className="mt-0.5 shrink-0" aria-hidden />
+                <p>
+                  <span className="sr-only">Your turn: </span>
+                  {formatText(action)}
+                </p>
+              </div>
+            ) : (
+              interactive && !!target && !!rect && (
+                <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-primary">
+                  <span aria-hidden className="h-3 w-3 shrink-0 rounded-[3px] ring-2 ring-primary" />
+                  Your turn: what to use is outlined in blue.
+                </p>
+              )
+            )}
+          </>
         )}
 
         {offscreen && (
@@ -494,14 +511,14 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
           </div>
         )}
 
-        {checklist && (
+        {checklist && !done && (
           <ul className="mt-3 space-y-1.5">
             {checklist.map((item) => (
               <li key={item.label} className="flex items-center gap-2">
                 {item.done ? (
-                  <IconCircleCheckFilled size={18} className="shrink-0" style={{ color: DONE }} aria-hidden />
+                  <IconCircleCheckFilled size={20} className="shrink-0" style={{ color: DONE }} aria-hidden />
                 ) : (
-                  <IconCircle size={18} stroke={1.8} className="shrink-0 text-slate-400" aria-hidden />
+                  <IconCircle size={20} stroke={1.8} className="shrink-0 text-slate-400" aria-hidden />
                 )}
                 <span className={item.done ? "text-black dark:text-white" : ""}>
                   {formatText(item.label)}
@@ -528,6 +545,6 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
 export default TourOverlay;
 
 export const tourPrimaryButton =
-  "whitespace-nowrap rounded-lg bg-primary py-2 px-4 text-center text-sm text-white hover:bg-opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "whitespace-nowrap rounded-lg bg-primary py-2 px-4 text-center text-base font-medium text-white hover:bg-opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 export const tourSecondaryButton =
-  "whitespace-nowrap rounded-lg px-2 py-2 text-sm font-medium text-slate-500 transition hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "whitespace-nowrap rounded-lg px-2 py-2 text-base font-medium text-slate-500 transition hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";

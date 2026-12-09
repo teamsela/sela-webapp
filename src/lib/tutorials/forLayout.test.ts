@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { forLayout, resolveBody, resolveTarget, touchWords, withPanelOpen, withPhoneGroupButton, type TourStep } from "./tour";
+import { forLayout, resolveAction, resolveBody, resolveTarget, touchWords, withPanelOpen, withPhoneGroupButton, type TourStep } from "./tour";
 import { InfoPaneActionType } from "@/lib/types";
 import { colorKindOf, toolGroupOf } from "./tourEvents";
 import { ORIENTATION_TOUR_STEPS } from "./orientationTour";
@@ -126,7 +126,11 @@ describe("steps that work in a side panel", () => {
     const s = snapWith(InfoPaneActionType.syntax);
     const p = withPanelOpen(chip, s, "phone");
     expect(resolveTarget(p, s)).toBe('[data-tour="tab-motif"]');
-    expect(resolveBody(p, s)).toBe("First open Motif in the bar at the bottom: that panel isn’t open. Tap the chip.");
+    expect(resolveAction(p, s)).toBe("First open Motif in the bar at the bottom.");
+    expect(resolveAction(withPanelOpen({ ...chip, action: "Tap the chip." }, s, "phone"), s)).toBe(
+      "First open Motif in the bar at the bottom. Then tap the chip."
+    );
+    expect(resolveBody(p, s)).toBe("Tap the chip.");
     expect(p.allow).toContain("tab-motif");
   });
   it("are unchanged once it is", () => {
@@ -135,12 +139,9 @@ describe("steps that work in a side panel", () => {
 });
 
 describe("messages when a task is done", () => {
-  it("every task says what it did", () => {
-    const missing = ORIENTATION_TOUR_STEPS
-      .filter((st) => !!st.isDone || !!st.checks?.length)
-      .filter((st) => !st.doneText)
-      .map((st) => st.id);
-    expect(missing).toEqual([]);
+  it("stay short: a sentence or two, or none for steps that only set up the next", () => {
+    const long = ORIENTATION_TOUR_STEPS.filter((st) => typeof st.doneText === "string" && st.doneText.length > 170).map((st) => st.id);
+    expect(long).toEqual([]);
   });
   it("use touch words on phones", () => {
     const step = { id: "x", section: "S", title: "T", body: "B", isDone: () => true, doneText: "Click it again later." } as TourStep;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { BoxDisplayStyle, ColorActionType, InfoPaneActionType, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { ORIENTATION_TOUR, ORIENTATION_TOUR_STEPS } from "./orientationTour";
-import { buildTourSnapshot, isActionStep, isStepDone, resolveBody, resolveResult, resolveTarget, type TourSources } from "./tour";
+import { buildTourSnapshot, isActionStep, isStepDone, resolveAction, resolveBody, resolveResult, resolveTarget, type TourSources } from "./tour";
 import { tourForStudy } from "./tours";
 
 // A small Psalm 1: "not" (3808) in verses 1, 3, 4 and 5, "way" (1870) in
@@ -95,9 +95,30 @@ describe("Psalm 1 orientation tour", () => {
   });
 
   it("writes key presses as [ENTER]", () => {
-    const bodies = ORIENTATION_TOUR_STEPS.map((s) => resolveBody(s, snap()));
-    expect(bodies.join(" ")).not.toMatch(/press enter/i);
-    expect(bodies.filter((b) => b.includes("[ENTER]"))).toHaveLength(2);
+    const texts = ORIENTATION_TOUR_STEPS.map((s) => `${resolveBody(s, snap())} ${resolveAction(s, snap()) ?? ""}`);
+    expect(texts.join(" ")).not.toMatch(/press enter/i);
+    expect(texts.filter((b) => b.includes("[ENTER]"))).toHaveLength(2);
+  });
+
+  it("gives every task its own call to action, and no Skip-dependent wording", () => {
+    const missing = ORIENTATION_TOUR_STEPS.filter((st) => isActionStep(st) && !resolveAction(st, snap())).map((st) => st.id);
+    expect(missing).toEqual([]);
+  });
+
+  it("asks questions in the titles the reader asked for", () => {
+    const titles = ORIENTATION_TOUR_STEPS.map((st) => st.title);
+    for (const t of [
+      "What are word boxes?",
+      "The boxes can be turned off",
+      "What are lines, strophes, and stanzas?",
+      "What is a strophe selector?",
+      "You can give strophes headings",
+      "You can give stanzas headings",
+      "Here are your color tools",
+      "What are smart tools?",
+      "What are layers?",
+    ]) expect(titles).toContain(t);
+    expect(resolveAction(step("motif-tab"), snap())).toBe("Click Motif.");
   });
 
   it("toggles the word boxes off and on", () => {
@@ -108,7 +129,7 @@ describe("Psalm 1 orientation tour", () => {
   it("splits at verse 4: the word, New strophe, strophe 2, New stanza", () => {
     const start = snap();
     expect(resolveTarget(step("v4-word"), start)).toBe('[data-word-id="6"]');
-    expect(resolveBody(step("v4-word"), start)).toContain("“Not”");
+    expect(resolveAction(step("v4-word"), start)).toContain("“Not”");
     expect(isStepDone(step("v4-word"), snap({ selectedWords: [WORDS.not4] }), start)).toBe(true);
 
     expect(isStepDone(step("v4-new-strophe"), start, start)).toBe(false);

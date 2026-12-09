@@ -105,22 +105,24 @@ describe("InterfaceTour", () => {
     render(<Harness ctx={{}} />);
     expect(screen.getByRole("dialog", { name: "Orienting to the interface" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
-    expect(screen.getByRole("dialog", { name: "Word boxes" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "What are word boxes?" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
   });
 
   it("waits for the action, confirms it, then continues on click", () => {
     startAt(stepIndex("boxes-off"));
     const { rerender } = render(<Harness ctx={{}} />);
-    expect(screen.getByRole("button", { name: "Skip" })).toBeTruthy();
+    // No Skip: the way forward appears once the task is done.
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
 
     act(() => { vi.advanceTimersByTime(200); });
     rerender(<Harness ctx={noBoxes} />);
     act(() => { vi.advanceTimersByTime(400); });
-    expect(screen.getByRole("status").textContent).toMatch(/done, that.s right/i);
+    expect(screen.getByRole("status").textContent).toMatch(/nice, that.s it\. take a look, then click continue/i);
 
     act(() => { vi.advanceTimersByTime(10000); });
-    expect(screen.getByRole("dialog", { name: "Turn the boxes off" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "The boxes can be turned off" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByRole("dialog", { name: "And back on" })).toBeTruthy();
@@ -131,15 +133,15 @@ describe("InterfaceTour", () => {
     startAt(stepIndex("boxes-off"));
     const { rerender } = render(<Harness ctx={noBoxes} />);
     act(() => { vi.advanceTimersByTime(1000); });
-    expect(screen.queryByRole("status")?.textContent ?? "").not.toMatch(/done, that.s right/i);
-    expect(screen.getByRole("button", { name: "Skip" })).toBeTruthy();
+    expect(screen.queryByRole("status")?.textContent ?? "").not.toMatch(/nice, that.s it\. take a look, then click continue/i);
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
 
     // Once it has been seen not done, doing it counts.
     rerender(<Harness ctx={{}} />);
     act(() => { vi.advanceTimersByTime(400); });
     rerender(<Harness ctx={noBoxes} />);
     act(() => { vi.advanceTimersByTime(400); });
-    expect(screen.getByRole("status").textContent).toMatch(/done, that.s right/i);
+    expect(screen.getByRole("status").textContent).toMatch(/nice, that.s it\. take a look, then click continue/i);
   });
 
   it("ticks checklist items one by one", () => {
