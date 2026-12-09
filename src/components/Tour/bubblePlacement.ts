@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { BUBBLE_WIDTH, EDGE, GAP, PAD, TOOLTIP_ROOM, Z, type Offscreen, type Rect } from "./tourMeasure";
+import { BUBBLE_WIDTH, EDGE, GAP, PAD, Z, type Offscreen, type Rect } from "./tourMeasure";
 
 /*
   Where the tutorial bubble goes on tablets and desktops (phones dock it; see
@@ -29,7 +29,6 @@ export type PlacementInput = {
   rightLimit: number;
   bubbleHeight: number;
   clearance: number;
-  anchorHasTooltip: boolean;
   showingResult: boolean;
   viewport: { width: number; height: number };
 };
@@ -45,7 +44,7 @@ export function placeBubble(p: PlacementInput): CSSProperties {
     // Above the study footer (about 64px tall), at the right edge (or the panel's).
     style = { position: "fixed", right: viewport.width - rightLimit, bottom: 80, width: BUBBLE_WIDTH, zIndex: Z + 1 };
   } else if (place) {
-    const gap = GAP + p.clearance + (p.anchorHasTooltip ? TOOLTIP_ROOM : 0);
+    const gap = GAP + p.clearance;
     const roomBelow = viewport.height - (place.top + place.height + PAD + gap);
     const below = roomBelow >= bubbleHeight + EDGE || place.top < bubbleHeight + gap + EDGE;
     const top = below

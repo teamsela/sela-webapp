@@ -12,7 +12,6 @@ export const Z = 10000; // above the study header (z-9999)
 // Blue: "use this". Green, with a tick: "done, here's what changed".
 export const RING = "#3C50E0";
 export const DONE = "#0E9F6E";
-export const TOOLTIP_ROOM = 40; // space reserved below a toolbar control for its tooltip
 
 export type Rect = { top: number; left: number; width: number; height: number };
 export type Box = { top: number; left: number; bottom: number; right: number };

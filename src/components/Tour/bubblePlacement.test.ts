@@ -12,7 +12,6 @@ const base: PlacementInput = {
   rightLimit: 1280 - EDGE,
   bubbleHeight: 180,
   clearance: 0,
-  anchorHasTooltip: false,
   showingResult: false,
   viewport: { width: 1280, height: 800 },
 };

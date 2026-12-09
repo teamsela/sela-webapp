@@ -39,8 +39,8 @@ import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, 
 
   Toolbar tooltips ([data-tooltip] inside a target) join the lit area only
   while they are showing, so the highlight hugs the button and grows to take
-  in its tooltip on hover. The bubble always leaves room for a tooltip below
-  a toolbar control, so it doesn't move when one appears.
+  in its tooltip on hover. While the overlay is up, toolbar tooltips open
+  above their buttons, so they never land where the bubble sits.
 
   The bubble gives way to the study screen's side panel (Layer, Structure,
   Motif...): while the panel is open the bubble stays to its left, and for a
@@ -120,7 +120,12 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   // Where the bubble is anchored: the target itself (no tooltips), kept while
   // the highlight moves to the result.
   const [anchor, setAnchor] = useState<Rect | null>(null);
-  const [anchorHasTooltip, setAnchorHasTooltip] = useState(false);
+  // Toolbar tooltips open above their buttons while a step shows (see
+  // ToolbarButton), so they don't land where this bubble sits.
+  useEffect(() => {
+    document.documentElement.setAttribute("data-tour-open", "");
+    return () => document.documentElement.removeAttribute("data-tour-open");
+  }, []);
   // The side panel's left edge, while it is open (the bubble stays left of it).
   const [panelLeft, setPanelLeft] = useState<number | null>(null);
   const [nudge, setNudge] = useState(false);
@@ -238,7 +243,6 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       });
       const a = target ? measure(target, false).rect : null;
       setAnchor((prev) => (a && !sameRect(prev, a) ? a : prev));
-      setAnchorHasTooltip(!!target && findTargets(target).some((el) => !!el.querySelector("[data-tooltip]")));
     };
     update();
     const sub = { current: update };
@@ -367,7 +371,6 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       rightLimit,
       bubbleHeight,
       clearance,
-      anchorHasTooltip,
       showingResult,
       viewport: { width: window.innerWidth, height: window.innerHeight },
     });
