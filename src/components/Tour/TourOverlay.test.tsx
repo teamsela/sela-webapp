@@ -17,6 +17,15 @@ describe("TourOverlay", () => {
     expect(document.querySelector(".bg-black\\/60")).toBeNull();
   });
 
+  it("shows a callout in a green box under the text, until the step is done", () => {
+    const { rerender } = render(<TourOverlay title="Tabs" body="Here they are." callout="Take a look, then click Next." onClose={() => {}} actions={null} />);
+    const box = screen.getByText("Take a look, then click Next.").closest("[role=status]") as HTMLElement;
+    expect(box.style.background).toBeTruthy();
+    expect(screen.getByText("Here they are.")).toBeTruthy();
+    rerender(<TourOverlay title="Tabs" body="Here they are." done doneText="Done." onClose={() => {}} actions={null} />);
+    expect(screen.queryByText("Take a look, then click Next.")).toBeNull();
+  });
+
   it("lets the user click the target of an action step, and nothing else", () => {
     const target = vi.fn();
     const other = vi.fn();

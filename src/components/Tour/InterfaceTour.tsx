@@ -20,6 +20,8 @@ import {
   resolveAction,
   resolveBody,
   resolveBubbleOver,
+  resolveCallout,
+  resolvePlacement,
   resolveKeepClear,
   resolveLabel,
   resolveShow,
@@ -288,10 +290,10 @@ const InterfaceTour = ({
   const actions = isLast && tour.finish === "next" ? (
     <>
       <button type="button" className={tourSecondaryButton} onClick={restart}>
-        Restart
+        Restart tutorial
       </button>
       <Link href="/dashboard/home" className={tourSecondaryButton}>
-        More tutorials
+        Back to dashboard
       </Link>
       <button
         type="button"
@@ -301,7 +303,7 @@ const InterfaceTour = ({
           setNewStudyOpen(true);
         }}
       >
-        Start your own study
+        Start a study
       </button>
     </>
   ) : isLast ? (
@@ -365,7 +367,8 @@ const InterfaceTour = ({
           doneText={done ? resolveDoneText(step, snapshot, start) : undefined}
           clearance={step.clearance}
           dim={step.dim}
-          placement={step.placement}
+          placement={resolvePlacement(step, snapshot, stepStart, done)}
+          callout={done ? undefined : resolveCallout(step, snapshot, stepStart)}
           over={resolveBubbleOver(step, snapshot, stepStart)}
           keepClear={resolveKeepClear(step, snapshot, stepStart)}
           keepTextWhenDone={step.keepTextWhenDone}

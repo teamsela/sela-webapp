@@ -81,7 +81,9 @@ export type TourOverlayProps = {
   /** Dim everything but the target (default true). */
   dim?: boolean;
   /** "corner": bubble at the bottom right, clear of the passage; "over": on top of `over` (see TourStep.placement). */
-  placement?: "near" | "corner" | "over";
+  placement?: "near" | "corner" | "over" | "center";
+  /** A green box under the body before the step is done (TourStep.callout). */
+  callout?: string;
   /** What the bubble must not cover (selector list), besides the target. */
   keepClear?: string;
   /** With placement "over": the element the bubble sits on (selector). */
@@ -124,7 +126,7 @@ const NICE = "Nice, that\u2019s it.";
 const DOCK_EDGE = 12;
 const DOCK_GAP = 10; // between the bubble and what it points at, on phones
 
-const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepClear, keepTextWhenDone = false, onBlockedClick, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
+const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepClear, keepTextWhenDone = false, onBlockedClick, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, callout, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
   const [measured, setMeasured] = useState<Measured>(NOTHING);
   const { rect, boxes, tips, offscreen } = measured;
   const pads = outlinePads(boxes);
@@ -590,6 +592,11 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
           <>
             {/* A line break in the text starts a new line (e.g. "Take a look…" on its own). */}
             {body && <p className="mt-2 whitespace-pre-line leading-[1.65]">{formatText(body)}</p>}
+            {callout && (
+              <div className="mt-3 rounded-xl px-3 py-2.5" style={{ background: "#E7F6EF", color: "#0B6E4F" }} role="status">
+                <p className="whitespace-pre-line leading-relaxed">{formatText(callout)}</p>
+              </div>
+            )}
             {action ? (
               <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-primary/10 px-3 py-2.5 font-semibold leading-relaxed text-primary">
                 <IconHandFinger size={22} stroke={2} className="mt-0.5 shrink-0" aria-hidden />

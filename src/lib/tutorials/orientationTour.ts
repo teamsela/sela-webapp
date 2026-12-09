@@ -255,7 +255,10 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "not-color",
-    doneText: "Every “not” (לא) now shares one color, including the two glossed “nor”. The run of negatives stands out: the blessed man is first described by what he does not do.",
+    // Once colored, a pause: the whole passage lit, and the bubble in the corner.
+    doneText: (_s, start) =>
+      `You colored every selected word box: all ${nots(start).length} “not”s (לא) now share one color. The run of negatives stands out: the blessed man is first described by what he does not do.`,
+    donePlacement: "corner",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Color tools",
     target: (_s, start) => both(wordSelector(firstNot(start)), `${FILL}, ${PICKER}`),
@@ -272,7 +275,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
     ],
     clickOffClosesPicker: true,
-    advanceWhenDone: true,
     phone: {
       target: (_s, start) => both(wordSelector(firstNot(start)), `${SELECT_REPEATS}, [data-tour="dock-color"]`),
       allow: SELECT_REPEATS,
@@ -282,7 +284,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
         { label: "Close the colors: tap Done", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
       ],
     },
-    result: (s) => eachWord(nots(s)),
+    result: PASSAGE_AREA,
   },
 
   // IV. Smart tools
@@ -293,11 +295,13 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: SMART_TOOL_TABS,
     title: "What are smart tools?",
     body:
-      "The smart tools live under these tabs: Layer, Structure, Motif, Syntax and Sounds. They help explore Hebrew literary and linguistic patterns in the text.\nTake a look, then click Next.",
+      "The smart tools live under these tabs: Layer, Structure, Motif, Syntax and Sounds. They help explore Hebrew literary and linguistic patterns in the text.",
+    callout: "Take a look, then click Next.",
   },
   {
     id: "way-color",
-    doneText: "A chip selects every place its word appears. “Way” (דרך) is now a second colored thread, framing the psalm from verse 1 to its last line.",
+    doneText: "You colored every “way” (דרך). A second thread of color now runs through the psalm, framing it from verse 1 to its last line.",
+    donePlacement: "corner",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Smart tools",
     target: (s) =>
@@ -317,7 +321,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
     ],
     clickOffClosesPicker: true,
-    advanceWhenDone: true,
     phone: {
       checks: [
         { label: "Open Motif in the bar at the bottom", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
@@ -326,7 +329,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
         { label: "Close the colors: tap Done", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
       ],
     },
-    result: (s) => eachWord(ways(s)),
+    result: PASSAGE_AREA,
   },
   {
     id: "verb-conjugations",
@@ -341,11 +344,10 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       s.infoPaneAction === InfoPaneActionType.syntax
         ? `[data-tour="syntax-section"][data-section-id="${VERB_CONJUGATIONS}"], [data-tour="syntax-smart-highlight"][data-highlight-id="${VERB_CONJUGATIONS}"]`
         : TAB_SYNTAX,
-    // While the Smart Highlight is on, both stanzas are lit, to see its colors.
-    show: (s) =>
-      s.activeHighlights.syntax === VERB_CONJUGATIONS
-        ? s.stanzas.map((st) => stanzaBlock(st)).filter(Boolean).join(", ") || undefined
-        : undefined,
+    // Once Smart Highlight is on, the whole workspace is lit to see its colors,
+    // with the bubble in the corner.
+    show: (s) => (s.activeHighlights.syntax === VERB_CONJUGATIONS ? PASSAGE_AREA : undefined),
+    donePlacement: "corner",
     title: "Try verbal conjugations in the Syntax Smart Tools",
     body:
       "Syntax groups the passage’s words by grammar. Verb Conjugations covers one Hebrew feature: the verb’s conjugation, such as perfect or imperfect. Each chip is one form, with how often it appears, and Smart Highlight gives every chip its own high-contrast color.",
@@ -357,7 +359,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       { label: "Open Verb Conjugations", isDone: (s) => s.openSyntaxSections.includes(VERB_CONJUGATIONS) },
       { label: "Click Smart Highlight", isDone: (s) => s.activeHighlights.syntax === VERB_CONJUGATIONS },
     ],
-    result: INFO_PANE,
+    result: PASSAGE_AREA,
   },
   {
     id: "word-info",
@@ -391,7 +393,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     // first layer and find the colors still there.
     id: "layers-tab",
     doneText: (_s, start) =>
-      `Your earlier colors were never lost: they’re saved to the ${layerName(start)} layer. Click any layer to switch between readings of the poem.`,
+      `Your colors are back: they were saved to the ${layerName(start)} layer all along. Click any layer to switch between your readings of the poem.`,
     onStart: { clearSelection: true },
     section: "Layers",
     target: (s, start) => {
@@ -399,17 +401,21 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       if (!madeLayer(s, start)) return NEW_LAYER;
       return `[data-tour="layer-card"][data-layer-id="${start.activeLayerId}"]`;
     },
-    // On the new layer, the whole workspace is lit, to see what it kept.
+    // On the new layer, the whole workspace is lit to see what it kept, with
+    // the bubble in the corner and a green box saying what happened.
     show: (s, start) => (onNewLayer(s, start) ? PASSAGE_AREA : undefined),
+    placement: (s, start) => (onNewLayer(s, start) ? "corner" : "near"),
+    donePlacement: "corner",
     title: "What are layers?",
-    body: (s, start) =>
+    body: "Layers save your work: each one saves its own strophe and stanza divisions, colors and notes. Start a new layer to try a different reading without losing the one you have.",
+    callout: (s, start) =>
       onNewLayer(s, start)
-        ? "This is your new layer. It keeps the stanza and strophe divisions, but starts with no colors: a clean slate for a new reading."
-        : "A layer holds one reading of the poem: its divisions, colors and notes. Make a new layer to explore a different idea without losing your work.",
+        ? `You created a new layer! It kept the strophe and stanza divisions but none of the colors, so you can start a fresh reading.\nTake a look, then click the “${layerName(start)}” layer to switch back.`
+        : undefined,
     checks: [
       { label: "Open the Layer tab", isDone: (s, start) => s.infoPaneAction === InfoPaneActionType.layers || madeLayer(s, start) },
       { label: "Click + to create a new layer", isDone: (s, start) => s.creatingLayer || madeLayer(s, start) },
-      { label: "Name it, for example “Repetition”", isDone: (s, start) => !!s.newLayerDraft.trim() || madeLayer(s, start) },
+      { label: "Give the layer a name, for example “Observations”", isDone: (s, start) => !!s.newLayerDraft.trim() || madeLayer(s, start) },
       { label: "Press [ENTER]", isDone: (s, start) => madeLayer(s, start) },
       {
         label: (_s, start) => `Click the “${layerName(start)}” layer to switch back`,
@@ -424,7 +430,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     id: "finish",
     section: "Done",
     title: "You’re all set!",
-    body: "Start your own study, or explore more tutorials.",
+    body: "Start a study of your own, head back to your dashboard, or restart this tutorial.",
+    placement: "center",
   },
 ];
 

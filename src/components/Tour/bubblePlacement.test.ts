@@ -76,6 +76,19 @@ describe("placeBubble", () => {
     expect(placeBubble({ ...base, offscreen: "below" }).bottom).toBe(80);
   });
 
+  it("puts a corner step in the corner even when its target is in the side panel", () => {
+    const panel = { ...base, panelOpen: true, targetInPanel: true, rightLimit: 900, place: box(300, 950), anchor: box(300, 950) };
+    const s = placeBubble({ ...panel, placement: "corner" });
+    expect(s.bottom).toBe(80);
+    expect(s.right).toBe(1280 - 900);
+    expect(placeBubble(panel).left).toBe(900 - BUBBLE_WIDTH);
+  });
+
+  it("centres a \"center\" card on the whole screen, even with the side panel open", () => {
+    expect(placeBubble({ ...base, panelOpen: true, rightLimit: 900 }).left).toBe(450);
+    expect(placeBubble({ ...base, panelOpen: true, rightLimit: 900, placement: "center" }).left).toBe("50%");
+  });
+
   it("moves off a lit result to a free corner", () => {
     const anchor = box(100, 500);
     // The result sits right where the bubble would go, under the button.

@@ -295,13 +295,14 @@ describe("InterfaceTour", () => {
     expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[3].title as string })).toBeTruthy();
   });
 
-  it("ends with More tutorials and Start your own study", () => {
+  it("ends with Restart tutorial, Back to dashboard and Start a study", () => {
     startAt(ORIENTATION_TOUR_STEPS.length - 1);
     render(<Harness ctx={{}} />);
     expect(screen.getByRole("dialog", { name: "You\u2019re all set!" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "More tutorials" }).getAttribute("href")).toBe("/dashboard/home");
+    expect(screen.getByRole("button", { name: "Restart tutorial" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Back to dashboard" }).getAttribute("href")).toBe("/dashboard/home");
     expect(screen.queryByRole("button", { name: "Copy to My Studies" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Start your own study" }));
+    fireEvent.click(screen.getByRole("button", { name: "Start a study" }));
     expect(screen.getByRole("dialog", { name: "Start a study" })).toBeTruthy();
   });
 

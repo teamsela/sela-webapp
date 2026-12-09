@@ -181,9 +181,19 @@ export type TourStep = {
   /**
     "corner" parks the bubble at the bottom right instead of next to the
     target, for steps where the user works in the passage and the toolbar
-    together and the bubble would otherwise cover the words.
+    together and the bubble would otherwise cover the words. "center": in the
+    middle of the whole screen, even with the side panel open (a card with no
+    target). May depend on the screen, e.g. moving to the corner once there
+    is something to look at.
   */
-  placement?: "near" | "corner" | "over";
+  placement?: TourPlacement | ((s: TourSnapshot, start: TourSnapshot) => TourPlacement);
+  /** Where the bubble goes once the step is done (default: `placement`), e.g. "corner" so the lit result shows. */
+  donePlacement?: TourPlacement;
+  /**
+    A green box under the body, before the step is done: what to notice now
+    ("Take a look, then click Next."). Leave it out (or return undefined) for none.
+  */
+  callout?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
   /**
     With placement "over": what the bubble sits on top of (top-aligned,
     centred), e.g. the stanza beside the one being worked on, so the bubble
@@ -290,6 +300,8 @@ const mapText = (
   changes, and controls that sit in the bottom bar's menus lit with the
   menu's button; on phones and tablets, touch wording.
 */
+export type TourPlacement = "near" | "corner" | "over" | "center";
+
 export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
   let out: TourStep = step;
   // Where the step's control is named: its target, or `controls` beside a
@@ -312,6 +324,13 @@ export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
       body: mapText(out.body, touchWords) as TourStep["body"],
       action: mapText(out.action, touchWords) as TourStep["action"],
       doneText: mapText(out.doneText, touchWords) as TourStep["doneText"],
+      callout:
+        typeof out.callout === "function"
+          ? ((fn) => (s: TourSnapshot, start: TourSnapshot) => {
+              const text = fn(s, start);
+              return text === undefined ? undefined : touchWords(text);
+            })(out.callout)
+          : (mapText(out.callout, touchWords) as TourStep["callout"]),
       checks: out.checks?.map((c) => ({ ...c, label: mapText(c.label, touchWords) as TourCheck["label"] })),
     };
     // A control in a menu: say to open the menu first (unless the phone
@@ -361,6 +380,20 @@ export const resolveAction = (step: TourStep, s: TourSnapshot | null, start: Tou
 
 export const resolveDoneText = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string | undefined =>
   typeof step.doneText === "function" ? (s ? step.doneText(s, start ?? s) : undefined) : step.doneText;
+
+export const resolveCallout = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string | undefined =>
+  typeof step.callout === "function" ? (s ? step.callout(s, start ?? s) : undefined) : step.callout;
+
+/** Where the bubble goes now: `donePlacement` once done, else `placement` for this screen. */
+export const resolvePlacement = (
+  step: TourStep,
+  s: TourSnapshot | null,
+  start: TourSnapshot | null = s,
+  done = false
+): TourPlacement | undefined => {
+  if (done && step.donePlacement) return step.donePlacement;
+  return typeof step.placement === "function" ? (s ? step.placement(s, start ?? s) : undefined) : step.placement;
+};
 
 export const resolveBubbleOver = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string | undefined =>
   typeof step.bubbleOver === "function" ? (s ? step.bubbleOver(s, start ?? s) : undefined) : step.bubbleOver;

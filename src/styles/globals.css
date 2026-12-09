@@ -277,3 +277,11 @@ html[data-tour-blocking]
   :is(button, a[href], input, select, textarea, label, summary, [role="button"], [role="tab"], [role="switch"], [role="radio"], [data-clicktype], [contenteditable="true"], .cursor-pointer, .cursor-grab, .cursor-text):not([data-tour-allowed], [data-tour-allowed] *, [data-tour-ui], [data-tour-ui] *) {
   cursor: not-allowed !important;
 }
+/*
+  Word boxes are the passage itself, not controls: while they can't be used
+  (a step that works elsewhere) they keep a plain arrow, not "not allowed".
+*/
+html[data-tour-blocking]
+  :is([data-word-id], [data-word-id] *):not([data-tour-allowed], [data-tour-allowed] *, [data-tour-ui], [data-tour-ui] *) {
+  cursor: default !important;
+}

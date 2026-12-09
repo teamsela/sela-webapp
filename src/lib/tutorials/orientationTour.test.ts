@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { BoxDisplayStyle, ColorActionType, InfoPaneActionType, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { ORIENTATION_TOUR, ORIENTATION_TOUR_STEPS } from "./orientationTour";
-import { advanceChecks, buildTourSnapshot, resolveKeepClear, resolveShow, resolveLabel, resolveTitle, stepChecks, isActionStep, resolveAction, resolveBody, resolveDoneText, resolveResult, resolveTarget, type TourSources } from "./tour";
+import { advanceChecks, buildTourSnapshot, resolveKeepClear, resolveShow, resolveLabel, resolveTitle, stepChecks, isActionStep, resolveAction, resolveBody, resolveCallout, resolveDoneText, resolvePlacement, resolveResult, resolveTarget, type TourSources } from "./tour";
 import { tourForStudy } from "./tours";
 
 // A small Psalm 1: "not" (3808) in verses 1, 3, 4 and 5, "way" (1870) in
@@ -240,8 +240,28 @@ describe("Psalm 1 orientation tour", () => {
     expect(run("not-color", [start, all, open])).toEqual([true, true, false]);
     expect(run("not-color", [start, all, open, closed])).toEqual([true, true, true]);
     expect(step("not-color").clickOffClosesPicker).toBe(true);
-    expect(step("not-color").advanceWhenDone).toBe(true);
+    // Once done, a pause on the whole colored passage, the bubble in the corner.
+    expect(step("not-color").advanceWhenDone).toBeFalsy();
+    expect(resolveResult(step("not-color"), closed)).toBe('[data-tour="passage-area"]');
+    expect(resolvePlacement(step("not-color"), closed, start, true)).toBe("corner");
+    expect(resolveDoneText(step("not-color"), closed, start)).toMatch(/^You colored every selected word box: all 5 “not”s \(לא\)/);
     expect(labels("not-color", start)[2]).toMatch(/click anywhere off it/);
+  });
+
+  it("ends the smart tools card with “Take a look” in a green box", () => {
+    expect(resolveBody(step("smart-tools"), snap())).not.toMatch(/Take a look/);
+    expect(resolveCallout(step("smart-tools"), snap())).toBe("Take a look, then click Next.");
+  });
+
+  it("pauses on the colored passage once every “way” is colored", () => {
+    expect(step("way-color").advanceWhenDone).toBeFalsy();
+    expect(resolveResult(step("way-color"), snap())).toBe('[data-tour="passage-area"]');
+    expect(resolvePlacement(step("way-color"), snap(), snap(), true)).toBe("corner");
+    expect(step("way-color").doneText).toMatch(/^You colored every “way” \(דרך\)/);
+  });
+
+  it("ends centred on the whole screen", () => {
+    expect(resolvePlacement(step("finish"), snap())).toBe("center");
   });
 
   it("shows the smart tool tabs, to look at only", () => {
@@ -273,9 +293,10 @@ describe("Psalm 1 orientation tour", () => {
     expect(labels("verb-conjugations")).toEqual(["Open the Syntax tab", "Open Verb Conjugations", "Click Smart Highlight"]);
     expect(run("verb-conjugations", [snap(), snap(syntax), opened])).toEqual([true, true, false]);
     expect(run("verb-conjugations", [snap(), snap(syntax), opened, on])).toEqual([true, true, true]);
-    // While the highlight is on, both stanzas are lit.
+    // Once the highlight is on, the whole workspace is lit.
     const twoStanzas = snap({ ...syntax, passageProps: passage({ split: true, stanzas: true }) as any, activeHighlights: { syntax: "verb-conjugations" } });
-    expect(resolveShow(step("verb-conjugations"), twoStanzas)).toBe('[data-stanza-block="0"], [data-stanza-block="1"]');
+    expect(resolveShow(step("verb-conjugations"), twoStanzas)).toBe('[data-tour="passage-area"]');
+    expect(resolvePlacement(step("verb-conjugations"), on, on, true)).toBe("corner");
     expect(resolveShow(step("verb-conjugations"), opened)).toBeUndefined();
     // The warning comes only once the colors have been replaced, in the done message.
     expect(resolveBody(step("verb-conjugations"), on)).not.toMatch(/replace/);
@@ -291,18 +312,18 @@ describe("Psalm 1 orientation tour", () => {
 
   it("makes a new layer, sees it start clean, then switches back to Default", () => {
     const def = { id: 0, name: "Default" } as any;
-    const mine = { id: 1, name: "Repetition" } as any;
+    const mine = { id: 1, name: "Observations" } as any;
     const layers = InfoPaneActionType.layers;
     const begin = snap({ layers: [def] });
     const tab = snap({ layers: [def], infoPaneAction: layers });
     const plus = snap({ layers: [def], infoPaneAction: layers, newLayerDraft: "" });
-    const typed = snap({ layers: [def], infoPaneAction: layers, newLayerDraft: "Repetition" });
+    const typed = snap({ layers: [def], infoPaneAction: layers, newLayerDraft: "Observations" });
     const made = snap({ layers: [def, mine], activeLayerId: 1, infoPaneAction: layers });
     const back = snap({ layers: [def, mine], activeLayerId: 0, infoPaneAction: layers });
     expect(labels("layers-tab", begin)).toEqual([
       "Open the Layer tab",
       "Click + to create a new layer",
-      "Name it, for example “Repetition”",
+      "Give the layer a name, for example “Observations”",
       "Press [ENTER]",
       "Click the “Default” layer to switch back",
     ]);
@@ -316,7 +337,13 @@ describe("Psalm 1 orientation tour", () => {
     // On the new layer, the whole workspace is lit and the text says what it kept.
     expect(resolveShow(step("layers-tab"), made, begin)).toBe('[data-tour="passage-area"]');
     expect(resolveShow(step("layers-tab"), back, begin)).toBeUndefined();
-    expect(resolveBody(step("layers-tab"), made, begin)).toMatch(/keeps the stanza and strophe divisions.*no colors/);
+    expect(resolveBody(step("layers-tab"), begin)).toMatch(/^Layers save your work/);
+    // After Enter: a green box says what happened, and the bubble moves to the corner.
+    expect(resolveCallout(step("layers-tab"), tab, begin)).toBeUndefined();
+    expect(resolveCallout(step("layers-tab"), made, begin)).toMatch(/^You created a new layer! It kept the strophe and stanza divisions but none of the colors/);
+    expect(resolveCallout(step("layers-tab"), made, begin)).toMatch(/click the “Default” layer to switch back/);
+    expect(resolvePlacement(step("layers-tab"), tab, begin)).toBe("near");
+    expect(resolvePlacement(step("layers-tab"), made, begin)).toBe("corner");
     expect(resolveDoneText(step("layers-tab"), back, begin)).toMatch(/saved to the Default layer/);
   });
 });
