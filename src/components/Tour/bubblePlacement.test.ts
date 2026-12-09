@@ -91,4 +91,9 @@ describe("mergeClose", () => {
     const button = { top: 720, bottom: 760, left: 180, right: 300 };
     expect(mergeClose([word, button])).toHaveLength(2);
   });
+  it("keeps a button and the wide picker under it apart", () => {
+    const button = { top: 105, bottom: 140, left: 305, right: 335 };
+    const picker = { top: 152, bottom: 318, left: 310, right: 890 };
+    expect(mergeClose([button, picker])).toHaveLength(2);
+  });
 });

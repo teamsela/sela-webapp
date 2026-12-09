@@ -38,6 +38,9 @@ const SELECT_REPEATS = '[data-tour="select-repeats"]';
 const BORDER = '[data-tour="border-color"]';
 const FONT = '[data-tour="font-color"]';
 const COLOR_BUTTONS = [FILL, BORDER, FONT].join(", ");
+/** The swatches that open under a color button (desktop and tablet), lit with it so the bubble keeps clear. */
+// (Its card, inside react-color's wider box.)
+const PICKER = '[data-tour="color-picker"] .swatches-picker > div';
 const VERB_CONJUGATIONS = "verb-conjugations";
 
 /** "not" in verse 1: the word to double-click. */
@@ -251,7 +254,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     id: "not-fill",
     doneText: "Every “not” now shares one color, so the run of negatives in verse 1 stands out: the blessed man is first described by what he does not do.",
     section: "Color tools",
-    target: FILL,
+    target: `${FILL}, ${PICKER}`,
     title: "Pick a fill color",
     body: "",
     action: "Click Fill color and pick a color. Then click Fill color again to close the color picker.",
@@ -300,7 +303,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     id: "way-color",
     doneText: "“Way” now has its own color. Two colored threads now run through the psalm, and the second one frames it from beginning to end.",
     section: "Smart tools",
-    target: COLOR_BUTTONS,
+    target: `${COLOR_BUTTONS}, ${PICKER}`,
     title: "Color the “way” words",
     body: "",
     action: "Choose any color: Fill, Border or Font. Then click the same button again to close the color picker.",

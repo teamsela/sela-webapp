@@ -109,7 +109,17 @@ export const mergeClose = (boxes: Box[], within = PAD * 2 + 4): Box[] => {
         const b = out[j];
         const near =
           a.left - within < b.right && b.left - within < a.right && a.top - within < b.bottom && b.top - within < a.bottom;
-        if (near) {
+        // Only when the outline round both is not much more than the two
+        // (a row of buttons): a button and the wide picker under it stay
+        // apart, or the outline would take in the buttons beside it.
+        const area = (x: Box) => Math.max(0, x.right - x.left) * Math.max(0, x.bottom - x.top);
+        const union = {
+          top: Math.min(a.top, b.top),
+          left: Math.min(a.left, b.left),
+          bottom: Math.max(a.bottom, b.bottom),
+          right: Math.max(a.right, b.right),
+        };
+        if (near && area(union) <= 1.15 * (area(a) + area(b)) + 400) {
           out[i] = {
             top: Math.min(a.top, b.top),
             left: Math.min(a.left, b.left),

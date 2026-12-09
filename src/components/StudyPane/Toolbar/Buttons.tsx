@@ -401,7 +401,7 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
           )
         ) : pickerOpen && (
           <div className="relative z-10">
-            <div className="absolute top-6 -left-6">
+            <div className="absolute top-6 -left-6" data-tour="color-picker">
               <SwatchesPicker
                 width={580}
                 height={180}
