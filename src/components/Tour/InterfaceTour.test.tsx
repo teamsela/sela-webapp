@@ -84,6 +84,8 @@ const Harness = ({
 
 describe("InterfaceTour", () => {
   beforeEach(() => {
+    // jsdom reports the page as hidden, which pauses the tour's watching clock.
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
     window.localStorage.clear();
     vi.useFakeTimers();
     practice.capture.mockClear();
@@ -126,6 +128,21 @@ describe("InterfaceTour", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByRole("dialog", { name: "And back on" })).toBeTruthy();
+  });
+
+  it("is no longer done if the user undoes the task before Continue", () => {
+    startAt(stepIndex("boxes-off"));
+    const { rerender } = render(<Harness ctx={{}} />);
+    act(() => { vi.advanceTimersByTime(200); });
+    rerender(<Harness ctx={noBoxes} />);
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+    // Boxes back on: the step is to do again.
+    rerender(<Harness ctx={{}} />);
+    // (One act per reading: readings inside a single act are batched into one.)
+    for (let i = 0; i < 3; i++) act(() => { vi.advanceTimersByTime(300); });
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    expect(screen.queryByRole("status")?.textContent ?? "").not.toMatch(/nice, that.s it/i);
   });
 
   it("starts a step over when going back to it", () => {

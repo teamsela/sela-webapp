@@ -256,8 +256,10 @@ const InterfaceTour = ({
 
   // A step counts as done only once the user has done it: the screen must
   // first be seen not done (on this step's own readings), then done. So a
-  // step never says it's done before anything was clicked. Once done,
-  // it stays done even if the user keeps experimenting.
+  // step never says it's done before anything was clicked. If the user then
+  // undoes it (turns Smart Highlight back on after clearing it), it is no
+  // longer done, so Continue never moves on from a screen the next step
+  // can't build on. (Two readings in a row, so a passing glitch doesn't count.)
   const [armedStepId, setArmedStepId] = useState<string | null>(null);
   const [doneStepId, setDoneStepId] = useState<string | null>(null);
   const current = !!step && startStepId === step.id && !!snapshot && !!start;
@@ -266,11 +268,18 @@ const InterfaceTour = ({
   // start: a target worked out from that (the second strophe, before there
   // was one) can come out empty and flash a centred card between tasks.
   const stepStart = current ? start : snapshot;
+  const undoneReadsRef = useRef(0);
   useEffect(() => {
     if (!current || !step || !snapshot || !start || !isActionStep(step)) return;
-    if (!isStepDone(step, snapshot, start)) setArmedStepId(step.id);
-    else if (armedStepId === step.id) setDoneStepId(step.id);
-  }, [current, step, snapshot, start, armedStepId]);
+    if (!isStepDone(step, snapshot, start)) {
+      setArmedStepId(step.id);
+      undoneReadsRef.current += 1;
+      if (doneStepId === step.id && undoneReadsRef.current >= 2) setDoneStepId(null);
+    } else {
+      undoneReadsRef.current = 0;
+      if (armedStepId === step.id) setDoneStepId(step.id);
+    }
+  }, [current, step, snapshot, start, armedStepId, doneStepId]);
 
   if (!progress || !step) return null;
 
