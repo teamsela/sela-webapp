@@ -266,3 +266,14 @@ html:not([data-hebrew-font="system"]) body {
 .selaSwatches [data-no-color="true"] > div:last-child {
   display: none;
 }
+
+/*
+  Tutorial (TourOverlay): while a step is showing, controls outside it can't
+  be used, so they show a "not allowed" cursor rather than a hand. The step's
+  own controls ([data-tour-allowed]) and the tutorial bubble ([data-tour-ui])
+  keep their usual cursor.
+*/
+html[data-tour-blocking]
+  :is(button, a[href], input, select, textarea, label, summary, [role="button"], [role="tab"], [role="switch"], [role="radio"], [data-clicktype], [contenteditable="true"], .cursor-pointer, .cursor-grab, .cursor-text):not([data-tour-allowed], [data-tour-allowed] *, [data-tour-ui], [data-tour-ui] *) {
+  cursor: not-allowed !important;
+}

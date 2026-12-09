@@ -18,6 +18,7 @@ import {
 
 import type { WordProps } from "@/lib/data";
 import { ColorActionType, InfoPaneActionType, StructureUpdateType } from "@/lib/types";
+import { useTourStep } from "@/lib/tutorials/tourEvents";
 import { FormatContext } from "../index";
 import InfoPane from "../InfoPane";
 import WordAnalysisModal from "../Footer/WordAnalysisModal";
@@ -106,7 +107,9 @@ const SheetChrome = ({
   onClose: () => void;
   closeLabel?: string;
   style?: React.CSSProperties;
+  /** data-tour marker, for the tutorial. */
   tour?: string;
+  /** Part of the editing tools (the tutorial lets the user work in these). */
   tools?: boolean;
 }) => {
   // Escape closes the sheet and focus returns to the button that opened it.
@@ -241,6 +244,16 @@ export const PhoneDock = ({
     ctxSetNumSelectedStrophes(0);
     setTray(null);
   };
+
+  // Each tutorial step starts with this bar's menus and panels closed, so the
+  // screen matches what the step describes (a Word information panel left
+  // open would cover the Info button the next visit to that step points at).
+  useTourStep(() => {
+    setTray(null);
+    setAnalysisOpen(false);
+    if (sheet === "color") closeColor();
+    else if (sheet) setSheet(null);
+  });
 
   const openTool = (action: InfoPaneActionType) => {
     setTray(null);
@@ -489,6 +502,7 @@ export const PhoneDock = ({
               ))}
               <button
                 type="button"
+                // The tutorial's "Word information" marker (the footer's on larger screens).
                 data-tour="word-info"
                 aria-expanded={sheet === "info"}
                 onClick={() => { setTray(null); setSheet("info"); }}

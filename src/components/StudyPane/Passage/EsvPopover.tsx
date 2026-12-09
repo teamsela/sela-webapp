@@ -41,7 +41,9 @@ const EsvPopover = ({
       if (
         !popoversOpen ||
         popovers.current.contains(target) ||
-        trigger.current.contains(target)
+        trigger.current.contains(target) ||
+        // The tutorial's bubble (Continue, Back) isn't a click on the page.
+        (target instanceof Element && target.closest("[data-tour-ui]"))
       )
         return;
       setPopoversOpen(false);
@@ -142,6 +144,7 @@ const EsvPopover = ({
         <div className={`relative inline-block ${popoversOpen ? 'z-30' : 'z-0'}`}>
           <button
             ref={trigger}
+            // Only verse 1 is marked, so the tutorial lights up one verse number.
             data-tour={verseNumber === 1 ? "verse-number" : undefined}
             onClick={() => {
               const esvContent = fetchESVTranslation(bookName, chapterNumber, verseNumber);
