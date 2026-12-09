@@ -132,11 +132,37 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   const [nudge, setNudge] = useState(false);
   const bubbleRef = useRef<HTMLDivElement>(null);
 
+  // What may be used during this step (the bubble aside): the target on an
+  // interactive step, the `allow` areas, and the phone's editing tools.
+  const allowedSelector = plainSelector(
+    [interactive ? target : undefined, allow, docked && interactive ? PHONE_TOOLS : undefined].filter(Boolean).join(", ")
+  );
+
+  // Controls that can't be used during the step show a "not allowed" cursor
+  // instead of a hand, so the screen doesn't invite clicks it will refuse
+  // (see html[data-tour-blocking] in globals.css). The usable ones are marked
+  // data-tour-allowed, refreshed as they appear (menus, pickers, sheets).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-tour-blocking", "");
+    return () => {
+      root.removeAttribute("data-tour-blocking");
+      document.querySelectorAll("[data-tour-allowed]").forEach((el) => el.removeAttribute("data-tour-allowed"));
+    };
+  }, []);
+  useTourTick(() => {
+    const now = new Set<Element>(allowedSelector ? Array.from(document.querySelectorAll(allowedSelector)) : []);
+    document.querySelectorAll("[data-tour-allowed]").forEach((el) => {
+      if (!now.has(el)) el.removeAttribute("data-tour-allowed");
+    });
+    now.forEach((el) => {
+      if (!el.hasAttribute("data-tour-allowed")) el.setAttribute("data-tour-allowed", "");
+    });
+  }, true, [allowedSelector]);
+
   // Block interaction outside the step (see the note at the top).
   useEffect(() => {
-    const allowed = plainSelector(
-      [interactive ? target : undefined, allow, docked && interactive ? PHONE_TOOLS : undefined].filter(Boolean).join(", ")
-    );
+    const allowed = allowedSelector;
     const isAllowed = (node: EventTarget | null) => {
       if (!(node instanceof Node)) return true;
       if (bubbleRef.current?.contains(node)) return true;
