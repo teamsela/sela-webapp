@@ -75,7 +75,7 @@ export const IdenticalWordBlock = ({
   };
 
   return (
-    <div className="flex my-1">
+    <div className="flex my-1" data-tour-content>
       <div
         id={id.toString()}
         key={id}

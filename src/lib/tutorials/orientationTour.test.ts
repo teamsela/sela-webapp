@@ -335,7 +335,7 @@ describe("Psalm 1 orientation tour", () => {
     expect(resolveTarget(step("layers-tab"), tab, begin)).toBe('[data-tour="new-layer"]');
     expect(resolveTarget(step("layers-tab"), made, begin)).toBe('[data-tour="layer-card"][data-layer-id="0"]');
     // On the new layer, the whole workspace and both layers are lit.
-    expect(resolveShow(step("layers-tab"), made, begin)).toBe('[data-tour="passage-area"], [data-tour="layer-card"]');
+    expect(resolveShow(step("layers-tab"), made, begin)).toBe('[data-tour="passage-area"], all:[data-tour="layer-card"]');
     expect(resolveShow(step("layers-tab"), back, begin)).toBeUndefined();
     expect(resolveBody(step("layers-tab"), begin)).toMatch(/^Layers save your work/);
     // After Enter: a green box says what happened, and the bubble moves to the corner.

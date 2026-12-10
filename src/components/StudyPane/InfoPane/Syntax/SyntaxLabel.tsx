@@ -57,7 +57,7 @@ const SyntaxLabel = ({
   ].join(" ");
 
   return (
-    <div className={gloss || fullWidth ? "flex min-w-0" : "flex my-1"}>
+    <div className={gloss || fullWidth ? "flex min-w-0" : "flex my-1"} data-tour-content>
       <button
         type="button"
         className={containerClassName}

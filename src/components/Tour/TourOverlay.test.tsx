@@ -38,6 +38,11 @@ describe("TourOverlay", () => {
     expect(order("Color a word", "All colored.")).toBeTruthy();
   });
 
+  it("always rings the bubble in blue, so it stands out over a white workspace", () => {
+    render(<TourOverlay title="Ringed" body="Text." onClose={() => {}} actions={null} />);
+    expect(screen.getByRole("dialog", { name: "Ringed" }).className).toMatch(/\bring-2 ring-primary\b/);
+  });
+
   it("lets the user click the target of an action step, and nothing else", () => {
     const target = vi.fn();
     const other = vi.fn();

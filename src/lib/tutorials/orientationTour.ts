@@ -42,7 +42,8 @@ const TAB_MOTIF = '[data-tour="tab-motif"]';
 const TAB_SYNTAX = '[data-tour="tab-syntax"]';
 const TAB_LAYER = '[data-tour="tab-layer"]';
 const NEW_LAYER = '[data-tour="new-layer"]';
-const LAYER_CARDS = '[data-tour="layer-card"]';
+// "all:": every layer, not just the first (the new one and Default).
+const LAYER_CARDS = 'all:[data-tour="layer-card"]';
 /** The smart tool tabs, lit together. */
 const SMART_TOOL_TABS = ["layer", "structure", "motif", "syntax", "sounds"].map((t) => `[data-tour="tab-${t}"]`).join(", ");
 const SELECT_REPEATS = '[data-tour="select-repeats"]';

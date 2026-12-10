@@ -278,10 +278,12 @@ html[data-tour-blocking]
   cursor: not-allowed !important;
 }
 /*
-  Word boxes are the passage itself, not controls: while they can't be used
-  (a step that works elsewhere) they keep a plain arrow, not "not allowed".
+  Word boxes and the smart tools' chips are the text, not controls: while
+  they can't be used (a step that works elsewhere) they keep a plain arrow,
+  not "not allowed". (The doubled attribute outranks the rule above, whose
+  list includes a[href].)
 */
-html[data-tour-blocking]
-  :is([data-word-id], [data-word-id] *):not([data-tour-allowed], [data-tour-allowed] *, [data-tour-ui], [data-tour-ui] *) {
+html[data-tour-blocking][data-tour-blocking]
+  :is([data-word-id], [data-word-id] *, [data-tour-content], [data-tour-content] *):not([data-tour-allowed], [data-tour-allowed] *, [data-tour-ui], [data-tour-ui] *) {
   cursor: default !important;
 }

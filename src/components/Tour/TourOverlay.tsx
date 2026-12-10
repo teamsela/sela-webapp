@@ -517,7 +517,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
         aria-label={title}
         style={bubbleStyle}
         data-compact={compact ? "true" : "false"}
-        className={`rounded-2xl bg-white ${compact ? "px-3 py-2" : docked ? "p-4" : "p-5"} text-left text-base text-gray-700 shadow-2xl transition-shadow dark:bg-gray-900 dark:text-gray-200 ${nudge ? "ring-4 ring-primary/50" : ""}`}
+        className={`rounded-2xl bg-white ${compact ? "px-3 py-2" : docked ? "p-4" : "p-5"} text-left text-base text-gray-700 shadow-2xl transition-shadow dark:bg-gray-900 dark:text-gray-200 ${nudge ? "ring-4 ring-primary" : "ring-2 ring-primary"}`}
       >
         {compact ? (
           <div className="flex items-center gap-2">
