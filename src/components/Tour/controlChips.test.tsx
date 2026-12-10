@@ -60,14 +60,16 @@ describe("control names drawn as the controls", () => {
     }
   });
 
-  it("draws double-click in the app's blue, and in red with a glow when marked !!…!!", () => {
+  it("draws double-click in the app's blue, with a brief pulse when marked !!…!!", () => {
     const normal = render(<p>{withControlChips("Select every “not”: double-click it", "desktop")}</p>);
-    expect(normal.container.querySelector("strong")?.className).toContain("text-primary");
+    const plain = normal.container.querySelector("strong");
+    expect(plain?.className).toContain("text-primary");
+    expect(plain?.className).not.toContain("tour-gesture-pulse");
     const wrong = render(<p>{withControlChips("Select every “not”: !!double-click!! it", "desktop")}</p>);
     const strong = wrong.container.querySelector("strong");
     expect(strong?.textContent).toBe("double-click");
-    expect(strong?.className).toContain("text-[#E11D48]");
-    expect(strong?.className).toContain("text-shadow");
+    expect(strong?.className).toContain("text-primary");
+    expect(strong?.className).toContain("tour-gesture-pulse");
     expect(wrong.container.textContent).not.toContain("!");
   });
 

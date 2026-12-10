@@ -329,7 +329,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       `“Not” is one Hebrew word, לא. Every place it appears can be selected at once (all ${nots(start).length} of them) and colored together.`,
     checks: [
       {
-        // A single click selects only the one "not": "double-click" turns red to say so.
+        // A single click selects only the one "not": "double-click" pulses to say so.
         label: (s, start) => `Select every “not” (לא): ${clickedOneNot(s) ? "!!double-click!!" : "double-click"} ${quoted(firstNot(start))} in verse 1`,
         isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
       { label: "Fill them: click Fill color and pick a color", isDone: (s) => allColored(s, nots(s)) },
