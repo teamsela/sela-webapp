@@ -266,7 +266,9 @@ export const StanzaBlock = ({
       className={`relative flex flex-col ${ctxLanguageMode == LanguageMode.Parallel || useCounterColumns ? '' : 'pt-10'} ${shouldStretchReadmeStanza ? 'w-full min-w-0 flex-1 grow' : 'grow-0'} ${expanded ? 'flex-1' : ''} ${stanzaHorizontalPaddingClass} rounded border`}
       >
       <div
-        className={`z-1 absolute top-0 p-[0.5] m-[0.5] bg-transparent ${stanzaCollapseButtonSideClass}`}
+        // Raised while hovered or focused, so its tooltip draws over the
+        // strophe buttons below it (they come later, at the same z-index).
+        className={`z-1 hover:z-30 focus-within:z-30 absolute top-0 p-[0.5] m-[0.5] bg-transparent ${stanzaCollapseButtonSideClass}`}
         >
       <PassageTip text={expanded ? "Collapse stanza" : "Expand stanza"}>
       <button

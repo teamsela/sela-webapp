@@ -84,7 +84,8 @@ export const StropheBlock = ({
       if (phoneActionRow) {
         return `relative flex h-10 items-center gap-1 -mx-2 -mt-1 mb-1 ${ctxIsHebrew ? 'justify-start' : 'justify-end'}`;
       }
-      const base = 'z-1 absolute p-[0.5] m-[0.5] bg-transparent';
+      // Raised while hovered or focused, so a tooltip draws over the next strophe's buttons.
+      const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent';
       if (!stanzaExpanded) {
         const shouldPinToLanguageSide = ctxStropheNoteBtnOn || ctxLanguageMode === LanguageMode.Parallel;
         if (shouldPinToLanguageSide) {
