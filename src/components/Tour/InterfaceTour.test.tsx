@@ -295,6 +295,25 @@ describe("InterfaceTour", () => {
     expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[3].title as string })).toBeTruthy();
   });
 
+  it("resumes a task where it left off: what began the task, and what was done while closed, still count", () => {
+    startAt(1);
+    const colored = { ctxStudyMetadata: { words: { 1: { color: { fill: "#ff0" } } } } };
+    const { rerender } = render(<Harness ctx={{}} tour={MINI_TOUR} />);
+    act(() => { vi.advanceTimersByTime(400); });
+    rerender(<Harness ctx={colored} tour={MINI_TOUR} />);
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(screen.getAllByText("(to do)")).toHaveLength(1);
+
+    // Closed, and the second item (a strophe more than at the start) done meanwhile.
+    fireEvent.click(screen.getByRole("button", { name: "Close tour" }));
+    rerender(<Harness ctx={{ ...colored, ctxPassageProps: { stanzaProps: [], stanzaCount: 1, stropheCount: 2 } }} tour={MINI_TOUR} />);
+    act(() => { vi.advanceTimersByTime(400); });
+    fireEvent.click(screen.getByRole("button", { name: /resume tutorial/i }));
+    act(() => { vi.advanceTimersByTime(800); });
+    expect(screen.queryAllByText("(to do)")).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
+  });
+
   it("ends with Restart tutorial, Back to dashboard and Start a study", () => {
     startAt(ORIENTATION_TOUR_STEPS.length - 1);
     render(<Harness ctx={{}} />);

@@ -106,6 +106,8 @@ const InterfaceTour = ({
   const [progress, setProgress] = useState<TourProgress | null>(null);
   const [snapshot, setSnapshot] = useState<TourSnapshot | null>(null);
   const [start, setStart] = useState<TourSnapshot | null>(null);
+  const startRef = useRef(start);
+  startRef.current = start;
   // Which step `start` (and so `snapshot`) belongs to. Until the new step's
   // start snapshot is in, the screen readings are the previous step's.
   const [startStepId, setStartStepId] = useState<string | null>(null);
@@ -170,11 +172,23 @@ const InterfaceTour = ({
   const step = progress && steps[progress.step] ? withPanelOpen(steps[progress.step], snapshot, mode) : undefined;
   const isLast = !!progress && progress.step === steps.length - 1;
 
-  // A fresh "start" snapshot whenever a step begins (or the tour reopens).
-  // Taken a moment later, so a just-restored passage has finished laying out.
+  // A fresh "start" snapshot whenever a step begins. Taken a moment later, so
+  // a just-restored passage has finished laying out. Reopening the tour on
+  // the same step (Resume) keeps the step's start and its ticks: what was done
+  // while the tour was closed still counts, and a step that compares with its
+  // start (a layer added since) still knows what it began with.
+  const startedStepRef = useRef<number | null>(null);
   useEffect(() => {
     if (!progress?.open) return;
     const stepId = steps[progress.step]?.id ?? null;
+    if (startedStepRef.current === progress.step) {
+      const st = steps[progress.step];
+      const now = takeSnapshot();
+      setSnapshot(now);
+      if (st) announceTourStep(resolveTarget(withPanelOpen(st, now, mode), now, startRef.current ?? now));
+      return;
+    }
+    startedStepRef.current = progress.step;
     setStartStepId(null);
     const id = window.setTimeout(() => {
       const now = takeSnapshot();
@@ -212,6 +226,8 @@ const InterfaceTour = ({
       }
       checkpointsRef.current = checkpoints;
       if (index !== current) tidyFor(steps, index, practiceRef.current);
+      // A step gone to (even the same one, by Restart) takes a new start.
+      startedStepRef.current = null;
       // A step returned to starts over: its screen is back to how it began,
       // so it isn't done until the user does it again.
       setDoneStepId(null);
@@ -393,7 +409,8 @@ const InterfaceTour = ({
           <span>{mode === "phone" ? "Practice copy" : <>Practice copy: changes aren&rsquo;t saved</>}</span>
           <button
             type="button"
-            onClick={() => goTo(isLast ? 0 : progress.step)}
+            // Resume carries on where the step left off (see the start snapshot).
+            onClick={() => (isLast ? goTo(0) : update({ ...progress, open: true }))}
             className="flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-medium text-primary transition hover:bg-primary hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <IconRoute size={16} stroke={2.2} />
