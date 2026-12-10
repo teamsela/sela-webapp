@@ -16,7 +16,7 @@ export type TutorialInfo = {
   description: string;
   /** How long it takes, e.g. "About 15 minutes". */
   duration: string;
-  /** What it covers: a topic and a short line on it. */
+  /** What it covers, in the order the tutorial takes it: a topic and a short line on it. */
   covers: { topic: string; detail: string }[];
 };
 
@@ -27,9 +27,11 @@ const CATALOG: Record<string, TutorialInfo> = {
     summary: "A hands-on tour of Sela’s workspace and its core tools.",
     description:
       "A hands-on introduction to Sela’s workspace. Working through Psalm 1, you’ll use each core tool yourself, guided one step at a time. It runs in a practice copy, so nothing you do changes your own studies.",
-    duration: "About 15 minutes",
+    duration: "About 10 minutes",
     covers: [
+      // In the order the tutorial takes them.
       { topic: "Word boxes", detail: "how the text is laid out, one Hebrew word per box" },
+      { topic: "Hebrew and translations", detail: "reading the passage side by side with the Hebrew or a translation" },
       { topic: "Structure", detail: "dividing the psalm into strophes and stanzas" },
       { topic: "Headings", detail: "naming strophes and stanzas to outline the poem" },
       { topic: "Color tools", detail: "marking repeated words with fill, border and font color" },

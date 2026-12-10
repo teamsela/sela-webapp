@@ -1,34 +1,35 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { TutorialDetail, TutorialList } from "./TutorialsLibrary";
+import { TutorialsLibrary } from "./TutorialsLibrary";
 
 const psalm1 = { id: "rec_abc", name: "Psalm 1 tutorial", book: "psalms", passage: "1" };
+const other = { id: "rec_def", name: "Another", book: "psalms", passage: "2" };
 
 describe("Tutorials page", () => {
-  it("lists each tutorial as a card that opens its own view", () => {
-    render(<TutorialList tutorials={[psalm1]} />);
-    const card = screen.getByRole("link", { name: /Orienting to the Interface/ });
-    expect(card.getAttribute("href")).toBe("/dashboard/tutorials?t=rec_abc");
-    expect(card.textContent).toContain("Psalm 1");
-    expect(card.textContent).toContain("About 15 minutes");
+  it("opens the first tutorial by default: description, time, what it covers in order, and Start", () => {
+    render(<TutorialsLibrary tutorials={[psalm1]} />);
+    const open = screen.getByRole("article", { name: "Orienting to the Interface" });
+    // (Twice: in the header on wider screens, under it on phones.)
+    expect(within(open).getAllByText("About 10 minutes").length).toBeGreaterThan(0);
+    expect(within(open).getByText(/hands-on introduction to Sela’s workspace/)).toBeTruthy();
+    expect(within(open).getByRole("heading", { name: "What you’ll learn" })).toBeTruthy();
+    expect(within(open).getAllByRole("listitem").map((li) => li.textContent?.split(":")[0])).toEqual([
+      "Word boxes", "Hebrew and translations", "Structure", "Headings", "Color tools", "Smart tools", "Word data", "Layers",
+    ]);
+    expect(within(open).getByRole("link", { name: "Start tutorial" }).getAttribute("href")).toBe("/study/abc/view");
+  });
+
+  it("keeps the others closed; a closed card opens its tutorial", () => {
+    render(<TutorialsLibrary tutorials={[psalm1, other]} openId="rec_def" />);
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    const closed = screen.getByRole("link", { name: /Orienting to the Interface/ });
+    expect(closed.getAttribute("href")).toBe("/dashboard/tutorials?t=rec_abc");
+    expect(closed.textContent).toContain("About 10 minutes");
   });
 
   it("says when there are none", () => {
-    render(<TutorialList tutorials={[]} />);
+    render(<TutorialsLibrary tutorials={[]} />);
     expect(screen.getByText("No tutorials yet.")).toBeTruthy();
-  });
-
-  it("shows a tutorial's description, time, what it covers, and Start", () => {
-    render(<TutorialDetail tutorial={psalm1} />);
-    expect(screen.getByRole("heading", { name: "Orienting to the Interface" })).toBeTruthy();
-    expect(screen.getByText("About 15 minutes")).toBeTruthy();
-    expect(screen.getByText(/hands-on introduction to Sela’s workspace/)).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "What you’ll learn" })).toBeTruthy();
-    expect(screen.getAllByRole("listitem").map((li) => li.textContent?.split(":")[0])).toEqual([
-      "Word boxes", "Structure", "Headings", "Color tools", "Smart tools", "Word data", "Layers",
-    ]);
-    expect(screen.getByRole("link", { name: "Start tutorial" }).getAttribute("href")).toBe("/study/abc/view");
-    expect(screen.getByRole("link", { name: "All tutorials" }).getAttribute("href")).toBe("/dashboard/tutorials");
   });
 });
