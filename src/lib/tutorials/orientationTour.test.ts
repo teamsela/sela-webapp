@@ -197,6 +197,13 @@ describe("Psalm 1 orientation tour", () => {
     expect(labels("way-color")[1]).toBe("Select every “way” (דרך): click the “way” chip");
   });
 
+  it("turns “double-click” red when a single click picked just one “not”", () => {
+    expect(labels("not-color")[0]).toContain(": double-click ");
+    expect(labels("not-color", snap({ selectedWords: [WORDS.not1] }))[0]).toContain(": !!double-click!! ");
+    // Every "not" selected (the double-click worked): back to normal.
+    expect(labels("not-color", snap({ selectedWords: nots }))[0]).toContain(": double-click ");
+  });
+
   it("says how many times “way” appears", () => {
     expect(resolveBody(step("way-color"), snap())).toMatch(/This one is “way” \(דרך\), which appears three times in the psalm\.$/);
   });

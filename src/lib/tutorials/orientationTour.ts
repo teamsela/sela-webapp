@@ -62,6 +62,11 @@ const VERB_SECTION = `[data-tour="syntax-section-block"][data-section-id="${VERB
 const firstNot = (s: TourSnapshot) => wordsWithStrong(s, NOT)[0];
 const nots = (s: TourSnapshot) => wordsWithStrong(s, NOT);
 const ways = (s: TourSnapshot) => wordsWithStrong(s, WAY);
+/** Some "not" selected with a plain click, but not all of them (and not yet colored). */
+export const clickedOneNot = (s: TourSnapshot) => {
+  const all = nots(s);
+  return all.some((w) => s.selectedWordIds.includes(w.wordId)) && !allSelected(s, all) && !allColored(s, all);
+};
 const walk = (s: TourSnapshot) => wordsWithStrong(s, WALK)[0];
 /** The strophe that starts at verse 4, else the second strophe. */
 const verseFourStrophe = (s: TourSnapshot) => stropheStartingAt(s, firstWordOfVerse(s, 4)) ?? s.strophes[1];
@@ -323,7 +328,10 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     body: (_s, start) =>
       `“Not” is one Hebrew word, לא. Every place it appears can be selected at once (all ${nots(start).length} of them) and colored together.`,
     checks: [
-      { label: (_s, start) => `Select every “not” (לא): double-click ${quoted(firstNot(start))} in verse 1`, isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
+      {
+        // A single click selects only the one "not": "double-click" turns red to say so.
+        label: (s, start) => `Select every “not” (לא): ${clickedOneNot(s) ? "!!double-click!!" : "double-click"} ${quoted(firstNot(start))} in verse 1`,
+        isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
       { label: "Fill them: click Fill color and pick a color", isDone: (s) => allColored(s, nots(s)) },
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
     ],

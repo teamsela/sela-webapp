@@ -59,6 +59,17 @@ const structure = (level: StructureLevel, action: StructureAction, label: string
   <Chip icon={<StructureIcon level={level} action={action} size={ICON} />} label={label} />
 );
 
+/*
+  A gesture to use, where it isn't a plain click ("double-click"): bold,
+  underlined and blue. Text wrapped in !!…!! is the gesture the user just
+  got wrong (a single click where a double-click was needed), drawn red with
+  a glow. The red comes in after a short delay, so the first click of a
+  double-click doesn't flash it.
+*/
+const gesture = "font-bold underline underline-offset-2 transition-[color,text-shadow] duration-200";
+const gestureNormal = "text-primary delay-0";
+const gestureWarning = "text-[#E11D48] [text-shadow:0_0_8px_rgba(225,29,72,0.7)] delay-300";
+
 type Rule = { re: RegExp; render: (match: string, layout: TourLayout) => ReactNode };
 
 const TAB_ICONS: Record<string, ReactNode> = {
@@ -126,7 +137,9 @@ const RULES: Rule[] = [
   { re: /Done(?= to| in the| \(|\.|,)/g, render: (m) => <Chip label={m} className={`${chip} rounded-full border-stroke bg-white px-2.5 text-black`} /> },
   { re: /Aא|(?<=(?:Tap|Click|tap|click) )א(?= )|(?<=(?:Tap|Click|tap|click) )A(?= )|\bAbc\b/g, render: (m) => <Chip label={m} className={`${chip} bg-white px-2 text-primary`} /> },
   // The gesture to use, where it isn't a plain click: bold and underlined.
-  { re: /\b[Dd]ouble-(?:click|tap)\b/g, render: (m) => <strong className="font-bold underline underline-offset-2">{m}</strong> },
+  // A gesture done wrong (see GESTURE_WARNING): the same, in red with a soft red glow.
+  { re: /!![^!]+!!/g, render: (m) => <strong className={`${gesture} ${gestureWarning}`}>{m.slice(2, -2)}</strong> },
+  { re: /\b[Dd]ouble-(?:click|tap)\b/g, render: (m) => <strong className={`${gesture} ${gestureNormal}`}>{m}</strong> },
   { re: /⋯/g, render: () => <Chip icon={<LuEllipsis size={ICON} />} label="" className={`${chip} px-1`} /> },
 ];
 

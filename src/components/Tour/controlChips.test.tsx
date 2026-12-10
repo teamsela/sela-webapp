@@ -60,6 +60,17 @@ describe("control names drawn as the controls", () => {
     }
   });
 
+  it("draws double-click in the app's blue, and in red with a glow when marked !!…!!", () => {
+    const normal = render(<p>{withControlChips("Select every “not”: double-click it", "desktop")}</p>);
+    expect(normal.container.querySelector("strong")?.className).toContain("text-primary");
+    const wrong = render(<p>{withControlChips("Select every “not”: !!double-click!! it", "desktop")}</p>);
+    const strong = wrong.container.querySelector("strong");
+    expect(strong?.textContent).toBe("double-click");
+    expect(strong?.className).toContain("text-[#E11D48]");
+    expect(strong?.className).toContain("text-shadow");
+    expect(wrong.container.textContent).not.toContain("!");
+  });
+
   it("leaves ordinary words alone", () => {
     expect(chips("Word boxes can be toggled. A strophe is a group of lines. Each word has a gloss.").names).toEqual([]);
     expect(chips("Open Word Information to see that data.").names).toEqual(["Word Information"]);
