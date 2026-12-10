@@ -259,13 +259,15 @@ const ButtonInfoModal = ({
 
     return (
       <div
-        className="fixed inset-0 z-[1200] flex items-start justify-center bg-black/60 px-4 pb-8 pt-[200px]"
+        // Below the toolbar where there's room, higher on short screens; the
+        // panel never runs off the bottom (it scrolls as a last resort).
+        className="fixed inset-0 z-[1200] flex items-start justify-center bg-black/60 px-4 pb-6 pt-[clamp(1.5rem,14vh,200px)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby={modalTitleId}
         onClick={handleOverlayClick}
       >
-        <div className="relative w-full max-w-xl rounded-2xl bg-white p-6 text-left text-sm text-gray-700 shadow-2xl dark:bg-gray-900 dark:text-gray-200">
+        <div className="relative max-h-full w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-6 text-left text-sm text-gray-700 shadow-2xl dark:bg-gray-900 dark:text-gray-200">
           <button
             type="button"
             onClick={() => setActiveSection(null)}
