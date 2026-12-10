@@ -1,17 +1,16 @@
 import React, { useState, useEffect, useContext, useRef, useMemo, useCallback, useLayoutEffect } from 'react';
-import { LuTextSelect } from "react-icons/lu";
-import { IoIosArrowForward, IoIosArrowBack, IoIosArrowDown } from "react-icons/io";
-import { PiNotePencil } from "react-icons/pi";
+import { LuTextSelect, LuNotebookPen, LuChevronDown, LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, FormatContext } from '../index';
+import { CLEAR_SWATCH, hasBorderColor } from '@/lib/colors';
 import { WordBlock } from './WordBlock';
 import { ColorActionType, BoxDisplayStyle, LanguageMode } from "@/lib/types";
 import { ColorData, StropheProps } from '@/lib/data';
 import { readStropheNoteTitle } from "@/lib/counter";
-import { strophesHasSameColor } from "@/lib/utils";
-import { updateMetadataInDb } from '@/lib/actions';
+import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from './PassageBlock';
 import { StropheAlignContext } from './stropheAlign';
 import { StropheNotes } from './StropheNotes';
+import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
 
 const getLineRenderKey = (stropheId: number, line: StropheProps["lines"][number]) => {
@@ -37,7 +36,7 @@ export const StropheBlock = ({
   const { ctxStudyId, ctxStudyMetadata, ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxSetSelectedWords, ctxSetNumSelectedWords, ctxColorAction, ctxSelectedColor, ctxSetColorFill, ctxSetBorderColor,
     ctxInViewMode, ctxSetNoteBox, ctxStudyNotes, ctxBoxDisplayConfig, ctxStropheNoteBtnOn, ctxLanguageMode, ctxScaleValue,
-    ctxActiveLayerId, ctxReadmeBtnOn, ctxInTextCounterOn,
+    ctxActiveLayerId, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCloseNotesKey,
   } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext)
   const stropheAlign = useContext(StropheAlignContext);
@@ -45,6 +44,11 @@ export const StropheBlock = ({
   const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(stropheProps.metadata?.expanded ?? true);
   const [showNote, setShowNote] = useState(false);
+  // Closed from outside (the tutorial, between steps and on Back): an open
+  // note hides the strophe's words, which a step may need.
+  useEffect(() => {
+    if (ctxCloseNotesKey) setShowNote(false);
+  }, [ctxCloseNotesKey]);
   const wordAreaRef = useRef<HTMLDivElement | null>(null);
   const [wordAreaHeight, setWordAreaHeight] = useState<number | null>(null);
   const firstWordId = stropheProps.lines[0].words[0].wordId;
@@ -76,7 +80,8 @@ export const StropheBlock = ({
   );
   const actionButtonWrapperClass = useMemo(
     () => {
-      const base = 'z-1 absolute p-[0.5] m-[0.5] bg-transparent';
+      // Raised while hovered or focused, so a tooltip draws over the next strophe's buttons.
+      const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent';
       if (!stanzaExpanded) {
         const shouldPinToLanguageSide = ctxStropheNoteBtnOn || ctxLanguageMode === LanguageMode.Parallel;
         if (shouldPinToLanguageSide) {
@@ -84,10 +89,14 @@ export const StropheBlock = ({
         }
         return `${base} inset-0 flex items-center justify-center`;
       }
-      return `${base} top-0 ${ctxIsHebrew ? 'left-0' : 'right-0'}`;
+      // Select, note and collapse sit in one evenly spaced row.
+      return `${base} top-1 ${ctxIsHebrew ? 'left-0' : 'right-0'} flex items-center`;
     },
     [ctxIsHebrew, stanzaExpanded, ctxStropheNoteBtnOn, ctxLanguageMode]
   );
+  // Each button is the same square, so icons of different sizes still line
+  // up on their centres.
+  const actionButtonClass = stanzaExpanded ? 'flex h-7 w-[22px] items-center justify-center rounded' : '';
 
   const handleNoteAreaMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     // Stop bubbling so drag-select handler does not steal the first click
@@ -118,7 +127,17 @@ export const StropheBlock = ({
 
   useEffect(() => {
     if (ctxColorAction != ColorActionType.none ) {
-      if (ctxColorAction === ColorActionType.colorFill && colorFillLocal != ctxSelectedColor && ctxSelectedColor != "" && selected) {
+      if (ctxSelectedColor === CLEAR_SWATCH) {
+        // "No color" swatch: drop the stored colour so the strophe shows its default.
+        // (The toolbar's colour handler removes it from metadata.)
+        if (selected && ctxColorAction === ColorActionType.colorFill && colorFillLocal != DEFAULT_COLOR_FILL) {
+          setColorFillLocal(DEFAULT_COLOR_FILL);
+        }
+        else if (selected && ctxColorAction === ColorActionType.borderColor && borderColorLocal != DEFAULT_BORDER_COLOR) {
+          setBorderColorLocal(DEFAULT_BORDER_COLOR);
+        }
+      }
+      else if (ctxColorAction === ColorActionType.colorFill && colorFillLocal != ctxSelectedColor && ctxSelectedColor != "" && selected) {
         setColorFillLocal(ctxSelectedColor);
         persistStropheColor({ fill: ctxSelectedColor });
       }
@@ -127,13 +146,14 @@ export const StropheBlock = ({
         persistStropheColor({ border: ctxSelectedColor });
       }
       else if ((ctxColorAction === ColorActionType.resetColor && selected) || ctxColorAction == ColorActionType.resetAllColor) {
+        // The Clear color / Clear all color buttons remove the stored colour;
+        // here we only redraw. (Writing the default values back would store
+        // white/grey as if they had been chosen.)
         if (colorFillLocal != DEFAULT_COLOR_FILL) {
           setColorFillLocal(DEFAULT_COLOR_FILL);
-          persistStropheColor({ fill: DEFAULT_COLOR_FILL });
         }
         if (borderColorLocal != DEFAULT_BORDER_COLOR) {
           setBorderColorLocal(DEFAULT_BORDER_COLOR);
-          persistStropheColor({ border: DEFAULT_BORDER_COLOR });
         }
       }
     }
@@ -154,15 +174,8 @@ export const StropheBlock = ({
     ctxSetSelectedWords([]);
     ctxSetNumSelectedWords(0);
 
-    ctxSetColorFill(DEFAULT_COLOR_FILL);
-    ctxSetBorderColor(DEFAULT_BORDER_COLOR);
-    if (ctxSelectedStrophes.length >= 1) {
-      const lastSelectedStrophe = ctxSelectedStrophes.at(ctxSelectedStrophes.length-1);
-      if (lastSelectedStrophe) {
-        strophesHasSameColor(ctxSelectedStrophes, ColorActionType.colorFill) && ctxSetColorFill(lastSelectedStrophe.metadata.color?.fill || DEFAULT_COLOR_FILL);
-        strophesHasSameColor(ctxSelectedStrophes, ColorActionType.borderColor) && ctxSetBorderColor(lastSelectedStrophe.metadata.color?.border || DEFAULT_BORDER_COLOR);
-      }
-    }
+    // The toolbar colour indicators are worked out from the selection in
+    // StudyPane (index.tsx).
   }
 
   const handleCollapseBlockClick = () => {
@@ -321,7 +334,12 @@ export const StropheBlock = ({
   // user) put a line break. With the counter off, keep wrapping.
   const wrapReaderLines = ctxReadmeBtnOn && !ctxInTextCounterOn;
   const renderWordRow = (line: StropheProps["lines"][number], lineId: number) => (
-    <div data-strophe-line="true" className={`flex my-1 ${wrapReaderLines ? 'flex-wrap' : ''}`}>
+    <div
+      data-strophe-line="true"
+      data-line-id={line.lineId}
+      data-line-start={line.words[0]?.wordId}
+      className={`flex my-1 ${wrapReaderLines ? 'flex-wrap' : ''}`}
+    >
       {renderWords(line, lineId)}
     </div>
   );
@@ -363,11 +381,16 @@ export const StropheBlock = ({
   return (
     <div 
       key={"strophe_" + stropheProps.stropheId}
+      data-strophe-block={stropheProps.stropheId}
       className={`w-full relative flex flex-col px-5 py-2 mx-1 my-1 min-h-[45px] ${stanzaExpanded?ctxIsHebrew?'pl-20':'pr-20':'pr-5'} ${selected ? 'rounded border outline outline-offset-1 outline-2 outline-[#FFC300] drop-shadow-md' : 'rounded border'}`}
       style={
         {
           background: `${colorFillLocal}`,
-          border: `2px solid ${borderColorLocal}`
+          border: `2px solid ${borderColorLocal}`,
+          // A chosen border colour draws twice as thick (like word boxes) so it
+          // reads from a distance. Drawn as an inner shadow so the strophe's
+          // size and text position don't change.
+          boxShadow: hasBorderColor(borderColorLocal) ? `inset 0 0 0 2px ${borderColorLocal}` : undefined,
         }
       }
     >
@@ -377,9 +400,13 @@ export const StropheBlock = ({
       {
       /* The select icon only enables color editing, so hide it for read-only users. */
       !ctxInViewMode &&
+      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} text="Select strophe">
       <button
         key={"strophe" + stropheProps.stropheId + "Selector"}
-        className={`${stanzaExpanded ? 'mx-[0.5]' : 'mx-1'} hover:bg-theme active:bg-transparent`}
+        data-tour="strophe-select"
+        data-strophe-id={stropheProps.stropheId}
+        className={`${stanzaExpanded ? '' : 'mx-1'} hover:bg-theme active:bg-transparent ${actionButtonClass}`}
+        aria-label="Select strophe"
         onClick={() => handleStropheBlockClick()}
         data-clicktype={'clickable'}
       >
@@ -389,31 +416,44 @@ export const StropheBlock = ({
           style={{pointerEvents:'none'}}
         />
       </button>
+      </PassageTip>
       }
       {
       expanded && stanzaExpanded && !ctxStropheNoteBtnOn && !ctxInViewMode ?
+      <PassageTip wrap text={showNote ? "Close strophe notes and heading" : "Open strophe notes and heading"}>
       <button
         key={"strophe" + stropheProps.stropheId + "notepad"}
-        className={`mx-[0.5] hover:bg-theme active:bg-transparent`}
+        data-tour="strophe-note-open"
+        data-strophe-id={stropheProps.stropheId}
+        className={`hover:bg-theme active:bg-transparent ${actionButtonClass}`}
         onClick={() => setShowNote(!showNote)}
+        aria-label="Strophe note"
+        aria-pressed={showNote}
       >
-        <PiNotePencil size={ACTION_ICON_SIZE} color={contrastingForegroundColor} style={{pointerEvents:'none'}} />
+        <LuNotebookPen size={ACTION_ICON_SIZE - 2} color={contrastingForegroundColor} style={{pointerEvents:'none'}} />
       </button>
+      </PassageTip>
       :
       <></>
       }
       {
         stanzaExpanded?
+        <PassageTip text={expanded ? "Collapse strophe" : "Expand strophe"}>
         <button
           key={"strophe" + stropheProps.stropheId + "CollapseButton"}
-          className={`mt-2 mx-[0.5] hover:bg-theme active:bg-transparent`}
+          data-tour="strophe-collapse"
+          data-strophe-id={stropheProps.stropheId}
+          className={`hover:bg-theme active:bg-transparent ${actionButtonClass}`}
           onClick={() => handleCollapseBlockClick()}
+          aria-label={expanded ? "Collapse strophe" : "Expand strophe"}
+          aria-expanded={expanded}
           data-clicktype={'clickable'}
         >
-          { (!expanded && ctxIsHebrew) && <IoIosArrowForward size={ACTION_ICON_SIZE} color={contrastingForegroundColor} style={{pointerEvents:'none'}} /> }
-          { (!expanded && !ctxIsHebrew)  && <IoIosArrowBack size={ACTION_ICON_SIZE} color={contrastingForegroundColor} style={{pointerEvents:'none'}} /> }
-          { expanded && <IoIosArrowDown size={ACTION_ICON_SIZE} color={contrastingForegroundColor} style={{pointerEvents:'none'}} /> }
+          { (!expanded && ctxIsHebrew) && <LuChevronRight size={ACTION_ICON_SIZE} color={contrastingForegroundColor} style={{pointerEvents:'none'}} /> }
+          { (!expanded && !ctxIsHebrew)  && <LuChevronLeft size={ACTION_ICON_SIZE} color={contrastingForegroundColor} style={{pointerEvents:'none'}} /> }
+          { expanded && <LuChevronDown size={ACTION_ICON_SIZE} color={contrastingForegroundColor} style={{pointerEvents:'none'}} /> }
         </button>
+        </PassageTip>
         :
         <></>
       }

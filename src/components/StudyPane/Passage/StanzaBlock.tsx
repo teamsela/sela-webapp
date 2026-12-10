@@ -4,10 +4,11 @@ import { useContext, useEffect, useState, useRef, useMemo } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "..";
 import { StropheBlock } from "./StropheBlock";
 import { CounterStropheBlock } from "./CounterStropheBlock";
-import { TbArrowBarLeft, TbArrowBarRight } from "react-icons/tb";
-import { updateMetadataInDb } from "@/lib/actions";
+import { LuArrowLeftToLine, LuArrowRightToLine } from "react-icons/lu";
+import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from "./PassageBlock";
 import { getReadableTextColor } from "@/lib/color";
+import { PassageTip } from './PassageTip';
 
 export const StanzaBlock = ({
   stanzaProps,
@@ -158,14 +159,14 @@ export const StanzaBlock = ({
     if (shouldStackStanzas) {
       if (expanded) {
         return (
-            <TbArrowBarLeft className="rotate-[-90deg]" fontSize="1.1em" style={{pointerEvents:'none'}} />
+            <LuArrowLeftToLine className="rotate-[-90deg]" fontSize="1.1em" style={{pointerEvents:'none'}} />
         )
       }
       else {
         return (
           <>
           { 
-            ctxIsHebrew ? <TbArrowBarRight fontSize="1.1em" style={{pointerEvents:'none'}} /> : <TbArrowBarLeft fontSize="1.1em" style={{pointerEvents:'none'}} />
+            ctxIsHebrew ? <LuArrowRightToLine fontSize="1.1em" style={{pointerEvents:'none'}} /> : <LuArrowLeftToLine fontSize="1.1em" style={{pointerEvents:'none'}} />
           } 
           </>
         )  
@@ -175,8 +176,8 @@ export const StanzaBlock = ({
     else {
       return (
         <>
-          { ((!expanded && ctxIsHebrew) || (expanded && !ctxIsHebrew)) && <TbArrowBarLeft fontSize="1.1em" style={{pointerEvents:'none'}} /> }
-          { ((!expanded && !ctxIsHebrew) || (expanded && ctxIsHebrew)) && <TbArrowBarRight fontSize="1.1em" style={{pointerEvents:'none'}} /> }        
+          { ((!expanded && ctxIsHebrew) || (expanded && !ctxIsHebrew)) && <LuArrowLeftToLine fontSize="1.1em" style={{pointerEvents:'none'}} /> }
+          { ((!expanded && !ctxIsHebrew) || (expanded && ctxIsHebrew)) && <LuArrowRightToLine fontSize="1.1em" style={{pointerEvents:'none'}} /> }        
         </>
       )        
     }
@@ -204,6 +205,9 @@ export const StanzaBlock = ({
           onMouseDown={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
           onBlur={saveTitle}
+          // The tutorial points at the title; it stays the target while typed in.
+          data-tour="stanza-title"
+          data-stanza-id={stanzaProps.stanzaId}
           dir="auto"
           className={`w-full resize-none rounded border border-primary bg-transparent py-1 text-base font-semibold outline-none ${titleReservedSidePaddingClass}`}
           style={{ color: contrastingForegroundColor }}
@@ -234,6 +238,8 @@ export const StanzaBlock = ({
       <button
         type="button"
         onClick={startEditing}
+        data-tour="stanza-title"
+        data-stanza-id={stanzaProps.stanzaId}
         className={`group flex w-full items-center rounded py-1 hover:bg-theme active:bg-transparent ${titleReservedSidePaddingClass}`}
         title={hasTitle ? "Edit title" : "Add title"}
       >
@@ -251,21 +257,26 @@ export const StanzaBlock = ({
   return(
       <div
       key={"stanza_" + stanzaProps.stanzaId}
+      data-stanza-block={stanzaProps.stanzaId}
       className={`relative flex flex-col ${ctxLanguageMode == LanguageMode.Parallel || useCounterColumns ? '' : 'pt-10'} ${shouldStretchReadmeStanza ? 'w-full min-w-0 flex-1 grow' : 'grow-0'} ${expanded ? 'flex-1' : ''} ${stanzaHorizontalPaddingClass} rounded border`}
       >
       <div
-        className={`z-1 absolute top-0 p-[0.5] m-[0.5] bg-transparent ${stanzaCollapseButtonSideClass}`}
+        // Raised while hovered or focused, so its tooltip draws over the
+        // strophe buttons below it (they come later, at the same z-index).
+        className={`z-1 hover:z-30 focus-within:z-30 absolute top-0 p-[0.5] m-[0.5] bg-transparent ${stanzaCollapseButtonSideClass}`}
         >
+      <PassageTip text={expanded ? "Collapse stanza" : "Expand stanza"}>
       <button
         key={"strophe" + stanzaProps.stanzaId + "Selector"}
         className={`p-2 m-1 hover:bg-theme active:bg-transparent`}
         onClick={() => handleCollapseBlockClick()}
+        aria-label={expanded ? "Collapse stanza" : "Expand stanza"}
+        aria-expanded={expanded}
         data-clicktype={'clickable'}
       >
-        
         { renderArrow() }
-
       </button>
+      </PassageTip>
       </div>
       {/* Expanded title display (parallel + single-no-counter). In the
           side-by-side counter layout the title is rendered in-flow inside the

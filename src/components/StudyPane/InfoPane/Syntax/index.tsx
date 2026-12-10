@@ -1,8 +1,9 @@
 import React, { useContext, useMemo, useState } from "react";
 
-import { DEFAULT_BORDER_COLOR, DEFAULT_COLOR_FILL, DEFAULT_TEXT_COLOR, clampPaletteToUserColors } from "@/lib/colors";
+import { partsOfSpeechPalette, verbConjugationPalette, verbalStemPalette } from "@/lib/smartHighlightPalettes";
 import { ColorData, PassageProps, WordProps } from "@/lib/data";
 import { SyntaxType } from "@/lib/types";
+import { DEFAULT_COLOR_FILL } from "@/lib/colors";
 import { deriveUniformWordPalette, deriveUniformFill } from "@/lib/utils";
 
 import { FormatContext } from "../..";
@@ -12,7 +13,9 @@ import SyntaxSmartHighlight from "./SmartHighlight";
 import { HighlightGroup, useHighlightManager } from "../useHighlightManager";
 import { PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT } from "@/lib/featureFlags";
 import PersonGenderNumber from "./PersonGenderNumber";
-import { decideSmartHighlight, decodeHighlightId, isClearHighlightState } from "../smartHighlight";
+import VerbConjugationsInfo from "./VerbConjugationsInfo";
+import { decideSmartHighlight, isClearHighlightState } from "../smartHighlight";
+import { usePanelSection } from "../common/usePanelSection";
 
 export type MorphFeatures = {
   tokens: Set<string>;
@@ -26,6 +29,11 @@ type SyntaxLabelDefinition = {
   palette?: LabelPalette;
   predicate: (features: MorphFeatures) => boolean;
   highlightable?: boolean;
+  /**
+   * False keeps the chip out of the whole-section Smart Highlight; it is still
+   * selectable and is coloured when selected before pressing Smart Highlight.
+   */
+  inDefaultHighlight?: boolean;
 };
 
 type SyntaxSectionDefinition = {
@@ -34,44 +42,8 @@ type SyntaxSectionDefinition = {
   title: string;
   labels: SyntaxLabelDefinition[];
   highlightable?: boolean;
-};
-
-const toUserPalette = (palette: LabelPalette): LabelPalette =>
-  clampPaletteToUserColors(palette);
-
-const partsOfSpeechPalette: Record<string, LabelPalette> = {
-  "pos-verb": toUserPalette({ fill: "#F79AC2", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-noun": toUserPalette({ fill: "#B3E5FC", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-adjective": toUserPalette({ fill: "#CDE7AE", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-negative-particle": toUserPalette({ fill: "#B80F3A", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "pos-adverb": toUserPalette({ fill: "#D42E86", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "pos-object-marker": toUserPalette({ fill: "#0F1B4C", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "pos-pronoun": toUserPalette({ fill: "#77D9D9", border: DEFAULT_BORDER_COLOR, text: "#000000" }),
-  "pos-preposition": toUserPalette({ border: "#000000" }),
-  "pos-interjection": toUserPalette({ fill: "#FBEA8C", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-interrogative": toUserPalette({ fill: "#F7C06F", border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-conjunction": toUserPalette({ fill: DEFAULT_COLOR_FILL, border: DEFAULT_BORDER_COLOR, text: DEFAULT_TEXT_COLOR }),
-  "pos-proper-noun": toUserPalette({ fill: "#1D3BEC", text: "#FFFFFF" }),
-};
-
-const verbConjugationPalette: Record<string, LabelPalette> = {
-  "vc-perfect": toUserPalette({ fill: "#F0588A", border: "#D43C72", text: "#FFFFFF" }),
-  "vc-imperfect": toUserPalette({ fill: "#4C75FF", border: "#2F52D4", text: "#FFFFFF" }),
-  "vc-participle": toUserPalette({ fill: "#42C073", border: "#2A9154", text: "#FFFFFF" }),
-  "vc-infinitive": toUserPalette({ fill: "#905DF6", border: "#6F3BCB", text: "#FFFFFF" }),
-  "vc-imperative": toUserPalette({ fill: "#FFF176", border: "#FBC02D", text: "#000000" }),
-  "vc-cohortative": toUserPalette({ fill: "#FFF176", border: "#FBC02D", text: "#000000" }),
-  "vc-jussive": toUserPalette({ fill: "#FFF176", border: "#FBC02D", text: "#000000" }),
-};
-
-const verbalStemPalette: Record<string, LabelPalette> = {
-  "vs-qal": toUserPalette({ fill: "#F8BBD0", border: DEFAULT_BORDER_COLOR, text: "#000000" }),
-  "vs-niphal": toUserPalette({ fill: "#E91E63", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "vs-piel": toUserPalette({ fill: "#B3E5FC", border: DEFAULT_BORDER_COLOR, text: "#000000" }),
-  "vs-pual": toUserPalette({ fill: "#03A9F4", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "vs-hifil": toUserPalette({ fill: "#DCEDC8", border: DEFAULT_BORDER_COLOR, text: "#000000" }),
-  "vs-hofal": toUserPalette({ fill: "#4CAF50", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
-  "vs-hitpael": toUserPalette({ fill: "#388E3C", border: DEFAULT_BORDER_COLOR, text: "#FFFFFF" }),
+  /** Optional info button shown beside the section title. */
+  Info?: React.ComponentType;
 };
 
 const derivedMorphTokenPatterns = [
@@ -264,6 +236,9 @@ const partsOfSpeechLabels: SyntaxLabelDefinition[] = [
   },
 ];
 
+const isCohortative = ({ tokens }: MorphFeatures) =>
+  tokens.has("COHORT") || tokens.has("COHORTATIVE");
+
 const getVerbConjugation = ({ tokens }: MorphFeatures) => {
   if (tokens.has("CONSECIMPERF")) return "consecutive-imperfect";
   if (tokens.has("CONJPERF")) return "consecutive-perfect";
@@ -282,7 +257,10 @@ export const verbConjugationLabels: SyntaxLabelDefinition[] = [
     id: "vc-imperfect",
     label: "Imperfect",
     palette: verbConjugationPalette["vc-imperfect"],
-    predicate: (features) => getVerbConjugation(features) === "imperfect",
+    // Cohortatives have their own chip (their ה ending can appear on almost any
+    // first-person verb), so they are not counted as imperfects here.
+    predicate: (features) =>
+      getVerbConjugation(features) === "imperfect" && !isCohortative(features),
   },
   {
     id: "vc-consecutive-imperfect",
@@ -320,8 +298,7 @@ export const verbConjugationLabels: SyntaxLabelDefinition[] = [
     id: "vc-cohortative",
     label: "Cohortative",
     palette: verbConjugationPalette["vc-cohortative"],
-    predicate: (features) =>
-      features.tokens.has("COHORT") || features.tokens.has("COHORTATIVE"),
+    predicate: (features) => isCohortative(features),
   },
   {
     id: "vc-jussive",
@@ -329,6 +306,10 @@ export const verbConjugationLabels: SyntaxLabelDefinition[] = [
     palette: verbConjugationPalette["vc-jussive"],
     predicate: (features) =>
       features.tokens.has("JUS") || features.tokens.has("JUSSIVE"),
+    // The jussive tag marks a shortened form that only some verbs have (mostly
+    // Hifil and weak verbs), not the mood, so tagged words stay in the Imperfect
+    // chain by default. Select this chip to colour them with the volitives.
+    inDefaultHighlight: false,
   },
 ];
 
@@ -393,6 +374,7 @@ const syntaxSections: SyntaxSectionDefinition[] = [
     type: SyntaxType.verbalConjugations,
     title: "Verb Conjugations",
     labels: verbConjugationLabels,
+    Info: VerbConjugationsInfo,
     highlightable: true,
   },
   {
@@ -485,25 +467,9 @@ export const buildMorphFeatures = (morphology?: string | null): MorphFeatures | 
   };
 };
 
-const isLabelHighlightFullyApplied = (
-  words: WordProps[],
-  isLabelHighlighted: boolean,
-  colorMap: Map<number, ColorData>,
-) => {
-  if (!words.length || !isLabelHighlighted) {
-    return false;
-  }
-  return words.every((word) => {
-    const color = colorMap.get(word.wordId);
-    return Boolean(color && color.source === "syntax");
-  });
-};
-
 const getLabelDisplayPalette = (
   words: WordProps[],
   uniformPalette: LabelPalette | undefined,
-  labelPalette: LabelPalette | undefined,
-  isLabelHighlighted: boolean,
   colorMap: Map<number, ColorData>,
   metadataMap: Record<number, { color?: LabelPalette }> | Record<string, { color?: LabelPalette }>,
 ): LabelPalette | undefined => {
@@ -516,11 +482,27 @@ const getLabelDisplayPalette = (
     return { fill: uniformFill };
   }
 
-  if (isLabelHighlightFullyApplied(words, isLabelHighlighted, colorMap)) {
-    return labelPalette;
-  }
-  // Mixed or partial coverage should keep chips blank.
+  // A chip shows only the colour every one of its words actually has; mixed or
+  // partial coverage keeps it blank (same rule as every Smart tool chip).
   return undefined;
+};
+
+const fillKey = (fill?: string) => fill?.toUpperCase();
+
+/**
+ * A chip never wears another chip's preset: when its words all carry a colour
+ * that is some other chip's preset in the section (e.g. a jussive coloured with
+ * the imperfects), the chip stays blank. Its own preset, or a hand-picked colour
+ * that is no chip's preset, still shows.
+ */
+const hideOtherChipsPreset = (
+  palette: LabelPalette | undefined,
+  ownPreset: LabelPalette | undefined,
+  otherPresetFills: Set<string>,
+): LabelPalette | undefined => {
+  const fill = fillKey(palette?.fill);
+  if (!fill || fill === fillKey(ownPreset?.fill)) return palette;
+  return otherPresetFills.has(fill) ? undefined : palette;
 };
 
 const Syntax = () => {
@@ -538,7 +520,7 @@ const Syntax = () => {
     preserveCustomColors: PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT,
   });
 
-  const [openSection, setOpenSection] = useState<SyntaxType | null>(SyntaxType.partsOfSpeech);
+  const [openSection, setOpenSection] = usePanelSection<SyntaxType | null>("syntax", SyntaxType.partsOfSpeech);
   const selectedWordIds = useMemo(() => {
     const ids = new Set<number>();
     ctxSelectedWords.forEach((word) => ids.add(word.wordId));
@@ -594,10 +576,12 @@ const Syntax = () => {
     allKeys: string[],
     selectedKeys: string[],
     groupsByKey: Map<string, HighlightGroup>,
+    defaultKeys: string[],
   ) => {
     const decision = decideSmartHighlight({
       baseId: sectionId,
       allKeys,
+      defaultKeys,
       selectedKeys,
       activeHighlightId,
     });
@@ -665,27 +649,52 @@ const Syntax = () => {
           }
           const sectionGroupsForToggle = Array.from(sectionGroupsByKey.values());
           const sectionKeys = Array.from(sectionGroupsByKey.keys());
+          const sectionDefaultKeys = sectionKeys.filter(
+            (key) => section.labels.find((label) => label.id === key)?.inDefaultHighlight !== false,
+          );
           const selectedSectionKeys = sectionKeys.filter((key) =>
             sectionGroupsByKey.get(key)!.words.every((word) => selectedWordIds.has(word.wordId)),
-          );
-          const highlightedSectionKeys = new Set(
-            decodeHighlightId(activeHighlightId, section.id, sectionKeys),
           );
           return (
             <div
               key={section.id}
+              // The whole section, header and chips (the tutorial lights it).
+              data-tour="syntax-section-block"
+              data-section-id={section.id}
               className="mx-4 border-b border-stroke dark:border-strokedark"
             >
-              <button
-                type="button"
-                className="ClickBlock flex w-full items-center gap-2 py-4 px-2 text-left text-sm font-medium md:text-base"
-                onClick={() => toggleSection(section.type)}
-              >
-                <AccordionToggleIcon isOpen={isOpen} />
-                <span className={isOpen ? "text-primary" : "text-black dark:text-white"}>
-                  {section.title}
-                </span>
-              </button>
+              {section.Info ? (
+                <div className="flex items-center gap-2 px-2 py-4">
+                  <button
+                    type="button"
+                    className="ClickBlock flex min-w-0 items-center gap-2 text-left text-sm font-medium md:text-base"
+                    onClick={() => toggleSection(section.type)}
+                    data-tour="syntax-section"
+                    data-section-id={section.id}
+                    aria-expanded={isOpen}
+                  >
+                    <AccordionToggleIcon isOpen={isOpen} />
+                    <span className={isOpen ? "text-primary" : "text-black dark:text-white"}>
+                      {section.title}
+                    </span>
+                  </button>
+                  <section.Info />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="ClickBlock flex w-full items-center gap-2 py-4 px-2 text-left text-sm font-medium md:text-base"
+                  onClick={() => toggleSection(section.type)}
+                  data-tour="syntax-section"
+                  data-section-id={section.id}
+                  aria-expanded={isOpen}
+                >
+                  <AccordionToggleIcon isOpen={isOpen} />
+                  <span className={isOpen ? "text-primary" : "text-black dark:text-white"}>
+                    {section.title}
+                  </span>
+                </button>
+              )}
 
               {isOpen && (
                 <div className="space-y-4 p-4">
@@ -694,17 +703,25 @@ const Syntax = () => {
                     : "flex flex-wrap"}>
                     {section.labels.map((label) => {
                       const words = labelWordMap.get(label.id) || [];
+                      const otherPresetFills = new Set(
+                        sectionHighlightLabels
+                          .filter((other) => other.id !== label.id)
+                          .map((other) => fillKey(other.palette?.fill))
+                          .filter((fill): fill is string => Boolean(fill) && fill !== fillKey(DEFAULT_COLOR_FILL)),
+                      );
                       const uniformPalette = deriveUniformWordPalette(words, {
                         colorMap: ctxWordsColorMap,
                         metadataMap: ctxStudyMetadata.words,
                       });
-                      const displayPalette = getLabelDisplayPalette(
-                        words,
-                        uniformPalette,
+                      const displayPalette = hideOtherChipsPreset(
+                        getLabelDisplayPalette(
+                          words,
+                          uniformPalette,
+                          ctxWordsColorMap,
+                          ctxStudyMetadata.words,
+                        ),
                         label.palette,
-                        highlightedSectionKeys.has(label.id),
-                        ctxWordsColorMap,
-                        ctxStudyMetadata.words,
+                        otherPresetFills,
                       );
                       const highlightId = `${section.id}__${label.id}`;
                       const isSelected =
@@ -742,6 +759,7 @@ const Syntax = () => {
                             sectionKeys,
                             selectedSectionKeys,
                             sectionGroupsByKey,
+                            sectionDefaultKeys,
                           )
                         }
                       />

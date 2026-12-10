@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, createContext, useEffect, useRef, MutableRefObject, useCallback } from "react";
+import { useState, createContext, useEffect, useRef, MutableRefObject, useCallback, useMemo } from "react";
 
 import Header from "./Header";
 import Passage from "./Passage";
@@ -12,8 +12,12 @@ import { ColorData, ColorSource, PassageData, PassageStaticData, PassageProps, S
 import { ColorActionType, InfoPaneActionType, StructureUpdateType, BoxDisplayStyle, BoxDisplayConfig, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { mergeData } from "@/lib/utils";
 import { CounterMode } from "@/lib/counter";
-import { updateMetadataInDb } from '@/lib/actions';
-import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT } from "@/lib/colors";
+import { updateMetadataInDb, setPracticeMode } from "@/lib/studyPersistence";
+import InterfaceTour from "@/components/Tour/InterfaceTour";
+import { tourForStudy } from "@/lib/tutorials/tours";
+import type { PracticeState } from "@/lib/tutorials/practiceState";
+import { PanelSectionsContext, type PanelSectionValue } from "./InfoPane/common/usePanelSection";
+import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT, CLEAR_SWATCH, MIXED_COLOR, indicatorColor } from "@/lib/colors";
 import { getPersonGenderNumberHighlightState, PersonGenderNumberCode } from "@/lib/personGenderNumber";
 import { DEFAULT_VOCALIZATION, Vocalization } from "@/lib/vocalization";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
@@ -104,6 +108,7 @@ export const FormatContext = createContext({
   ctxSetIndentNum: (arg: number) => {},
   ctxInViewMode: false,
   ctxVocalization: DEFAULT_VOCALIZATION as Vocalization,
+  ctxPracticeMode: false,
   ctxEditingWordId: null as number | null,
   ctxSetEditingWordId: (arg: number | null) => {},
   ctxStructureUpdateType: {} as StructureUpdateType,
@@ -139,6 +144,8 @@ export const FormatContext = createContext({
   ctxSetLetterHighlightEnabled: (arg: boolean) => {},
   ctxNoteBox: undefined as undefined|DOMRect,
   ctxSetNoteBox: (arg: undefined|DOMRect) => {},
+  /** Bumped to close every strophe's open note (the tutorial, between steps). */
+  ctxCloseNotesKey: 0,
   ctxNoteMerge: true,
   ctxSetNoteMerge: (arg: boolean) => {},
   ctxActiveNotesPane: null as "heb" | "eng" | null,
@@ -184,12 +191,17 @@ const cloneWordMapWithoutColorAndNotes = (words: WordMap): WordMap => {
 };
 
 const StudyPane = ({
-  passageData, inViewMode, isDemo = false
+  passageData, inViewMode, isDemo = false, practiceMode = false
 }: {
   passageData: PassageStaticData, // heb word data
   inViewMode: boolean;
   isDemo?: boolean;
+  // Practice mode: a non-owner using every tool on a tutorial study. Nothing
+  // is saved (see lib/studyPersistence) and the guided tour runs.
+  practiceMode?: boolean;
 }) => {
+  // Set during render so it is in place before any child component saves.
+  setPracticeMode(practiceMode);
 
   const [passageProps, setPassageProps] = useState<PassageProps>({ stanzaProps: [], stanzaCount: 0, stropheCount: 0 });
 
@@ -231,9 +243,11 @@ const StudyPane = ({
   const [colorAction, setColorAction] = useState(ColorActionType.none);
   const [selectedColor, setSelectedColor] = useState("");
 
-  const [colorFill, setColorFill] = useState(DEFAULT_COLOR_FILL);
-  const [borderColor, setBorderColor] = useState(DEFAULT_BORDER_COLOR);
-  const [textColor, setTextColor] = useState(DEFAULT_TEXT_COLOR);
+  // Toolbar colour indicators: a stored colour, CLEAR_SWATCH ("No color") or
+  // MIXED_COLOR when the selection differs.
+  const [colorFill, setColorFill] = useState(CLEAR_SWATCH);
+  const [borderColor, setBorderColor] = useState(CLEAR_SWATCH);
+  const [textColor, setTextColor] = useState(CLEAR_SWATCH);
   const [boxDisplayConfig, setBoxDisplayConfig] = useState<BoxDisplayConfig>({ style: BoxDisplayStyle.box });
   const [indentNum, setIndentNum] = useState(0);
 
@@ -242,6 +256,8 @@ const StudyPane = ({
   // The user's vocalization choice (display only; every panel still analyses
   // the full pointing).
   const { vocalization } = useUserPreferences();
+  const [openSections, setOpenSections] = useState<Record<string, PanelSectionValue>>({});
+  const panelSections = useMemo(() => ({ open: openSections, setOpen: setOpenSections }), [openSections]);
   const [infoPaneWidth, setInfoPaneWidth] = useState(360);
   const [structureUpdateType, setStructureUpdateType] = useState(StructureUpdateType.none);
   const [initialPgnHighlight] = useState(() =>
@@ -298,6 +314,8 @@ const StudyPane = ({
   const [accentBorderWordIds, setAccentBorderWordIds] = useState<number[]>([]);
 
   const [noteBox, setNoteBox] = useState(undefined as undefined|DOMRect);
+  // Each strophe keeps whether its note is open; bumping this closes them all.
+  const [closeNotesKey, setCloseNotesKey] = useState(0);
   const [noteMerge, setNoteMerge] = useState(true);
   const [activeNotesPane, setActiveNotesPane] = useState<"heb" | "eng" | null>(null);
   const [stropheNoteBtnOn, setStropheNoteBtnOn] = useState(false);
@@ -484,53 +502,50 @@ const StudyPane = ({
   );
 
   useEffect(() => {
-    if (selectedWords.length === 0) {
-      // When a layer is selected for colouring, reflect its colours in the
-      // palette (consistent with word/strophe selection).
-      if (numSelectedLayers > 0) {
-        const activeLayer = layerDefs.find((l) => l.id === activeLayerId);
-        if (activeLayer) {
-          setColorFill(activeLayer.fill || DEFAULT_COLOR_FILL);
-          setBorderColor(activeLayer.border || DEFAULT_BORDER_COLOR);
-          setTextColor(activeLayer.text || DEFAULT_TEXT_COLOR);
-          return;
-        }
-      }
-      setColorFill(DEFAULT_COLOR_FILL);
-      setBorderColor(DEFAULT_BORDER_COLOR);
-      setTextColor(DEFAULT_TEXT_COLOR);
+    // One value per kind across the selection: the shared colour,
+    // CLEAR_SWATCH if none of them has one, or MIXED_COLOR if they differ.
+    const summarize = (colors: (ColorData | undefined)[], kind: "fill" | "border" | "text") => {
+      const values = new Set(colors.map((color) => indicatorColor(color?.[kind], kind)));
+      return values.size === 1 ? [...values][0] : MIXED_COLOR;
+    };
+    const showColors = (colors: (ColorData | undefined)[]) => {
+      setColorFill(summarize(colors, "fill"));
+      setBorderColor(summarize(colors, "border"));
+      setTextColor(summarize(colors, "text"));
+    };
+
+    if (selectedWords.length > 0) {
+      showColors(selectedWords.map((word) =>
+        wordsColorMap.get(word.wordId) ?? studyMetadata.words[word.wordId]?.color));
       return;
     }
 
-    const getEffectiveColor = (wordId: number) => {
-      const mapColor = wordsColorMap.get(wordId);
-      if (mapColor) return mapColor;
-      return studyMetadata.words[wordId]?.color;
-    };
-
-    const firstWordId = selectedWords[0].wordId;
-    const firstColor = getEffectiveColor(firstWordId);
-
-    let sameFill = true;
-    let sameBorder = true;
-    let sameText = true;
-
-    const targetFill = firstColor?.fill || DEFAULT_COLOR_FILL;
-    const targetBorder = firstColor?.border || DEFAULT_BORDER_COLOR;
-    const targetText = firstColor?.text || DEFAULT_TEXT_COLOR;
-
-    for (let i = 1; i < selectedWords.length; i++) {
-      const color = getEffectiveColor(selectedWords[i].wordId);
-      if ((color?.fill || DEFAULT_COLOR_FILL) !== targetFill) sameFill = false;
-      if ((color?.border || DEFAULT_BORDER_COLOR) !== targetBorder) sameBorder = false;
-      if ((color?.text || DEFAULT_TEXT_COLOR) !== targetText) sameText = false;
+    if (selectedStrophes.length > 0) {
+      showColors(selectedStrophes.map((strophe) => {
+        const firstWordId = strophe.lines.at(0)?.words.at(0)?.wordId;
+        return (firstWordId !== undefined
+          ? studyMetadata.words[firstWordId]?.stropheMd?.color
+          : undefined) ?? strophe.metadata?.color;
+      }));
+      return;
     }
 
-    setColorFill(sameFill ? targetFill : DEFAULT_COLOR_FILL);
-    setBorderColor(sameBorder ? targetBorder : DEFAULT_BORDER_COLOR);
-    setTextColor(sameText ? targetText : DEFAULT_TEXT_COLOR);
+    // When a layer is selected for colouring, reflect its colours in the
+    // palette (consistent with word/strophe selection).
+    if (numSelectedLayers > 0) {
+      const activeLayer = layerDefs.find((l) => l.id === activeLayerId);
+      if (activeLayer) {
+        setColorFill(indicatorColor(activeLayer.fill, "fill"));
+        setBorderColor(activeLayer.border && activeLayer.border !== CLEAR_SWATCH ? activeLayer.border.toUpperCase() : CLEAR_SWATCH);
+        setTextColor(indicatorColor(activeLayer.text, "text"));
+        return;
+      }
+    }
+    setColorFill(CLEAR_SWATCH);
+    setBorderColor(CLEAR_SWATCH);
+    setTextColor(CLEAR_SWATCH);
 
-  }, [selectedWords, wordsColorMap, studyMetadata, numSelectedLayers, layerDefs, activeLayerId]);
+  }, [selectedWords, selectedStrophes, wordsColorMap, studyMetadata, numSelectedLayers, layerDefs, activeLayerId]);
 
   const formatContextValue = {
     ctxStudyId: passageData.study.id,
@@ -571,6 +586,7 @@ const StudyPane = ({
     ctxSetIndentNum: setIndentNum,
     ctxInViewMode: inViewMode,
     ctxVocalization: vocalization,
+    ctxPracticeMode: practiceMode,
     ctxEditingWordId: editingWordId,
     ctxSetEditingWordId: setEditingWordId,
     ctxStructureUpdateType: structureUpdateType,
@@ -606,6 +622,7 @@ const StudyPane = ({
     ctxSetLetterHighlightEnabled: setLetterHighlightEnabled,
     ctxNoteBox: noteBox,
     ctxSetNoteBox: setNoteBox,
+    ctxCloseNotesKey: closeNotesKey,
     ctxNoteMerge: noteMerge,
     ctxSetNoteMerge: setNoteMerge,
     ctxActiveNotesPane: activeNotesPane,
@@ -678,10 +695,94 @@ const StudyPane = ({
     }
   }, [passageData.study, inViewMode]);
 
+  /*
+    Practice mode: the tutorial saves the study state at the start of each step
+    and puts it back on Back or after a reload (practice changes are never
+    saved to the database). Restoring works like undo: replacing the metadata
+    also resets language, box style, layers and structure.
+  */
+  const capturePracticeState = (): PracticeState => ({
+    metadata: structuredClone(studyMetadata),
+    notes: studyNotes,
+    notesOn: stropheNoteBtnOn,
+    infoPaneAction,
+    openSections: { ...openSections },
+    selectedWordIds: selectedWords.map((w) => w.wordId),
+    selectedStropheIds: selectedStrophes.map((sp) => sp.stropheId),
+    highlights: {
+      activeHighlightIds: { ...activeHighlightIds },
+      wordsColorMap: Array.from(cloneWordsColorMap(wordsColorMap).entries()),
+      highlightCache: Array.from(cloneHighlightCache(highlightCacheRef.current).entries()).map(
+        ([key, colors]) => [key, Array.from(colors.entries())] as [string, [number, ColorData | undefined][]],
+      ),
+    },
+  });
+
+  // A restored selection is put back once the passage has been rebuilt from
+  // the restored metadata (selections refer to the rebuilt words and strophes).
+  const pendingSelectionRef = useRef<{ words: number[]; strophes: number[] } | null>(null);
+  useEffect(() => {
+    const pending = pendingSelectionRef.current;
+    if (!pending) return;
+    pendingSelectionRef.current = null;
+    const strophes = passageProps.stanzaProps.flatMap((st) => st.strophes);
+    const words = strophes.flatMap((sp) => sp.lines.flatMap((l) => l.words));
+    const pickedWords = pending.words.flatMap((id) => words.filter((w) => w.wordId === id).slice(0, 1));
+    const pickedStrophes = pending.strophes.flatMap((id) => strophes.filter((sp) => sp.stropheId === id).slice(0, 1));
+    setSelectedWords(pickedWords);
+    setNumSelectedWords(pickedWords.length);
+    setSelectedStrophes(pickedStrophes);
+    setNumSelectedStrophes(pickedStrophes.length);
+  }, [passageProps]);
+
+  const restorePracticeState = (state: PracticeState) => {
+    const metadata = structuredClone(state.metadata);
+    if (!metadata.words) metadata.words = {};
+    const noHighlights = { syntax: null, motif: null, structure: null, pausal: null };
+    const highlightIds = state.highlights ? { ...noHighlights, ...state.highlights.activeHighlightIds } : noHighlights;
+    const colorMap = new Map<number, ColorData>(state.highlights?.wordsColorMap ?? []);
+    const cache = new Map<string, Map<number, ColorData | undefined>>(
+      (state.highlights?.highlightCache ?? []).map(([key, colors]) => [key, new Map(colors)]),
+    );
+
+    setSelectedWords([]);
+    setNumSelectedWords(0);
+    setSelectedStrophes([]);
+    setNumSelectedStrophes(0);
+    setEditingWordId(null);
+    setColorAction(ColorActionType.none);
+    setStructureUpdateType(StructureUpdateType.none);
+    setWordsColorMap(colorMap);
+    setActiveHighlightIds(highlightIds);
+    highlightCacheRef.current = cache;
+    pendingSelectionRef.current = { words: state.selectedWordIds ?? [], strophes: state.selectedStropheIds ?? [] };
+
+    setStudyMetadata(metadata);
+    setStudyNotes(state.notes);
+    setNoteMerge(true); // re-read notes into the editors
+    // An open note hides its strophe's words: close them all.
+    setCloseNotesKey((k) => k + 1);
+    setStropheNoteBtnOn(state.notesOn);
+    setInfoPaneAction(state.infoPaneAction);
+    // Older checkpoints have no accordion state: panels then open as they do by default.
+    setOpenSections({ ...(state.openSections ?? {}) });
+
+    // Undo history starts over from the restored state.
+    setHistory([
+      snapshotHistoryEntry(metadata, {
+        wordsColorMap: colorMap,
+        activeHighlightIds: highlightIds,
+        highlightCache: cache,
+      }),
+    ]);
+    setPointer(0);
+  };
+
   return (
 
     <>
       <FormatContext.Provider value={formatContextValue}>
+      <PanelSectionsContext.Provider value={panelSections}>
 
         {/* Header */}
         <Header
@@ -697,12 +798,17 @@ const StudyPane = ({
         />
 
         {/* Main Content */}
-        <div className="flex flex-1 overflow-hidden pt-32 pb-14 max-[645px]:!pb-0">
-          <main className={`flex flex-row overflow-y-auto overflow-x-auto relative h-full flex-1 ${languageMode == LanguageMode.Hebrew && nonEnglishDisplayMode == NonEnglishDisplayMode.Hebrew ? "hbFont" : ""}`}>
+        <div className="relative flex flex-1 overflow-hidden pt-32 pb-14 max-[645px]:!pb-0">
+          <main data-tour="passage-area" className={`flex flex-row overflow-y-auto overflow-x-auto relative h-full flex-1 ${languageMode == LanguageMode.Hebrew && nonEnglishDisplayMode == NonEnglishDisplayMode.Hebrew ? "hbFont" : ""}`}>
             {/* Scrollable Passage Pane */}
             <Passage bibleData={passageData.bibleData}/>
             {
-            <CloneStudyModal originalStudy={passageData.study} open={cloneStudyOpen} setOpen={setCloneStudyOpen} />
+            <CloneStudyModal
+              // In practice mode the copy keeps what the visitor has done so far.
+              originalStudy={practiceMode ? { ...passageData.study, metadata: studyMetadata, notes: studyNotes } : passageData.study}
+              open={cloneStudyOpen}
+              setOpen={setCloneStudyOpen}
+            />
             }
           </main>
 
@@ -721,6 +827,49 @@ const StudyPane = ({
 
         {/* Footer */}
         <Footer/>
+
+        {practiceMode && (
+          <InterfaceTour
+            tour={tourForStudy(passageData.study)}
+            studyId={passageData.study.id}
+            infoPaneAction={infoPaneAction}
+            setCloneStudyOpen={setCloneStudyOpen}
+            practice={{
+              capture: capturePracticeState,
+              restore: restorePracticeState,
+              clearSelection: () => {
+                // (Also drops a selection a restore was about to put back.)
+                pendingSelectionRef.current = null;
+                setSelectedWords([]);
+                setNumSelectedWords(0);
+                setSelectedStrophes([]);
+                setNumSelectedStrophes(0);
+                setEditingWordId(null);
+                setColorAction(ColorActionType.none);
+              },
+              closeInfoPane: () => setInfoPaneAction(InfoPaneActionType.none),
+              closeNotes: () => setCloseNotesKey((k) => k + 1),
+              setLanguage: (language) => {
+                // As the language switch does: on the metadata too (the passage
+                // is rebuilt from it, and checkpoints keep it), not saved.
+                const mode = language === "hebrew" ? LanguageMode.Hebrew : LanguageMode.English;
+                studyMetadata.lang = mode;
+                if (language === "hebrew") {
+                  studyMetadata.nonEnglishDisplayMode = NonEnglishDisplayMode.Hebrew;
+                  setNonEnglishDisplayMode(NonEnglishDisplayMode.Hebrew);
+                }
+                setLanguageMode(mode);
+                // And on metadata a restore has just put in (reviewing a task).
+                setStudyMetadata((m) =>
+                  m.lang === mode && (language !== "hebrew" || m.nonEnglishDisplayMode === NonEnglishDisplayMode.Hebrew)
+                    ? m
+                    : { ...m, lang: mode, ...(language === "hebrew" ? { nonEnglishDisplayMode: NonEnglishDisplayMode.Hebrew } : {}) }
+                );
+              },
+            }}
+          />
+        )}
+      </PanelSectionsContext.Provider>
       </FormatContext.Provider>
     </>
   );

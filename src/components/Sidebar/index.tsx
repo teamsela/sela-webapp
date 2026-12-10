@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 
-import { HiPlus, HiOutlineClock, HiUserGroup, HiAcademicCap, HiShieldCheck } from "react-icons/hi2";
+import { HiPlus, HiOutlineClock, HiUserGroup, HiAcademicCap, HiOutlineAcademicCap, HiShieldCheck } from "react-icons/hi2";
 import { FaBookReader } from "react-icons/fa";
 import { PiBookBookmarkFill } from "react-icons/pi";
 
@@ -169,6 +169,19 @@ const Sidebar = ({ sidebarOpen, setSidebarOpen, setCreateStudyOpen, setCreateCla
                 </Link>
               </li>
               {/* <!-- Menu Item Scriptura --> */}
+
+              {/* <!-- Menu Item Tutorials --> */}
+              <li>
+                <Link
+                  href="/dashboard/tutorials"
+                  className={`group relative flex items-center gap-2.5 rounded-sm py-2 px-4 font-medium text-bodydark1 duration-300 ease-in-out hover:bg-graydark dark:hover:bg-meta-4 ${pathname.includes("tutorials") && "bg-graydark dark:bg-meta-4"
+                    }`}
+                >
+                  <HiOutlineAcademicCap size="20px" />
+                  Tutorials
+                </Link>
+              </li>
+              {/* <!-- Menu Item Tutorials --> */}
 
             </ul>
           </div>

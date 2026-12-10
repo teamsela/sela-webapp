@@ -1,12 +1,13 @@
 import { WordProps } from '@/lib/data';
 import React, { useState, useEffect, useContext, useRef, useCallback, useLayoutEffect } from 'react';
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, FormatContext } from '../index';
+import { hasBorderColor } from '@/lib/colors';
 import { eventBus } from '@/lib/eventBus';
 import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType } from "@/lib/types";
 import { wrapText, wordsHasSameColor } from "@/lib/utils";
 import EsvPopover from './EsvPopover';
 import { LanguageContext } from './PassageBlock';
-import { updateMetadataInDb } from '@/lib/actions';
+import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { applyVocalization } from '@/lib/vocalization';
 import {
   buildHighlightedHebrewSegments,
@@ -78,6 +79,10 @@ export const WordBlock = ({
   const colorFillLocal = mapColor?.fill ?? metaColor?.fill ?? DEFAULT_COLOR_FILL;
   const borderColorLocal = mapColor?.border ?? metaColor?.border ?? DEFAULT_BORDER_COLOR;
   const textColorLocal = mapColor?.text ?? metaColor?.text ?? DEFAULT_TEXT_COLOR;
+  // A stored colour is always a real colour (white fill and grey border
+  // included); only an absent one falls back to the plain box.
+  const hasFill = (mapColor?.fill ?? metaColor?.fill) !== undefined;
+  const hasBorder = hasBorderColor(mapColor?.border ?? metaColor?.border);
 
   const [indentsLocal, setIndentsLocal] = useState(wordProps.metadata?.indent || 0);
   const selected = ctxSelectedWords.some(word => word.wordId === wordProps.wordId);
@@ -319,11 +324,6 @@ export const WordBlock = ({
     setGlossEditWidth(Math.ceil(inputEl.scrollWidth) + 12);
   }, [isEditingGloss, glossDraft, fontSize]);
 
-  const isDefaultBorderColor = (color: string) => {
-    const normalizedColor = (color.startsWith('#') ? color : `#${color}`).toLowerCase();
-    const normalizedDefault = DEFAULT_BORDER_COLOR.toLowerCase();
-    return normalizedColor === normalizedDefault;
-  };
   // Use box-shadow instead of outline for the selection ring — avoids layout
   // shift on wrapping lines in reader mode. contain: paint creates a paint
   // containment boundary so the shadow doesn't affect adjacent elements.
@@ -338,8 +338,8 @@ export const WordBlock = ({
             className={`wordBlock ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'mx-0' : 'mx-1'} select-none rounded border outline-offset-[-4px]`}
             style={{
               boxSizing: 'border-box',
-              border: `${isDefaultBorderColor(borderColorLocal) ? '2px' : '3px'} solid transparent`,
-              padding: `${isDefaultBorderColor(borderColorLocal) ? '2px' : '1px'}`,
+              border: `${hasBorder ? '3px' : '2px'} solid transparent`,
+              padding: `${hasBorder ? '1px' : '2px'}`,
             }}>
             <span className="flex select-none">
               {<sup {...verseNumStyles}></sup>}
@@ -430,19 +430,20 @@ export const WordBlock = ({
       {ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes && indentsLocal > 0 && renderIndents(indentsLocal)}
       <div
         id={wordProps.wordId.toString()}
+        data-word-id={wordProps.wordId}
         key={wordProps.wordId}
         className={`wordBlock ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? (selected ? 'mx-1' : 'mx-0') : 'mx-1'} rounded border ${selected ? 'drop-shadow-md' : 'outline-offset-[-4px]'}`}
         style={{
           background: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
-            (colorFillLocal !== DEFAULT_COLOR_FILL ? colorFillLocal : 'transparent') : 
+            (hasFill ? colorFillLocal : 'transparent') : 
             colorFillLocal}`,
           boxSizing: 'border-box',
           border: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
-            (!isDefaultBorderColor(borderColorLocal) ? `2px solid ${borderColorLocal}` : '2px solid transparent') : 
-            `${!isDefaultBorderColor(borderColorLocal) ? '3px' : '2px'} solid ${borderColorLocal}`}`,
+            (hasBorder ? `2px solid ${borderColorLocal}` : '2px solid transparent') : 
+            `${hasBorder ? '3px' : '2px'} solid ${hasBorder ? borderColorLocal : DEFAULT_BORDER_COLOR}`}`,
           padding: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
             '0px' : 
-            !isDefaultBorderColor(borderColorLocal) ? '1px' : '2px'}`,
+            hasBorder ? '1px' : '2px'}`,
           color: `${textColorLocal}`,
           lineHeight: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? '0.8' : 'inherit'}`,
           boxShadow: selectedBoxShadow,

@@ -11,6 +11,7 @@ import HebrewLexiconModal from "@/components/Modals/Footer/HebrewLexiconModal";
 import OHBModal from "@/components/Modals/Footer/OHBModal";
 import ScripturaModal from "@/components/Modals/Footer/ScripturaModal";
 import StepBibleModal from "@/components/Modals/Footer/StepBibleModal";
+import { useTourStep } from "@/lib/tutorials/tourEvents";
 import { FormatContext } from "../index";
 import { applyVocalization } from "@/lib/vocalization";
 
@@ -21,6 +22,12 @@ export const Footer = () => {
   const [isExpanded, setIsExpanded] = useState(true);
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
   const [showCopyright, setShowCopyright] = useState(false);
+  // Each tutorial step starts with Word Information folded (a step that asks
+  // to open it can't tell it was opened if it already is).
+  useTourStep(() => {
+    setIsExpanded(false);
+    setShowAnalysisModal(false);
+  });
 
   const activeWord = useMemo(() => {
     if (!ctxSelectedWords.length) {
@@ -99,6 +106,7 @@ export const Footer = () => {
               )}
               aria-expanded={isExpanded}
               aria-controls="word-information-bar"
+              data-tour="word-info"
             >
               <IconInfoCircle size={18} stroke={2.2} />
               <span>Word Information</span>

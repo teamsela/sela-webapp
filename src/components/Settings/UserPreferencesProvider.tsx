@@ -98,7 +98,8 @@ export function UserPreferencesProvider({ children }: { children: React.ReactNod
   const saveToAccount = useCallback(
     (key: string, value: string) => {
       if (!isSignedIn || !user) return;
-      const next = { ...metadataRef.current, [key]: value };
+      // Keep keys others saved on the account since (e.g. the dashboard's welcome).
+      const next = { ...((user.unsafeMetadata ?? {}) as Record<string, unknown>), ...metadataRef.current, [key]: value };
       metadataRef.current = next;
       user
         .update({ unsafeMetadata: next })

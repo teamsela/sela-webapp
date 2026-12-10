@@ -1,4 +1,5 @@
 'use client'
+import { isPracticeMode } from "@/lib/practiceMode";
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LuTextSelect, LuChevronUp } from "react-icons/lu";
 import { IconTrash } from "@tabler/icons-react";
@@ -7,7 +8,7 @@ import { ColorActionType } from "@/lib/types";
 import { RichDoc, toRichDoc, firstLineText } from "@/lib/richText";
 import RichTextEditor from "./RichTextEditor";
 import DeleteLayerModal from "@/components/Modals/DeleteLayer";
-import { DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT } from "@/lib/colors";
+import { DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT, CLEAR_SWATCH } from "@/lib/colors";
 
 const ACTION_ICON_SIZE = 22;
 
@@ -49,6 +50,7 @@ const Layers = () => {
     ctxCreateLayer,
     ctxDeleteLayer,
     ctxInViewMode,
+    ctxPracticeMode,
   } = useContext(FormatContext);
 
   const [selectMode, setSelectMode] = useState<SelectMode>("plain");
@@ -81,6 +83,11 @@ const Layers = () => {
   });
 
   const editable = !ctxInViewMode;
+  // Practice mode as it was when this editor opened. The save on unmount runs
+  // after the next screen has rendered, so it must not ask the shared flag
+  // (which that screen may already have turned off) whether it may save.
+  const practiceRef = useRef(ctxPracticeMode || isPracticeMode());
+  if (ctxPracticeMode) practiceRef.current = true;
 
   // Save infrastructure for layer notes — mirrors the Notes / StropheNotes pattern.
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -88,7 +95,7 @@ const Layers = () => {
   const lastSavedPayloadRef = useRef<string | null>(null);
 
   const saveNow = useCallback(async (payload: string, { keepalive = false } = {}) => {
-    if (!ctxStudyId) return;
+    if (!ctxStudyId || practiceRef.current) return;
     if (lastSavedPayloadRef.current === payload) return;
     try {
       const res = await fetch("/api/noteSync", {
@@ -227,17 +234,23 @@ const Layers = () => {
 
     if (ctxSelectedColor === "") return;
 
+    // "No color" swatch resets the layer's colour to its default.
+    const isClear = ctxSelectedColor === CLEAR_SWATCH;
+    const fill = isClear ? DEFAULT_LAYER_FILL : ctxSelectedColor;
+    const border = isClear ? DEFAULT_LAYER_BORDER : ctxSelectedColor;
+    const text = isClear ? DEFAULT_LAYER_TEXT : ctxSelectedColor;
+
     // Skip if the active layer already has the requested colour (prevents loop).
-    if (ctxColorAction === ColorActionType.colorFill && activeLayer.fill === ctxSelectedColor) return;
-    if (ctxColorAction === ColorActionType.borderColor && activeLayer.border === ctxSelectedColor) return;
-    if (ctxColorAction === ColorActionType.textColor && activeLayer.text === ctxSelectedColor) return;
+    if (ctxColorAction === ColorActionType.colorFill && activeLayer.fill === fill) return;
+    if (ctxColorAction === ColorActionType.borderColor && activeLayer.border === border) return;
+    if (ctxColorAction === ColorActionType.textColor && activeLayer.text === text) return;
 
     ctxSetLayers(
       ctxLayers.map((layer) => {
         if (layer.id !== ctxActiveLayerId) return layer;
-        if (ctxColorAction === ColorActionType.colorFill) return { ...layer, fill: ctxSelectedColor };
-        if (ctxColorAction === ColorActionType.borderColor) return { ...layer, border: ctxSelectedColor };
-        if (ctxColorAction === ColorActionType.textColor) return { ...layer, text: ctxSelectedColor };
+        if (ctxColorAction === ColorActionType.colorFill) return { ...layer, fill };
+        if (ctxColorAction === ColorActionType.borderColor) return { ...layer, border };
+        if (ctxColorAction === ColorActionType.textColor) return { ...layer, text };
         return layer;
       })
     );
@@ -458,7 +471,10 @@ const Layers = () => {
                 />
               )}
 
+              {/* data-tour: the whole card (the active one is taller, with its note), for the tutorial. */}
               <div
+                data-tour="layer-card"
+                data-layer-id={layer.id}
                 className={`flex flex-col overflow-hidden rounded-xl border-2 transition ${
                   editable ? "cursor-grab active:cursor-grabbing" : ""
                 } ${isSelected && notesExpanded ? "min-h-0 flex-1" : ""}`}
@@ -587,11 +603,13 @@ const Layers = () => {
         <div
           className="flex gap-3 px-5 py-4 cursor-pointer items-center justify-center rounded-xl border border-dashed border-stroke text-gray-400 transition hover:border-primary hover:text-primary dark:border-strokedark"
           onClick={() => !creating && setCreating(true)}
+          data-tour="new-layer"
         >
           {creating ? (
             <input
               autoFocus
               type="text"
+              data-tour="new-layer-name"
               value={newLayerName}
               placeholder="New Layer"
               onChange={(e) => setNewLayerName(e.target.value)}

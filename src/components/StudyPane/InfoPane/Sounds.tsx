@@ -9,7 +9,7 @@ import React, {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { IconInfoCircle, IconX } from "@tabler/icons-react";
+import { IconX } from "@tabler/icons-react";
 
 import { FormatContext } from "..";
 import AccordionToggleIcon from "./common/AccordionToggleIcon";
@@ -21,6 +21,8 @@ import {
   LETTER_CHIPS,
   SOUND_CHIPS,
 } from "@/lib/hebrewHighlights";
+import { INFO_BODY, INFO_NOTE, InfoTitle } from "./common/infoModalStyles";
+import { usePanelSection } from "./common/usePanelSection";
 
 // All accordion sections rendered in the Sounds tab. "read-aloud" and
 // "wordplays" power the text-to-speech tools; "sound-distribution" and
@@ -364,15 +366,10 @@ const DistributionInfoModal = ({
         >
           <IconX size={18} stroke={2} />
         </button>
-        <div className="flex items-center gap-2 text-primary">
-          <IconInfoCircle size={22} stroke={2.2} />
-          <h3 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            {title}
-          </h3>
-        </div>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-gray-700 dark:text-gray-300">
+        <InfoTitle id={titleId}>{title}</InfoTitle>
+        <div className={`mt-4 space-y-3 ${INFO_BODY}`}>
           <p>{body}</p>
-          <p className="text-xs italic text-gray-500 dark:text-gray-400">
+          <p className={`${INFO_NOTE} italic`}>
             <span className="font-semibold not-italic">Note:</span> {note}
           </p>
         </div>
@@ -578,7 +575,8 @@ const Sounds = () => {
     ctxSetSelectedWords,
     ctxSetNumSelectedWords,
   } = useContext(FormatContext);
-  const [openSection, setOpenSection] = useState<SoundsSectionId | null>(
+  const [openSection, setOpenSection] = usePanelSection<SoundsSectionId | null>(
+    "sounds",
     "read-aloud",
   );
 
