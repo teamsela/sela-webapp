@@ -22,7 +22,7 @@ export type TutorialInfo = {
 
 const CATALOG: Record<string, TutorialInfo> = {
   [ORIENTATION_TOUR_ID]: {
-    title: "Orienting to the Interface",
+    title: "Orientation",
     passage: "Psalm 1",
     summary: "A hands-on tour of Sela’s workspace and its core tools.",
     description:

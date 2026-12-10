@@ -4,11 +4,14 @@ import { ChangeEvent, useContext, useEffect, useRef, useState, useCallback } fro
 import { updateStudyName } from "@/lib/studyPersistence";
 import { StudyData } from '@/lib/data';
 import { FormatContext } from '../index';
+import { tutorialInfo } from "@/lib/tutorials/catalog";
 
 const Title = ({ study }:{
     study: StudyData
 }) => {
-    const [title, setTitle] = useState(study.name);
+    // A tutorial study shows the tutorial's own name (see the catalog), not
+    // the name stored with the study.
+    const [title, setTitle] = useState(study.tutorial ? tutorialInfo(study).title : study.name);
     const [isEditing, setIsEditing] = useState(false);
     const [maxTitleLength, setMaxTitleLength] = useState(40);
     

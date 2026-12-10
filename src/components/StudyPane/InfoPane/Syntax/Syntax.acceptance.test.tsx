@@ -303,6 +303,7 @@ function Harness({
     ctxSetLetterHighlightEnabled: noop,
     ctxNoteBox: undefined,
     ctxSetNoteBox: noop,
+    ctxCloseNotesKey: 0,
     ctxNoteMerge: true,
     ctxSetNoteMerge: noop,
     ctxActiveNotesPane: null,

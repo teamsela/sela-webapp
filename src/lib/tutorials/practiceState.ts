@@ -37,6 +37,8 @@ export type PracticeControls = {
   clearSelection: () => void;
   /** Close the right-hand info pane. */
   closeInfoPane: () => void;
+  /** Close every strophe's open note (an open note hides its strophe's words). */
+  closeNotes: () => void;
   /** Show the passage in English (the gloss) or in Hebrew. */
   setLanguage: (language: "english" | "hebrew") => void;
 };

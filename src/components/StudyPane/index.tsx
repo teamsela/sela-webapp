@@ -147,6 +147,8 @@ export const FormatContext = createContext({
   ctxSetLetterHighlightEnabled: (arg: boolean) => {},
   ctxNoteBox: undefined as undefined|DOMRect,
   ctxSetNoteBox: (arg: undefined|DOMRect) => {},
+  /** Bumped to close every strophe's open note (the tutorial, between steps). */
+  ctxCloseNotesKey: 0,
   ctxNoteMerge: true,
   ctxSetNoteMerge: (arg: boolean) => {},
   ctxActiveNotesPane: null as "heb" | "eng" | null,
@@ -332,6 +334,8 @@ const StudyPane = ({
   const [accentBorderWordIds, setAccentBorderWordIds] = useState<number[]>([]);
 
   const [noteBox, setNoteBox] = useState(undefined as undefined|DOMRect);
+  // Each strophe keeps whether its note is open; bumping this closes them all.
+  const [closeNotesKey, setCloseNotesKey] = useState(0);
   const [noteMerge, setNoteMerge] = useState(true);
   const [activeNotesPane, setActiveNotesPane] = useState<"heb" | "eng" | null>(null);
   const [stropheNoteBtnOn, setStropheNoteBtnOn] = useState(false);
@@ -638,6 +642,7 @@ const StudyPane = ({
     ctxSetLetterHighlightEnabled: setLetterHighlightEnabled,
     ctxNoteBox: noteBox,
     ctxSetNoteBox: setNoteBox,
+    ctxCloseNotesKey: closeNotesKey,
     ctxNoteMerge: noteMerge,
     ctxSetNoteMerge: setNoteMerge,
     ctxActiveNotesPane: activeNotesPane,
@@ -775,6 +780,8 @@ const StudyPane = ({
     setStudyMetadata(metadata);
     setStudyNotes(state.notes);
     setNoteMerge(true); // re-read notes into the editors
+    // An open note hides its strophe's words: close them all.
+    setCloseNotesKey((k) => k + 1);
     setStropheNoteBtnOn(state.notesOn);
     setInfoPaneAction(state.infoPaneAction);
     // Older checkpoints have no accordion state: panels then open as they do by default.
@@ -914,6 +921,7 @@ const StudyPane = ({
                 setColorAction(ColorActionType.none);
               },
               closeInfoPane: () => setInfoPaneAction(InfoPaneActionType.none),
+              closeNotes: () => setCloseNotesKey((k) => k + 1),
               setLanguage: (language) => {
                 // As the language switch does: on the metadata too (the passage
                 // is rebuilt from it, and checkpoints keep it), not saved.

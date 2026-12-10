@@ -3,7 +3,7 @@ import type { TourDefinition } from "./tour";
 
 /*
   Which guided tour a tutorial study runs. There is one tutorial now, the
-  Psalm 1 orientation ("Orienting to the Interface"), so every tutorial study
+  Psalm 1 orientation ("Orientation"), so every tutorial study
   runs it. If more tutorials are added, choose here by the study's passage
   (each tutorial is a different passage; see scripts/create-interface-tutorial.mts).
 */

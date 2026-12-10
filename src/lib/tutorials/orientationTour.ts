@@ -23,7 +23,7 @@ import {
 } from "./tour";
 
 /*
-  The guided tour for the Psalm 1 tutorial, "Orienting to the Interface":
+  The guided tour for the Psalm 1 tutorial, the "Orientation":
   the study screen and the data behind each word, structure, colors, the smart tools and layers, in the
   order of the teaching outline. One word or button per step, the result lit
   up in green with a tick, and Continue to move on.
@@ -87,9 +87,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   {
     id: "welcome",
     section: "Welcome",
-    title: "Orienting to the Interface",
+    title: "Orientation",
     body:
-      "This tutorial introduces the study screen using Psalm 1. This is a practice copy: try anything you like, nothing you change is saved. Each step tells you what to do and waits until you have done it.",
+      "This orientation introduces the study screen using Psalm 1. This is a practice copy: try anything you like, nothing you change is saved. Each step tells you what to do and waits until you have done it.",
   },
 
   // I. Study screen
@@ -109,7 +109,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Study screen",
     target: '[data-tour="boxes"]',
     title: "Word boxes can be turned off",
-    body: "Word boxes can be toggled off and on, to read the English as plain text. The rest of the tutorial uses the boxes.",
+    body: "Word boxes can be toggled off and on, to read the English as plain text. The rest of the orientation uses the boxes.",
     checks: [
       { label: "Turn the word boxes off: click the box button", isDone: (s) => s.boxStyle === BoxDisplayStyle.noBox },
       { label: "Turn them back on: click the box button again", isDone: (s) => s.boxStyle === BoxDisplayStyle.box },
@@ -158,7 +158,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       { label: "Continue in English", language: "english" },
       { label: "Continue in Hebrew", language: "hebrew" },
     ],
-    callout: "Choose how to see the passage for the rest of the tutorial. The instructions stay in English either way.",
+    callout: "Choose how to see the passage for the rest of the orientation. The instructions stay in English either way.",
     body:
       "The passage can also be viewed in Hebrew, or in parallel with the Hebrew or a translation, using these buttons. Note: a translation can’t be matched word for word to the Hebrew, so most of the Smart Tools work only with the word boxes.",
   },

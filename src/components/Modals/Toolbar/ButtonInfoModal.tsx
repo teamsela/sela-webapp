@@ -153,7 +153,7 @@ const INFO_SECTIONS: Record<InfoModalSection, InfoSection> = {
   Strophe: {
     title: "Strophe",
     description: [
-      "A strophe is a coherent poetic unit made up of one or more parallel lines. A strophe may contain multiple bicola or tricola and is marked by shared syntax, sustained parallelism, and a unified poetic thought. A strophe ends where there is a clear break in grammar, imagery, speaker, or rhetorical function. Multiple strophes together form a stanza, the larger poetic unit of the poem.",
+      "A strophe is a coherent literary unit made up of one or more parallel lines. A strophe may contain multiple bicola or tricola and is marked by shared syntax, sustained parallelism, and a unified thought. A strophe ends where there is a clear break in grammar, imagery, speaker, or rhetorical function. Multiple strophes together form a stanza, the next larger unit of the text.",
       "By default, your entire passage starts as one strophe (white box), contained within a stanza (grey box). Each strophe includes a strophe selector, notes editor, and collapse button.",
     ],
     items: [
@@ -183,7 +183,7 @@ const INFO_SECTIONS: Record<InfoModalSection, InfoSection> = {
   Stanza: {
     title: "Stanza",
     description: [
-      "A stanza is a larger poetic unit made up of one or more strophes. It groups related strophes into a coherent section of the poem and is marked by shifts in theme, imagery, speaker, or rhetorical movement. Stanzas help organize the poem’s structure and guide interpretation at a macro level.",
+      "A stanza is a larger literary unit made up of one or more strophes. It groups related strophes into a coherent section of the text and is marked by shifts in theme, imagery, speaker, or rhetorical movement. Stanzas help organize the text’s structure and guide interpretation at a macro level.",
       "By default, your entire passage starts as one strophe (white box), contained within a stanza (grey box). Each stanza includes a collapse button.",
     ],
     items: [

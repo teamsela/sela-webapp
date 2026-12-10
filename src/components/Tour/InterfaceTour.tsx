@@ -253,7 +253,12 @@ const InterfaceTour = ({
         checkpoints = keepUpTo(checkpoints, index);
       }
       checkpointsRef.current = checkpoints;
-      if (index !== current) tidyFor(steps, index, practiceRef.current);
+      if (index !== current) {
+        tidyFor(steps, index, practiceRef.current);
+        // A note left open (task 5) hides its strophe's words, and its
+        // button is out of reach on other steps: every step starts with them closed.
+        practiceRef.current.closeNotes();
+      }
       // A step gone to (even the same one, by Restart) takes a new start.
       startedStepRef.current = null;
       // A step returned to starts over: its screen is back to how it began,
@@ -373,7 +378,7 @@ const InterfaceTour = ({
       />
       <FinishTile icon={<LuMousePointerClick size={20} />} title="Keep exploring" detail="Click around this practice copy" onClick={close} />
       <FinishTile icon={<LuLayoutDashboard size={20} />} title="Back to dashboard" detail="Your studies and tutorials" href="/dashboard/home" />
-      <FinishTile icon={<LuListChecks size={20} />} title="Review tutorial" detail="Pick a task to try again" onClick={() => setPicking(true)} />
+      <FinishTile icon={<LuListChecks size={20} />} title="Review orientation" detail="Pick a task to try again" onClick={() => setPicking(true)} />
     </div>
   ) : isLast ? (
     <>
@@ -443,7 +448,7 @@ const InterfaceTour = ({
           tone={showResult ? "result" : "target"}
           allow={step.allow}
           interactive={isActionStep(step)}
-          title={isLast && picking ? "Review the tutorial" : done && step.doneTitle ? step.doneTitle : resolveTitle(step, snapshot, stepStart)}
+          title={isLast && picking ? "Review the orientation" : done && step.doneTitle ? step.doneTitle : resolveTitle(step, snapshot, stepStart)}
           body={isLast && picking ? "Pick a task to try it again. Each one starts the way it did the first time." : resolveBody(step, snapshot, stepStart)}
           action={resolveAction(step, snapshot, stepStart)}
           checklist={checklist}
@@ -507,7 +512,7 @@ const InterfaceTour = ({
             className="flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-medium text-primary transition hover:bg-primary hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <IconRoute size={16} stroke={2.2} />
-            {isLast ? "Review tutorial" : "Resume tutorial"}
+            {isLast ? "Review orientation" : "Resume orientation"}
           </button>
         </div>
       )}

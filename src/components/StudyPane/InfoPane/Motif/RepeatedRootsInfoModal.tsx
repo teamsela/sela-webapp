@@ -36,7 +36,7 @@ const RepeatedRootsInfoModal = ({ onClose }: { onClose: () => void }) =>
           together with the nouns and other words built from it, such as{" "}
           <span dir="rtl" lang="he">יָשַׁב</span> &ldquo;sit&rdquo; and{" "}
           <span dir="rtl" lang="he">מוֹשָׁב</span> &ldquo;seat&rdquo;. Repeated roots often mark a
-          motif or tie the lines of a poem together.
+          motif or tie the lines of a passage together.
         </p>
         <p className={`mt-4 ${INFO_BODY}`}>
           Words are grouped by shared meaning. Words that only look alike stay separate, such as{" "}

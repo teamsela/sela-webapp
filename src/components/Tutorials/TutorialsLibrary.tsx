@@ -75,7 +75,7 @@ const Details = ({ tutorial }: { tutorial: TutorialStudySummary }) => {
           className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-base font-medium text-white hover:bg-opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <LuPlay size={18} aria-hidden />
-          Start tutorial
+          Start orientation
         </Link>
       </div>
     </div>

@@ -118,7 +118,7 @@ export type TourStep = {
   checkLabel?: string;
   /**
     Shown once the step is done: what changed and what it's for in reading
-    the poem. One short line for steps that only set up the next one
+    the text. One short line for steps that only set up the next one
     (selecting a word before New strophe).
   */
   doneText?: string | ((s: TourSnapshot, start: TourSnapshot) => string);

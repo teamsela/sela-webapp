@@ -2,7 +2,7 @@
 
 ## create-interface-tutorial.mts
 
-Sets up the Psalm 1 "Orienting to the Interface" tutorial listed in the
+Sets up the Psalm 1 "Orientation" tutorial listed in the
 dashboard sidebar's Tutorials folder (the app's one tutorial; every tutorial
 study runs its guided tour, see `src/lib/tutorials/tours.ts`). Adds a
 `tutorial` boolean column to `study` (default `false`) if it is missing, then

@@ -1,6 +1,6 @@
 /*
   Create the tutorial study for the dashboard sidebar's Tutorials folder:
-  "Orienting to the Interface" on Psalm 1, the one tutorial the app has
+  "Orientation" on Psalm 1, the one tutorial the app has
   (src/lib/tutorials/tours.ts runs its guided tour on every tutorial study).
 
   --unlist-psalm-23 takes the retired Psalm 23 "Interface Tutorial" off the
@@ -48,7 +48,7 @@ import pg from "pg";
 dotenv.config({ path: ".env.local", quiet: true });
 dotenv.config({ path: ".env", quiet: true });
 
-const TUTORIAL = { book: "psalms", passage: "1", name: "Orienting to the Interface" } as const;
+const TUTORIAL = { book: "psalms", passage: "1", name: "Orientation" } as const;
 const RETIRED = { book: "psalms", passage: "23" } as const;
 
 // Same id shape the app uses for new studies: "rec_" + nanoid(20).

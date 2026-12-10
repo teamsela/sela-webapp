@@ -1,0 +1,134 @@
+import React from "react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+
+const update = vi.fn();
+let currentUser: any;
+const DAY = 24 * 60 * 60 * 1000;
+const makeUser = (createdAt: Date, unsafeMetadata: Record<string, unknown> = {}) => ({
+  id: "user_1",
+  createdAt,
+  unsafeMetadata,
+  update,
+});
+
+vi.mock("@clerk/nextjs", () => ({
+  useUser: () => ({ isLoaded: true, isSignedIn: true, user: currentUser }),
+}));
+vi.mock("@/lib/actions", () => ({
+  fetchTutorialStudies: async () => [{ id: "rec_ps1", name: "Psalm 1 tutorial", book: "psalms", passage: "1" }],
+}));
+
+import {
+  OrientationWelcome,
+  WELCOME_METADATA_KEY,
+  WELCOME_PREVIEW_EVENT,
+  WELCOME_STORAGE_KEY,
+  shouldWelcome,
+} from "./OrientationWelcome";
+import { SecretTap } from "./SecretTap";
+
+describe("shouldWelcome", () => {
+  const now = Date.UTC(2026, 11, 10);
+  it("welcomes an account made in the last week that hasn't seen it", () => {
+    expect(shouldWelcome({ createdAt: new Date(now - DAY), metadata: {}, seenHere: false, now })).toBe(true);
+  });
+  it("not an older account, nor one that has seen it (on the account or in this browser)", () => {
+    expect(shouldWelcome({ createdAt: new Date(now - 30 * DAY), metadata: {}, seenHere: false, now })).toBe(false);
+    expect(
+      shouldWelcome({ createdAt: new Date(now - DAY), metadata: { [WELCOME_METADATA_KEY]: "x" }, seenHere: false, now }),
+    ).toBe(false);
+    expect(shouldWelcome({ createdAt: new Date(now - DAY), metadata: {}, seenHere: true, now })).toBe(false);
+    expect(shouldWelcome({ createdAt: null, metadata: {}, seenHere: false, now })).toBe(false);
+  });
+});
+
+describe("OrientationWelcome", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    update.mockReset();
+    update.mockResolvedValue(undefined);
+  });
+
+  it("invites a new account to the Orientation, and Start goes to it", async () => {
+    currentUser = makeUser(new Date(Date.now() - DAY));
+    render(<OrientationWelcome />);
+    expect(screen.getByRole("dialog", { name: "Start with the Orientation" })).toBeTruthy();
+    const start = screen.getByRole("link", { name: /Start orientation/ });
+    await waitFor(() => expect(start.getAttribute("href")).toBe("/study/ps1/view"));
+    expect(screen.queryByText(/Preview/)).toBeNull();
+  });
+
+  it("Maybe later closes it and remembers, keeping what else the account saved", () => {
+    currentUser = makeUser(new Date(Date.now() - DAY), { vocalization: "niqqud" });
+    render(<OrientationWelcome />);
+    fireEvent.click(screen.getByRole("button", { name: "Maybe later" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(window.localStorage.getItem(WELCOME_STORAGE_KEY)).toBeTruthy();
+    expect(update).toHaveBeenCalledWith({
+      unsafeMetadata: { vocalization: "niqqud", [WELCOME_METADATA_KEY]: expect.any(String) },
+    });
+  });
+
+  it("Escape counts as seen too", () => {
+    currentUser = makeUser(new Date(Date.now() - DAY));
+    render(<OrientationWelcome />);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(update).toHaveBeenCalledTimes(1);
+  });
+
+  it("says nothing to an existing account, or one that has seen it", () => {
+    currentUser = makeUser(new Date(Date.now() - 60 * DAY));
+    const a = render(<OrientationWelcome />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    a.unmount();
+    currentUser = makeUser(new Date(Date.now() - DAY), { [WELCOME_METADATA_KEY]: "2026-12-01" });
+    render(<OrientationWelcome />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("a preview shows it to anyone, marked as a preview, and saves nothing", () => {
+    currentUser = makeUser(new Date(Date.now() - 60 * DAY));
+    render(<OrientationWelcome />);
+    act(() => {
+      window.dispatchEvent(new Event(WELCOME_PREVIEW_EVENT));
+    });
+    expect(screen.getByRole("dialog", { name: "Start with the Orientation" })).toBeTruthy();
+    expect(screen.getByText(/Preview: this is what a new account sees/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(update).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(WELCOME_STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe("SecretTap", () => {
+  const setup = () => {
+    currentUser = makeUser(new Date(Date.now() - 60 * DAY));
+    render(
+      <>
+        <SecretTap>
+          <h2>Tutorials</h2>
+          <a href="#x">Dashboard</a>
+        </SecretTap>
+        <OrientationWelcome />
+      </>,
+    );
+    return screen.getByRole("heading", { name: "Tutorials" });
+  };
+
+  it("seven clicks on the heading preview the welcome; six don't", () => {
+    const heading = setup();
+    for (let i = 0; i < 6; i++) fireEvent.click(heading);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(heading);
+    expect(screen.getByRole("dialog", { name: "Start with the Orientation" })).toBeTruthy();
+  });
+
+  it("clicks elsewhere don't count", () => {
+    setup();
+    for (let i = 0; i < 7; i++) fireEvent.click(screen.getByText("Dashboard"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});

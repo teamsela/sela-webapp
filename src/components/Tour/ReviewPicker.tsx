@@ -80,7 +80,7 @@ export const ReviewCorner = ({
       <div
         id="tour-review-list"
         role="dialog"
-        aria-label="Review tutorial"
+        aria-label="Review orientation"
         className={`w-[300px] rounded-2xl border border-slate-300 bg-white p-3 text-base shadow-[0_24px_48px_-12px_rgba(15,23,42,0.35),0_4px_12px_rgba(15,23,42,0.12)] dark:border-strokedark dark:bg-gray-900 ${phone ? "order-last" : ""}`}
       >
         <p className="px-2.5 pb-2 pt-1 text-[13px] font-semibold uppercase tracking-wide text-body dark:text-bodydark">Go to a task</p>
@@ -105,7 +105,7 @@ export const ReviewCorner = ({
       className="flex items-center gap-2 rounded-full border border-primary/40 bg-white py-2 pl-3.5 pr-3 text-sm font-medium text-primary shadow-default transition hover:bg-primary hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-boxdark"
     >
       <LuListChecks size={17} aria-hidden />
-      Review tutorial
+      Review orientation
       {open === !phone ? <LuChevronDown size={16} aria-hidden /> : <LuChevronUp size={16} aria-hidden />}
     </button>
   </div>

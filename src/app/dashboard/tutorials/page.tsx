@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 
 import Breadcrumb from "@/components/Breadcrumbs/Breadcrumb";
+import { SecretTap } from "@/components/Tutorials/SecretTap";
 import { TutorialsLibrary } from "@/components/Tutorials/TutorialsLibrary";
 import { fetchTutorialStudies } from "@/lib/actions";
 
@@ -14,7 +15,10 @@ const TutorialsPage = async ({ searchParams }: { searchParams?: Promise<{ t?: st
   const tutorials = await fetchTutorialStudies();
   return (
     <>
-      <Breadcrumb pageName="Tutorials" />
+      {/* Click the heading 7 times to preview a new account's welcome. */}
+      <SecretTap>
+        <Breadcrumb pageName="Tutorials" />
+      </SecretTap>
       <TutorialsLibrary tutorials={tutorials} openId={sp.t} />
     </>
   );

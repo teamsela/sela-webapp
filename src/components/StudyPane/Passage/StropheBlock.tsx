@@ -37,7 +37,7 @@ export const StropheBlock = ({
   const { ctxStudyId, ctxStudyMetadata, ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxSetSelectedWords, ctxSetNumSelectedWords, ctxColorAction, ctxSelectedColor, ctxSetColorFill, ctxSetBorderColor,
     ctxInViewMode, ctxSetNoteBox, ctxStudyNotes, ctxBoxDisplayConfig, ctxStropheNoteBtnOn, ctxLanguageMode, ctxScaleValue,
-    ctxActiveLayerId, ctxReadmeBtnOn, ctxInTextCounterOn,
+    ctxActiveLayerId, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCloseNotesKey,
   } = useContext(FormatContext);
   const { mode: layoutMode } = useLayout();
   const isPhone = layoutMode === 'phone';
@@ -49,6 +49,11 @@ export const StropheBlock = ({
   const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(stropheProps.metadata?.expanded ?? true);
   const [showNote, setShowNote] = useState(false);
+  // Closed from outside (the tutorial, between steps and on Back): an open
+  // note hides the strophe's words, which a step may need.
+  useEffect(() => {
+    if (ctxCloseNotesKey) setShowNote(false);
+  }, [ctxCloseNotesKey]);
   const wordAreaRef = useRef<HTMLDivElement | null>(null);
   const [wordAreaHeight, setWordAreaHeight] = useState<number | null>(null);
   const firstWordId = stropheProps.lines[0].words[0].wordId;

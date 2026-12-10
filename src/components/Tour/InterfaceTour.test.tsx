@@ -60,6 +60,7 @@ const practice = {
   restore: vi.fn(),
   clearSelection: vi.fn(),
   closeInfoPane: vi.fn(),
+  closeNotes: vi.fn(),
   setLanguage: vi.fn(),
 };
 
@@ -107,7 +108,7 @@ describe("InterfaceTour", () => {
 
   it("starts with the welcome card, then a read-and-continue step", () => {
     render(<Harness ctx={{}} />);
-    expect(screen.getByRole("dialog", { name: "Orienting to the Interface" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Orientation" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(screen.getByRole("dialog", { name: "What are word boxes?" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
@@ -292,7 +293,7 @@ describe("InterfaceTour", () => {
     act(() => { vi.advanceTimersByTime(200); });
     fireEvent.click(screen.getByRole("button", { name: "Close tour" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /resume tutorial/i }));
+    fireEvent.click(screen.getByRole("button", { name: /resume orientation/i }));
     expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[3].title as string })).toBeTruthy();
   });
 
@@ -309,30 +310,30 @@ describe("InterfaceTour", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close tour" }));
     rerender(<Harness ctx={{ ...colored, ctxPassageProps: { stanzaProps: [], stanzaCount: 1, stropheCount: 2 } }} tour={MINI_TOUR} />);
     act(() => { vi.advanceTimersByTime(400); });
-    fireEvent.click(screen.getByRole("button", { name: /resume tutorial/i }));
+    fireEvent.click(screen.getByRole("button", { name: /resume orientation/i }));
     act(() => { vi.advanceTimersByTime(800); });
     expect(screen.queryAllByText("(to do)")).toHaveLength(0);
     expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
   });
 
-  it("ends with four ways on: Start a study, Keep exploring, Back to dashboard, Review tutorial", () => {
+  it("ends with four ways on: Start a study, Keep exploring, Back to dashboard, Review orientation", () => {
     startAt(ORIENTATION_TOUR_STEPS.length - 1);
     render(<Harness ctx={{}} />);
     expect(screen.getByRole("dialog", { name: "You\u2019re all set!" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Review tutorial/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Review orientation/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: /^Back to dashboard/ }).getAttribute("href")).toBe("/dashboard/home");
     expect(screen.queryByRole("button", { name: "Copy to My Studies" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^Start a study/ }));
     expect(screen.getByRole("dialog", { name: "Start a study" })).toBeTruthy();
   });
 
-  it("Review tutorial lists the 10 tasks; a task picked is gone to, with the list folded in the corner", () => {
+  it("Review orientation lists the 10 tasks; a task picked is gone to, with the list folded in the corner", () => {
     const last = ORIENTATION_TOUR_STEPS.length - 1;
     const strophe = ORIENTATION_TOUR_STEPS.findIndex((st) => st.id === "v4-new-strophe");
     startAt(last);
     render(<Harness ctx={{}} />);
-    fireEvent.click(screen.getByRole("button", { name: /^Review tutorial/ }));
-    const list = within(screen.getByRole("dialog", { name: "Review the tutorial" })).getByRole("list", { name: "Tasks" });
+    fireEvent.click(screen.getByRole("button", { name: /^Review orientation/ }));
+    const list = within(screen.getByRole("dialog", { name: "Review the orientation" })).getByRole("list", { name: "Tasks" });
     const items = within(list).getAllByRole("button").map((b) => b.textContent);
     expect(items).toHaveLength(10);
     expect(items[0]).toBe("1Turn the word boxes off and on");
@@ -342,18 +343,18 @@ describe("InterfaceTour", () => {
     fireEvent.click(within(list).getByRole("button", { name: /Create a new strophe/ }));
     expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[strophe].title as string })).toBeTruthy();
     // The list, folded in the corner: open it and go back to the end.
-    const corner = screen.getByRole("button", { name: "Review tutorial" });
+    const corner = screen.getByRole("button", { name: "Review orientation" });
     expect(corner.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(corner);
-    const panel = screen.getByRole("dialog", { name: "Review tutorial" });
+    const panel = screen.getByRole("dialog", { name: "Review orientation" });
     expect(within(panel).getByRole("button", { name: /Create a new strophe/ }).getAttribute("aria-current")).toBe("step");
     fireEvent.click(within(panel).getByRole("button", { name: "Go to the end" }));
     expect(screen.getByRole("dialog", { name: "You\u2019re all set!" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Review tutorial" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Review orientation" })).toBeNull();
 
     // Picked again: it starts from the same checkpoint (none are dropped while reviewing).
     practice.restore.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: /^Review tutorial/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Review orientation/ }));
     fireEvent.click(screen.getByRole("button", { name: /Create a new strophe/ }));
     expect(practice.restore).toHaveBeenCalledTimes(1);
   });
@@ -364,8 +365,8 @@ describe("InterfaceTour", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Keep exploring/ }));
     expect(screen.queryByRole("dialog", { name: "You\u2019re all set!" })).toBeNull();
     // The pill left behind opens the list of tasks to review.
-    fireEvent.click(screen.getByRole("button", { name: "Review tutorial" }));
-    expect(screen.getByRole("dialog", { name: "Review the tutorial" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Review orientation" }));
+    expect(screen.getByRole("dialog", { name: "Review the orientation" })).toBeTruthy();
   });
 
   it("offers English or Hebrew for the rest of the tutorial, and switches the passage", () => {
@@ -388,6 +389,15 @@ describe("InterfaceTour", () => {
     expect(setCloneStudyOpen).toHaveBeenCalledWith(true);
   });
 
+  it("closes any open strophe note on every step change, so the words stay clickable", () => {
+    render(<Harness ctx={{}} />);
+    practice.closeNotes.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(practice.closeNotes).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(practice.closeNotes).toHaveBeenCalledTimes(2);
+  });
+
   it("starts from the beginning every time the study is opened", () => {
     // Even after an earlier visit got further (older versions kept the place).
     window.localStorage.setItem(`sela.tour.${ORIENTATION_TOUR.id}.rec_t`, JSON.stringify({ step: 5, open: false }));
@@ -395,7 +405,7 @@ describe("InterfaceTour", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     first.unmount();
     render(<Harness ctx={{}} />);
-    expect(screen.getByRole("dialog", { name: "Orienting to the Interface" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Orientation" })).toBeTruthy();
     expect(practice.restore).not.toHaveBeenCalled();
   });
 
