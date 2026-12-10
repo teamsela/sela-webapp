@@ -57,30 +57,28 @@ const seenInThisBrowser = () => {
   }
 };
 
-/* The first words of Psalm 1, as word boxes; "not" is outlined as in the Orientation. */
+/*
+  The first words of Psalm 1 as word boxes, in the English gloss the passage
+  opens in (each box is one Hebrew word). "not" is outlined as in the Orientation.
+*/
 const PREVIEW_WORDS = [
-  { he: "אַשְׁרֵי", en: "blessed" },
-  { he: "הָאִישׁ", en: "the man" },
-  { he: "אֲשֶׁר", en: "who" },
-  { he: "לֹא", en: "not", picked: true },
-  { he: "הָלַךְ", en: "walks" },
+  { en: "Blessed is" },
+  { en: "the man" },
+  { en: "who" },
+  { en: "not", picked: true },
+  { en: "does walk" },
 ];
 
 const WordStrip = () => (
-  <div dir="rtl" aria-hidden className="flex flex-wrap justify-center gap-1.5 sm:gap-2">
+  <div aria-hidden className="flex flex-wrap justify-center gap-1 sm:gap-2">
     {PREVIEW_WORDS.map((w) => (
       <div
-        key={w.he}
-        className={`flex min-w-[3.25rem] flex-col items-center rounded-md border bg-white px-1.5 py-1.5 sm:min-w-[3.75rem] sm:px-2 shadow-sm dark:bg-boxdark ${
+        key={w.en}
+        className={`flex items-center whitespace-nowrap rounded-md border bg-white px-1.5 py-1.5 text-[13px] leading-tight text-black shadow-sm dark:bg-boxdark dark:text-white sm:px-3 sm:py-2 sm:text-[15px] ${
           w.picked ? "border-[#FFC107] ring-2 ring-[#FFC107]" : "border-stroke dark:border-strokedark"
         }`}
       >
-        <span lang="he" className="hbFont text-lg leading-tight text-black dark:text-white">
-          {w.he}
-        </span>
-        <span dir="ltr" className="text-[11px] leading-tight text-body">
-          {w.en}
-        </span>
+        {w.en}
       </div>
     ))}
   </div>
