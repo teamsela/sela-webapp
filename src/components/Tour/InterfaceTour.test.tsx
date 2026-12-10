@@ -60,6 +60,7 @@ const practice = {
   restore: vi.fn(),
   clearSelection: vi.fn(),
   closeInfoPane: vi.fn(),
+  setLanguage: vi.fn(),
 };
 
 /** Where the next Harness starts its tour (a real visit always starts at 0). */
@@ -314,15 +315,34 @@ describe("InterfaceTour", () => {
     expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
   });
 
-  it("ends with Restart tutorial, Back to dashboard and Start a study", () => {
+  it("ends with four ways on: Start a study, Keep exploring, Back to dashboard, Restart tutorial", () => {
     startAt(ORIENTATION_TOUR_STEPS.length - 1);
     render(<Harness ctx={{}} />);
     expect(screen.getByRole("dialog", { name: "You\u2019re all set!" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Restart tutorial" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Back to dashboard" }).getAttribute("href")).toBe("/dashboard/home");
+    expect(screen.getByRole("button", { name: /^Restart tutorial/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Back to dashboard/ }).getAttribute("href")).toBe("/dashboard/home");
     expect(screen.queryByRole("button", { name: "Copy to My Studies" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Start a study" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Start a study/ }));
     expect(screen.getByRole("dialog", { name: "Start a study" })).toBeTruthy();
+  });
+
+  it("Keep exploring closes the tutorial and leaves the practice copy to try", () => {
+    startAt(ORIENTATION_TOUR_STEPS.length - 1);
+    render(<Harness ctx={{}} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Keep exploring/ }));
+    expect(screen.queryByRole("dialog", { name: "You\u2019re all set!" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Restart tutorial" })).toBeTruthy();
+  });
+
+  it("offers English or Hebrew for the rest of the tutorial, and switches the passage", () => {
+    const at = ORIENTATION_TOUR_STEPS.findIndex((st) => st.id === "parallel-views");
+    startAt(at);
+    render(<Harness ctx={{}} />);
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Continue in English" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Continue in Hebrew" }));
+    expect(practice.setLanguage).toHaveBeenCalledWith("hebrew");
+    expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[at + 1].title as string })).toBeTruthy();
   });
 
   it("offers Copy to My Studies at the end of a \"copy\" tour", () => {

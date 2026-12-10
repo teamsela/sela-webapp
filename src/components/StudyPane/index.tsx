@@ -914,6 +914,17 @@ const StudyPane = ({
                 setColorAction(ColorActionType.none);
               },
               closeInfoPane: () => setInfoPaneAction(InfoPaneActionType.none),
+              setLanguage: (language) => {
+                // As the language switch does: on the metadata too (the passage
+                // is rebuilt from it, and checkpoints keep it), not saved.
+                const mode = language === "hebrew" ? LanguageMode.Hebrew : LanguageMode.English;
+                studyMetadata.lang = mode;
+                if (language === "hebrew") {
+                  studyMetadata.nonEnglishDisplayMode = NonEnglishDisplayMode.Hebrew;
+                  setNonEnglishDisplayMode(NonEnglishDisplayMode.Hebrew);
+                }
+                setLanguageMode(mode);
+              },
             }}
           />
         )}

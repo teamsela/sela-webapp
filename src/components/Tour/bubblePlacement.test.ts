@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { placeBubble, type PlacementInput } from "./bubblePlacement";
-import { BUBBLE_WIDTH, EDGE, PAD, mergeClose, outlinePads } from "./tourMeasure";
+import { BUBBLE_WIDTH, EDGE, GAP, PAD, mergeClose, outlinePads } from "./tourMeasure";
 
 const base: PlacementInput = {
   place: null,
@@ -18,6 +18,31 @@ const base: PlacementInput = {
 const box = (top: number, left: number, width = 100, height = 40) => ({ top, left, width, height });
 
 describe("placeBubble", () => {
+  it("mirrors for Hebrew (right to left): corners, keep-clear and the result all prefer the left", () => {
+    const target = box(300, 600);
+    // "corner": bottom left, above the footer.
+    expect(placeBubble({ ...base, place: target, anchor: target, placement: "corner", rtl: true })).toMatchObject({ left: EDGE, bottom: 80 });
+    // Keeping clear: bottom left first, then top left.
+    expect(placeBubble({ ...base, place: target, anchor: target, avoid: [target], rtl: true })).toMatchObject({ top: 800 - 80 - 180, left: EDGE });
+    expect(placeBubble({ ...base, place: target, anchor: target, avoid: [target, box(600, 50)], rtl: true })).toMatchObject({ top: 160, left: EDGE });
+    // Once done, beside the result on its left first.
+    // (Tall, so the bubble would otherwise sit over it.)
+    // Room on both sides: left for Hebrew, right for English.
+    const result = box(100, 500, 200, 600);
+    const s = placeBubble({ ...base, place: result, rect: result, anchor: result, showingResult: true, rtl: true });
+    expect(s.left).toBe(500 - GAP - PAD - BUBBLE_WIDTH);
+    expect(placeBubble({ ...base, place: result, rect: result, anchor: result, showingResult: true }).left).toBe(700 + GAP + PAD);
+  });
+
+  it("moves a bubble beside the side panel to the left edge when it would cover what must stay clear", () => {
+    const chip = box(300, 900, 80, 30);
+    const panel = { ...base, place: chip, anchor: chip, targetInPanel: true, panelOpen: true, rightLimit: 860 };
+    // Nothing to keep clear: beside the panel.
+    expect(placeBubble(panel).left).toBe(860 - BUBBLE_WIDTH);
+    // A selected word by the panel (where Hebrew lines start): the left edge.
+    expect(placeBubble({ ...panel, avoid: [chip, box(320, 760, 60, 30)] }).left).toBe(EDGE);
+  });
+
   it("centres a card with nothing to point at", () => {
     const s = placeBubble(base);
     expect(s.top).toBe("50%");

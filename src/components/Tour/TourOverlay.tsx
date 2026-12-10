@@ -84,6 +84,10 @@ export type TourOverlayProps = {
   placement?: "near" | "corner" | "over" | "center";
   /** A green box under the body before the step is done (TourStep.callout). */
   callout?: string;
+  /** A green box just under the title (TourStep.lead). */
+  lead?: string;
+  /** The passage reads right to left (Hebrew): the bubble prefers the left. */
+  rtl?: boolean;
   /** What the bubble must not cover (selector list), besides the target. */
   keepClear?: string;
   /** With placement "over": the element the bubble sits on (selector). */
@@ -130,7 +134,7 @@ const NICE = "Nice, that\u2019s it.";
 const DOCK_EDGE = 12;
 const DOCK_GAP = 10; // between the bubble and what it points at, on phones
 
-const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepClear, keepTextWhenDone = false, onBlockedClick, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, callout, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
+const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepClear, keepTextWhenDone = false, onBlockedClick, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, callout, lead, rtl = false, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
   const [measured, setMeasured] = useState<Measured>(NOTHING);
   const { rect, boxes, tips, offscreen } = measured;
   const pads = outlinePads(boxes);
@@ -323,7 +327,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
     const h = bubbleRef.current.offsetHeight;
     setBubbleHeight((prev) => (prev === h ? prev : h));
     if (bubbleRef.current.dataset.compact !== "true") setFullHeight((prev) => (prev === h ? prev : h));
-  }, [title, body, rect, anchor, offscreen, done, checklist, expanded, fullHeight]);
+  }, [title, body, lead, rect, anchor, offscreen, done, checklist, expanded, fullHeight]);
 
   // The bubble sits by the target (anchor), not by the result, and never on
   // top of the side panel: `rightLimit` is how far right it may reach.
@@ -443,6 +447,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       bubbleHeight,
       clearance,
       showingResult,
+      rtl,
       viewport: { width: window.innerWidth, height: window.innerHeight },
     });
   }
@@ -577,6 +582,11 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
           {done && <IconCircleCheckFilled size={22} className="shrink-0" style={{ color: DONE }} aria-hidden />}
           <span>{formatText(title)}</span>
         </h3>
+        {lead && (
+          <div className="mt-3 rounded-xl px-3 py-2.5 font-semibold leading-relaxed" style={{ background: "#E7F6EF", color: "#0B6E4F" }}>
+            {formatText(lead)}
+          </div>
+        )}
         {/* A line break in the text starts a new line. */}
         {body && <p className="mt-2 whitespace-pre-line leading-[1.65]">{formatText(body)}</p>}
         {action && !done ? (
@@ -665,5 +675,7 @@ export default TourOverlay;
 
 export const tourPrimaryButton =
   "whitespace-nowrap rounded-lg bg-primary py-2 px-4 text-center text-base font-medium text-white hover:bg-opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+export const tourOutlineButton =
+  "whitespace-nowrap rounded-lg border border-primary bg-white py-2 px-4 text-center text-base font-medium text-primary transition hover:bg-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-transparent";
 export const tourSecondaryButton =
   "whitespace-nowrap rounded-lg px-2 py-2 text-base font-medium text-slate-500 transition hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";

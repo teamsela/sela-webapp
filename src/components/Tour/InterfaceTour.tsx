@@ -3,9 +3,10 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { IconRoute } from "@tabler/icons-react";
+import { LuLayoutDashboard, LuMousePointerClick, LuPlus, LuRotateCcw } from "react-icons/lu";
 
 import { FormatContext } from "@/components/StudyPane";
-import { InfoPaneActionType } from "@/lib/types";
+import { InfoPaneActionType, LanguageMode } from "@/lib/types";
 import NewStudyModal from "@/components/Modals/NewStudy";
 import { useLayout } from "@/components/StudyPane/Responsive/layout";
 import { announceTourStep } from "@/lib/tutorials/tourEvents";
@@ -34,8 +35,9 @@ import {
   type TourStep,
 } from "@/lib/tutorials/tour";
 import type { PracticeControls, PracticeState } from "@/lib/tutorials/practiceState";
-import TourOverlay, { tourPrimaryButton, tourSecondaryButton } from "./TourOverlay";
+import TourOverlay, { tourOutlineButton, tourPrimaryButton, tourSecondaryButton } from "./TourOverlay";
 import { useTourTick } from "./tourTicker";
+import { FinishTile } from "./FinishTile";
 import { withControlChips } from "./controlChips";
 
 /*
@@ -304,24 +306,22 @@ const InterfaceTour = ({
     : undefined;
 
   const actions = isLast && tour.finish === "next" ? (
-    <>
-      <button type="button" className={tourSecondaryButton} onClick={restart}>
-        Restart tutorial
-      </button>
-      <Link href="/dashboard/home" className={tourSecondaryButton}>
-        Back to dashboard
-      </Link>
-      <button
-        type="button"
-        className={tourPrimaryButton}
+    // Four ways on, as tiles: the main one first, in color.
+    <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+      <FinishTile
+        primary
+        icon={<LuPlus size={20} />}
+        title="Start a study"
+        detail="Begin a study of your own"
         onClick={() => {
           close();
           setNewStudyOpen(true);
         }}
-      >
-        Start a study
-      </button>
-    </>
+      />
+      <FinishTile icon={<LuMousePointerClick size={20} />} title="Keep exploring" detail="Click around this practice copy" onClick={close} />
+      <FinishTile icon={<LuLayoutDashboard size={20} />} title="Back to dashboard" detail="Your studies and tutorials" href="/dashboard/home" />
+      <FinishTile icon={<LuRotateCcw size={20} />} title="Restart tutorial" detail="Go through it again" onClick={restart} />
+    </div>
   ) : isLast ? (
     <>
       <button type="button" className={tourSecondaryButton} onClick={restart}>
@@ -350,7 +350,22 @@ const InterfaceTour = ({
       )}
       {/* No Skip: a task's result is what the next task builds on, so the way
           forward appears once the task is done. */}
-      {(!isActionStep(step) || done) && (
+      {step.choices
+        ? step.choices.map((c, i) => (
+            <button
+              key={c.label}
+              type="button"
+              // Side by side, alike: neither is the default.
+              className={i === step.choices!.length - 1 ? tourPrimaryButton : tourOutlineButton}
+              onClick={() => {
+                practiceRef.current.setLanguage(c.language);
+                goTo(progress.step + 1);
+              }}
+            >
+              {c.label}
+            </button>
+          ))
+        : (!isActionStep(step) || done) && (
         <button type="button" className={tourPrimaryButton} onClick={() => goTo(progress.step + 1)}>
           {progress.step === 0 ? "Start" : !isActionStep(step) ? "Next" : "Continue"}
         </button>
@@ -385,6 +400,10 @@ const InterfaceTour = ({
           dim={step.dim}
           placement={resolvePlacement(step, snapshot, stepStart, done)}
           callout={done ? undefined : resolveCallout(step, snapshot, stepStart)}
+          lead={step.lead}
+          // The Hebrew reads right to left, its lines starting at the right:
+          // the bubble prefers the left, the passage's open side.
+          rtl={snapshot?.languageMode === LanguageMode.Hebrew}
           over={resolveBubbleOver(step, snapshot, stepStart)}
           keepClear={resolveKeepClear(step, snapshot, stepStart)}
           keepTextWhenDone={step.keepTextWhenDone}

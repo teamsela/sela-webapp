@@ -45,6 +45,12 @@ describe("control names drawn as the controls", () => {
     expect(clear.className).toContain("text-slate-500");
   });
 
+  it("bolds **marked** words", () => {
+    const { container } = render(<p>{withControlChips("the Hebrew **word count** and **word order** are kept", "desktop")}</p>);
+    expect(Array.from(container.querySelectorAll("strong")).map((b) => b.textContent)).toEqual(["word count", "word order"]);
+    expect(container.textContent).not.toContain("*");
+  });
+
   it("bolds and underlines Double-click, and Double-tap on touch", () => {
     for (const [text, layout] of [["Double-click “not” in verse 1", "desktop"], ["Double-tap “not” in verse 1", "tablet"]] as const) {
       const { container } = render(<p>{withControlChips(text, layout)}</p>);

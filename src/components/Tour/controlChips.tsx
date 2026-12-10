@@ -89,6 +89,8 @@ const BAR_ICONS: Record<string, ReactNode> = {
 
 // Longest names first, so "Merge with previous strophe" wins over "Strophe".
 const RULES: Rule[] = [
+  // **Words to stress**, in bold.
+  { re: /\*\*[^*]+\*\*/g, render: (m) => <strong className="font-semibold text-black dark:text-white">{m.slice(2, -2)}</strong> },
   ...(["line", "strophe", "stanza"] as StructureLevel[]).flatMap((level) => [
     { re: new RegExp(`Merge with previous ${level}`, "g"), render: (m: string) => structure(level, "prev", m) },
     { re: new RegExp(`Merge with next ${level}`, "g"), render: (m: string) => structure(level, "next", m) },

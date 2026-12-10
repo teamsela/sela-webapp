@@ -71,6 +71,9 @@ const madeLayer = (s: TourSnapshot, start: TourSnapshot) => s.layerCount > start
 const onNewLayer = (s: TourSnapshot, start: TourSnapshot) => madeLayer(s, start) && s.activeLayerId !== start.activeLayerId;
 /** The layer the step began on (normally "Default"). */
 const layerName = (start: TourSnapshot) => start.layers.find((l) => l.id === start.activeLayerId)?.name ?? "Default";
+/** "once", "twice", "three times"… */
+const times = (n: number) =>
+  n === 1 ? "once" : n === 2 ? "twice" : `${["three", "four", "five", "six", "seven", "eight", "nine", "ten"][n - 3] ?? n} times`;
 const noteOpen = (s: TourSnapshot, stropheId: number | undefined) =>
   stropheId !== undefined && s.openNoteStropheIds.includes(stropheId);
 
@@ -91,8 +94,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Study screen",
     target: firstLine,
     title: "What are word boxes?",
+    lead: "One word box equals one Hebrew word.",
     body:
-      "These word boxes are an English rendition of the Hebrew text. They make closer observations possible, right down to the word unit, because the Hebrew word count and word order are preserved.",
+      "These word boxes are an English rendition of the Hebrew text. They make closer observations possible, right down to the word unit, because the Hebrew **word count** and **word order** are preserved.",
   },
   {
     id: "boxes-toggle",
@@ -140,8 +144,15 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Study screen",
     target: '[data-tour="language-switcher"]',
     title: "Hebrew and translations",
+    // Continue in Hebrew shows the Hebrew in place of the English gloss for
+    // the rest of the tutorial (the bubble keeps to the passage's open side).
+    choices: [
+      { label: "Continue in English", language: "english" },
+      { label: "Continue in Hebrew", language: "hebrew" },
+    ],
+    callout: "Choose how to see the passage for the rest of the tutorial. The instructions stay in English either way.",
     body:
-      "The passage can also be viewed in parallel with the Hebrew or a translation, using these buttons. Note: a translation can’t be matched word for word to the Hebrew, so most of the smart tools work only with the word boxes.",
+      "The passage can also be viewed in Hebrew, or in parallel with the Hebrew or a translation, using these buttons. Note: a translation can’t be matched word for word to the Hebrew, so most of the smart tools work only with the word boxes.",
   },
 
   // II. Structure
@@ -341,7 +352,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     show: (s) => eachWord(ways(s).filter((w) => s.selectedWordIds.includes(w.wordId))),
     keepClear: (_s, start) => eachWord(ways(start)),
     title: (s) => (s.infoPaneAction === InfoPaneActionType.motif ? "Here are the Motif Smart Tools" : "Open the Motif Smart Tools"),
-    body: "Motif lists the Hebrew words used more than once, the most frequent first. Each chip selects every place its word appears: this one is “way” (דרך).",
+    body: (_s, start) =>
+      `Motif lists the Hebrew words that appear more than once, the most frequent first. Each chip selects every place its word appears. This one is “way” (דרך), which appears ${times(ways(start).length)} in the psalm.`,
     checks: [
       { label: "Open the Motif tab", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
       { label: "Select every “way”: click the “way” chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
@@ -432,7 +444,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     id: "finish",
     section: "Done",
     title: "You’re all set!",
-    body: "Start a study of your own, head back to your dashboard, or restart this tutorial.",
+    body: "You’ve tried each of Sela’s core tools. What would you like to do next?",
     placement: "center",
   },
 ];

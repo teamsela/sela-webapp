@@ -158,6 +158,22 @@ describe("Psalm 1 orientation tour", () => {
     expect(step("verb-conjugations").title).toBe("Try verbal conjugations in the Syntax Smart Tools");
   });
 
+  it("leads the word boxes card with one word box per Hebrew word, and bolds word count and order", () => {
+    expect(step("word-boxes").lead).toBe("One word box equals one Hebrew word.");
+    expect(resolveBody(step("word-boxes"), snap())).toContain("**word count** and **word order**");
+  });
+
+  it("says how many times “way” appears", () => {
+    expect(resolveBody(step("way-color"), snap())).toMatch(/This one is “way” \(דרך\), which appears three times in the psalm\.$/);
+  });
+
+  it("offers English or Hebrew in place of Next on the Hebrew and translations card", () => {
+    expect(step("parallel-views").choices).toEqual([
+      { label: "Continue in English", language: "english" },
+      { label: "Continue in Hebrew", language: "hebrew" },
+    ]);
+  });
+
   it("toggles the word boxes off, then back on, in one task", () => {
     const on = snap();
     const off = snap({ boxStyle: BoxDisplayStyle.noBox });

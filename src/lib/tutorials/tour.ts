@@ -194,6 +194,13 @@ export type TourStep = {
     ("Take a look, then click Next."). Leave it out (or return undefined) for none.
   */
   callout?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
+  /** A green box just under the title, before the body: the one thing to take away. */
+  lead?: string;
+  /**
+    Buttons that replace Next on a card: each moves on, first setting the
+    passage's language ("hebrew" shows the Hebrew in place of the English gloss).
+  */
+  choices?: { label: string; language: TourLanguage }[];
   /**
     With placement "over": what the bubble sits on top of (top-aligned,
     centred), e.g. the stanza beside the one being worked on, so the bubble
@@ -301,6 +308,7 @@ const mapText = (
   menu's button; on phones and tablets, touch wording.
 */
 export type TourPlacement = "near" | "corner" | "over" | "center";
+export type TourLanguage = "english" | "hebrew";
 
 export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
   let out: TourStep = step;

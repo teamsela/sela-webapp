@@ -17,6 +17,13 @@ describe("TourOverlay", () => {
     expect(document.querySelector(".bg-black\\/60")).toBeNull();
   });
 
+  it("shows a lead in a green box under the title, before the body", () => {
+    render(<TourOverlay title="What are word boxes?" lead="One word box equals one Hebrew word." body="These word boxes…" onClose={() => {}} actions={null} />);
+    const lead = screen.getByText("One word box equals one Hebrew word.");
+    const body = screen.getByText("These word boxes…");
+    expect(lead.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("shows a callout in a green box under the text, until the step is done", () => {
     const { rerender } = render(<TourOverlay title="Tabs" body="Here they are." callout="Take a look, then click Next." onClose={() => {}} actions={null} />);
     const box = screen.getByText("Take a look, then click Next.").closest("[role=status]") as HTMLElement;
