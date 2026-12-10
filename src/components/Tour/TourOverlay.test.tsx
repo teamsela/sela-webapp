@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import TourOverlay from "./TourOverlay";
@@ -59,6 +59,26 @@ describe("TourOverlay", () => {
     fireEvent.click(screen.getByText("Bold"));
     expect(target).toHaveBeenCalled();
     expect(other).not.toHaveBeenCalled();
+  });
+
+  it("makes what to click glow after a click the step blocks (missGlow)", async () => {
+    render(
+      <>
+        <div data-tour="layer-card" data-layer-id="0">Default</div>
+        <div data-tour="layer-card" data-layer-id="1">Observations</div>
+        <TourOverlay
+          target='[data-tour="layer-card"][data-layer-id="0"]'
+          missGlow='[data-tour="layer-card"][data-layer-id="0"]'
+          title="Layers"
+          body="Switch back."
+          onClose={() => {}}
+          actions={null}
+        />
+      </>
+    );
+    expect(document.querySelector(".tour-miss-glow")).toBeNull();
+    fireEvent.pointerDown(screen.getByText("Observations"));
+    await waitFor(() => expect(document.querySelectorAll(".tour-miss-glow")).toHaveLength(1));
   });
 
   it("only points at the target of a read-only card", () => {

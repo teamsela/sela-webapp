@@ -98,6 +98,8 @@ export type TourOverlayProps = {
   keepTextWhenDone?: boolean;
   /** A click that the tour blocks (outside the step), e.g. to close a color picker. */
   onBlockedClick?: () => void;
+  /** What to make glow, briefly, when the tour blocks a click: what to click instead (TourStep.missGlow). */
+  missGlow?: string;
   /** Extra places the user may click (selector list); see the note at the top. */
   allow?: string;
   /** Whether the target can be clicked (false on read-only cards). Default true. */
@@ -136,7 +138,7 @@ const NICE = "Nice, that\u2019s it.";
 const DOCK_EDGE = 12;
 const DOCK_GAP = 10; // between the bubble and what it points at, on phones
 
-const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepClear, keepTextWhenDone = false, onBlockedClick, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, callout, lead, rtl = false, reserveBottom = 0, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
+const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepClear, keepTextWhenDone = false, onBlockedClick, missGlow, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, callout, lead, rtl = false, reserveBottom = 0, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
   const [measured, setMeasured] = useState<Measured>(NOTHING);
   const { rect, boxes, tips, offscreen } = measured;
   const pads = outlinePads(boxes);
@@ -166,6 +168,10 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   // The side panel's left edge, while it is open (the bubble stays left of it).
   const [panelLeft, setPanelLeft] = useState<number | null>(null);
   const [nudge, setNudge] = useState(false);
+  // A blocked click on a step with `missGlow`: those elements glow for a moment.
+  const [missRects, setMissRects] = useState<DOMRect[] | null>(null);
+  const missGlowRef = useRef(missGlow);
+  missGlowRef.current = missGlow;
   const onBlockedClickRef = useRef(onBlockedClick);
   onBlockedClickRef.current = onBlockedClick;
   const bubbleRef = useRef<HTMLDivElement>(null);
@@ -215,6 +221,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       return Array.from(document.querySelectorAll(allowed)).some((el) => el.contains(node));
     };
     let nudgeTimer: number | undefined;
+    let missTimer: number | undefined;
     // Keyboard users: Tab from outside the step jumps straight to the control
     // the step asks for (then the bubble), instead of walking the whole page.
     const jumpToStep = (event: KeyboardEvent) => {
@@ -249,14 +256,25 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
         setNudge(true);
         window.clearTimeout(nudgeTimer);
         nudgeTimer = window.setTimeout(() => setNudge(false), 700);
+        const glow = missGlowRef.current ? findTargets(missGlowRef.current) : [];
+        if (glow.length) {
+          // Cleared, then set on the next frame, so a second miss restarts the glow.
+          setMissRects(null);
+          window.clearTimeout(missTimer);
+          window.requestAnimationFrame(() => setMissRects(glow.map((el) => el.getBoundingClientRect())));
+          missTimer = window.setTimeout(() => setMissRects(null), 1500);
+        }
       }
     };
     BLOCKED_EVENTS.forEach((type) => window.addEventListener(type, block, true));
     return () => {
       BLOCKED_EVENTS.forEach((type) => window.removeEventListener(type, block, true));
       window.clearTimeout(nudgeTimer);
+      window.clearTimeout(missTimer);
     };
   }, [allowedSelector, interactive, target]);
+  // No glow carried into another step.
+  useEffect(() => setMissRects(null), [missGlow]);
 
   const [bubbleHeight, setBubbleHeight] = useState(180);
   // Phones: the bubble's full height (measured while it is full), and whether
@@ -500,6 +518,15 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
             }}
           />
         ))}
+      {missRects?.map((r, i) => (
+        // What to click instead, after a click the step doesn't want: a blue glow, pulsing twice.
+        <div
+          key={`miss${i}`}
+          aria-hidden
+          className="tour-miss-glow pointer-events-none rounded-lg"
+          style={{ position: "fixed", top: r.top - PAD, left: r.left - PAD, width: r.width + 2 * PAD, height: r.height + 2 * PAD, zIndex: Z }}
+        />
+      ))}
       {rect && tone === "result" && boxes[0] && (
         // A tick on the (first) result's outline: this is what the step did.
         <span

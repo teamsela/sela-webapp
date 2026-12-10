@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { BoxDisplayStyle, ColorActionType, InfoPaneActionType, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { ORIENTATION_TOUR, ORIENTATION_TOUR_STEPS } from "./orientationTour";
-import { advanceChecks, buildTourSnapshot, resolveKeepClear, resolveShow, resolveLabel, resolveTitle, stepChecks, isActionStep, resolveAction, resolveBody, resolveCallout, resolveDoneText, resolvePlacement, resolveResult, resolveTarget, type TourSources } from "./tour";
+import { advanceChecks, buildTourSnapshot, resolveKeepClear, resolveShow, resolveLabel, resolveTitle, stepChecks, isActionStep, resolveAction, resolveBody, resolveCallout, resolveDoneText, resolveMissGlow, resolvePlacement, resolveResult, resolveTarget, type TourSources } from "./tour";
 import { tourForStudy } from "./tours";
 
 // A small Psalm 1: "not" (3808) in verses 1, 3, 4 and 5, "way" (1870) in
@@ -387,6 +387,30 @@ describe("Psalm 1 orientation tour", () => {
     expect(run("word-info", [snap(), picked, snap({ selectedWords: [WORDS.walk], wordInfoOpen: true })])).toEqual([true, true]);
   });
 
+  it("takes a tick away when the user undoes it before moving on", () => {
+    const start = snap();
+    const all = snap({ selectedWords: nots });
+    const none = snap();
+    // Every "not" selected, then let go of (two readings, as the tour reads a few times a second).
+    expect(run("not-color", [start, all])).toEqual([true, false, false]);
+    expect(run("not-color", [start, all, none])).toEqual([true, false, false]);
+    expect(run("not-color", [start, all, none, none])).toEqual([false, false, false]);
+    // Selected again: ticked again.
+    expect(run("not-color", [start, all, none, none, all])).toEqual([true, false, false]);
+  });
+
+  it("keeps a tick once the user has moved past it, or when the next step briefly clears it", () => {
+    const on = snap();
+    const off = snap({ boxStyle: BoxDisplayStyle.noBox });
+    // Turning the boxes back on undoes "off", but "on" is ticked: both stay.
+    expect(run("boxes-toggle", [on, off, on, on, on])).toEqual([true, true]);
+    // The "not"s colored (the next item) while none is selected any more: the first stays ticked.
+    const start = snap();
+    const all = snap({ selectedWords: nots });
+    const filled = snap({ studyMetadata: colored(...nots), colorAction: ColorActionType.colorFill });
+    expect(run("not-color", [start, all, filled, filled])).toEqual([true, true, false]);
+  });
+
   it("makes a new layer, sees it start clean, then switches back to Default", () => {
     const def = { id: 0, name: "Default" } as any;
     const mine = { id: 1, name: "Observations" } as any;
@@ -402,7 +426,8 @@ describe("Psalm 1 orientation tour", () => {
       "Click + to create a new layer",
       "Give the layer a name, for example “Observations”",
       "Press [ENTER]",
-      "Click the “Default” layer to switch back",
+      // "Default" bold and underlined (see controlChips).
+      "Click the “__Default__” layer to switch back",
     ]);
     expect(run("layers-tab", [begin, tab, plus, typed])).toEqual([true, true, true, false, false]);
     expect(run("layers-tab", [begin, tab, plus, typed, made])).toEqual([true, true, true, true, false]);
@@ -418,7 +443,11 @@ describe("Psalm 1 orientation tour", () => {
     // After Enter: a green box says what happened, and the bubble moves to the corner.
     expect(resolveCallout(step("layers-tab"), tab, begin)).toBeUndefined();
     expect(resolveCallout(step("layers-tab"), made, begin)).toMatch(/^You created a new layer! It kept the strophe and stanza divisions but none of the colors/);
-    expect(resolveCallout(step("layers-tab"), made, begin)).toMatch(/click the “Default” layer to switch back/);
+    expect(resolveCallout(step("layers-tab"), made, begin)).toMatch(/click the “__Default__” layer to switch back/);
+    // On the new layer, a click elsewhere makes the Default layer glow.
+    expect(resolveMissGlow(step("layers-tab"), tab, begin)).toBeUndefined();
+    expect(resolveMissGlow(step("layers-tab"), made, begin)).toBe('[data-tour="layer-card"][data-layer-id="0"]');
+    expect(resolveMissGlow(step("layers-tab"), back, begin)).toBeUndefined();
     expect(resolvePlacement(step("layers-tab"), tab, begin)).toBe("near");
     expect(resolvePlacement(step("layers-tab"), made, begin)).toBe("corner");
     expect(resolveDoneText(step("layers-tab"), back, begin)).toMatch(/saved to the Default layer/);

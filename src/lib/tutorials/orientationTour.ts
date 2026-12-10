@@ -450,15 +450,17 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     body: "Layers save your work: each one saves its own strophe and stanza divisions, colors and notes. Start a new layer to try a different reading without losing the one you have.",
     callout: (s, start) =>
       onNewLayer(s, start)
-        ? `You created a new layer! It kept the strophe and stanza divisions but none of the colors, so you can start a fresh reading.\nTake a look, then click the “${layerName(start)}” layer to switch back.`
+        ? `You created a new layer! It kept the strophe and stanza divisions but none of the colors, so you can start a fresh reading.\nTake a look, then click the “__${layerName(start)}__” layer to switch back.`
         : undefined,
+    // On the new layer, a click on the wrong layer makes the one to go back to glow.
+    missGlow: (s, start) => (onNewLayer(s, start) ? `[data-tour="layer-card"][data-layer-id="${start.activeLayerId}"]` : undefined),
     checks: [
       { label: "Open the Layer tab", isDone: (s, start) => s.infoPaneAction === InfoPaneActionType.layers || madeLayer(s, start) },
       { label: "Click + to create a new layer", isDone: (s, start) => s.creatingLayer || madeLayer(s, start) },
       { label: "Give the layer a name, for example “Observations”", isDone: (s, start) => !!s.newLayerDraft.trim() || madeLayer(s, start) },
       { label: "Press [ENTER]", isDone: (s, start) => madeLayer(s, start) },
       {
-        label: (_s, start) => `Click the “${layerName(start)}” layer to switch back`,
+        label: (_s, start) => `Click the “__${layerName(start)}__” layer to switch back`,
         isDone: (s, start) => madeLayer(s, start) && s.activeLayerId === start.activeLayerId,
       },
     ],

@@ -22,6 +22,7 @@ import {
   resolveBody,
   resolveBubbleOver,
   resolveCallout,
+  resolveMissGlow,
   resolvePlacement,
   resolveKeepClear,
   resolveLabel,
@@ -459,6 +460,7 @@ const InterfaceTour = ({
           dim={step.dim}
           placement={resolvePlacement(step, snapshot, stepStart, done)}
           callout={done ? undefined : resolveCallout(step, snapshot, stepStart)}
+          missGlow={done ? undefined : resolveMissGlow(step, snapshot, stepStart)}
           lead={step.lead}
           // The Hebrew reads right to left, its lines starting at the right:
           // the bubble prefers the left, the passage's open side.

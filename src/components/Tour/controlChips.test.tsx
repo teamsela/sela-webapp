@@ -73,6 +73,14 @@ describe("control names drawn as the controls", () => {
     expect(wrong.container.textContent).not.toContain("!");
   });
 
+  it("bolds and underlines __the thing to click__", () => {
+    const { container } = render(<p>{withControlChips("Click the “__Default__” layer to switch back", "desktop")}</p>);
+    const strong = container.querySelector("strong");
+    expect(strong?.textContent).toBe("Default");
+    expect(strong?.className).toContain("underline");
+    expect(container.textContent).toBe("Click the “Default” layer to switch back");
+  });
+
   it("leaves ordinary words alone", () => {
     expect(chips("Word boxes can be toggled. A strophe is a group of lines. Each word has a gloss.").names).toEqual([]);
     expect(chips("Open Word Information to see that data.").names).toEqual(["Word Information"]);

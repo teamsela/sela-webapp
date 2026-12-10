@@ -140,9 +140,10 @@ export type TourStep = {
   clickOffClosesPicker?: boolean;
   /**
     Several things to do in one step, shown as a checklist; done when all
-    are ticked. They tick in order, and an item stays ticked once done (turn
-    the boxes off, then back on), except the last, which must still be true
-    for the step to be done. An item ticks only once it has been seen not
+    are ticked. They tick in order. An item stays ticked once the user has
+    moved past it (turn the boxes off, then back on), but undoing it before
+    that takes its tick away; the last must still be true for the step to
+    be done (see advanceChecks). An item ticks only once it has been seen not
     done, so nothing is ticked before the user does it. A step with only
     `isDone` gets one item, labelled `checkLabel` (default: its title).
   */
@@ -194,6 +195,12 @@ export type TourStep = {
     ("Take a look, then click Next."). Leave it out (or return undefined) for none.
   */
   callout?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
+  /**
+    What to make glow when the user clicks something the step doesn't want
+    (the tour blocks the click): the thing they should have clicked
+    (selector list). Leave it out (or return undefined) for no glow.
+  */
+  missGlow?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
   /** The task's name in the review list at the end ("Create a new strophe"); default: its title. */
   reviewLabel?: string;
   /** A green box just under the title, before the body: the one thing to take away. */
@@ -394,6 +401,9 @@ export const resolveDoneText = (step: TourStep, s: TourSnapshot | null, start: T
 export const resolveCallout = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string | undefined =>
   typeof step.callout === "function" ? (s ? step.callout(s, start ?? s) : undefined) : step.callout;
 
+export const resolveMissGlow = (step: TourStep, s: TourSnapshot | null, start: TourSnapshot | null = s): string | undefined =>
+  typeof step.missGlow === "function" ? (s ? step.missGlow(s, start ?? s) : undefined) : step.missGlow;
+
 /** Where the bubble goes now: `donePlacement` once done, else `placement` for this screen. */
 export const resolvePlacement = (
   step: TourStep,
@@ -460,12 +470,26 @@ export const resolveLabel = (check: TourCheck, s: TourSnapshot | null, start: To
 export const stepChecks = (step: TourStep): TourCheck[] =>
   step.checks?.length ? step.checks : step.isDone ? [{ label: step.checkLabel ?? (typeof step.title === "string" ? step.title : "Do this"), isDone: step.isDone }] : [];
 
-/** Per item: seen not done yet (so it may tick), and ticked for good. */
-export type CheckProgress = { armed: boolean[]; latched: boolean[] };
-
 /**
+  Per item: seen not done yet (so it may tick), ticked now, ever ticked, and
+  how many readings in a row it has been undone with nothing after it ticked.
+*/
+export type CheckProgress = { armed: boolean[]; latched: boolean[]; ever?: boolean[]; undone?: number[] };
+
+/** Readings in a row an undone item must stay undone before its tick goes (a passing glitch doesn't count). */
+export const UNDO_READS = 2;
+
+/*
   One reading of a step's checklist (see TourStep.checks): what is ticked
   now, and the progress to carry to the next reading.
+
+  Items tick in order. A ticked item stays ticked while the user moves on
+  (the boxes turned off, then back on: the first item is no longer true, but
+  the second is ticked). If the user undoes it before anything after it is
+  ticked (deselects the words, closes the panel again), its tick goes. And if
+  a later item comes true, the items before it that were ticked once tick
+  again, so an action that briefly clears an earlier one (New strophe letting
+  go of the selected word) can't leave the checklist stuck.
 */
 export const advanceChecks = (
   checks: TourCheck[],
@@ -476,19 +500,44 @@ export const advanceChecks = (
   const n = checks.length;
   const armed = checks.map((_, i) => prev?.armed[i] ?? false);
   const latched = checks.map((_, i) => prev?.latched[i] ?? false);
+  const ever = checks.map((_, i) => prev?.ever?.[i] ?? prev?.latched[i] ?? false);
+  const undone = checks.map((_, i) => prev?.undone?.[i] ?? 0);
+  const live = checks.map((c) => c.isDone(s, start));
+  live.forEach((l, i) => {
+    if (!l) armed[i] = true;
+  });
+
+  // A later item true again: the earlier ones ticked before tick again.
+  for (let i = n - 1; i > 0; i--) {
+    if (armed[i] && (live[i] || latched[i]) && ever[i - 1] && !latched[i - 1]) latched[i - 1] = true;
+  }
+
   const ticked: boolean[] = [];
-  checks.forEach((c, i) => {
-    const live = c.isDone(s, start);
-    if (!live) armed[i] = true;
+  checks.forEach((_, i) => {
     const inOrder = i === 0 || ticked[i - 1];
     if (i < n - 1) {
-      if (!latched[i] && armed[i] && live && inOrder) latched[i] = true;
-      ticked.push(latched[i]);
+      if (!latched[i] && armed[i] && live[i] && inOrder) latched[i] = true;
+      if (latched[i]) ever[i] = true;
+      ticked.push(latched[i] && inOrder);
     } else {
-      ticked.push(inOrder && armed[i] && live);
+      ticked.push(inOrder && armed[i] && live[i]);
     }
   });
-  return { progress: { armed, latched }, ticked };
+
+  // Undone, with nothing after it ticked: the tick goes.
+  for (let i = n - 2; i >= 0; i--) {
+    if (latched[i] && !live[i] && !ticked[i + 1]) {
+      undone[i] += 1;
+      if (undone[i] >= UNDO_READS) {
+        latched[i] = false;
+        ticked[i] = false;
+        undone[i] = 0;
+      }
+    } else {
+      undone[i] = 0;
+    }
+  }
+  return { progress: { armed, latched, ever, undone }, ticked };
 };
 
 /* ------------------------------------------------------------------------ */
