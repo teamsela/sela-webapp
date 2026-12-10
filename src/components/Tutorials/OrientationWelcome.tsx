@@ -155,7 +155,7 @@ export const OrientationWelcomeDialog = ({
             </li>
             <li className="flex items-center gap-2 text-black dark:text-white">
               <LuBookOpen size={18} aria-hidden className="shrink-0 text-primary" />
-              {info.covers.length || 5} core tools
+              {info.covers.length || 5} core features
             </li>
             <li className="flex items-center gap-2 text-black dark:text-white">
               <LuShieldCheck size={18} aria-hidden className="shrink-0 text-primary" />
