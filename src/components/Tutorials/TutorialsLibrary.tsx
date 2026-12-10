@@ -58,11 +58,9 @@ const Details = ({ tutorial }: { tutorial: TutorialStudySummary }) => {
           </h4>
           <ol className="flex flex-col gap-2.5">
             {info.covers.map((c) => (
-              <li key={c.topic} className="flex items-start gap-2.5 leading-relaxed">
+              <li key={c} className="flex items-start gap-2.5 leading-relaxed">
                 <LuCircleCheck size={18} aria-hidden className="mt-1 shrink-0 text-primary" />
-                <span className="text-body">
-                  <span className="font-semibold text-black dark:text-white">{c.topic}:</span> {c.detail}
-                </span>
+                <span className="text-black dark:text-white">{c}</span>
               </li>
             ))}
           </ol>

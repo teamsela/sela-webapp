@@ -24,7 +24,7 @@ import {
 
 /*
   The guided tour for the Psalm 1 tutorial, "Orienting to the Interface":
-  the study screen, structure, colors, the smart tools and layers, in the
+  the study screen and the data behind each word, structure, colors, the smart tools and layers, in the
   order of the teaching outline. One word or button per step, the result lit
   up in green with a tick, and Continue to move on.
 */
@@ -110,12 +110,38 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     result: firstLineEverywhere,
   },
   {
+    id: "word-info",
+    doneText: "This is the Hebrew behind the gloss: the word, its transliteration, its grammar and its Strong’s number. The smart tools, later on, find patterns with this data.",
+    onStart: { clearSelection: true, closeInfoPane: true },
+    section: "Study screen",
+    target: (_s, start) => both(wordSelector(walk(start)), WORD_INFO),
+    // Clear of the word and of Word Information (the target's pieces).
+    keepClear: (_s, start) => wordSelector(walk(start)),
+    title: "The data behind the word boxes",
+    body:
+      "Each word box holds one Hebrew word and the data behind it. “Does walk”, for example, is two English words but one Hebrew word, הלך.",
+    checks: [
+      { label: (_s, start) => `Click ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) || s.wordInfoOpen },
+      { label: "Open Word Information", isDone: (s) => s.wordInfoOpen },
+    ],
+    result: "#word-information-bar",
+    phone: {
+      target: (_s, start) => both(wordSelector(walk(start)), '[data-tour="word-info"]'),
+      checks: [
+        { label: (_s, start) => `Tap ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) || s.wordInfoOpen },
+        { label: "Tap Info in the bar at the bottom to see its data", isDone: (s) => s.wordInfoOpen },
+      ],
+      result: '[data-tour="word-info-sheet"]',
+    },
+  },
+  {
     id: "parallel-views",
+    onStart: { clearSelection: true },
     section: "Study screen",
     target: '[data-tour="language-switcher"]',
     title: "Hebrew and translations",
     body:
-      "The passage can also be viewed in parallel with the Hebrew or a translation, using these buttons. Note: in a translation, it is not possible to completely tag each word to a Hebrew correspondence.",
+      "The passage can also be viewed in parallel with the Hebrew or a translation, using these buttons. Note: a translation can’t be matched word for word to the Hebrew, so most of the smart tools work only with the word boxes.",
   },
 
   // II. Structure
@@ -297,7 +323,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: SMART_TOOL_TABS,
     title: "What are smart tools?",
     body:
-      "The smart tools live under these tabs: Layer, Structure, Motif, Syntax and Sounds. They help explore Hebrew literary and linguistic patterns in the text.",
+      "The smart tools live under these tabs: Layer, Structure, Motif, Syntax and Sounds. Drawing on the data in each word box, they help explore Hebrew literary and linguistic patterns in the text.",
     callout: "Take a look, then click Next.",
   },
   {
@@ -336,8 +362,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   {
     id: "verb-conjugations",
     // Only once Smart Highlight is on: it replaced the earlier colors, and
-    // Clear Highlight would bring them back (no step to undo it, so the colors
-    // stay for the next task).
+    // Clear Highlight would bring them back (no step to undo it).
     doneText:
       "Each verb form now has its own color. Smart Highlight replaced your earlier colors, “not” and “way” among them. To bring them back, click Clear Highlight.",
     onStart: { clearSelection: true },
@@ -363,32 +388,6 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     ],
     result: PASSAGE_AREA,
   },
-  {
-    id: "word-info",
-    doneText: "This is the Hebrew behind the English gloss: the word, its transliteration, its grammar and its Strong’s number. The smart tools use this data to find patterns.",
-    onStart: { clearSelection: true, closeInfoPane: true },
-    section: "Smart tools",
-    target: (_s, start) => both(wordSelector(walk(start)), WORD_INFO),
-    // Clear of the word and of Word Information (the target's pieces).
-    keepClear: (_s, start) => wordSelector(walk(start)),
-    title: "The data behind the tools",
-    body:
-      "These tools draw on Hebrew linguistic data stored in each Hebrew word unit: “does walk”, for example, is one Hebrew word, הלך. They work beautifully with Sela’s English gloss, since it is a word-by-word rendition of the Hebrew text. Most of them don’t work with translations, which weren’t designed to reflect Hebrew syntax.",
-    checks: [
-      { label: (_s, start) => `Click ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) || s.wordInfoOpen },
-      { label: "Open Word Information", isDone: (s) => s.wordInfoOpen },
-    ],
-    result: "#word-information-bar",
-    phone: {
-      target: (_s, start) => both(wordSelector(walk(start)), '[data-tour="word-info"]'),
-      checks: [
-        { label: (_s, start) => `Tap ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) || s.wordInfoOpen },
-        { label: "Tap Info in the bar at the bottom to see its data", isDone: (s) => s.wordInfoOpen },
-      ],
-      result: '[data-tour="word-info-sheet"]',
-    },
-  },
-
   // V. Layers
   {
     // Open the tab, make a layer, see it start clean, then go back to the

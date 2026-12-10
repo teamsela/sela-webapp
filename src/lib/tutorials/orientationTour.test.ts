@@ -104,6 +104,7 @@ describe("Psalm 1 orientation tour", () => {
     const tasks = ORIENTATION_TOUR_STEPS.filter(isActionStep).map((s) => s.id);
     expect(tasks).toEqual([
       "boxes-toggle",
+      "word-info",
       "v4-new-strophe",
       "stanza-new",
       "strophe-heading",
@@ -111,7 +112,6 @@ describe("Psalm 1 orientation tour", () => {
       "not-color",
       "way-color",
       "verb-conjugations",
-      "word-info",
       "layers-tab",
     ]);
     expect(labels("layers-tab")).toHaveLength(5);
@@ -145,6 +145,7 @@ describe("Psalm 1 orientation tour", () => {
     for (const t of [
       "What are word boxes?",
       "The boxes can be turned off",
+      "The data behind the word boxes",
       "What are lines, strophes, and stanzas?",
       "You can give strophes headings",
       "You can give stanzas headings",

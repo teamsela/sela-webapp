@@ -471,7 +471,10 @@ const Layers = () => {
                 />
               )}
 
+              {/* data-tour: the whole card (the active one is taller, with its note), for the tutorial. */}
               <div
+                data-tour="layer-card"
+                data-layer-id={layer.id}
                 className={`flex flex-col overflow-hidden rounded-xl border-2 transition ${
                   editable ? "cursor-grab active:cursor-grabbing" : ""
                 } ${isSelected && notesExpanded ? "min-h-0 flex-1" : ""}`}
@@ -485,8 +488,6 @@ const Layers = () => {
               {/* Header row: dot, name, action icons */}
               <div
                 className="flex items-center gap-3 px-5 py-4"
-                data-tour="layer-card"
-                data-layer-id={layer.id}
                 onClick={() => handleBoxClick(layer.id)}
               >
                 {/* Active/inactive status dot */}
