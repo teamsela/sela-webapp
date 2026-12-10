@@ -55,6 +55,8 @@ const COLOR_BUTTONS = [FILL, BORDER, FONT].join(", ");
 // "fit:": just the swatches, not the wider card around them.
 const PICKER = 'fit:[data-tour="color-picker"] .swatches-picker > div';
 const VERB_CONJUGATIONS = "verb-conjugations";
+/** The Verb Conjugations section in the Syntax panel, its chips and all. */
+const VERB_SECTION = `[data-tour="syntax-section-block"][data-section-id="${VERB_CONJUGATIONS}"]`;
 
 /** "not" in verse 1: the word to double-click. */
 const firstNot = (s: TourSnapshot) => wordsWithStrong(s, NOT)[0];
@@ -167,7 +169,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "v4-new-strophe",
-    doneText: "Verses 1–3 and 4–6 are now separate strophes. The poem’s turn from the righteous to the wicked now shows in its layout.",
+    doneText: "Verses 1–3 and 4–6 are now separate strophes. The psalm’s turn from the righteous to the wicked now shows in its layout.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Structure",
     target: (_s, start) => both(wordSelector(firstWordOfVerse(start, 4)), NEW_STROPHE),
@@ -193,7 +195,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "stanza-new",
-    doneText: "Strophe 2 now stands as a stanza of its own. Stanzas group strophes into the poem’s larger movements.",
+    doneText: "Strophe 2 now stands as a stanza of its own. Stanzas group strophes into the text’s larger movements.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Structure",
     // Once strophe 2 is selected, lit a little beyond it, so its yellow outline shows in full.
@@ -309,7 +311,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     body: (_s, start) =>
       `“Not” is one Hebrew word, לא. Every place it appears can be selected at once (all ${nots(start).length} of them) and colored together.`,
     checks: [
-      { label: (_s, start) => `Select every “not”: double-click ${quoted(firstNot(start))} in verse 1`, isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
+      { label: (_s, start) => `Select every “not” (לא): double-click ${quoted(firstNot(start))} in verse 1`, isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
       { label: "Fill them: click Fill color and pick a color", isDone: (s) => allColored(s, nots(s)) },
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
     ],
@@ -318,7 +320,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       target: (_s, start) => both(wordSelector(firstNot(start)), `${SELECT_REPEATS}, [data-tour="dock-color"]`),
       allow: SELECT_REPEATS,
       checks: [
-        { label: (_s, start) => `Select every “not”: tap ${quoted(firstNot(start))} in verse 1, then Select repeats`, isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
+        { label: (_s, start) => `Select every “not” (לא): tap ${quoted(firstNot(start))} in verse 1, then Select repeats`, isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
         { label: "Fill them: tap Color and pick a fill color", isDone: (s) => allColored(s, nots(s)) },
         { label: "Close the colors: tap Done", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
       ],
@@ -356,7 +358,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       `Motif lists the Hebrew words that appear more than once, the most frequent first. Each chip selects every place its word appears. This one is “way” (דרך), which appears ${times(ways(start).length)} in the psalm.`,
     checks: [
       { label: "Open the Motif tab", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
-      { label: "Select every “way”: click the “way” chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
+      { label: "Select every “way” (דרך): click the “way” chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
       { label: "Use Fill color, Border color or Font color", isDone: (s) => allColored(s, ways(s)) },
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
     ],
@@ -364,7 +366,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     phone: {
       checks: [
         { label: "Open Motif in the bar at the bottom", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
-        { label: "Select every “way”: tap the “way” chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
+        { label: "Select every “way” (דרך): tap the “way” chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
         { label: "Color them: tap Color and choose any color", isDone: (s) => allColored(s, ways(s)) },
         { label: "Close the colors: tap Done", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
       ],
@@ -385,7 +387,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
         : TAB_SYNTAX,
     // Once Smart Highlight is on, the whole workspace is lit to see its colors,
     // with the bubble in the corner.
-    show: (s) => (s.activeHighlights.syntax === VERB_CONJUGATIONS ? PASSAGE_AREA : undefined),
+    // (The Verb Conjugations section too, its chips beside the colors they gave.)
+    show: (s) => (s.activeHighlights.syntax === VERB_CONJUGATIONS ? `${PASSAGE_AREA}, ${VERB_SECTION}` : undefined),
     donePlacement: "corner",
     title: "Try verbal conjugations in the Syntax Smart Tools",
     body:
@@ -398,7 +401,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       { label: "Open Verb Conjugations", isDone: (s) => s.openSyntaxSections.includes(VERB_CONJUGATIONS) },
       { label: "Click Smart Highlight", isDone: (s) => s.activeHighlights.syntax === VERB_CONJUGATIONS },
     ],
-    result: PASSAGE_AREA,
+    result: `${PASSAGE_AREA}, ${VERB_SECTION}`,
   },
   // V. Layers
   {
@@ -406,7 +409,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     // first layer and find the colors still there.
     id: "layers-tab",
     doneText: (_s, start) =>
-      `Your colors are back: they were saved to the ${layerName(start)} layer all along. Click any layer to switch between your readings of the poem.`,
+      `Your colors are back: they were saved to the ${layerName(start)} layer all along. Click any layer to switch between your readings of the text.`,
     onStart: { clearSelection: true },
     section: "Layers",
     target: (s, start) => {

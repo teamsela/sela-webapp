@@ -163,6 +163,11 @@ describe("Psalm 1 orientation tour", () => {
     expect(resolveBody(step("word-boxes"), snap())).toContain("**word count** and **word order**");
   });
 
+  it("names the Hebrew word in the select-every checklist items", () => {
+    expect(labels("not-color")[0]).toMatch(/^Select every “not” \(לא\): /);
+    expect(labels("way-color")[1]).toBe("Select every “way” (דרך): click the “way” chip");
+  });
+
   it("says how many times “way” appears", () => {
     expect(resolveBody(step("way-color"), snap())).toMatch(/This one is “way” \(דרך\), which appears three times in the psalm\.$/);
   });
@@ -310,9 +315,11 @@ describe("Psalm 1 orientation tour", () => {
     expect(labels("verb-conjugations")).toEqual(["Open the Syntax tab", "Open Verb Conjugations", "Click Smart Highlight"]);
     expect(run("verb-conjugations", [snap(), snap(syntax), opened])).toEqual([true, true, false]);
     expect(run("verb-conjugations", [snap(), snap(syntax), opened, on])).toEqual([true, true, true]);
-    // Once the highlight is on, the whole workspace is lit.
+    // Once the highlight is on, the whole workspace is lit, and the whole Verb Conjugations section.
+    const VERBS = '[data-tour="passage-area"], [data-tour="syntax-section-block"][data-section-id="verb-conjugations"]';
     const twoStanzas = snap({ ...syntax, passageProps: passage({ split: true, stanzas: true }) as any, activeHighlights: { syntax: "verb-conjugations" } });
-    expect(resolveShow(step("verb-conjugations"), twoStanzas)).toBe('[data-tour="passage-area"]');
+    expect(resolveShow(step("verb-conjugations"), twoStanzas)).toBe(VERBS);
+    expect(resolveResult(step("verb-conjugations"), on)).toBe(VERBS);
     expect(resolvePlacement(step("verb-conjugations"), on, on, true)).toBe("corner");
     expect(resolveShow(step("verb-conjugations"), opened)).toBeUndefined();
     // The warning comes only once the colors have been replaced, in the done message.

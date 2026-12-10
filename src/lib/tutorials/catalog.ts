@@ -31,10 +31,10 @@ const CATALOG: Record<string, TutorialInfo> = {
     covers: [
       // In the order the tutorial takes them.
       { topic: "Word boxes", detail: "how the text is laid out, one Hebrew word per box" },
-      { topic: "Strophes and stanzas", detail: "dividing a poem into its parts" },
+      { topic: "Strophes and stanzas", detail: "dividing a text into its literary units" },
       { topic: "Color tools", detail: "marking repeated words with fill, border and font color" },
-      { topic: "Smart tools", detail: "tracing motifs and highlighting verb conjugations" },
-      { topic: "Layers", detail: "saving separate readings of the same poem" },
+      { topic: "Smart tools", detail: "tracing motifs and literary patterns" },
+      { topic: "Layers", detail: "keeping each set of notes and markings on its own layer" },
     ],
   },
 };

@@ -658,6 +658,9 @@ const Syntax = () => {
           return (
             <div
               key={section.id}
+              // The whole section, header and chips (the tutorial lights it).
+              data-tour="syntax-section-block"
+              data-section-id={section.id}
               className="mx-4 border-b border-stroke dark:border-strokedark"
             >
               {section.Info ? (
