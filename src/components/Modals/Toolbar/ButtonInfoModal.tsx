@@ -1,8 +1,8 @@
 "use client";
 
 import type React from "react";
-import { LuPaintBucket, LuBaseline, LuRemoveFormatting, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
-import { BorderColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "@/components/StudyPane/Toolbar/ToolbarIcons";
+import { LuPaintBucket, LuRemoveFormatting, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
+import { BorderColorIcon, FontColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "@/components/StudyPane/Toolbar/ToolbarIcons";
 import { BsInfoCircle } from "react-icons/bs";
 import { IconX } from "@tabler/icons-react";
 
@@ -42,6 +42,7 @@ const structureIcon = (level: StructureLevel, action: StructureAction): InfoIcon
   return Icon;
 };
 const BorderIcon: InfoIcon = () => <BorderColorIcon size="1.1em" />;
+const FontIcon: InfoIcon = () => <FontColorIcon size="1.1em" />;
 const BoxesIcon: InfoIcon = () => <WordBoxesIcon size="1.1em" />;
 const UniformIcon: InfoIcon = () => <UniformWidthIcon size="1.1em" />;
 
@@ -68,7 +69,7 @@ const INFO_SECTIONS: Record<InfoModalSection, InfoSection> = {
         needs: "Words or a strophe selected.",
       },
       {
-        icon: LuBaseline,
+        icon: FontIcon,
         title: "Font Color",
         description: "Change the color of selected text.",
         needs: "Words selected. Font color does not apply to a whole strophe.",
@@ -259,15 +260,15 @@ const ButtonInfoModal = ({
 
     return (
       <div
-        // Below the toolbar where there's room, higher on short screens; the
-        // panel never runs off the bottom (it scrolls as a last resort).
-        className="fixed inset-0 z-[1200] flex items-start justify-center bg-black/60 px-4 pb-6 pt-[clamp(1.5rem,14vh,200px)]"
+        // Centered, like the study's other info pop-ups (Motif, Syntax); the
+        // panel never runs off the screen (it scrolls as a last resort).
+        className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/60 px-4 py-8"
         role="dialog"
         aria-modal="true"
         aria-labelledby={modalTitleId}
         onClick={handleOverlayClick}
       >
-        <div className="relative max-h-full w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-6 text-left text-sm text-gray-700 shadow-2xl dark:bg-gray-900 dark:text-gray-200">
+        <div className="relative max-h-[85vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-6 text-left text-sm text-gray-700 shadow-2xl dark:bg-gray-900 dark:text-gray-200">
           <button
             type="button"
             onClick={() => setActiveSection(null)}

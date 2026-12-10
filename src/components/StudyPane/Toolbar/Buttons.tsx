@@ -1,9 +1,9 @@
 "use client";
 
-import { LuUndo2, LuRedo2, LuNotebookPen, LuPaintBucket, LuBaseline, LuRemoveFormatting, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
+import { LuUndo2, LuRedo2, LuNotebookPen, LuPaintBucket, LuRemoveFormatting, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
 import { CgEreader } from "react-icons/cg";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
-import { BorderColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
+import { BorderColorIcon, FontColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
 import {
   clearAllAvailability,
   clearFormatAvailability,
@@ -497,7 +497,7 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
     >
       {colorAction === ColorActionType.colorFill && <LuPaintBucket className="ClickBlock" fontSize="1.5em" />}
       {colorAction === ColorActionType.borderColor && <BorderColorIcon className="ClickBlock" size="1.5em" />}
-      {colorAction === ColorActionType.textColor && <LuBaseline className="ClickBlock" fontSize="1.5em" />}
+      {colorAction === ColorActionType.textColor && <FontColorIcon className="ClickBlock" size="1.5em" />}
       <div
         className="ClickBlock"
         style={{
@@ -505,6 +505,9 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
           height: "0.25rem",
           background: `${buttonEnabled ? displayColor : '#FFFFFF'}`,
           marginTop: "0.05rem",
+          // In the desktop toolbar it takes no room, so the icon above lines
+          // up with the other toolbar icons.
+          marginBottom: variant === "icon" ? "-0.3rem" : undefined,
         }}
       />
     </ToolbarButton>

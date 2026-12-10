@@ -35,9 +35,18 @@ const Svg = ({ size = "1.5em", className, style, children }: IconProps & { child
   </svg>
 );
 
+/* Border color: a word box (its thick border is what gets colored) with an A in it. */
 export const BorderColorIcon = (p: IconProps) => (
   <Svg {...p}>
-    <rect x="3" y="4" width="18" height="14" rx="3" strokeWidth={2.6} />
+    <rect x="2.5" y="3" width="19" height="18" rx="3.5" strokeWidth={2.4} />
+    <path d="m8.25 17 3.75-10 3.75 10M9.6 13.5h4.8" strokeWidth={1.9} />
+  </Svg>
+);
+
+/* Font color: the letter A alone (no underline, which would read as "underline color"). */
+export const FontColorIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m5.5 20.5 6.5-17 6.5 17M8 14h8" />
   </Svg>
 );
 

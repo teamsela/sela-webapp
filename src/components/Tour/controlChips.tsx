@@ -2,7 +2,6 @@ import { Fragment, type ReactNode } from "react";
 import {
   LuAlignLeft,
   LuAudioLines,
-  LuBaseline,
   LuChevronDown,
   LuEllipsis,
   LuIndentDecrease,
@@ -20,6 +19,7 @@ import {
 
 import {
   BorderColorIcon,
+  FontColorIcon,
   StructureIcon,
   UniformWidthIcon,
   WordBoxesIcon,
@@ -108,7 +108,7 @@ const RULES: Rule[] = [
   ]),
   { re: /Fill color/g, render: (m) => <Chip icon={<LuPaintBucket size={ICON} />} label={m} /> },
   { re: /Border color/g, render: (m) => <Chip icon={<BorderColorIcon size={ICON} />} label={m} /> },
-  { re: /(Font|Text) color/g, render: (m) => <Chip icon={<LuBaseline size={ICON} />} label={m} /> },
+  { re: /(Font|Text) color/g, render: (m) => <Chip icon={<FontColorIcon size={ICON} />} label={m} /> },
   { re: /Enable uniform boxes|Uniform boxes|Enable uniform width|Uniform width/g, render: (m) => <Chip icon={<UniformWidthIcon size={ICON} />} label={m} /> },
   { re: /the box button/g, render: () => <>the <Chip icon={<WordBoxesIcon size={ICON} />} label="Boxes" /> button</> },
   { re: /Add indent/g, render: (m) => <Chip icon={<LuIndentIncrease size={ICON} />} label={m} /> },
