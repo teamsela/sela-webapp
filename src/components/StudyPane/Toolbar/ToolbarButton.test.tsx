@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ToolbarVariantContext } from "../Responsive/layout";
 import { ToolbarButton } from "./ToolbarButton";
 
 describe("ToolbarButton", () => {
@@ -34,5 +35,16 @@ describe("ToolbarButton", () => {
   it("shows a pressed state for toggles", () => {
     render(<ToolbarButton label="Disable boxes" pressed onClick={() => {}}><span>icon</span></ToolbarButton>);
     expect(screen.getByRole("button", { name: "Disable boxes" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("shows its word label only in the tablet ribbon; the desktop toolbar is icons only", () => {
+    const { rerender } = render(<ToolbarButton label="Disable boxes" shortLabel="Boxes" onClick={() => {}}><span>icon</span></ToolbarButton>);
+    expect(screen.queryByText("Boxes")).toBeNull();
+    rerender(
+      <ToolbarVariantContext.Provider value={{ variant: "ribbon" }}>
+        <ToolbarButton label="Disable boxes" shortLabel="Boxes" onClick={() => {}}><span>icon</span></ToolbarButton>
+      </ToolbarVariantContext.Provider>,
+    );
+    expect(screen.getByText("Boxes")).toBeTruthy();
   });
 });

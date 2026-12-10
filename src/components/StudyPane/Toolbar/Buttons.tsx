@@ -17,6 +17,8 @@ import {
 } from "@/lib/toolbarAvailability";
 
 import { SwatchesPicker } from 'react-color';
+import { createPortal } from "react-dom";
+import { SwatchSlotContext, useToolbarVariant } from "../Responsive/layout";
 import { FALLBACK_SWATCH_GROUPS, CLEAR_SWATCH, MIXED_COLOR } from "@/lib/colors";
 import React, { useContext, useEffect, useCallback, useRef, useState } from 'react';
 
@@ -71,7 +73,7 @@ export const UndoBtn = () => {
   }
 
   return (
-    <ToolbarButton label="Undo" availability={undoAvailability(buttonEnabled)} onClick={handleClick}>
+    <ToolbarButton label="Undo" shortLabel="Undo" availability={undoAvailability(buttonEnabled)} onClick={handleClick}>
       <LuUndo2 fontSize="1.5em" />
     </ToolbarButton>
   );
@@ -120,7 +122,7 @@ export const RedoBtn = () => {
     }
   }
   return (
-    <ToolbarButton label="Redo" availability={redoAvailability(buttonEnabled)} onClick={handleClick}>
+    <ToolbarButton label="Redo" shortLabel="Redo" availability={redoAvailability(buttonEnabled)} onClick={handleClick}>
       <LuRedo2 fontSize="1.5em" />
     </ToolbarButton>
   );
@@ -436,21 +438,49 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
     layers: ctxNumSelectedLayers,
   });
   const pickerOpen = ctxColorAction === colorAction && buttonEnabled;
-  const [label, tourKey] =
-    colorAction === ColorActionType.colorFill ? ["Fill color", "fill-color"]
-    : colorAction === ColorActionType.borderColor ? ["Border color", "border-color"]
-    : ["Font color", "font-color"];
+  const { variant } = useToolbarVariant();
+  const swatchSlot = useContext(SwatchSlotContext);
+  const [label, shortLabel, tourKey] =
+    colorAction === ColorActionType.colorFill ? ["Fill color", "Fill", "fill-color"]
+    : colorAction === ColorActionType.borderColor ? ["Border color", "Border", "border-color"]
+    : ["Font color", "Font", "font-color"];
 
   return (
     <ToolbarButton
       label={label}
+      shortLabel={shortLabel}
       availability={availability}
       pressed={pickerOpen}
       onClick={handleClick}
       dataTour={tourKey}
       tooltip={!pickerOpen}
       extra={
-        pickerOpen && (
+        pickerOpen && variant === "row" ? (
+          // Phone color sheet: a grid of swatches under the Fill/Border/Font rows.
+          swatchSlot && createPortal(
+            <div className="selaSwatches overflow-x-auto pb-2 pt-1">
+              <div className="flex w-max gap-1.5">
+                {FALLBACK_SWATCH_GROUPS.map((group) => (
+                  <div key={group[0]} className="flex flex-col gap-1.5">
+                    {group.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        aria-label={hex === CLEAR_SWATCH ? "No color" : `${label} ${hex}`}
+                        // The "no color" swatch: drawn as a crossed-out droplet (globals.css).
+                        data-no-color={hex === CLEAR_SWATCH ? "true" : undefined}
+                        onClick={() => handleColorPickerChange({ hex })}
+                        className="ClickBlock h-9 w-9 rounded-lg border border-black/10"
+                        style={{ background: hex, outline: displayColor === hex ? "3px solid #3C50E0" : undefined, outlineOffset: 2 }}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>,
+            swatchSlot,
+          )
+        ) : pickerOpen && (
           <div className="relative z-10">
             <div className="absolute top-6 -left-6 selaSwatches" ref={swatchesRef} data-tour="color-picker">
               <SwatchesPicker
@@ -475,8 +505,9 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
           height: "0.25rem",
           background: `${buttonEnabled ? displayColor : '#FFFFFF'}`,
           marginTop: "0.05rem",
-          // It takes no room, so the icon above lines up with the other toolbar icons.
-          marginBottom: "-0.3rem",
+          // In the desktop toolbar it takes no room, so the icon above lines
+          // up with the other toolbar icons.
+          marginBottom: variant === "icon" ? "-0.3rem" : undefined,
         }}
       />
     </ToolbarButton>
@@ -510,7 +541,7 @@ export const EditWordBtn = () => {
   return (
     <ToolbarButton
       label="Edit English gloss"
-     
+      shortLabel="Gloss"
       availability={editGlossAvailability({ selectedCount: ctxSelectedWords.length, isHebrew: ctxIsHebrew, inViewMode: ctxInViewMode })}
       pressed={isEditing}
       onClick={handleClick}
@@ -596,7 +627,7 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
   return (
     <ToolbarButton
       label="Clear color"
-     
+      shortLabel="Clear"
       availability={clearFormatAvailability({ words: ctxNumSelectedWords, strophes: ctxNumSelectedStrophes })}
       onClick={handleClick}
     >
@@ -654,7 +685,7 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
   }
 
   return (
-    <ToolbarButton label="Clear all color" availability={clearAllAvailability(buttonEnabled)} onClick={handleClick}>
+    <ToolbarButton label="Clear all color" shortLabel="Clear all" availability={clearAllAvailability(buttonEnabled)} onClick={handleClick}>
       <LuEraser className="ClickBlock" fontSize="1.5em" />
     </ToolbarButton>
   );
@@ -684,7 +715,7 @@ export const UniformWidthBtn = ({ setBoxStyle }: {
   
   const on = ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes;
   return (
-    <ToolbarButton label={on ? "Disable uniform boxes" : "Enable uniform boxes"} pressed={on} onClick={handleClick} dataTour="uniform-width">
+    <ToolbarButton label={on ? "Disable uniform boxes" : "Enable uniform boxes"} shortLabel="Uniform" pressed={on} onClick={handleClick} dataTour="uniform-width">
       <UniformWidthIcon size="1.5em" />
     </ToolbarButton>
   );
@@ -714,7 +745,7 @@ export const BoxlessBtn = ({ setBoxStyle }: {
   
   const on = ctxBoxDisplayConfig.style !== BoxDisplayStyle.noBox;
   return (
-    <ToolbarButton label={on ? "Disable boxes" : "Enable boxes"} pressed={on} onClick={handleClick} dataTour="boxes">
+    <ToolbarButton label={on ? "Disable boxes" : "Enable boxes"} shortLabel="Boxes" pressed={on} onClick={handleClick} dataTour="boxes">
       <WordBoxesIcon size="1.5em" />
     </ToolbarButton>
   );
@@ -772,13 +803,17 @@ export const IndentBtn = ({ leftIndent }: { leftIndent: boolean }) => {
     }
   }
   const showIncrease = ((ctxLanguageMode != LanguageMode.Hebrew) && leftIndent) || ((ctxLanguageMode == LanguageMode.Hebrew) && !leftIndent);
+  const { variant } = useToolbarVariant();
   const availability = indentAvailability(
     leftIndent,
     { boxStyle: ctxBoxDisplayConfig.style, selectedCount: ctxNumSelectedWords, indent: ctxIndentNum },
+    // Phones keep Uniform boxes at the top of the screen (PhoneHeader), not beside these.
+    variant === "row" ? "the right-hand button at the top of the screen, under ⋯" : "in this group of buttons",
   );
   return (
     <ToolbarButton
       label={leftIndent ? "Add indent" : "Remove indent"}
+      shortLabel={leftIndent ? "Indent" : "Outdent"}
       availability={buttonEnabled ? { enabled: true } : availability.enabled ? { enabled: false, reason: "Select exactly one word." } : availability}
       onClick={handleClick}
       dataTour={leftIndent ? "indent-add" : "indent-remove"}
@@ -789,16 +824,16 @@ export const IndentBtn = ({ leftIndent }: { leftIndent: boolean }) => {
   );
 };
 
-const STRUCTURE_ICON: Record<number, { level: StructureLevel; action: StructureAction }> = {
-  [StructureUpdateType.newLine]: { level: "line", action: "new" },
-  [StructureUpdateType.mergeWithPrevLine]: { level: "line", action: "prev" },
-  [StructureUpdateType.mergeWithNextLine]: { level: "line", action: "next" },
-  [StructureUpdateType.newStrophe]: { level: "strophe", action: "new" },
-  [StructureUpdateType.mergeWithPrevStrophe]: { level: "strophe", action: "prev" },
-  [StructureUpdateType.mergeWithNextStrophe]: { level: "strophe", action: "next" },
-  [StructureUpdateType.newStanza]: { level: "stanza", action: "new" },
-  [StructureUpdateType.mergeWithPrevStanza]: { level: "stanza", action: "prev" },
-  [StructureUpdateType.mergeWithNextStanza]: { level: "stanza", action: "next" },
+const STRUCTURE_ICON: Record<number, { level: StructureLevel; action: StructureAction; short: string }> = {
+  [StructureUpdateType.newLine]: { level: "line", action: "new", short: "New" },
+  [StructureUpdateType.mergeWithPrevLine]: { level: "line", action: "prev", short: "Merge \u2191" },
+  [StructureUpdateType.mergeWithNextLine]: { level: "line", action: "next", short: "Merge \u2193" },
+  [StructureUpdateType.newStrophe]: { level: "strophe", action: "new", short: "New" },
+  [StructureUpdateType.mergeWithPrevStrophe]: { level: "strophe", action: "prev", short: "Merge \u2191" },
+  [StructureUpdateType.mergeWithNextStrophe]: { level: "strophe", action: "next", short: "Merge \u2193" },
+  [StructureUpdateType.newStanza]: { level: "stanza", action: "new", short: "New" },
+  [StructureUpdateType.mergeWithPrevStanza]: { level: "stanza", action: "prev", short: "Merge prev" },
+  [StructureUpdateType.mergeWithNextStanza]: { level: "stanza", action: "next", short: "Merge next" },
 };
 
 const STANZA_UPDATES = new Set([
@@ -840,6 +875,7 @@ export const StructureUpdateBtn = ({ updateType, toolTip }: { updateType: Struct
   return (
     <ToolbarButton
       label={toolTip}
+      shortLabel={icon?.short}
       availability={availability}
       onClick={handleClick}
       dataTour={`structure-${StructureUpdateType[updateType]}`}

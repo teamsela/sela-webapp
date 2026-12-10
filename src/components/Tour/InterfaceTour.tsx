@@ -8,9 +8,11 @@ import { LuLayoutDashboard, LuListChecks, LuMousePointerClick, LuPlus } from "re
 import { FormatContext } from "@/components/StudyPane";
 import { InfoPaneActionType, LanguageMode } from "@/lib/types";
 import NewStudyModal from "@/components/Modals/NewStudy";
+import { useLayout } from "@/components/StudyPane/Responsive/layout";
 import { announceTourStep } from "@/lib/tutorials/tourEvents";
 import {
   buildTourSnapshot,
+  forLayout,
   withPanelOpen,
   isActionStep,
   advanceChecks,
@@ -97,7 +99,10 @@ const InterfaceTour = ({
   const practiceRef = useRef(practice);
   practiceRef.current = practice;
   const ctx = useContext(FormatContext);
-  const steps = tour.steps;
+  // Each step as it runs at this screen size (phone menus, touch wording).
+  const { mode } = useLayout();
+  const steps = useMemo(() => tour.steps.map((st) => forLayout(st, mode)), [tour.steps, mode]);
+  const touch = mode === "phone" || mode === "tablet";
   // This visit's step checkpoints (see the note at the top); never stored.
   const checkpointsRef = useRef<Checkpoints>({});
   const actionStepIds = useMemo(() => steps.filter(isActionStep).map((s) => s.id), [steps]);
@@ -181,7 +186,7 @@ const InterfaceTour = ({
   const update = useCallback((next: TourProgress) => setProgress(next), []);
 
   // A panel step whose panel isn't open points at the panel's tab instead.
-  const step = progress && steps[progress.step] ? withPanelOpen(steps[progress.step], snapshot) : undefined;
+  const step = progress && steps[progress.step] ? withPanelOpen(steps[progress.step], snapshot, mode) : undefined;
   const isLast = !!progress && progress.step === steps.length - 1;
 
   // A fresh "start" snapshot whenever a step begins. Taken a moment later, so
@@ -197,7 +202,7 @@ const InterfaceTour = ({
       const st = steps[progress.step];
       const now = takeSnapshot();
       setSnapshot(now);
-      if (st) announceTourStep(resolveTarget(withPanelOpen(st, now), now, startRef.current ?? now));
+      if (st) announceTourStep(resolveTarget(withPanelOpen(st, now, mode), now, startRef.current ?? now));
       return;
     }
     startedStepRef.current = progress.step;
@@ -207,12 +212,12 @@ const InterfaceTour = ({
       setStart(now);
       setSnapshot(now);
       setStartStepId(stepId);
-      // Listeners tidy the screen for this step (see tourEvents).
+      // Let tucked-away controls (ribbon groups, the phone's menus) show this step's target.
       const st = steps[progress.step];
-      if (st) announceTourStep(resolveTarget(withPanelOpen(st, now), now, now));
+      if (st) announceTourStep(resolveTarget(withPanelOpen(st, now, mode), now, now));
     }, 150);
     return () => window.clearTimeout(id);
-  }, [progress?.step, progress?.open, steps, takeSnapshot]);
+  }, [progress?.step, progress?.open, steps, takeSnapshot, mode]);
 
   // Watch the screen a few times a second while an action step is showing.
   // (Panel steps are watched too: their target changes once the panel opens.)
@@ -466,8 +471,10 @@ const InterfaceTour = ({
           keepClear={resolveKeepClear(step, snapshot, stepStart)}
           keepTextWhenDone={step.keepTextWhenDone}
           onBlockedClick={pickerClickOff ? () => practiceRef.current.clearSelection() : undefined}
+          docked={mode === "phone"}
           // Control names drawn as the controls (same icons and labels).
-          formatText={(text) => withControlChips(text)}
+          formatText={(text) => withControlChips(text, mode)}
+          touch={touch}
           onClose={close}
           actions={actions}
         />
@@ -483,14 +490,19 @@ const InterfaceTour = ({
           onToggle={() => setReviewOpen((o) => !o)}
           onPick={review}
           onEnd={() => review(steps.length - 1)}
+          phone={mode === "phone"}
         />
       )}
 
       {!progress.open && (
         <div
-          className="fixed bottom-20 left-4 z-50 flex items-center gap-3 rounded-full border border-primary/40 bg-white py-1.5 pl-4 pr-1.5 text-sm text-body shadow-default dark:bg-boxdark dark:text-bodydark"
+          className={`fixed z-50 flex items-center gap-3 rounded-full border border-primary/40 bg-white py-1.5 pl-4 pr-1.5 text-sm text-body shadow-default dark:bg-boxdark dark:text-bodydark ${
+            // Phones: under the header, clear of the bottom bar.
+            mode === "phone" ? "left-1/2 -translate-x-1/2 whitespace-nowrap" : "bottom-20 left-4"
+          }`}
+          style={mode === "phone" ? { top: (document.getElementById("selaHeader")?.getBoundingClientRect().bottom ?? 112) + 8 } : undefined}
         >
-          <span>Practice copy: changes aren&rsquo;t saved</span>
+          <span>{mode === "phone" ? "Practice copy" : <>Practice copy: changes aren&rsquo;t saved</>}</span>
           <button
             type="button"
             // Resume carries on where the step left off (see the start snapshot).

@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 import { BUBBLE_WIDTH, EDGE, GAP, PAD, Z, type Offscreen, type Rect } from "./tourMeasure";
 
 /*
-  Where the tutorial bubble goes (see TourOverlay). Pure: everything it needs is passed in, so it can be tested
+  Where the tutorial bubble goes on tablets and desktops (phones dock it; see
+  TourOverlay). Pure: everything it needs is passed in, so it can be tested
   without a browser.
 
   In order of preference:
