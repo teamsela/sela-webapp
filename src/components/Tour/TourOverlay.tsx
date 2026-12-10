@@ -121,6 +121,10 @@ const FOCUSABLE =
 const BLOCKED_EVENTS = ["pointerdown", "mousedown", "click", "dblclick", "contextmenu", "touchstart", "keydown"] as const;
 
 const PHONE_TOOLS = "[data-phone-tools]";
+/** The bubble's blue top bar and its shadow (see the bubble). */
+const BUBBLE_SHADOW =
+  "shadow-[inset_0_6px_0_0_#3C50E0,0_24px_48px_-12px_rgba(15,23,42,0.35),0_4px_12px_rgba(15,23,42,0.12)]";
+
 /** The done message's opening; a step's doneText may start with it (drawn bold). */
 const NICE = "Nice, that\u2019s it.";
 const DOCK_EDGE = 12;
@@ -517,7 +521,10 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
         aria-label={title}
         style={bubbleStyle}
         data-compact={compact ? "true" : "false"}
-        className={`rounded-2xl bg-white ${compact ? "px-3 py-2" : docked ? "p-4" : "p-5"} text-left text-base text-gray-700 shadow-2xl transition-shadow dark:bg-gray-900 dark:text-gray-200 ${nudge ? "ring-4 ring-primary/50" : ""}`}
+        // A thin gray border, a layered shadow and a blue bar along the top
+        // (an inset shadow, so it stays put when the bubble scrolls): the
+        // bubble stands out even over a white, undimmed workspace.
+        className={`rounded-2xl border border-slate-300 bg-white ${compact ? "px-3 py-2" : docked ? "p-4" : "p-5"} text-left text-base text-gray-700 ${BUBBLE_SHADOW} transition-shadow dark:border-strokedark dark:bg-gray-900 dark:text-gray-200 ${nudge ? "ring-4 ring-primary/50" : ""}`}
       >
         {compact ? (
           <div className="flex items-center gap-2">
