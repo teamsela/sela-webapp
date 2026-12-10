@@ -3,7 +3,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { IconRoute } from "@tabler/icons-react";
-import { LuLayoutDashboard, LuMousePointerClick, LuPlus, LuRotateCcw } from "react-icons/lu";
+import { LuLayoutDashboard, LuListChecks, LuMousePointerClick, LuPlus } from "react-icons/lu";
 
 import { FormatContext } from "@/components/StudyPane";
 import { InfoPaneActionType, LanguageMode } from "@/lib/types";
@@ -31,6 +31,7 @@ import {
   resolveResult,
   resolveTarget,
   type TourDefinition,
+  type TourLanguage,
   type TourSnapshot,
   type TourStep,
 } from "@/lib/tutorials/tour";
@@ -38,6 +39,7 @@ import type { PracticeControls, PracticeState } from "@/lib/tutorials/practiceSt
 import TourOverlay, { tourOutlineButton, tourPrimaryButton, tourSecondaryButton } from "./TourOverlay";
 import { useTourTick } from "./tourTicker";
 import { FinishTile } from "./FinishTile";
+import { ReviewCorner, ReviewList } from "./ReviewPicker";
 import { withControlChips } from "./controlChips";
 
 /*
@@ -104,6 +106,18 @@ const InterfaceTour = ({
   const checkpointsRef = useRef<Checkpoints>({});
   const actionStepIds = useMemo(() => steps.filter(isActionStep).map((s) => s.id), [steps]);
   const [newStudyOpen, setNewStudyOpen] = useState(false);
+  // Reviewing: after the end, a task picked to try again (see ReviewPicker).
+  // Every step's checkpoint from the first run is kept, so any task can be
+  // gone to, in any order, and starts as it did the first time.
+  const [reviewing, setReviewing] = useState(false);
+  const reviewingRef = useRef(false);
+  reviewingRef.current = reviewing;
+  // The closing card showing the list of tasks; the corner list opened.
+  const [picking, setPicking] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  // The language chosen for the passage (Continue in English / Hebrew), put
+  // back after a checkpoint from before a new choice is restored.
+  const languageRef = useRef<TourLanguage | null>(null);
 
   const [progress, setProgress] = useState<TourProgress | null>(null);
   const [snapshot, setSnapshot] = useState<TourSnapshot | null>(null);
@@ -217,7 +231,19 @@ const InterfaceTour = ({
     (index: number) => {
       const current = progress?.step ?? 0;
       let checkpoints = checkpointsRef.current;
-      if (index > current) {
+      if (reviewingRef.current) {
+        // Reviewing: every step starts from its first-run checkpoint, and
+        // none is dropped (a task can be picked again, in any order).
+        const saved = checkpoints[String(index)];
+        if (index !== current && saved) {
+          practiceRef.current.restore(saved);
+          // A step after the language choice: the passage in the language chosen.
+          const choiceAt = steps.findIndex((st) => st.choices);
+          if (languageRef.current && choiceAt >= 0 && index > choiceAt) practiceRef.current.setLanguage(languageRef.current);
+        } else if (!saved) {
+          checkpoints = { ...checkpoints, [String(index)]: practiceRef.current.capture() };
+        }
+      } else if (index > current) {
         // Moving on: remember how the passage looks as the new step begins.
         checkpoints = { ...keepUpTo(checkpoints, current), [String(index)]: practiceRef.current.capture() };
       } else if (index < current) {
@@ -235,6 +261,8 @@ const InterfaceTour = ({
       setDoneStepId(null);
       checkRef.current = null;
       setTicked(null);
+      setPicking(false);
+      setReviewOpen(false);
       update({ step: index, open: true });
     },
     [progress?.step, steps, update]
@@ -297,7 +325,20 @@ const InterfaceTour = ({
   const resultTarget = done ? resolveResult(step, snapshot, start) : undefined;
   const showResult = !!resultTarget;
   const close = () => update({ ...progress, open: false });
-  const restart = () => goTo(0);
+  const restart = () => {
+    reviewingRef.current = false;
+    setReviewing(false);
+    goTo(0);
+  };
+  // Go to a task picked from the review list.
+  const review = (index: number) => {
+    reviewingRef.current = true;
+    setReviewing(true);
+    goTo(index);
+  };
+  const reviewItems = steps.flatMap((st, index) =>
+    isActionStep(st) ? [{ index, label: st.reviewLabel ?? resolveTitle(st, snapshot, snapshot) }] : []
+  );
   const actionIndex = actionStepIds.indexOf(step.id);
 
   const checks = stepChecks(step);
@@ -305,7 +346,19 @@ const InterfaceTour = ({
     ? checks.map((c, i) => ({ label: resolveLabel(c, snapshot, stepStart), done: done || (current && !!tickedNow[i]) }))
     : undefined;
 
-  const actions = isLast && tour.finish === "next" ? (
+  const actions = isLast && tour.finish === "next" && picking ? (
+    <div className="w-full">
+      <ReviewList items={reviewItems} onPick={review} />
+      <div className="mt-4 flex items-center justify-end gap-3">
+        <button type="button" className={tourSecondaryButton} onClick={() => setPicking(false)}>
+          Back
+        </button>
+        <button type="button" className={tourOutlineButton} onClick={restart}>
+          Start over
+        </button>
+      </div>
+    </div>
+  ) : isLast && tour.finish === "next" ? (
     // Four ways on, as tiles: the main one first, in color.
     <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
       <FinishTile
@@ -320,7 +373,7 @@ const InterfaceTour = ({
       />
       <FinishTile icon={<LuMousePointerClick size={20} />} title="Keep exploring" detail="Click around this practice copy" onClick={close} />
       <FinishTile icon={<LuLayoutDashboard size={20} />} title="Back to dashboard" detail="Your studies and tutorials" href="/dashboard/home" />
-      <FinishTile icon={<LuRotateCcw size={20} />} title="Restart tutorial" detail="Go through it again" onClick={restart} />
+      <FinishTile icon={<LuListChecks size={20} />} title="Review tutorial" detail="Pick a task to try again" onClick={() => setPicking(true)} />
     </div>
   ) : isLast ? (
     <>
@@ -358,6 +411,7 @@ const InterfaceTour = ({
               // Side by side, alike: neither is the default.
               className={i === step.choices!.length - 1 ? tourPrimaryButton : tourOutlineButton}
               onClick={() => {
+                languageRef.current = c.language;
                 practiceRef.current.setLanguage(c.language);
                 goTo(progress.step + 1);
               }}
@@ -389,8 +443,8 @@ const InterfaceTour = ({
           tone={showResult ? "result" : "target"}
           allow={step.allow}
           interactive={isActionStep(step)}
-          title={done && step.doneTitle ? step.doneTitle : resolveTitle(step, snapshot, stepStart)}
-          body={resolveBody(step, snapshot, stepStart)}
+          title={isLast && picking ? "Review the tutorial" : done && step.doneTitle ? step.doneTitle : resolveTitle(step, snapshot, stepStart)}
+          body={isLast && picking ? "Pick a task to try it again. Each one starts the way it did the first time." : resolveBody(step, snapshot, stepStart)}
           action={resolveAction(step, snapshot, stepStart)}
           checklist={checklist}
           progress={progressLabel}
@@ -417,6 +471,20 @@ const InterfaceTour = ({
         />
       )}
 
+      {/* Reviewing: the task list, folded into the bottom right corner, to go
+          to another task (or the end) without working through the rest. */}
+      {progress.open && reviewing && !isLast && (
+        <ReviewCorner
+          items={reviewItems}
+          current={progress.step}
+          open={reviewOpen}
+          onToggle={() => setReviewOpen((o) => !o)}
+          onPick={review}
+          onEnd={() => review(steps.length - 1)}
+          phone={mode === "phone"}
+        />
+      )}
+
       {!progress.open && (
         <div
           className={`fixed z-50 flex items-center gap-3 rounded-full border border-primary/40 bg-white py-1.5 pl-4 pr-1.5 text-sm text-body shadow-default dark:bg-boxdark dark:text-bodydark ${
@@ -429,11 +497,15 @@ const InterfaceTour = ({
           <button
             type="button"
             // Resume carries on where the step left off (see the start snapshot).
-            onClick={() => (isLast ? goTo(0) : update({ ...progress, open: true }))}
+            // At the end (after Keep exploring): the list of tasks to review.
+            onClick={() => {
+              if (isLast) setPicking(true);
+              update({ ...progress, open: true });
+            }}
             className="flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 font-medium text-primary transition hover:bg-primary hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <IconRoute size={16} stroke={2.2} />
-            {isLast ? "Restart tutorial" : "Resume tutorial"}
+            {isLast ? "Review tutorial" : "Resume tutorial"}
           </button>
         </div>
       )}

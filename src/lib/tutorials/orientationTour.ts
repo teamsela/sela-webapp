@@ -102,6 +102,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "boxes-toggle",
+    reviewLabel: "Turn the word boxes off and on",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Study screen",
     target: '[data-tour="boxes"]',
@@ -117,6 +118,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "word-info",
+    reviewLabel: "See the data behind a word box",
     doneText: "This is the Hebrew behind the gloss: the word, its transliteration, its grammar and its Strong’s number. The smart tools, later on, find patterns with this data.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Study screen",
@@ -169,6 +171,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "v4-new-strophe",
+    reviewLabel: "Create a new strophe",
     doneText: "Verses 1–3 and 4–6 are now separate strophes. The psalm’s turn from the righteous to the wicked now shows in its layout.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Structure",
@@ -195,6 +198,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "stanza-new",
+    reviewLabel: "Create a new stanza",
     doneText: "Strophe 2 now stands as a stanza of its own. Stanzas group strophes into the text’s larger movements.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Structure",
@@ -232,6 +236,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     // Opening the note, typing in it and closing it are one task, so the note
     // can be typed in as soon as it opens.
     id: "strophe-heading",
+    reviewLabel: "Give a strophe a heading",
     doneText: "Your heading now labels the strophe, so the shape of the psalm can be read at a glance.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Headings",
@@ -258,6 +263,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "stanza-heading",
+    reviewLabel: "Give a stanza a heading",
     doneText: "The stanza is named. With strophe and stanza headings, the psalm’s structure reads like an outline.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Headings",
@@ -296,6 +302,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "not-color",
+    reviewLabel: "Color every “not” (לא)",
     // Once colored, a pause: the whole passage lit, and the bubble in the corner.
     doneText: (_s, start) =>
       `You colored every selected word box: all ${nots(start).length} “not”s (לא) now share one color. The run of negatives stands out: the blessed man is first described by what he does not do.`,
@@ -341,6 +348,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "way-color",
+    reviewLabel: "Color every “way” (דרך) with Motif",
     doneText: "You colored every “way” (דרך). A second thread of color now runs through the psalm, framing it from verse 1 to its last line.",
     donePlacement: "corner",
     onStart: { clearSelection: true, closeInfoPane: true },
@@ -375,6 +383,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "verb-conjugations",
+    reviewLabel: "Highlight the verb conjugations",
     // Only once Smart Highlight is on: it replaced the earlier colors, and
     // Clear Highlight would bring them back (no step to undo it).
     doneText:
@@ -408,6 +417,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     // Open the tab, make a layer, see it start clean, then go back to the
     // first layer and find the colors still there.
     id: "layers-tab",
+    reviewLabel: "Create a layer and switch back",
     doneText: (_s, start) =>
       `Your colors are back: they were saved to the ${layerName(start)} layer all along. Click any layer to switch between your readings of the text.`,
     onStart: { clearSelection: true },

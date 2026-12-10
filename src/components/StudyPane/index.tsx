@@ -924,6 +924,12 @@ const StudyPane = ({
                   setNonEnglishDisplayMode(NonEnglishDisplayMode.Hebrew);
                 }
                 setLanguageMode(mode);
+                // And on metadata a restore has just put in (reviewing a task).
+                setStudyMetadata((m) =>
+                  m.lang === mode && (language !== "hebrew" || m.nonEnglishDisplayMode === NonEnglishDisplayMode.Hebrew)
+                    ? m
+                    : { ...m, lang: mode, ...(language === "hebrew" ? { nonEnglishDisplayMode: NonEnglishDisplayMode.Hebrew } : {}) }
+                );
               },
             }}
           />

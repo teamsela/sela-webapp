@@ -207,6 +207,8 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
     const isAllowed = (node: EventTarget | null) => {
       if (!(node instanceof Node)) return true;
       if (bubbleRef.current?.contains(node)) return true;
+      // The tutorial's own controls outside the bubble (the review list).
+      if ((node instanceof Element ? node : node.parentElement)?.closest("[data-tour-ui]")) return true;
       if (!allowed) return false;
       return Array.from(document.querySelectorAll(allowed)).some((el) => el.contains(node));
     };

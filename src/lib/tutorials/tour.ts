@@ -194,6 +194,8 @@ export type TourStep = {
     ("Take a look, then click Next."). Leave it out (or return undefined) for none.
   */
   callout?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
+  /** The task's name in the review list at the end ("Create a new strophe"); default: its title. */
+  reviewLabel?: string;
   /** A green box just under the title, before the body: the one thing to take away. */
   lead?: string;
   /**

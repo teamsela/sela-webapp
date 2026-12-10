@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/StudyPane", async () => {
@@ -315,15 +315,47 @@ describe("InterfaceTour", () => {
     expect(screen.getByRole("button", { name: "Continue" })).toBeTruthy();
   });
 
-  it("ends with four ways on: Start a study, Keep exploring, Back to dashboard, Restart tutorial", () => {
+  it("ends with four ways on: Start a study, Keep exploring, Back to dashboard, Review tutorial", () => {
     startAt(ORIENTATION_TOUR_STEPS.length - 1);
     render(<Harness ctx={{}} />);
     expect(screen.getByRole("dialog", { name: "You\u2019re all set!" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /^Restart tutorial/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /^Review tutorial/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: /^Back to dashboard/ }).getAttribute("href")).toBe("/dashboard/home");
     expect(screen.queryByRole("button", { name: "Copy to My Studies" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^Start a study/ }));
     expect(screen.getByRole("dialog", { name: "Start a study" })).toBeTruthy();
+  });
+
+  it("Review tutorial lists the 10 tasks; a task picked is gone to, with the list folded in the corner", () => {
+    const last = ORIENTATION_TOUR_STEPS.length - 1;
+    const strophe = ORIENTATION_TOUR_STEPS.findIndex((st) => st.id === "v4-new-strophe");
+    startAt(last);
+    render(<Harness ctx={{}} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Review tutorial/ }));
+    const list = within(screen.getByRole("dialog", { name: "Review the tutorial" })).getByRole("list", { name: "Tasks" });
+    const items = within(list).getAllByRole("button").map((b) => b.textContent);
+    expect(items).toHaveLength(10);
+    expect(items[0]).toBe("1Turn the word boxes off and on");
+    expect(items[9]).toBe("10Create a layer and switch back");
+    expect(screen.getByRole("button", { name: "Start over" })).toBeTruthy();
+
+    fireEvent.click(within(list).getByRole("button", { name: /Create a new strophe/ }));
+    expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[strophe].title as string })).toBeTruthy();
+    // The list, folded in the corner: open it and go back to the end.
+    const corner = screen.getByRole("button", { name: "Review tutorial" });
+    expect(corner.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(corner);
+    const panel = screen.getByRole("dialog", { name: "Review tutorial" });
+    expect(within(panel).getByRole("button", { name: /Create a new strophe/ }).getAttribute("aria-current")).toBe("step");
+    fireEvent.click(within(panel).getByRole("button", { name: "Go to the end" }));
+    expect(screen.getByRole("dialog", { name: "You\u2019re all set!" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Review tutorial" })).toBeNull();
+
+    // Picked again: it starts from the same checkpoint (none are dropped while reviewing).
+    practice.restore.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: /^Review tutorial/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Create a new strophe/ }));
+    expect(practice.restore).toHaveBeenCalledTimes(1);
   });
 
   it("Keep exploring closes the tutorial and leaves the practice copy to try", () => {
@@ -331,7 +363,9 @@ describe("InterfaceTour", () => {
     render(<Harness ctx={{}} />);
     fireEvent.click(screen.getByRole("button", { name: /^Keep exploring/ }));
     expect(screen.queryByRole("dialog", { name: "You\u2019re all set!" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Restart tutorial" })).toBeTruthy();
+    // The pill left behind opens the list of tasks to review.
+    fireEvent.click(screen.getByRole("button", { name: "Review tutorial" }));
+    expect(screen.getByRole("dialog", { name: "Review the tutorial" })).toBeTruthy();
   });
 
   it("offers English or Hebrew for the rest of the tutorial, and switches the passage", () => {
