@@ -34,6 +34,12 @@ describe("placeBubble", () => {
     expect(placeBubble({ ...base, place: result, rect: result, anchor: result, showingResult: true }).left).toBe(700 + GAP + PAD);
   });
 
+  it("keeps room above the footer for the review button", () => {
+    const target = box(300, 600);
+    expect(placeBubble({ ...base, place: target, anchor: target, placement: "corner", reserveBottom: 52 })).toMatchObject({ bottom: 132 });
+    expect(placeBubble({ ...base, place: target, anchor: target, avoid: [target], reserveBottom: 52 })).toMatchObject({ top: 800 - 132 - 180 });
+  });
+
   it("moves a bubble beside the side panel to the left edge when it would cover what must stay clear", () => {
     const chip = box(300, 900, 80, 30);
     const panel = { ...base, place: chip, anchor: chip, targetInPanel: true, panelOpen: true, rightLimit: 860 };

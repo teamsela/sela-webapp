@@ -10,6 +10,11 @@ import { Z } from "./tourMeasure";
   rest.
 */
 
+/** How far up the review button sits: above the study footer (and its copyright line). */
+const REVIEW_BUTTON_BOTTOM = 72;
+/** The room it takes above the footer, kept free by the tutorial bubble's bottom corners. */
+export const REVIEW_BUTTON_ROOM = 52;
+
 export type ReviewItem = { index: number; label: string };
 
 export const ReviewList = ({ items, onPick, current }: { items: ReviewItem[]; onPick: (index: number) => void; current?: number }) => (
@@ -68,7 +73,7 @@ export const ReviewCorner = ({
       right: phone ? 8 : 16,
       ...(phone
         ? { top: (document.getElementById("selaHeader")?.getBoundingClientRect().bottom ?? 112) + 8 }
-        : { bottom: 12 }),
+        : { bottom: REVIEW_BUTTON_BOTTOM }),
     }}
   >
     {open && (

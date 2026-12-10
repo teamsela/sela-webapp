@@ -39,7 +39,7 @@ import type { PracticeControls, PracticeState } from "@/lib/tutorials/practiceSt
 import TourOverlay, { tourOutlineButton, tourPrimaryButton, tourSecondaryButton } from "./TourOverlay";
 import { useTourTick } from "./tourTicker";
 import { FinishTile } from "./FinishTile";
-import { ReviewCorner, ReviewList } from "./ReviewPicker";
+import { REVIEW_BUTTON_ROOM, ReviewCorner, ReviewList } from "./ReviewPicker";
 import { withControlChips } from "./controlChips";
 
 /*
@@ -458,6 +458,8 @@ const InterfaceTour = ({
           // The Hebrew reads right to left, its lines starting at the right:
           // the bubble prefers the left, the passage's open side.
           rtl={snapshot?.languageMode === LanguageMode.Hebrew}
+          // Clear of the review button above the footer, while reviewing.
+          reserveBottom={reviewing && !isLast ? REVIEW_BUTTON_ROOM : 0}
           over={resolveBubbleOver(step, snapshot, stepStart)}
           keepClear={resolveKeepClear(step, snapshot, stepStart)}
           keepTextWhenDone={step.keepTextWhenDone}

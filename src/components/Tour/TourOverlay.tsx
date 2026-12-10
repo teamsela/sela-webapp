@@ -88,6 +88,8 @@ export type TourOverlayProps = {
   lead?: string;
   /** The passage reads right to left (Hebrew): the bubble prefers the left. */
   rtl?: boolean;
+  /** Room kept free above the footer (the review button), in px. */
+  reserveBottom?: number;
   /** What the bubble must not cover (selector list), besides the target. */
   keepClear?: string;
   /** With placement "over": the element the bubble sits on (selector). */
@@ -134,7 +136,7 @@ const NICE = "Nice, that\u2019s it.";
 const DOCK_EDGE = 12;
 const DOCK_GAP = 10; // between the bubble and what it points at, on phones
 
-const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepClear, keepTextWhenDone = false, onBlockedClick, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, callout, lead, rtl = false, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
+const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepClear, keepTextWhenDone = false, onBlockedClick, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, callout, lead, rtl = false, reserveBottom = 0, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
   const [measured, setMeasured] = useState<Measured>(NOTHING);
   const { rect, boxes, tips, offscreen } = measured;
   const pads = outlinePads(boxes);
@@ -450,6 +452,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       clearance,
       showingResult,
       rtl,
+      reserveBottom,
       viewport: { width: window.innerWidth, height: window.innerHeight },
     });
   }

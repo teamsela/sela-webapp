@@ -1,4 +1,4 @@
-import { BoxDisplayStyle, InfoPaneActionType } from "@/lib/types";
+import { BoxDisplayStyle, InfoPaneActionType, LanguageMode } from "@/lib/types";
 import {
   INFO_PANE,
   PASSAGE_AREA,
@@ -76,6 +76,8 @@ const layerName = (start: TourSnapshot) => start.layers.find((l) => l.id === sta
 /** "once", "twice", "three times"… */
 const times = (n: number) =>
   n === 1 ? "once" : n === 2 ? "twice" : `${["three", "four", "five", "six", "seven", "eight", "nine", "ten"][n - 3] ?? n} times`;
+/** The "way" chip as it reads: the Hebrew word when the passage is in Hebrew. */
+const wayChip = (s: TourSnapshot) => (s.languageMode === LanguageMode.Hebrew ? "“דרך”" : "“way”");
 const noteOpen = (s: TourSnapshot, stropheId: number | undefined) =>
   stropheId !== undefined && s.openNoteStropheIds.includes(stropheId);
 
@@ -129,15 +131,17 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     body:
       "Each word box holds one Hebrew word and the data behind it. “Does walk”, for example, is two English words but one Hebrew word, הלך.",
     checks: [
-      { label: (_s, start) => `Click ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) || s.wordInfoOpen },
-      { label: "Open Word Information", isDone: (s) => s.wordInfoOpen },
+      // Only with that word selected: Word Information opened first (with
+      // nothing selected) shows nothing, and doesn't count.
+      { label: (_s, start) => `Click ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) },
+      { label: "Open Word Information", isDone: (s, start) => s.wordInfoOpen && selected(s, walk(start)) },
     ],
     result: "#word-information-bar",
     phone: {
       target: (_s, start) => both(wordSelector(walk(start)), '[data-tour="word-info"]'),
       checks: [
-        { label: (_s, start) => `Tap ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) || s.wordInfoOpen },
-        { label: "Tap Info in the bar at the bottom to see its data", isDone: (s) => s.wordInfoOpen },
+        { label: (_s, start) => `Tap ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) },
+        { label: "Tap Info in the bar at the bottom to see its data", isDone: (s, start) => s.wordInfoOpen && selected(s, walk(start)) },
       ],
       result: '[data-tour="word-info-sheet"]',
     },
@@ -366,7 +370,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       `Motif lists the Hebrew words that appear more than once, the most frequent first. Each chip selects every place its word appears. This one is “way” (דרך), which appears ${times(ways(start).length)} in the psalm.`,
     checks: [
       { label: "Open the Motif tab", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
-      { label: "Select every “way” (דרך): click the “way” chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
+      { label: (s) => `Select every “way” (דרך): click the ${wayChip(s)} chip`, isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
       { label: "Use Fill color, Border color or Font color", isDone: (s) => allColored(s, ways(s)) },
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
     ],
@@ -374,7 +378,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     phone: {
       checks: [
         { label: "Open Motif in the bar at the bottom", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
-        { label: "Select every “way” (דרך): tap the “way” chip", isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
+        { label: (s) => `Select every “way” (דרך): tap the ${wayChip(s)} chip`, isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
         { label: "Color them: tap Color and choose any color", isDone: (s) => allColored(s, ways(s)) },
         { label: "Close the colors: tap Done", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
       ],

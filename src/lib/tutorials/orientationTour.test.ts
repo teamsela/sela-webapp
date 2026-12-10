@@ -327,6 +327,18 @@ describe("Psalm 1 orientation tour", () => {
     expect(step("verb-conjugations").doneText).toMatch(/replaced your earlier colors.*Clear Highlight/);
   });
 
+  it("doesn't count Word Information opened before “does walk” is selected", () => {
+    // Opened with nothing selected (it shows nothing): neither item ticks.
+    expect(run("word-info", [snap(), snap({ wordInfoOpen: true })])).toEqual([false, false]);
+    // Then the word selected: both.
+    expect(run("word-info", [snap(), snap({ wordInfoOpen: true }), snap({ selectedWords: [WORDS.walk], wordInfoOpen: true })])).toEqual([true, true]);
+  });
+
+  it("names the “way” chip as it reads: דרך when the passage is in Hebrew", () => {
+    expect(resolveLabel(stepChecks(step("way-color"))[1], snap())).toBe("Select every “way” (דרך): click the “way” chip");
+    expect(resolveLabel(stepChecks(step("way-color"))[1], snap({ languageMode: LanguageMode.Hebrew }))).toBe("Select every “way” (דרך): click the “דרך” chip");
+  });
+
   it("selects “does walk” and opens Word Information", () => {
     expect(resolveTarget(step("word-info"), snap())).toBe('[data-word-id="2"], [data-tour="word-info"]');
     expect(resolveKeepClear(step("word-info"), snap())).toBe('[data-word-id="2"]');

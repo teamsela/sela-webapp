@@ -50,6 +50,8 @@ export type PlacementInput = {
   viewport: { width: number; height: number };
   /** The passage reads right to left (Hebrew). */
   rtl?: boolean;
+  /** Extra room kept free above the footer (the review button), in px. */
+  reserveBottom?: number;
 };
 
 /** How much of these boxes a bubble at (top, left) would cover. */
@@ -63,13 +65,16 @@ const coverage = (keep: Rect[], top: number, left: number, h: number) =>
 export function placeBubble(p: PlacementInput): CSSProperties {
   const { place, rect, viewport, rightLimit, bubbleHeight } = p;
   const rtl = !!p.rtl;
+  // The bottom corners sit this far up: above the study footer (about 64px
+  // tall), and above anything kept free over it.
+  const FOOT = 80 + (p.reserveBottom ?? 0);
   let style: CSSProperties;
   // The bottom corner on the passage's open side, above the study footer
   // (about 64px tall): right (or the panel's edge), or left for Hebrew.
   const bottomCorner = (): CSSProperties =>
     rtl
-      ? { position: "fixed", left: EDGE, bottom: 80, width: BUBBLE_WIDTH, zIndex: Z + 1 }
-      : { position: "fixed", right: viewport.width - rightLimit, bottom: 80, width: BUBBLE_WIDTH, zIndex: Z + 1 };
+      ? { position: "fixed", left: EDGE, bottom: FOOT, width: BUBBLE_WIDTH, zIndex: Z + 1 }
+      : { position: "fixed", right: viewport.width - rightLimit, bottom: FOOT, width: BUBBLE_WIDTH, zIndex: Z + 1 };
 
   if (place && p.placement === "corner") {
     // Asked for: bottom right (left for Hebrew), even for a target in the
@@ -119,7 +124,7 @@ export function placeBubble(p: PlacementInput): CSSProperties {
     const keep = p.avoid;
     const covered = (top: number, left: number) => coverage(keep, top, left, h);
     const right = rightLimit - BUBBLE_WIDTH;
-    const bottom = Math.max(EDGE, viewport.height - 80 - h);
+    const bottom = Math.max(EDGE, viewport.height - FOOT - h);
     // Bottom right, top right (under the toolbar), bottom left, top left; mirrored for Hebrew.
     const [near, far] = rtl ? [EDGE, right] : [right, EDGE];
     const spots = [
@@ -155,9 +160,9 @@ export function placeBubble(p: PlacementInput): CSSProperties {
         ...(rtl ? [toLeft, toRight] : [toRight, toLeft]), // beside it, the open side first
         { top: rect.top + rect.height + gap, left: centred }, // below
         { top: rect.top - gap - h, left: centred }, // above
-        { top: viewport.height - 80 - h, left: near }, // bottom right (left for Hebrew)
+        { top: viewport.height - FOOT - h, left: near }, // bottom right (left for Hebrew)
         { top: 160, left: near }, // top right, under the toolbar
-        { top: viewport.height - 80 - h, left: far },
+        { top: viewport.height - FOOT - h, left: far },
         { top: 160, left: far },
       ];
       const free = spots.find((s) => fits(s.top, s.left) && !covers(s.top, s.left));
