@@ -153,6 +153,23 @@ describe("Psalm 1 orientation tour", () => {
     expect(resolveTitle(step("verb-conjugations"), snap())).toBe("Try Verb Conjugations in the Syntax Smart Tools");
   });
 
+  it("keeps every title and description static: what responds to the user's steps is in the green box", () => {
+    const start = snap();
+    const screens = [
+      snap(),
+      snap({ selectedWords: [WORDS.not4] }),
+      snap({ infoPaneAction: InfoPaneActionType.motif }),
+      snap({ infoPaneAction: InfoPaneActionType.syntax, activeHighlights: { syntax: "verb-conjugations" } }),
+      snap({ passageProps: passage({ split: true }) as any, selectedStropheIds: [1] }),
+    ];
+    for (const st of ORIENTATION_TOUR_STEPS) {
+      const titles = new Set(screens.map((sc) => resolveTitle(st, sc, start)));
+      const bodies = new Set(screens.map((sc) => resolveBody(st, sc, start)));
+      expect([st.id, titles.size]).toEqual([st.id, 1]);
+      expect([st.id, bodies.size]).toEqual([st.id, 1]);
+    }
+  });
+
   it("asks questions in the titles the reader asked for", () => {
     const titles = ORIENTATION_TOUR_STEPS.map((st) => st.title);
     for (const t of [
@@ -166,8 +183,7 @@ describe("Psalm 1 orientation tour", () => {
       "What are Smart Tools?",
       "What are layers?",
     ]) expect(titles).toContain(t);
-    expect(resolveTitle(step("way-color"), snap())).toBe("Open the Motif Smart Tools");
-    expect(resolveTitle(step("way-color"), snap({ infoPaneAction: InfoPaneActionType.motif }))).toBe("Here are the Motif Smart Tools");
+    expect(resolveTitle(step("way-color"), snap())).toBe("Try the Motif Smart Tools");
     expect(step("verb-conjugations").title).toBe("Try Verb Conjugations in the Syntax Smart Tools");
   });
 
@@ -207,7 +223,10 @@ describe("Psalm 1 orientation tour", () => {
     expect(resolveTarget(step("v4-new-strophe"), start)).toBe('[data-word-id="6"], [data-tour="structure-newStrophe"]');
     expect(labels("v4-new-strophe", start)[0]).toContain("“Not”");
     const picked = snap({ selectedWords: [WORDS.not4] });
-    expect(resolveBody(step("v4-new-strophe"), picked, start)).toMatch(/yellow outline shows the word/);
+    // Said in the green box, the description unchanged.
+    expect(resolveCallout(step("v4-new-strophe"), picked, start)).toMatch(/yellow outline shows the word/);
+    expect(resolveCallout(step("v4-new-strophe"), start, start)).toBeUndefined();
+    expect(resolveBody(step("v4-new-strophe"), picked, start)).toBe(resolveBody(step("v4-new-strophe"), start, start));
     const split = snap({ passageProps: passage({ split: true }) as any });
     expect(run("v4-new-strophe", [start, picked])).toEqual([true, false]);
     expect(run("v4-new-strophe", [start, picked, split])).toEqual([true, true]);
@@ -223,7 +242,9 @@ describe("Psalm 1 orientation tour", () => {
     const picked = snap({ passageProps: passage({ split: true }) as any, selectedStropheIds: [1] });
     // Once selected: lit a little beyond the strophe, so its yellow outline shows.
     expect(resolveTarget(step("stanza-new"), picked, split)).toBe('outset:[data-strophe-block="1"], [data-tour="structure-newStanza"]');
-    expect(resolveBody(step("stanza-new"), picked, split)).toMatch(/yellow outline shows the whole strophe/);
+    expect(resolveCallout(step("stanza-new"), picked, split)).toMatch(/yellow outline shows the whole strophe/);
+    expect(resolveCallout(step("stanza-new"), split, split)).toBeUndefined();
+    expect(resolveBody(step("stanza-new"), picked, split)).toBe(resolveBody(step("stanza-new"), split, split));
     expect(resolveKeepClear(step("stanza-new"), split)).toBe("all:[data-strophe-block]");
     const stanzas = snap({ passageProps: passage({ split: true, stanzas: true }) as any });
     expect(run("stanza-new", [split, picked], split)).toEqual([true, false]);

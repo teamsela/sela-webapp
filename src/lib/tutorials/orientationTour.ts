@@ -182,10 +182,10 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: (_s, start) => both(wordSelector(firstWordOfVerse(start, 4)), NEW_STROPHE),
     controls: NEW_STROPHE,
     title: "Try creating a new strophe",
-    body: (s, start) =>
-      selected(s, firstWordOfVerse(start, 4))
-        ? "Nice, the yellow outline shows the word you’ve selected. A new strophe starts at the selected word."
-        : "Verse 4 turns from the righteous to the wicked. A new strophe starts at the selected word.",
+    // The description stays put; what responds to the user's steps is in the green box.
+    body: "Verse 4 turns from the righteous to the wicked. A new strophe starts at the selected word.",
+    callout: (s, start) =>
+      selected(s, firstWordOfVerse(start, 4)) ? "Nice, the yellow outline shows the word you’ve selected." : undefined,
     checks: [
       {
         label: (_s, start) => `Click ${quoted(firstWordOfVerse(start, 4))}, the first word of verse 4`,
@@ -217,11 +217,12 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     // Clear of every strophe, so the strophe selector can be reached.
     keepClear: "all:[data-strophe-block]",
     title: "Try creating a new stanza",
-    body: (s, start) => {
+    body: "The icon at the strophe’s corner is a strophe selector: it selects a whole strophe at once. Strophes can be grouped into stanzas.",
+    callout: (s, start) => {
       const sp = verseFourStrophe(start);
       return sp && s.selectedStropheIds.includes(sp.stropheId)
         ? "Nice, the yellow outline shows the whole strophe is selected. New stanza makes it a stanza of its own: verses 1–3 and verses 4–6."
-        : "The icon at the strophe’s corner is a strophe selector: it selects a whole strophe at once. Strophes can be grouped into stanzas.";
+        : undefined;
     },
     checks: [
       {
@@ -365,7 +366,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     // Every "way" lit once the chip selects them, and the bubble kept off them.
     show: (s) => eachWord(ways(s).filter((w) => s.selectedWordIds.includes(w.wordId))),
     keepClear: (_s, start) => eachWord(ways(start)),
-    title: (s) => (s.infoPaneAction === InfoPaneActionType.motif ? "Here are the Motif Smart Tools" : "Open the Motif Smart Tools"),
+    title: "Try the Motif Smart Tools",
     body: (_s, start) =>
       `Motif lists the Hebrew words that appear more than once, the most frequent first. Each chip selects every place its word appears. This one is “way” (דרך), which appears ${times(ways(start).length)} in the psalm.`,
     checks: [
