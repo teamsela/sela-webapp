@@ -134,7 +134,7 @@ export const OrientationWelcomeDialog = ({
             Start with the Orientation
           </h2>
           <p id="orientation-welcome-body" className="mt-3 leading-relaxed text-body">
-            A hands-on tour of the workspace. Working through Psalm 1, you’ll try each core tool yourself, one
+            A hands-on tour of the workspace. Working through Psalm 1, you’ll try each core feature yourself, one
             step at a time.
           </p>
 
