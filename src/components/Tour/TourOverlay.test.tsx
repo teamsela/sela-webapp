@@ -26,6 +26,18 @@ describe("TourOverlay", () => {
     expect(screen.queryByText("Take a look, then click Next.")).toBeNull();
   });
 
+  it("puts the green box below the checklist, and keeps the text once done", () => {
+    const checklist = [{ label: "Color a word", done: true }];
+    const { rerender } = render(<TourOverlay title="T" body="Why it matters." checklist={checklist} callout="Look at this." onClose={() => {}} actions={null} />);
+    const order = (a: string, b: string) =>
+      screen.getByText(a, { exact: false }).compareDocumentPosition(screen.getByText(b, { exact: false })) & Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(order("Color a word", "Look at this.")).toBeTruthy();
+    rerender(<TourOverlay title="T" body="Why it matters." checklist={checklist} done doneText="All colored." onClose={() => {}} actions={null} />);
+    expect(screen.getByText("Why it matters.")).toBeTruthy();
+    expect(order("Why it matters.", "Color a word")).toBeTruthy();
+    expect(order("Color a word", "All colored.")).toBeTruthy();
+  });
+
   it("lets the user click the target of an action step, and nothing else", () => {
     const target = vi.fn();
     const other = vi.fn();

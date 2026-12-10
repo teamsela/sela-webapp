@@ -570,44 +570,17 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
           {done && <IconCircleCheckFilled size={22} className="shrink-0" style={{ color: DONE }} aria-hidden />}
           <span>{formatText(title)}</span>
         </h3>
-        {done && !keepTextWhenDone ? (
-          // The step is done: one short message in place of the instruction.
-          // (The title already carries the tick.)
-          <div className="mt-3 rounded-xl px-3 py-2.5" style={{ background: "#E7F6EF", color: "#0B6E4F" }} role="status">
-            <p className="leading-relaxed">
-              {doneText && doneText.startsWith(NICE) ? (
-                <>
-                  <span className="font-semibold">{NICE}</span>
-                  {formatText(doneText.slice(NICE.length))}
-                </>
-              ) : doneText ? (
-                formatText(doneText)
-              ) : (
-                <span className="font-semibold">{NICE}</span>
-              )}{" "}
-              Take a look, then {touch ? "tap" : "click"} Continue.
+        {/* A line break in the text starts a new line. */}
+        {body && <p className="mt-2 whitespace-pre-line leading-[1.65]">{formatText(body)}</p>}
+        {action && !done ? (
+          <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-primary/10 px-3 py-2.5 font-semibold leading-relaxed text-primary">
+            <IconHandFinger size={22} stroke={2} className="mt-0.5 shrink-0" aria-hidden />
+            <p>
+              <span className="sr-only">Your turn: </span>
+              {formatText(action)}
             </p>
           </div>
-        ) : (
-          <>
-            {/* A line break in the text starts a new line (e.g. "Take a look…" on its own). */}
-            {body && <p className="mt-2 whitespace-pre-line leading-[1.65]">{formatText(body)}</p>}
-            {callout && (
-              <div className="mt-3 rounded-xl px-3 py-2.5" style={{ background: "#E7F6EF", color: "#0B6E4F" }} role="status">
-                <p className="whitespace-pre-line leading-relaxed">{formatText(callout)}</p>
-              </div>
-            )}
-            {action ? (
-              <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-primary/10 px-3 py-2.5 font-semibold leading-relaxed text-primary">
-                <IconHandFinger size={22} stroke={2} className="mt-0.5 shrink-0" aria-hidden />
-                <p>
-                  <span className="sr-only">Your turn: </span>
-                  {formatText(action)}
-                </p>
-              </div>
-            ) : null}
-          </>
-        )}
+        ) : null}
 
         {offscreen && (
           <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-primary/10 px-3 py-2 text-primary" role="status">
@@ -643,6 +616,30 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
             ))}
           </ul>
         )}
+
+        {/* Green, below the checklist: what's new. Once done, what was done
+            (the title already carries the tick); before that, a step's callout. */}
+        {done && !keepTextWhenDone ? (
+          <div className="mt-3 rounded-xl px-3 py-2.5" style={{ background: "#E7F6EF", color: "#0B6E4F" }} role="status">
+            <p className="leading-relaxed">
+              {doneText && doneText.startsWith(NICE) ? (
+                <>
+                  <span className="font-semibold">{NICE}</span>
+                  {formatText(doneText.slice(NICE.length))}
+                </>
+              ) : doneText ? (
+                formatText(doneText)
+              ) : (
+                <span className="font-semibold">{NICE}</span>
+              )}{" "}
+              Take a look, then {touch ? "tap" : "click"} Continue.
+            </p>
+          </div>
+        ) : callout ? (
+          <div className="mt-3 rounded-xl px-3 py-2.5" style={{ background: "#E7F6EF", color: "#0B6E4F" }} role="status">
+            <p className="whitespace-pre-line leading-relaxed">{formatText(callout)}</p>
+          </div>
+        ) : null}
 
 
         {/* Pinned to the bubble's bottom when its text scrolls (short screens), so

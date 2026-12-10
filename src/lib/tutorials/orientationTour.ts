@@ -42,6 +42,7 @@ const TAB_MOTIF = '[data-tour="tab-motif"]';
 const TAB_SYNTAX = '[data-tour="tab-syntax"]';
 const TAB_LAYER = '[data-tour="tab-layer"]';
 const NEW_LAYER = '[data-tour="new-layer"]';
+const LAYER_CARDS = '[data-tour="layer-card"]';
 /** The smart tool tabs, lit together. */
 const SMART_TOOL_TABS = ["layer", "structure", "motif", "syntax", "sounds"].map((t) => `[data-tour="tab-${t}"]`).join(", ");
 const SELECT_REPEATS = '[data-tour="select-repeats"]';
@@ -403,7 +404,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     },
     // On the new layer, the whole workspace is lit to see what it kept, with
     // the bubble in the corner and a green box saying what happened.
-    show: (s, start) => (onNewLayer(s, start) ? PASSAGE_AREA : undefined),
+    // (Both layers lit too: the one just made and the one to switch back to.)
+    show: (s, start) => (onNewLayer(s, start) ? `${PASSAGE_AREA}, ${LAYER_CARDS}` : undefined),
     placement: (s, start) => (onNewLayer(s, start) ? "corner" : "near"),
     donePlacement: "corner",
     title: "What are layers?",
