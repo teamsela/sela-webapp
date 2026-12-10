@@ -13,15 +13,9 @@ describe("Tutorials page", () => {
     // (Twice: in the header on wider screens, under it on phones.)
     expect(within(open).getAllByText("About 10 minutes").length).toBeGreaterThan(0);
     expect(within(open).getByText(/hands-on introduction to Sela’s workspace/)).toBeTruthy();
-    expect(within(open).getByRole("heading", { name: "What you’ll learn" })).toBeTruthy();
-    expect(within(open).getAllByRole("listitem").map((li) => li.textContent)).toEqual([
-      "What word boxes are",
-      "How to view the Hebrew or a translation alongside",
-      "How to divide a poem into strophes",
-      "How to group strophes into stanzas",
-      "How to color repeated words",
-      "What the smart tools do",
-      "What layers are for",
+    expect(within(open).getByRole("heading", { name: "What you’ll learn about" })).toBeTruthy();
+    expect(within(open).getAllByRole("listitem").map((li) => li.textContent?.split(":")[0])).toEqual([
+      "Word boxes", "Strophes and stanzas", "Color tools", "Smart tools", "Layers",
     ]);
     expect(within(open).getByRole("link", { name: "Start tutorial" }).getAttribute("href")).toBe("/study/abc/view");
   });

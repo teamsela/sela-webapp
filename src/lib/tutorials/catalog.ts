@@ -16,8 +16,8 @@ export type TutorialInfo = {
   description: string;
   /** How long it takes, e.g. "About 15 minutes". */
   duration: string;
-  /** What it covers, in the order the tutorial takes it, one short line each. */
-  covers: string[];
+  /** What it covers, in the order the tutorial takes it: a topic and a short line on it. */
+  covers: { topic: string; detail: string }[];
 };
 
 const CATALOG: Record<string, TutorialInfo> = {
@@ -30,13 +30,11 @@ const CATALOG: Record<string, TutorialInfo> = {
     duration: "About 10 minutes",
     covers: [
       // In the order the tutorial takes them.
-      "What word boxes are",
-      "How to view the Hebrew or a translation alongside",
-      "How to divide a poem into strophes",
-      "How to group strophes into stanzas",
-      "How to color repeated words",
-      "What the smart tools do",
-      "What layers are for",
+      { topic: "Word boxes", detail: "how the text is laid out, one Hebrew word per box" },
+      { topic: "Strophes and stanzas", detail: "dividing a poem into its parts" },
+      { topic: "Color tools", detail: "marking repeated words with fill, border and font color" },
+      { topic: "Smart tools", detail: "tracing motifs and highlighting verb conjugations" },
+      { topic: "Layers", detail: "saving separate readings of the same poem" },
     ],
   },
 };

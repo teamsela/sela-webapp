@@ -7,7 +7,7 @@ import { tutorialInfo } from "@/lib/tutorials/catalog";
 /*
   The dashboard's Tutorials page: a card for each tutorial. One is open at a
   time, the first by default (or the one in ?t=<id>), showing what it is,
-  how long it takes, what it covers, in order, and Start. Clicking a closed
+  how long it takes, what it covers (in order, down one column then the next), and Start. Clicking a closed
   card opens it.
 */
 
@@ -54,13 +54,16 @@ const Details = ({ tutorial }: { tutorial: TutorialStudySummary }) => {
       {info.covers.length > 0 && (
         <section className="mt-6" aria-labelledby={`covers-${tutorial.id}`}>
           <h4 id={`covers-${tutorial.id}`} className="mb-3 text-base font-bold text-black dark:text-white">
-            What you’ll learn
+            What you’ll learn about
           </h4>
-          <ol className="flex flex-col gap-2.5">
+          {/* Two columns on wider screens, read down the first column, then the second. */}
+          <ol className="flex flex-col gap-2.5 md:grid md:grid-flow-col md:grid-rows-3 md:gap-x-10">
             {info.covers.map((c) => (
-              <li key={c} className="flex items-start gap-2.5 leading-relaxed">
+              <li key={c.topic} className="flex items-start gap-2.5 leading-relaxed">
                 <LuCircleCheck size={18} aria-hidden className="mt-1 shrink-0 text-primary" />
-                <span className="text-black dark:text-white">{c}</span>
+                <span className="text-body">
+                  <span className="font-semibold text-black dark:text-white">{c.topic}:</span> {c.detail}
+                </span>
               </li>
             ))}
           </ol>
