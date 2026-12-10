@@ -12,12 +12,13 @@ const ABOVE_IN_TOUR =
   "[html[data-tour-open]_&]:top-auto [html[data-tour-open]_&]:bottom-full [html[data-tour-open]_&]:mt-0 [html[data-tour-open]_&]:mb-3";
 const ARROW_ABOVE_IN_TOUR = "[html[data-tour-open]_&]:top-auto [html[data-tour-open]_&]:bottom-[-3px]";
 
-export const ToolTip = ({ text, reason, show = false, id }: { text: string; reason?: string; show?: boolean; id?: string }) => {
+/** `wrap`: let a long name run onto a second line (narrow), instead of one long line. */
+export const ToolTip = ({ text, reason, show = false, id, wrap = false }: { text: string; reason?: string; show?: boolean; id?: string; wrap?: boolean }) => {
   return (
     <div
       data-tooltip
       id={id}
-      className={`absolute left-1/2 top-full z-30 mt-3 ${ABOVE_IN_TOUR} -translate-x-1/2 rounded bg-black px-4.5 py-1.5 text-xs text-white pointer-events-none transition-opacity ${reason ? 'w-max max-w-[240px] whitespace-normal text-center' : 'whitespace-nowrap'} ${show ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
+      className={`absolute left-1/2 top-full z-30 mt-3 ${ABOVE_IN_TOUR} -translate-x-1/2 rounded bg-black px-4.5 py-1.5 text-xs text-white pointer-events-none transition-opacity ${reason ? 'w-max max-w-[240px] whitespace-normal text-center' : wrap ? 'w-max max-w-[150px] whitespace-normal text-center leading-4' : 'whitespace-nowrap'} ${show ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
     >
       <span className={`absolute left-1/2 top-[-3px] ${ARROW_ABOVE_IN_TOUR} -z-10 h-2 w-2 -translate-x-1/2 rotate-45 rounded-sm bg-black`}></span>
       <span className={reason ? 'font-semibold' : undefined}>{text}</span>

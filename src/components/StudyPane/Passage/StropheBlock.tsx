@@ -435,7 +435,7 @@ export const StropheBlock = ({
       }
       {
       expanded && stanzaExpanded && !ctxStropheNoteBtnOn && !ctxInViewMode ?
-      <PassageTip text={showNote ? "Close note" : "Open note"}>
+      <PassageTip wrap text={showNote ? "Close strophe notes and heading" : "Open strophe notes and heading"}>
       <button
         key={"strophe" + stropheProps.stropheId + "notepad"}
         data-tour="strophe-note-open"

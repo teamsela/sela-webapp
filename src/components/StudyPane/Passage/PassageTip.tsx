@@ -7,9 +7,9 @@ import { ToolTip } from "../Toolbar/ToolbarButton";
  * collapse, stanza collapse), drawn like the toolbar's. Each button gets its
  * own hover group, so only the hovered one shows its tip.
  */
-export const PassageTip = ({ text, children }: { text: string; children: React.ReactNode }) => (
+export const PassageTip = ({ text, wrap, children }: { text: string; wrap?: boolean; children: React.ReactNode }) => (
   <span className="group relative inline-flex">
     {children}
-    <ToolTip text={text} />
+    <ToolTip text={text} wrap={wrap} />
   </span>
 );
