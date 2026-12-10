@@ -45,8 +45,8 @@ export const visibleArea = (el: Element): Box => {
   let box: Box = { top: 0, left: 0, bottom: window.innerHeight, right: window.innerWidth };
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
     const st = window.getComputedStyle(p);
-    // Each direction separately: a box that only clips sideways (phones'
-    // passage) doesn't hide what is above or below it.
+    // Each direction separately: a box that only clips sideways doesn't
+    // hide what is above or below it.
     const clipsX = /(auto|scroll|hidden|clip)/.test(st.overflowX);
     const clipsY = /(auto|scroll|hidden|clip)/.test(st.overflowY);
     if (clipsX || clipsY) {

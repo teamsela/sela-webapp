@@ -12,7 +12,6 @@ import { StropheAlignContext } from './stropheAlign';
 import { StropheNotes } from './StropheNotes';
 import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
-import { useLayout } from '../Responsive/layout';
 
 const getLineRenderKey = (stropheId: number, line: StropheProps["lines"][number]) => {
   const firstWordId = line.words[0]?.wordId ?? "empty";
@@ -39,10 +38,6 @@ export const StropheBlock = ({
     ctxInViewMode, ctxSetNoteBox, ctxStudyNotes, ctxBoxDisplayConfig, ctxStropheNoteBtnOn, ctxLanguageMode, ctxScaleValue,
     ctxActiveLayerId, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCloseNotesKey,
   } = useContext(FormatContext);
-  const { mode: layoutMode } = useLayout();
-  const isPhone = layoutMode === 'phone';
-  // Phones and narrow tablets (and an opened foldable's half): wrap long lines.
-  const wrapLines = isPhone || layoutMode === 'tablet';
   const { ctxIsHebrew } = useContext(LanguageContext)
   const stropheAlign = useContext(StropheAlignContext);
 
@@ -83,12 +78,8 @@ export const StropheBlock = ({
     () => (ctxIsHebrew ? 'text-right' : 'text-left'),
     [ctxIsHebrew]
   );
-  const phoneActionRow = isPhone && stanzaExpanded && expanded;
   const actionButtonWrapperClass = useMemo(
     () => {
-      if (phoneActionRow) {
-        return `relative flex h-10 items-center gap-1 -mx-2 -mt-1 mb-1 ${ctxIsHebrew ? 'justify-start' : 'justify-end'}`;
-      }
       // Raised while hovered or focused, so a tooltip draws over the next strophe's buttons.
       const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent';
       if (!stanzaExpanded) {
@@ -101,14 +92,11 @@ export const StropheBlock = ({
       // Select, note and collapse sit in one evenly spaced row.
       return `${base} top-1 ${ctxIsHebrew ? 'left-0' : 'right-0'} flex items-center`;
     },
-    [ctxIsHebrew, stanzaExpanded, ctxStropheNoteBtnOn, ctxLanguageMode, phoneActionRow]
+    [ctxIsHebrew, stanzaExpanded, ctxStropheNoteBtnOn, ctxLanguageMode]
   );
-  // Touch-size buttons on phones.
-  // Elsewhere each button is the same square, so icons of different sizes
-  // still line up on their centres.
-  const actionButtonClass = phoneActionRow
-    ? 'flex h-10 w-10 items-center justify-center rounded-lg'
-    : stanzaExpanded ? 'flex h-7 w-[22px] items-center justify-center rounded' : '';
+  // Each button is the same square, so icons of different sizes still line
+  // up on their centres.
+  const actionButtonClass = stanzaExpanded ? 'flex h-7 w-[22px] items-center justify-center rounded' : '';
 
   const handleNoteAreaMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     // Stop bubbling so drag-select handler does not steal the first click
@@ -344,16 +332,13 @@ export const StropheBlock = ({
   // in-text counter is on (single or parallel) each line must stay on a single
   // row so its count box stays aligned, breaking only where the data (or the
   // user) put a line break. With the counter off, keep wrapping.
-  // Phones: lines wrap onto more rows instead of running off the screen.
-  const wrapReaderLines = (ctxReadmeBtnOn && !ctxInTextCounterOn) || wrapLines;
+  const wrapReaderLines = ctxReadmeBtnOn && !ctxInTextCounterOn;
   const renderWordRow = (line: StropheProps["lines"][number], lineId: number) => (
-    // On phones and narrow tablets a long line wraps with a hanging indent, so
-    // the rows it continues onto can't be mistaken for lines of their own.
     <div
       data-strophe-line="true"
       data-line-id={line.lineId}
       data-line-start={line.words[0]?.wordId}
-      className={`flex my-1 ${wrapReaderLines ? 'flex-wrap' : ''} ${wrapLines && !ctxReadmeBtnOn ? (ctxIsHebrew ? 'gap-y-1 pr-6 [&>*:first-child]:-mr-6' : 'gap-y-1 pl-6 [&>*:first-child]:-ml-6') : ''}`}
+      className={`flex my-1 ${wrapReaderLines ? 'flex-wrap' : ''}`}
     >
       {renderWords(line, lineId)}
     </div>
@@ -397,7 +382,7 @@ export const StropheBlock = ({
     <div 
       key={"strophe_" + stropheProps.stropheId}
       data-strophe-block={stropheProps.stropheId}
-      className={`w-full relative flex flex-col px-5 py-2 mx-1 my-1 min-h-[45px] ${stanzaExpanded ? (isPhone ? 'px-3' : (ctxIsHebrew ? 'pl-20' : 'pr-20')) : 'pr-5'} ${selected ? 'rounded border outline outline-offset-1 outline-2 outline-[#FFC300] drop-shadow-md' : 'rounded border'}`}
+      className={`w-full relative flex flex-col px-5 py-2 mx-1 my-1 min-h-[45px] ${stanzaExpanded?ctxIsHebrew?'pl-20':'pr-20':'pr-5'} ${selected ? 'rounded border outline outline-offset-1 outline-2 outline-[#FFC300] drop-shadow-md' : 'rounded border'}`}
       style={
         {
           background: `${colorFillLocal}`,

@@ -64,9 +64,9 @@ const EsvPopover = ({
 
   // Where the box goes: beside the verse number (above it, or below with
   // renderFromBottom), lined up with whichever edge keeps it over the line,
-  // then nudged so the whole box stays on screen. On a phone that means a
-  // 12px margin each side, and flipping below the number when it would run
-  // under the fixed header (or below it when it would run under the bottom bar).
+  // then nudged so the whole box stays on screen: a 12px margin each side, and
+  // flipping below the number when it would run under the fixed header (or
+  // above it when it would run off the bottom of the window).
   useLayoutEffect(() => {
     if (!popoversOpen) return;
     const updatePosition = () => {
@@ -96,9 +96,7 @@ const EsvPopover = ({
       const topLimit = Math.max(edge, header ? header.getBoundingClientRect().bottom + gap : 0);
       const above = rect.top - gap - height;
       const below = rect.bottom + gap;
-      // The phone's floating bottom bar (or the window's bottom edge).
-      const bottomBar = document.querySelector("[data-bottom-bar]");
-      const bottomLimit = (bottomBar ? bottomBar.getBoundingClientRect().top : window.innerHeight) - gap;
+      const bottomLimit = window.innerHeight - gap;
       const fitsAbove = above >= topLimit;
       const fitsBelow = below + height <= bottomLimit;
       const top = renderFromBottom
@@ -132,7 +130,7 @@ const EsvPopover = ({
         popoversOpen === true ? "block" : "hidden"
       }`}
     >
-      <p className="text-[15px] leading-6 text-white text-wrap sm:text-sm sm:leading-5">
+      <p className="text-sm text-white text-wrap">
         {esvData}
       </p>
     </div>

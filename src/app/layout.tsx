@@ -6,7 +6,7 @@ import { Analytics } from "@vercel/analytics/next"
 
 import { ClerkProvider } from "@clerk/nextjs";
 
-import { Metadata, Viewport } from "next";
+import { Metadata } from "next";
 
 import { UserPreferencesProvider } from "@/components/Settings/UserPreferencesProvider";
 import { HEBREW_FONT_BOOT_SCRIPT } from "@/lib/hebrewFont";
@@ -14,16 +14,6 @@ import { HEBREW_FONT_BOOT_SCRIPT } from "@/lib/hebrewFont";
 export const metadata: Metadata = {
   title: "Sign in | Sela Bible Poetry"
   // other metadata
-};
-
-// viewport-fit=cover lets the phone layouts pad themselves around the notch
-// and home indicator (env(safe-area-inset-*)); themeColor tints the browser's
-// own bars to match the app.
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-  themeColor: "#FFFFFF",
 };
 
 export default function RootLayout({

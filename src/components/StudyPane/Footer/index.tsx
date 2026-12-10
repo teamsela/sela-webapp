@@ -4,7 +4,13 @@ import { useContext, useMemo, useState } from "react";
 import { IconChevronDown, IconCopyright, IconInfoCircle } from "@tabler/icons-react";
 import clsx from "clsx";
 
-import CopyrightLinks from "@/components/Footer/CopyrightLinks";
+import BSBModal from "@/components/Modals/Footer/BSBModal";
+import DiscoveryModal from "@/components/Modals/Footer/DiscoveryModal";
+import ESVModal from "@/components/Modals/Footer/ESVModal";
+import HebrewLexiconModal from "@/components/Modals/Footer/HebrewLexiconModal";
+import OHBModal from "@/components/Modals/Footer/OHBModal";
+import ScripturaModal from "@/components/Modals/Footer/ScripturaModal";
+import StepBibleModal from "@/components/Modals/Footer/StepBibleModal";
 import { useTourStep } from "@/lib/tutorials/tourEvents";
 import { FormatContext } from "../index";
 import { applyVocalization } from "@/lib/vocalization";
@@ -142,12 +148,25 @@ export const Footer = () => {
           <div
             id="copyright-information-bar"
             className={clsx(
-              "text-xs text-body dark:text-bodydark",
+              "flex-wrap items-center gap-x-1 gap-y-1 text-xs text-slate-500 dark:text-slate-400",
               showCopyright ? "flex" : "hidden",
               "sm:flex"
             )}
           >
-            <CopyrightLinks />
+            <span>Copyright Information for</span>
+            <DiscoveryModal triggerClassName="px-0 hover:underline" />
+            <span>,</span>
+            <StepBibleModal triggerClassName="px-0 hover:underline" />
+            <span>,</span>
+            <BSBModal triggerClassName="px-0 hover:underline" />
+            <span>,</span>
+            <ESVModal triggerClassName="px-0 hover:underline" />
+            <span>,</span>
+            <OHBModal triggerClassName="px-0 hover:underline" />
+            <span>,</span>
+            <HebrewLexiconModal triggerClassName="px-0 hover:underline" />
+            <span>,</span>
+            <ScripturaModal triggerClassName="px-0 hover:underline" />
           </div>
         </div>
       </footer>

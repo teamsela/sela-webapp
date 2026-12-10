@@ -1,7 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 
 import type { Availability } from "@/lib/toolbarAvailability";
-import { useToolbarVariant } from "../Responsive/layout";
 
 /*
   The tooltip opens below its button. While a tutorial step is showing
@@ -28,20 +27,13 @@ export const ToolTip = ({ text, reason, show = false, id, wrap = false }: { text
 }
 
 /*
-  One toolbar button: icon (a short label under it only in the tablet
-  ribbon; the desktop toolbar is icons only, each in the same square so
-  they line up and space evenly), a tooltip with its name, and,
-  when it can't be used, the reason. A disabled button still takes clicks and
-  taps so it can show that reason for a moment: touch screens have no hover.
-  It is marked aria-disabled and points screen readers at the reason.
-
-  In the phone's menus and sheets (variant "row", from ToolbarVariantContext)
-  the same button draws as a full-width row with its name, and the reason
-  written underneath when it can't be used.
+  One toolbar button: an icon (each in the same square, so they line up and
+  space evenly), a tooltip with its name, and, when it can't be used, the
+  reason. A disabled button still takes clicks so it can show that reason for
+  a moment. It is marked aria-disabled and points screen readers at the reason.
 */
 export const ToolbarButton = ({
   label,
-  shortLabel,
   availability,
   pressed,
   onClick,
@@ -52,7 +44,6 @@ export const ToolbarButton = ({
   extra,
 }: {
   label: string;
-  shortLabel?: string;
   availability?: Availability;
   pressed?: boolean;
   onClick: () => void;
@@ -62,7 +53,6 @@ export const ToolbarButton = ({
   tooltip?: boolean;
   extra?: React.ReactNode;
 }) => {
-  const { variant, onAction } = useToolbarVariant();
   const enabled = availability?.enabled ?? true;
   const reason = enabled ? undefined : availability?.reason || undefined;
   const [flash, setFlash] = useState(false);
@@ -77,7 +67,6 @@ export const ToolbarButton = ({
   const handleClick = () => {
     if (enabled) {
       onClick();
-      onAction?.();
       return;
     }
     setFlash(true);
@@ -85,54 +74,20 @@ export const ToolbarButton = ({
     timer.current = window.setTimeout(() => setFlash(false), 2500);
   };
 
-  if (variant === "row") {
-    return (
-      <div className="ClickBlock w-full" data-tour={dataTour}>
-        <button
-          type="button"
-          aria-disabled={enabled ? undefined : true}
-          aria-pressed={pressed}
-          aria-describedby={reason ? tipId : undefined}
-          className={`ClickBlock flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 py-2 text-left ${enabled ? 'active:bg-whiten' : 'cursor-not-allowed'} ${pressed ? 'bg-primary/10 text-primary' : ''}`}
-          onClick={handleClick}
-        >
-          <span className="ClickBlock flex w-7 shrink-0 flex-col items-center" style={{ opacity: enabled ? 1 : 0.4 }}>
-            {children}
-          </span>
-          <span className="ClickBlock flex min-w-0 flex-col">
-            <span className={`ClickBlock text-[15px] font-semibold ${enabled ? '' : 'text-bodydark2'}`}>{label}</span>
-            {reason && (
-              <span id={tipId} className={`ClickBlock text-xs leading-4 ${flash ? 'text-primary' : 'text-body'}`}>
-                {reason}
-              </span>
-            )}
-          </span>
-        </button>
-        {extra}
-      </div>
-    );
-  }
-
-  const ribbon = variant === "ribbon";
   return (
-    <div className={`ClickBlock flex flex-col group relative inline-block items-center justify-center xsm:flex-row ${ribbon ? "px-1" : ""} ${wrapperClassName}`} data-tour={dataTour}>
+    <div className={`ClickBlock flex flex-col group relative inline-block items-center justify-center xsm:flex-row ${wrapperClassName}`} data-tour={dataTour}>
       <button
         type="button"
         aria-label={label}
         aria-disabled={enabled ? undefined : true}
         aria-pressed={pressed}
         aria-describedby={reason ? tipId : undefined}
-        className={`ClickBlock flex flex-col items-center rounded-md ${ribbon ? 'min-h-[44px] min-w-[44px] justify-center px-1 py-0.5' : 'h-9 w-9 justify-center'} ${enabled ? 'hover:text-primary' : 'cursor-not-allowed'} ${pressed ? 'bg-primary/10 text-primary' : ''}`}
+        className={`ClickBlock flex flex-col items-center rounded-md h-9 w-9 justify-center ${enabled ? 'hover:text-primary' : 'cursor-not-allowed'} ${pressed ? 'bg-primary/10 text-primary' : ''}`}
         onClick={handleClick}
       >
         <span className="ClickBlock flex w-full flex-col items-center" style={{ opacity: enabled ? 1 : 0.4 }}>
           {children}
         </span>
-        {shortLabel && ribbon && (
-          <span className="ClickBlock mt-1 block whitespace-nowrap text-[11px] leading-3 text-body" style={{ opacity: enabled ? 1 : 0.5 }}>
-            {shortLabel}
-          </span>
-        )}
       </button>
       {tooltip && <ToolTip text={label} reason={reason} show={flash} id={tipId} />}
       {extra}

@@ -5,30 +5,17 @@ import { updateStar } from '@/lib/actions';
 
 const StarToggler = ({
   studyId,
-  isStarred,
-  label,
-  className = "",
+  isStarred
 }: {
   studyId: string;
   isStarred: boolean;
-  label?: string;
-  className?: string;
 } ) => {
 
   const [starred, setStarred] = useState(isStarred);
 
   return (
     <>
-      <button
-        type="button"
-        className={`hover:text-primary ${className}`}
-        aria-label={label ? `${starred ? "Unstar" : "Star"} ${label}` : starred ? "Unstar" : "Star"}
-        aria-pressed={starred}
-        onClick={() => {
-          setStarred(() => !starred);
-          updateStar(studyId, !starred);
-        }}
-      >
+      <button className="hover:text-primary">
 
       <svg
         width="30"
@@ -36,7 +23,10 @@ const StarToggler = ({
         viewBox="0 0 24 20"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
+        onClick={() => {
+          setStarred(() => !starred);
+          updateStar(studyId, !starred);
+        }}
         className={
           starred ? "fill-[#FFD02C] " : "fill-[#E5E7EE] dark:fill-[#E5E7EE]/70"
         }

@@ -217,17 +217,6 @@ export type TourStep = {
   */
   bubbleOver?: string | ((s: TourSnapshot, start: TourSnapshot) => string | undefined);
   /**
-    The toolbar control the step uses, when `target` is worked out from the
-    passage (a function): on phones and tablets the control can sit in a
-    menu the user opens first, and this says which (see `forLayout`).
-  */
-  controls?: string;
-  /**
-    What changes on a phone (under 640px), where the tools sit in the bottom
-    bar and its menus instead of a toolbar. See `forLayout`.
-  */
-  phone?: Partial<Omit<TourStep, "id" | "section" | "phone">>;
-  /**
     The side panel (Motif, Syntax, Layer...) the step works in. If it isn't
     open (closed, or another one is), the step points at its tab and says to
     open it first, instead of pointing at nothing. See `withPanelOpen`.
@@ -235,140 +224,8 @@ export type TourStep = {
   panel?: InfoPaneActionType;
 };
 
-/* ------------------------------------------------------------------------ */
-/* Phones, tablets and foldables                                             */
-/* ------------------------------------------------------------------------ */
-
-export type TourLayout = "phone" | "tablet" | "tabletWide" | "desktop";
-
-/** Words for a touch screen: tap rather than click, no right-click or hover. */
-export const touchWords = (text: string) =>
-  text
-    .replace(/ \(or a right-click inside it\)/g, "")
-    .replace(/Double-click/g, "Double-tap")
-    .replace(/double-click/g, "double-tap")
-    .replace(/Clicking/g, "Tapping")
-    .replace(/clicking/g, "tapping")
-    .replace(/\bClicks?\b/g, (m) => (m.endsWith("s") ? "Taps" : "Tap"))
-    .replace(/\bclicks?\b/g, (m) => (m.endsWith("s") ? "taps" : "tap"));
-
-// On a phone the structure, word and color buttons live in the bottom bar's
-// menus (Line, Strophe, Stanza, Word, Color), which open once something is
-// selected. Lighting the menu's button with the control means the user can
-// always see where it is, open or closed.
-const PHONE_GROUP_BUTTONS: [RegExp, string][] = [
-  [/data-tour="structure-[A-Za-z]*Line"/, '[data-tour="dock-line"]'],
-  [/data-tour="structure-[A-Za-z]*Strophe"/, '[data-tour="dock-strophe"]'],
-  [/data-tour="structure-[A-Za-z]*Stanza"/, '[data-tour="dock-stanza"]'],
-  [/data-tour="(indent-add|indent-remove|edit-gloss)"/, '[data-tour="dock-word"]'],
-  [/data-tour="(fill|border|font)-color"/, '[data-tour="dock-color"]'],
-];
-
-/** The phone bar's menu button for the control a selector names, if it is in one. */
-const phoneGroupButtonOf = (target: string | undefined) =>
-  target ? PHONE_GROUP_BUTTONS.find(([re]) => re.test(target))?.[1] : undefined;
-
-export const withPhoneGroupButton = (target: string | undefined) => {
-  if (!target) return target;
-  const extra = phoneGroupButtonOf(target);
-  return extra && !target.includes(extra) ? `${target}, ${extra}` : target;
-};
-
-const GROUP_NAMES: [RegExp, string, string][] = [
-  // [control, phone bar button, tablet ribbon group]
-  [/data-tour="structure-[A-Za-z]*Line"/, "Line", "Line"],
-  [/data-tour="structure-[A-Za-z]*Strophe"/, "Strophe", "Strophe"],
-  [/data-tour="structure-[A-Za-z]*Stanza"/, "Stanza", "Stanza"],
-  [/data-tour="(indent-add|indent-remove|edit-gloss)"/, "Word", "Word Box"],
-  [/data-tour="(boxes|uniform-width)"/, "", "Word Box"],
-  [/data-tour="(fill|border|font)-color"/, "Color", "Color"],
-];
-
-/**
-  On phones and tablets a step's control can sit in a menu the user has to
-  open first (the phone bar's Strophe menu, the ribbon's Strophe group). The
-  tutorial lights that menu's button too and says to open it, rather than
-  opening it for them.
-*/
-const menuLeadIn = (target: string | undefined, layout: TourLayout): { name: string; marker: string; lead: string } | undefined => {
-  if (!target || (layout !== "phone" && layout !== "tablet")) return undefined;
-  const hit = GROUP_NAMES.find(([re]) => re.test(target));
-  if (!hit) return undefined;
-  const name = layout === "phone" ? hit[1] : hit[2];
-  if (!name) return undefined;
-  return layout === "phone"
-    ? { name, marker: `[data-tour="dock-${name.toLowerCase()}"]`, lead: `In the bar at the bottom, open ${name}.` }
-    : { name, marker: `[data-tour="ribbon-${name}"]`, lead: `In the toolbar, choose ${name}.` };
-};
-
-/** "In the bar at the bottom, open Strophe. Then tap New strophe. …" */
-const withLeadIn = (lead: string) => (text: string) =>
-  /^Tap /.test(text) ? `${lead} Then tap ${text.slice(4)}` : `${lead} ${text}`;
-
-const mapText = (
-  value: TourStep["body"] | undefined,
-  fn: (text: string) => string,
-): TourStep["body"] | undefined =>
-  value === undefined ? undefined : typeof value === "string" ? fn(value) : (s, start) => fn(value(s, start));
-
-/**
-  The step as it should run at this screen size: on a phone, its `phone`
-  changes, and controls that sit in the bottom bar's menus lit with the
-  menu's button; on phones and tablets, touch wording.
-*/
 export type TourPlacement = "near" | "corner" | "over" | "center";
 export type TourLanguage = "english" | "hebrew";
-
-export const forLayout = (step: TourStep, layout: TourLayout): TourStep => {
-  let out: TourStep = step;
-  // Where the step's control is named: its target, or `controls` beside a
-  // target worked out from the passage.
-  const controlOf = (t: TourStep["target"]) => (typeof t === "string" ? t : step.controls);
-  const addToTarget = (t: TourStep["target"], add: (x: string | undefined) => string | undefined): TourStep["target"] =>
-    typeof t === "function" ? (s, start) => add(t(s, start)) : add(t);
-  if (layout === "phone") {
-    out = { ...step, ...(step.phone ?? {}) };
-    if (typeof out.target === "string") out = { ...out, target: withPhoneGroupButton(out.target) };
-    else if (out.target && step.controls) {
-      const marker = phoneGroupButtonOf(step.controls);
-      if (marker) out = { ...out, target: addToTarget(out.target, (x) => (x && !x.includes(marker) ? `${x}, ${marker}` : x)) };
-    }
-  }
-  if (layout === "phone" || layout === "tablet") {
-    out = {
-      ...out,
-      title: mapText(out.title, touchWords) as TourStep["title"],
-      body: mapText(out.body, touchWords) as TourStep["body"],
-      action: mapText(out.action, touchWords) as TourStep["action"],
-      doneText: mapText(out.doneText, touchWords) as TourStep["doneText"],
-      callout:
-        typeof out.callout === "function"
-          ? ((fn) => (s: TourSnapshot, start: TourSnapshot) => {
-              const text = fn(s, start);
-              return text === undefined ? undefined : touchWords(text);
-            })(out.callout)
-          : (mapText(out.callout, touchWords) as TourStep["callout"]),
-      checks: out.checks?.map((c) => ({ ...c, label: mapText(c.label, touchWords) as TourCheck["label"] })),
-    };
-    // A control in a menu: say to open the menu first (unless the phone
-    // wording already does), and light the menu's button.
-    const menu = isActionStep(out) ? menuLeadIn(controlOf(step.target), layout) : undefined;
-    if (menu) {
-      const target = addToTarget(out.target, (x) => (x && !x.includes(menu.marker) ? `${x}, ${menu.marker}` : x));
-      const explained =
-        layout === "phone" && (step.phone?.body !== undefined || step.phone?.action !== undefined || step.phone?.checks !== undefined);
-      out = explained
-        ? { ...out, target }
-        : out.action !== undefined
-          ? { ...out, target, action: mapText(out.action, withLeadIn(menu.lead)) as TourStep["action"] }
-          : out.checks?.length
-            ? // A checklist task: the explanation ends with where the control is.
-              { ...out, target, body: mapText(out.body, (text) => (text ? `${text} ${menu.lead}` : menu.lead)) as TourStep["body"] }
-            : { ...out, target, body: mapText(out.body, withLeadIn(menu.lead)) as TourStep["body"] };
-    }
-  }
-  return out;
-};
 
 export const PASSAGE_AREA = '[data-tour="passage-area"]';
 /** The side panel, outlined just inside its edges so the outline stays clear of the toolbar above it. */
@@ -425,24 +282,23 @@ export const resolveResult = (
 ): string | undefined =>
   typeof step.result === "function" ? (s ? step.result(s, start ?? s) : undefined) : step.result;
 
-const PANEL_TABS: Partial<Record<InfoPaneActionType, { marker: string; name: string; phoneName: string }>> = {
-  [InfoPaneActionType.layers]: { marker: "tab-layer", name: "Layer", phoneName: "Layers" },
-  [InfoPaneActionType.structure]: { marker: "tab-structure", name: "Structure", phoneName: "Structure" },
-  [InfoPaneActionType.motif]: { marker: "tab-motif", name: "Motif", phoneName: "Motif" },
-  [InfoPaneActionType.syntax]: { marker: "tab-syntax", name: "Syntax", phoneName: "Syntax" },
-  [InfoPaneActionType.sounds]: { marker: "tab-sounds", name: "Sounds", phoneName: "Sounds" },
+const PANEL_TABS: Partial<Record<InfoPaneActionType, { marker: string; name: string }>> = {
+  [InfoPaneActionType.layers]: { marker: "tab-layer", name: "Layer" },
+  [InfoPaneActionType.structure]: { marker: "tab-structure", name: "Structure" },
+  [InfoPaneActionType.motif]: { marker: "tab-motif", name: "Motif" },
+  [InfoPaneActionType.syntax]: { marker: "tab-syntax", name: "Syntax" },
+  [InfoPaneActionType.sounds]: { marker: "tab-sounds", name: "Sounds" },
 };
 
 /**
   A step that works in a side panel, while that panel isn't open: point at
   the panel's tab and say to open it first (the step's own text follows).
 */
-export const withPanelOpen = (step: TourStep, s: TourSnapshot | null, layout: TourLayout): TourStep => {
+export const withPanelOpen = (step: TourStep, s: TourSnapshot | null): TourStep => {
   if (step.panel === undefined || !s || s.infoPaneAction === step.panel) return step;
   const tab = PANEL_TABS[step.panel];
   if (!tab) return step;
-  const where = layout === "phone" ? `${tab.phoneName} in the bar at the bottom` : tab.name;
-  const lead = `First open ${where}.`;
+  const lead = `First open ${tab.name}.`;
   return {
     ...step,
     target: `[data-tour="${tab.marker}"]`,
