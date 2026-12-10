@@ -12,41 +12,31 @@ import { tourForStudy } from "@/lib/tutorials/tours";
 import { tutorialHref } from "./TutorialsLibrary";
 
 /*
-  The welcome a new account gets on its first visit to the dashboard: an
-  invitation to take the Orientation.
+  The welcome every user gets once, on their next visit to the dashboard
+  (new accounts on their first): an invitation to take the Orientation.
 
-  "New" means the account was made in the last NEW_ACCOUNT_DAYS days and has
-  not seen the welcome yet. Seeing it is remembered on the account (Clerk's
-  unsafeMetadata, so it follows the user to other devices) and in this
-  browser (in case saving to the account fails). Any way out of it (Start,
-  Maybe later, the close button, Escape) counts as seen.
+  Seeing it is remembered on the account (Clerk's unsafeMetadata, so it
+  follows the user to other devices) and in this browser (in case saving to
+  the account fails). Any way out of it (Start, Maybe later, the close
+  button, Escape) counts as seen.
 
   A preview (see WELCOME_PREVIEW_EVENT) shows it to anyone and remembers nothing.
 */
 
 export const WELCOME_METADATA_KEY = "orientationWelcomed";
 export const WELCOME_STORAGE_KEY = "sela.orientationWelcomed";
-export const NEW_ACCOUNT_DAYS = 7;
 /** Dispatch on window to preview the welcome (see SecretTap on the Tutorials page). */
 export const WELCOME_PREVIEW_EVENT = "sela:preview-orientation-welcome";
 
-const DAY = 24 * 60 * 60 * 1000;
-
+/** Not seen yet, on this account or in this browser. */
 export function shouldWelcome({
-  createdAt,
   metadata,
   seenHere,
-  now = Date.now(),
 }: {
-  createdAt: Date | number | null | undefined;
   metadata: Record<string, unknown> | null | undefined;
   seenHere: boolean;
-  now?: number;
 }): boolean {
-  if (seenHere || metadata?.[WELCOME_METADATA_KEY]) return false;
-  if (createdAt == null) return false;
-  const made = typeof createdAt === "number" ? createdAt : createdAt.getTime();
-  return now - made >= 0 && now - made <= NEW_ACCOUNT_DAYS * DAY;
+  return !seenHere && !metadata?.[WELCOME_METADATA_KEY];
 }
 
 const seenInThisBrowser = () => {
@@ -136,7 +126,7 @@ export const OrientationWelcomeDialog = ({
         <div className="px-6 pb-6 sm:px-8 sm:pb-8">
           {preview && (
             <p className="mb-3 inline-block rounded-full bg-meta-6/20 px-2.5 py-0.5 text-xs font-medium text-black dark:text-white">
-              Preview: this is what a new account sees
+              Preview: every user sees this once
             </p>
           )}
           <p className="text-sm font-semibold uppercase tracking-wide text-primary">Welcome to Sela</p>
@@ -202,13 +192,12 @@ export const OrientationWelcome = () => {
   const [href, setHref] = useState("/dashboard/tutorials");
   const checkedFor = useRef<string | null>(null);
 
-  // A new account: once per signed-in user per page load.
+  // Not seen yet: checked once per signed-in user per page load.
   useEffect(() => {
     if (!isLoaded || !isSignedIn || !user || checkedFor.current === user.id) return;
     checkedFor.current = user.id;
     if (
       shouldWelcome({
-        createdAt: user.createdAt,
         metadata: user.unsafeMetadata as Record<string, unknown>,
         seenHere: seenInThisBrowser(),
       })

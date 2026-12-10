@@ -21,8 +21,8 @@ import { OrientationWelcome } from "@/components/Tutorials/OrientationWelcome";
     tabletWide+  the sidebar, as before (with Classrooms; phones and tablets
                  don't list classrooms yet)
 
-  The copyright notices sit at the end of every page. A new account is
-  welcomed with an invitation to the Orientation (see OrientationWelcome).
+  The copyright notices sit at the end of every page. Every user is
+  invited, once, to the Orientation (see OrientationWelcome).
 */
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);

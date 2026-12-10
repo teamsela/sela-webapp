@@ -29,17 +29,13 @@ import {
 import { SecretTap } from "./SecretTap";
 
 describe("shouldWelcome", () => {
-  const now = Date.UTC(2026, 11, 10);
-  it("welcomes an account made in the last week that hasn't seen it", () => {
-    expect(shouldWelcome({ createdAt: new Date(now - DAY), metadata: {}, seenHere: false, now })).toBe(true);
+  it("welcomes anyone who hasn't seen it, new account or not", () => {
+    expect(shouldWelcome({ metadata: {}, seenHere: false })).toBe(true);
+    expect(shouldWelcome({ metadata: { vocalization: "niqqud" }, seenHere: false })).toBe(true);
   });
-  it("not an older account, nor one that has seen it (on the account or in this browser)", () => {
-    expect(shouldWelcome({ createdAt: new Date(now - 30 * DAY), metadata: {}, seenHere: false, now })).toBe(false);
-    expect(
-      shouldWelcome({ createdAt: new Date(now - DAY), metadata: { [WELCOME_METADATA_KEY]: "x" }, seenHere: false, now }),
-    ).toBe(false);
-    expect(shouldWelcome({ createdAt: new Date(now - DAY), metadata: {}, seenHere: true, now })).toBe(false);
-    expect(shouldWelcome({ createdAt: null, metadata: {}, seenHere: false, now })).toBe(false);
+  it("only once: not after it was seen on the account or in this browser", () => {
+    expect(shouldWelcome({ metadata: { [WELCOME_METADATA_KEY]: "x" }, seenHere: false })).toBe(false);
+    expect(shouldWelcome({ metadata: {}, seenHere: true })).toBe(false);
   });
 });
 
@@ -78,24 +74,31 @@ describe("OrientationWelcome", () => {
     expect(update).toHaveBeenCalledTimes(1);
   });
 
-  it("says nothing to an existing account, or one that has seen it", () => {
-    currentUser = makeUser(new Date(Date.now() - 60 * DAY));
+  it("welcomes an existing account too, once", () => {
+    currentUser = makeUser(new Date(Date.now() - 400 * DAY));
     const a = render(<OrientationWelcome />);
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Start with the Orientation" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Maybe later" }));
     a.unmount();
+    // Next visit: seen (in this browser, and on the account).
+    render(<OrientationWelcome />);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("says nothing to an account that has seen it, on another device", () => {
     currentUser = makeUser(new Date(Date.now() - DAY), { [WELCOME_METADATA_KEY]: "2026-12-01" });
     render(<OrientationWelcome />);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("a preview shows it to anyone, marked as a preview, and saves nothing", () => {
-    currentUser = makeUser(new Date(Date.now() - 60 * DAY));
+    currentUser = makeUser(new Date(Date.now() - 60 * DAY), { [WELCOME_METADATA_KEY]: "2026-12-01" });
     render(<OrientationWelcome />);
     act(() => {
       window.dispatchEvent(new Event(WELCOME_PREVIEW_EVENT));
     });
     expect(screen.getByRole("dialog", { name: "Start with the Orientation" })).toBeTruthy();
-    expect(screen.getByText(/Preview: this is what a new account sees/)).toBeTruthy();
+    expect(screen.getByText(/Preview: every user sees this once/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(update).not.toHaveBeenCalled();
@@ -105,7 +108,7 @@ describe("OrientationWelcome", () => {
 
 describe("SecretTap", () => {
   const setup = () => {
-    currentUser = makeUser(new Date(Date.now() - 60 * DAY));
+    currentUser = makeUser(new Date(Date.now() - 60 * DAY), { [WELCOME_METADATA_KEY]: "2026-12-01" });
     render(
       <>
         <SecretTap>
