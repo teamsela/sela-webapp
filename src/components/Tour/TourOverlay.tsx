@@ -59,6 +59,12 @@ import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, 
   next move is Continue.
 
   `tone="result"` draws a slightly heavier ring around what an action did.
+  `docked` (phones): the bubble spans the screen, less 12px each side, and
+  docks above the bottom bar, or under the header when what it points at is
+  in the lower part of the screen (the bottom bar, its menus, a tool panel).
+  The bottom bar's selection tools, menus and color panel stay usable on
+  every step the user acts in, since on a phone that is where the tools are.
+  `touch`: "tap" rather than "click" in the bubble's own words.
 */
 
 export type TourOverlayProps = {
@@ -102,6 +108,10 @@ export type TourOverlayProps = {
   highlight?: string;
   /** "result": a slightly heavier ring, showing what the user's action did. */
   tone?: "target" | "result";
+  /** Phones: dock the bubble above the bottom bar or under the header (see the note at the top). */
+  docked?: boolean;
+  /** Touch screens: "tap" in the bubble's own words. */
+  touch?: boolean;
   /** Once done: what changed and what it's for (TourStep.doneText). */
   doneText?: string;
   /** What to do, shown apart from the explanation as the call to action (TourStep.action). */
@@ -118,14 +128,17 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
 const BLOCKED_EVENTS = ["pointerdown", "mousedown", "click", "dblclick", "contextmenu", "touchstart", "keydown"] as const;
 
+const PHONE_TOOLS = "[data-phone-tools]";
 /** The bubble's blue top bar and its shadow (see the bubble). */
 const BUBBLE_SHADOW =
   "shadow-[inset_0_6px_0_0_#3C50E0,0_24px_48px_-12px_rgba(15,23,42,0.35),0_4px_12px_rgba(15,23,42,0.12)]";
 
 /** The done message's opening; a step's doneText may start with it (drawn bold). */
 const NICE = "Nice, that\u2019s it.";
+const DOCK_EDGE = 12;
+const DOCK_GAP = 10; // between the bubble and what it points at, on phones
 
-const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepClear, keepTextWhenDone = false, onBlockedClick, missGlow, allow, interactive = true, highlight, tone = "target", doneText, callout, lead, rtl = false, reserveBottom = 0, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
+const TourOverlay = ({ target, title, body, checklist, progress, done, clearance = 0, dim = true, placement = "near", over, keepClear, keepTextWhenDone = false, onBlockedClick, missGlow, allow, interactive = true, highlight, tone = "target", docked = false, touch = false, doneText, callout, lead, rtl = false, reserveBottom = 0, action, formatText = (t: string) => t, onClose, actions }: TourOverlayProps) => {
   const [measured, setMeasured] = useState<Measured>(NOTHING);
   const { rect, boxes, tips, offscreen } = measured;
   const pads = outlinePads(boxes);
@@ -164,8 +177,10 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   const bubbleRef = useRef<HTMLDivElement>(null);
 
   // What may be used during this step (the bubble aside): the target on an
-  // interactive step and the `allow` areas.
-  const allowedSelector = plainSelector([interactive ? target : undefined, allow].filter(Boolean).join(", "));
+  // interactive step, the `allow` areas, and the phone's editing tools.
+  const allowedSelector = plainSelector(
+    [interactive ? target : undefined, allow, docked && interactive ? PHONE_TOOLS : undefined].filter(Boolean).join(", ")
+  );
 
   // Controls that can't be used during the step show a "not allowed" cursor
   // instead of a hand, so the screen doesn't invite clicks it will refuse
@@ -262,6 +277,10 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   useEffect(() => setMissRects(null), [missGlow]);
 
   const [bubbleHeight, setBubbleHeight] = useState(180);
+  // Phones: the bubble's full height (measured while it is full), and whether
+  // the user expanded a bubble that had shrunk to one line.
+  const [fullHeight, setFullHeight] = useState(180);
+  const [expanded, setExpanded] = useState(false);
   // The user's choice to keep the bubble small (one line), on every screen;
   // it stays so on the next steps, and across reloads, until they expand it.
   const [minimized, setMinimizedState] = useState(() => {
@@ -279,6 +298,16 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
       // the choice just won't survive a reload
     }
   };
+  // Phones: where the header ends and the bottom bar begins. The bar grows
+  // when words are selected (the selection bar), and the bubble must move
+  // with it so it never covers Select repeats or Done.
+  const [chrome, setChrome] = useState({ header: 0, bar: 0 });
+  useTourTick(() => {
+    const header = Math.round(document.getElementById("selaHeader")?.getBoundingClientRect().bottom ?? 0);
+    const bar = Math.round(document.querySelector("[data-bottom-bar]")?.getBoundingClientRect().top ?? window.innerHeight);
+    setChrome((prev) => (prev.header === header && prev.bar === bar ? prev : { header, bar }));
+  }, docked);
+  useEffect(() => setExpanded(false), [title]);
 
   // Track the side panel (open, closed, resized) for every kind of step.
   useTourTick(() => {
@@ -319,7 +348,8 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
     if (!bubbleRef.current) return;
     const h = bubbleRef.current.offsetHeight;
     setBubbleHeight((prev) => (prev === h ? prev : h));
-  }, [title, body, lead, rect, anchor, offscreen, done, checklist]);
+    if (bubbleRef.current.dataset.compact !== "true") setFullHeight((prev) => (prev === h ? prev : h));
+  }, [title, body, lead, rect, anchor, offscreen, done, checklist, expanded, fullHeight]);
 
   // The bubble sits by the target (anchor), not by the result, and never on
   // top of the side panel: `rightLimit` is how far right it may reach.
@@ -327,31 +357,126 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   const panelOpen = panelLeft !== null && panelLeft - EDGE - BUBBLE_WIDTH >= EDGE;
   const rightLimit = panelOpen ? panelLeft - EDGE : window.innerWidth - EDGE;
   const targetInPanel = panelOpen && !!place && place.left >= panelLeft;
+  let bubbleStyle: React.CSSProperties = {};
+  let compact = false;
+  // Whether the bubble would shrink if not expanded (offers "Hide" when expanded).
   // What the bubble keeps clear of: the target while the step is to do, the
   // result (lit in green) once it's done.
   const showingResult = tone === "result" && !!rect;
+  const avoidBox = showingResult ? rect : place;
+  const avoidSelector = showingResult ? lit : target;
 
-  const bubbleStyle: React.CSSProperties = placeBubble({
-    place,
-    rect,
-    anchor,
-    offscreen,
-    placement,
-    over: overRect,
-    avoid,
-    targetInPanel,
-    panelOpen,
-    rightLimit,
-    bubbleHeight,
-    clearance,
-    showingResult,
-    rtl,
-    reserveBottom,
-    viewport: { width: window.innerWidth, height: window.innerHeight },
-  });
+  if (docked) {
+    const header = chrome.header;
+    const bar = chrome.bar || window.innerHeight;
+    const litBox = rect ?? place;
+    // A phone on its side is wide but short: the bubble takes one side, the
+    // one away from what the step points at (the passage's first lines are on
+    // the left, the tools panel on the right), from the header down.
+    const wide = window.innerWidth > 600;
+    if (wide) {
+      const width = Math.min(420, window.innerWidth / 2 - DOCK_EDGE * 2);
+      // Judged by what is drawn there: an outline around a whole line spans the
+      // screen, but its words sit to the left (English) or right (Hebrew).
+      const cx = (() => {
+        const els = avoidSelector ? findTargets(avoidSelector) : [];
+        const words = els.flatMap((el) => Array.from(el.querySelectorAll("[data-word-id]")));
+        if (!words.length && els[0]) {
+          // No words in it (a title box, a text field): the text starts at
+          // its left in English, its right in Hebrew; that's the side to keep free.
+          const r = els[0].getBoundingClientRect();
+          const textEl = els[0].querySelector("span, textarea, input") ?? els[0];
+          const st = window.getComputedStyle(textEl);
+          const fromRight = st.textAlign === "right" || (st.direction === "rtl" && st.textAlign !== "left");
+          return fromRight ? r.right - 60 : r.left + 60;
+        }
+        const boxes = (words.length ? words : els).map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0);
+        if (!boxes.length) return avoidBox ? avoidBox.left + avoidBox.width / 2 : window.innerWidth / 2;
+        return (Math.min(...boxes.map((r) => r.left)) + Math.max(...boxes.map((r) => r.right))) / 2;
+      })();
+      const onRight = !!avoidBox && cx < window.innerWidth / 2;
+      const left = onRight ? window.innerWidth - DOCK_EDGE - width : DOCK_EDGE;
+      const top = header + 8;
+      bubbleStyle = !place && !lit
+        ? { position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: Math.min(460, window.innerWidth - 24), maxHeight: "80dvh", overflowY: "auto", zIndex: Z + 1 }
+        : { position: "fixed", left, top, width, maxHeight: Math.max(160, bar - header - 16), overflowY: "auto", zIndex: Z + 1 };
+      if (litBox && !expanded && interactive && !done) {
+        const overlapsX = litBox.left < left + width && litBox.left + litBox.width > left;
+        const overlapsY = litBox.top < top + fullHeight && litBox.top + litBox.height > top;
+        compact = overlapsX && overlapsY;
+      }
+    } else {
+      // Upright: full width, right next to what the step points at: below it
+      // when it is in the top half of the screen, above it otherwise, and
+      // always between the header and the bottom bar.
+      const targetLow = !!avoidBox && avoidBox.top + avoidBox.height / 2 > window.innerHeight * 0.5;
+      const common: React.CSSProperties = {
+        position: "fixed",
+        left: DOCK_EDGE,
+        right: DOCK_EDGE,
+        overflowY: "auto",
+        zIndex: Z + 1,
+      };
+      const COMPACT_HEIGHT = 64;
+      const topFor = (h: number) => {
+        if (!avoidBox) return header + 8;
+        const raw = targetLow ? avoidBox.top - DOCK_GAP - h : avoidBox.top + avoidBox.height + DOCK_GAP;
+        return Math.max(header + 8, Math.min(raw, bar - 8 - h));
+      };
+      // Lit in pieces far apart (a word, and Select repeats in the bar): the
+      // bubble can go in a gap between them, beside both.
+      const gapTop = (h: number): number | undefined => {
+        if (showingResult || boxes.length < 2) return undefined;
+        const sorted = [...boxes].sort((x, y) => x.top - y.top);
+        let best: { top: number; room: number } | undefined;
+        for (let i = 0; i < sorted.length - 1; i++) {
+          const from = Math.max(header + 8, sorted[i].top + sorted[i].height + PAD + DOCK_GAP);
+          const to = Math.min(bar - 8, sorted[i + 1].top - PAD - DOCK_GAP);
+          if (to - from >= h && (!best || to - from > best.room)) best = { top: from, room: to - from };
+        }
+        return best?.top;
+      };
+      if (!place && !lit) {
+        bubbleStyle = { ...common, top: "50%", transform: "translateY(-50%)", maxHeight: "70dvh" };
+      } else if (gapTop(fullHeight) !== undefined && !minimized) {
+        const top = gapTop(fullHeight)!;
+        bubbleStyle = { ...common, top, maxHeight: Math.max(120, bar - 8 - top) };
+      } else {
+        let top = topFor(fullHeight);
+        // Shrink to one line when the full bubble can't fit beside what the
+        // step points at without covering it, unless expanded. Only on steps
+        // where the user must reach it, and not once done (the message about
+        // what changed is the point then).
+        if (litBox && !expanded && interactive && !done) {
+          compact = top < litBox.top + litBox.height && top + fullHeight > litBox.top;
+        }
+        if (compact || minimized) top = topFor(COMPACT_HEIGHT);
+        bubbleStyle = { ...common, top, maxHeight: Math.max(120, bar - 8 - top) };
+      }
+    }
+  } else {
+    bubbleStyle = placeBubble({
+      place,
+      rect,
+      anchor,
+      offscreen,
+      placement,
+      over: overRect,
+      avoid,
+      targetInPanel,
+      panelOpen,
+      rightLimit,
+      bubbleHeight,
+      clearance,
+      showingResult,
+      rtl,
+      reserveBottom,
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+    });
+  }
 
   // The user shrank it: one line on every step until they expand it again.
-  const compact = minimized;
+  if (minimized) compact = true;
 
   return (
     <>
@@ -436,13 +561,16 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
         // A thin gray border, a layered shadow and a blue bar along the top
         // (an inset shadow, so it stays put when the bubble scrolls): the
         // bubble stands out even over a white, undimmed workspace.
-        className={`rounded-2xl border border-slate-300 bg-white ${compact ? "px-3 py-2" : "p-5"} text-left text-base text-gray-700 ${BUBBLE_SHADOW} transition-shadow dark:border-strokedark dark:bg-gray-900 dark:text-gray-200 ${nudge ? "ring-4 ring-primary/50" : ""}`}
+        className={`rounded-2xl border border-slate-300 bg-white ${compact ? "px-3 py-2" : docked ? "p-4" : "p-5"} text-left text-base text-gray-700 ${BUBBLE_SHADOW} transition-shadow dark:border-strokedark dark:bg-gray-900 dark:text-gray-200 ${nudge ? "ring-4 ring-primary/50" : ""}`}
       >
         {compact ? (
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setMinimized(false)}
+              onClick={() => {
+                setMinimized(false);
+                setExpanded(true);
+              }}
               aria-expanded={false}
               className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 text-left"
             >
@@ -553,7 +681,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
               ) : (
                 <span className="font-semibold">{NICE}</span>
               )}{" "}
-              Take a look, then click Continue.
+              Take a look, then {touch ? "tap" : "click"} Continue.
             </p>
           </div>
         ) : callout ? (
@@ -565,7 +693,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
 
         {/* Pinned to the bubble's bottom when its text scrolls (short screens), so
             Continue is always in reach. */}
-        <div className={`flex items-center justify-end gap-3 mt-4`}>
+        <div className={`flex items-center justify-end gap-3 ${docked ? "sticky -bottom-4 -mx-4 mt-3 bg-white px-4 pb-4 pt-3 dark:bg-gray-900" : "mt-4"}`}>
           {actions}
         </div>
         </>

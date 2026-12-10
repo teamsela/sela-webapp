@@ -5,6 +5,7 @@ import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "..";
 import { StropheBlock } from "./StropheBlock";
 import { CounterStropheBlock } from "./CounterStropheBlock";
 import { LuArrowLeftToLine, LuArrowRightToLine } from "react-icons/lu";
+import { useLayout } from "../Responsive/layout";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from "./PassageBlock";
 import { getReadableTextColor } from "@/lib/color";
@@ -36,7 +37,9 @@ export const StanzaBlock = ({
     []
   );
 
-  const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel || ctxStropheNoteBtnOn;
+  // Stanzas stack on phones and narrow tablets (see PassageBlock), so the collapse arrow points up there too.
+  const { mode: layoutMode } = useLayout();
+  const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel || ctxStropheNoteBtnOn || layoutMode === "phone" || layoutMode === "tablet";
   const shouldStretchReadmeStanza = ctxReadmeBtnOn && ctxLanguageMode != LanguageMode.Parallel;
   const isParallelMode = ctxLanguageMode == LanguageMode.Parallel;
   const stanzaHorizontalPaddingClass = isParallelMode
@@ -235,6 +238,8 @@ export const StanzaBlock = ({
     }
 
     return (
+      // (Touch screens have no hover, so "Add stanza title…" always shows there,
+      // faintly, or the space to tap would look empty.)
       <button
         type="button"
         onClick={startEditing}
@@ -244,7 +249,7 @@ export const StanzaBlock = ({
         title={hasTitle ? "Edit title" : "Add title"}
       >
         <span
-          className={`block w-full truncate text-base font-semibold ${!hasTitle ? 'italic opacity-0 transition-opacity group-hover:opacity-50' : ''} ${ctxIsHebrew ? 'text-right' : 'text-left'}`}
+          className={`block w-full truncate text-base font-semibold ${!hasTitle ? 'italic opacity-0 transition-opacity group-hover:opacity-50 [@media(hover:none)]:opacity-50' : ''} ${ctxIsHebrew ? 'text-right' : 'text-left'}`}
           dir="auto"
           style={{ color: contrastingForegroundColor }}
         >

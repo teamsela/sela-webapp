@@ -54,6 +54,7 @@ export const ReviewCorner = ({
   onToggle,
   onPick,
   onEnd,
+  phone = false,
 }: {
   items: ReviewItem[];
   current: number;
@@ -61,6 +62,7 @@ export const ReviewCorner = ({
   onToggle: () => void;
   onPick: (index: number) => void;
   onEnd: () => void;
+  phone?: boolean;
 }) => (
   <div
     // Part of the tutorial: clicks here are never blocked.
@@ -68,8 +70,10 @@ export const ReviewCorner = ({
     className="fixed flex flex-col items-end gap-2"
     style={{
       zIndex: Z + 2,
-      right: 16,
-      bottom: REVIEW_BUTTON_BOTTOM,
+      right: phone ? 8 : 16,
+      ...(phone
+        ? { top: (document.getElementById("selaHeader")?.getBoundingClientRect().bottom ?? 112) + 8 }
+        : { bottom: REVIEW_BUTTON_BOTTOM }),
     }}
   >
     {open && (
@@ -77,7 +81,7 @@ export const ReviewCorner = ({
         id="tour-review-list"
         role="dialog"
         aria-label="Review orientation"
-        className={`w-[300px] rounded-2xl border border-slate-300 bg-white p-3 text-base shadow-[0_24px_48px_-12px_rgba(15,23,42,0.35),0_4px_12px_rgba(15,23,42,0.12)] dark:border-strokedark dark:bg-gray-900`}
+        className={`w-[300px] rounded-2xl border border-slate-300 bg-white p-3 text-base shadow-[0_24px_48px_-12px_rgba(15,23,42,0.35),0_4px_12px_rgba(15,23,42,0.12)] dark:border-strokedark dark:bg-gray-900 ${phone ? "order-last" : ""}`}
       >
         <p className="px-2.5 pb-2 pt-1 text-[13px] font-semibold uppercase tracking-wide text-body dark:text-bodydark">Go to a task</p>
         <div className="max-h-[50vh] overflow-y-auto">
@@ -102,7 +106,7 @@ export const ReviewCorner = ({
     >
       <LuListChecks size={17} aria-hidden />
       Review orientation
-      {open ? <LuChevronDown size={16} aria-hidden /> : <LuChevronUp size={16} aria-hidden />}
+      {open === !phone ? <LuChevronDown size={16} aria-hidden /> : <LuChevronUp size={16} aria-hidden />}
     </button>
   </div>
 );

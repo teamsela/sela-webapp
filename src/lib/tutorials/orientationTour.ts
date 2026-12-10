@@ -46,10 +46,11 @@ const NEW_LAYER = '[data-tour="new-layer"]';
 const LAYER_CARDS = 'all:[data-tour="layer-card"]';
 /** The smart tool tabs, lit together. */
 const SMART_TOOL_TABS = ["layer", "structure", "motif", "syntax", "sounds"].map((t) => `[data-tour="tab-${t}"]`).join(", ");
+const SELECT_REPEATS = '[data-tour="select-repeats"]';
 const BORDER = '[data-tour="border-color"]';
 const FONT = '[data-tour="font-color"]';
 const COLOR_BUTTONS = [FILL, BORDER, FONT].join(", ");
-/** The swatches that open under a color button, lit with it so the bubble keeps clear. */
+/** The swatches that open under a color button (desktop and tablet), lit with it so the bubble keeps clear. */
 // (Its card, inside react-color's wider box.)
 // "fit:": just the swatches, not the wider card around them.
 const PICKER = 'fit:[data-tour="color-picker"] .swatches-picker > div';
@@ -141,6 +142,14 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       { label: "Open Word Information", isDone: (s, start) => s.wordInfoOpen && selected(s, walk(start)) },
     ],
     result: "#word-information-bar",
+    phone: {
+      target: (_s, start) => both(wordSelector(walk(start)), '[data-tour="word-info"]'),
+      checks: [
+        { label: (_s, start) => `Tap ${quoted(walk(start))} in verse 1 to select it`, isDone: (s, start) => selected(s, walk(start)) },
+        { label: "Tap Info in the bar at the bottom to see its data", isDone: (s, start) => s.wordInfoOpen && selected(s, walk(start)) },
+      ],
+      result: '[data-tour="word-info-sheet"]',
+    },
   },
   {
     id: "parallel-views",
@@ -176,6 +185,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Structure",
     target: (_s, start) => both(wordSelector(firstWordOfVerse(start, 4)), NEW_STROPHE),
+    controls: NEW_STROPHE,
     title: "Try creating a new strophe",
     // The description stays put; what responds to the user's steps is in the green box.
     body: "Verse 4 turns from the righteous to the wicked. A new strophe starts at the selected word.",
@@ -208,6 +218,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       const block = stropheBlock(sp);
       return both(picked && block ? `outset:${block}` : stropheSelector(sp), NEW_STANZA);
     },
+    controls: NEW_STANZA,
     // Clear of every strophe, so the strophe selector can be reached.
     keepClear: "all:[data-strophe-block]",
     title: "Try creating a new stanza",
@@ -293,6 +304,11 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     title: "Here are your color tools",
     body:
       "Sela includes a variety of color tools to help keep track of observations: fill, border and font color. Every word unit and strophe can be selected and colored.",
+    phone: {
+      target: undefined,
+      body:
+        "Sela includes a variety of color tools to help keep track of observations: fill, border and font color. Select words or a strophe, and Color appears in the bar at the bottom.",
+    },
   },
   {
     id: "not-color",
@@ -304,6 +320,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Color tools",
     target: (_s, start) => both(wordSelector(firstNot(start)), `${FILL}, ${PICKER}`),
+    controls: FILL,
     // Every "not" lit once selected, and the bubble kept off all of them.
     show: (s) => eachWord(nots(s).filter((w) => s.selectedWordIds.includes(w.wordId))),
     keepClear: (_s, start) => eachWord(nots(start)),
@@ -319,6 +336,15 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
     ],
     clickOffClosesPicker: true,
+    phone: {
+      target: (_s, start) => both(wordSelector(firstNot(start)), `${SELECT_REPEATS}, [data-tour="dock-color"]`),
+      allow: SELECT_REPEATS,
+      checks: [
+        { label: (_s, start) => `Select every “not” (לא): tap ${quoted(firstNot(start))} in verse 1, then Select repeats`, isDone: (s) => allSelected(s, nots(s)) || allColored(s, nots(s)) },
+        { label: "Fill them: tap Color and pick a fill color", isDone: (s) => allColored(s, nots(s)) },
+        { label: "Close the colors: tap Done", isDone: (s) => allColored(s, nots(s)) && !s.colorPickerOpen },
+      ],
+    },
     result: PASSAGE_AREA,
   },
 
@@ -344,6 +370,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       s.infoPaneAction === InfoPaneActionType.motif
         ? `[data-tour="motif-chip"][data-strong="${WAY}"], ${COLOR_BUTTONS}, ${PICKER}`
         : TAB_MOTIF,
+    controls: FILL,
     // Every "way" lit once the chip selects them, and the bubble kept off them.
     show: (s) => eachWord(ways(s).filter((w) => s.selectedWordIds.includes(w.wordId))),
     keepClear: (_s, start) => eachWord(ways(start)),
@@ -357,6 +384,14 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       { label: "Close the picker: click anywhere off it", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
     ],
     clickOffClosesPicker: true,
+    phone: {
+      checks: [
+        { label: "Open Motif in the bar at the bottom", isDone: (s) => s.infoPaneAction === InfoPaneActionType.motif || allColored(s, ways(s)) },
+        { label: (s) => `Select every “way” (דרך): tap the ${wayChip(s)} chip`, isDone: (s) => allSelected(s, ways(s)) || allColored(s, ways(s)) },
+        { label: "Color them: tap Color and choose any color", isDone: (s) => allColored(s, ways(s)) },
+        { label: "Close the colors: tap Done", isDone: (s) => allColored(s, ways(s)) && !s.colorPickerOpen },
+      ],
+    },
     result: PASSAGE_AREA,
   },
   {
