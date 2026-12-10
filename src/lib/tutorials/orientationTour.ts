@@ -87,7 +87,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   {
     id: "welcome",
     section: "Welcome",
-    title: "Orienting to the interface",
+    title: "Orienting to the Interface",
     body:
       "This tutorial introduces the study screen using Psalm 1. This is a practice copy: try anything you like, nothing you change is saved. Each step tells you what to do and waits until you have done it.",
   },
@@ -108,7 +108,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Study screen",
     target: '[data-tour="boxes"]',
-    title: "The boxes can be turned off",
+    title: "Word boxes can be turned off",
     body: "Word boxes can be toggled off and on, to read the English as plain text. The rest of the tutorial uses the boxes.",
     checks: [
       { label: "Turn the word boxes off: click the box button", isDone: (s) => s.boxStyle === BoxDisplayStyle.noBox },
@@ -121,7 +121,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   {
     id: "word-info",
     reviewLabel: "See the data behind a word box",
-    doneText: "This is the Hebrew behind the gloss: the word, its transliteration, its grammar and its Strong’s number. The smart tools, later on, find patterns with this data.",
+    doneText: "This is the Hebrew behind the gloss: the word, its transliteration, its grammar and its Strong’s number. The Smart Tools, later on, find patterns with this data.",
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Study screen",
     target: (_s, start) => both(wordSelector(walk(start)), WORD_INFO),
@@ -160,7 +160,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     ],
     callout: "Choose how to see the passage for the rest of the tutorial. The instructions stay in English either way.",
     body:
-      "The passage can also be viewed in Hebrew, or in parallel with the Hebrew or a translation, using these buttons. Note: a translation can’t be matched word for word to the Hebrew, so most of the smart tools work only with the word boxes.",
+      "The passage can also be viewed in Hebrew, or in parallel with the Hebrew or a translation, using these buttons. Note: a translation can’t be matched word for word to the Hebrew, so most of the Smart Tools work only with the word boxes.",
   },
 
   // II. Structure
@@ -169,9 +169,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Structure",
     target: (s) => stanzaBlock(firstStanza(s)),
-    title: "What are lines, strophes, and stanzas?",
+    title: "What are lines, strophes and stanzas?",
     body:
-      "In this passage, the structure has lines, strophes, and stanzas. A line is one row of word boxes, a strophe is a group of lines that belong together, and a stanza is a group of strophes.",
+      "In this passage, the structure has lines, strophes and stanzas. A line is one row of word boxes, a strophe is a group of lines that belong together, and a stanza is a group of strophes.",
   },
   {
     id: "v4-new-strophe",
@@ -343,11 +343,11 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   {
     id: "smart-tools",
     onStart: { clearSelection: true, closeInfoPane: true },
-    section: "Smart tools",
+    section: "Smart Tools",
     target: SMART_TOOL_TABS,
-    title: "What are smart tools?",
+    title: "What are Smart Tools?",
     body:
-      "The smart tools live under these tabs: Layer, Structure, Motif, Syntax and Sounds. Drawing on the data in each word box, they help explore Hebrew literary and linguistic patterns in the text.",
+      "The Smart Tools live under these tabs: Layer, Structure, Motif, Syntax and Sounds. Drawing on the data in each word box, they help explore Hebrew literary and linguistic patterns in the text.",
     callout: "Take a look, then click Next.",
   },
   {
@@ -356,7 +356,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     doneText: "You colored every “way” (דרך). A second thread of color now runs through the psalm, framing it from verse 1 to its last line.",
     donePlacement: "corner",
     onStart: { clearSelection: true, closeInfoPane: true },
-    section: "Smart tools",
+    section: "Smart Tools",
     target: (s) =>
       s.infoPaneAction === InfoPaneActionType.motif
         ? `[data-tour="motif-chip"][data-strong="${WAY}"], ${COLOR_BUTTONS}, ${PICKER}`
@@ -387,13 +387,13 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
   },
   {
     id: "verb-conjugations",
-    reviewLabel: "Highlight the verb conjugations",
+    reviewLabel: "Highlight Verb Conjugations",
     // Only once Smart Highlight is on: it replaced the earlier colors, and
     // Clear Highlight would bring them back (no step to undo it).
     doneText:
       "Each verb form now has its own color. Smart Highlight replaced your earlier colors, “not” and “way” among them. To bring them back, click Clear Highlight.",
     onStart: { clearSelection: true },
-    section: "Smart tools",
+    section: "Smart Tools",
     target: (s) =>
       s.infoPaneAction === InfoPaneActionType.syntax
         ? `[data-tour="syntax-section"][data-section-id="${VERB_CONJUGATIONS}"], [data-tour="syntax-smart-highlight"][data-highlight-id="${VERB_CONJUGATIONS}"]`
@@ -403,7 +403,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     // (The Verb Conjugations section too, its chips beside the colors they gave.)
     show: (s) => (s.activeHighlights.syntax === VERB_CONJUGATIONS ? `${PASSAGE_AREA}, ${VERB_SECTION}` : undefined),
     donePlacement: "corner",
-    title: "Try verbal conjugations in the Syntax Smart Tools",
+    title: "Try Verb Conjugations in the Syntax Smart Tools",
     body:
       "Syntax groups the passage’s words by grammar. Verb Conjugations covers one Hebrew feature: the verb’s conjugation, such as perfect or imperfect. Each chip is one form, with how often it appears, and Smart Highlight gives every chip its own high-contrast color.",
     checks: [

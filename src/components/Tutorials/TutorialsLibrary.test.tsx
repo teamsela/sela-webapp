@@ -15,7 +15,7 @@ describe("Tutorials page", () => {
     expect(within(open).getByText(/hands-on introduction to Sela’s workspace/)).toBeTruthy();
     expect(within(open).getByRole("heading", { name: "What you’ll learn about" })).toBeTruthy();
     expect(within(open).getAllByRole("listitem").map((li) => li.textContent?.split(":")[0])).toEqual([
-      "Word boxes", "Strophes and stanzas", "Color tools", "Smart tools", "Layers",
+      "Word boxes", "Strophes and stanzas", "Color tools", "Smart Tools", "Layers",
     ]);
     expect(within(open).getByRole("link", { name: "Start tutorial" }).getAttribute("href")).toBe("/study/abc/view");
   });

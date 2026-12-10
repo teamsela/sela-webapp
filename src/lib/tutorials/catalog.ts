@@ -33,7 +33,7 @@ const CATALOG: Record<string, TutorialInfo> = {
       { topic: "Word boxes", detail: "how the text is laid out, one Hebrew word per box" },
       { topic: "Strophes and stanzas", detail: "dividing a text into its literary units" },
       { topic: "Color tools", detail: "marking repeated words with fill, border and font color" },
-      { topic: "Smart tools", detail: "tracing motifs and literary patterns" },
+      { topic: "Smart Tools", detail: "tracing motifs and literary patterns" },
       { topic: "Layers", detail: "keeping each set of notes and markings on its own layer" },
     ],
   },

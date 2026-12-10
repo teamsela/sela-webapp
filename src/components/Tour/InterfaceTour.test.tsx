@@ -107,7 +107,7 @@ describe("InterfaceTour", () => {
 
   it("starts with the welcome card, then a read-and-continue step", () => {
     render(<Harness ctx={{}} />);
-    expect(screen.getByRole("dialog", { name: "Orienting to the interface" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Orienting to the Interface" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(screen.getByRole("dialog", { name: "What are word boxes?" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Next" })).toBeTruthy();
@@ -143,7 +143,7 @@ describe("InterfaceTour", () => {
     expect(screen.getAllByText("(done)")).toHaveLength(2);
 
     act(() => { vi.advanceTimersByTime(10000); });
-    expect(screen.getByRole("dialog", { name: "The boxes can be turned off" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Word boxes can be turned off" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[stepIndex("boxes-toggle") + 1].title as string })).toBeTruthy();
@@ -171,7 +171,7 @@ describe("InterfaceTour", () => {
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     act(() => { vi.advanceTimersByTime(400); });
     expect(practice.restore).toHaveBeenCalled();
-    expect(screen.getByRole("dialog", { name: "The boxes can be turned off" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Word boxes can be turned off" })).toBeTruthy();
     expect(screen.queryByRole("status")?.textContent ?? "").not.toMatch(/nice, that.s it/i);
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
     expect(screen.queryAllByText("(done)")).toHaveLength(0);
@@ -395,7 +395,7 @@ describe("InterfaceTour", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     first.unmount();
     render(<Harness ctx={{}} />);
-    expect(screen.getByRole("dialog", { name: "Orienting to the interface" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Orienting to the Interface" })).toBeTruthy();
     expect(practice.restore).not.toHaveBeenCalled();
   });
 

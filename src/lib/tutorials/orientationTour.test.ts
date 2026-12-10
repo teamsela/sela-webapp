@@ -140,22 +140,35 @@ describe("Psalm 1 orientation tour", () => {
     expect(labels("verb-conjugations")[2]).toBe("Click Smart Highlight");
   });
 
+  it("writes headings in one style: sentence case, with on-screen names (Smart Tools, Motif, Syntax, Verb Conjugations) capitalized", () => {
+    const titles = ORIENTATION_TOUR_STEPS.flatMap((st) => [
+      resolveTitle(st, snap()),
+      resolveTitle(st, snap({ infoPaneAction: InfoPaneActionType.motif })),
+      ...(st.reviewLabel ? [st.reviewLabel] : []),
+    ]);
+    for (const t of titles) {
+      expect(t[0]).toBe(t[0].toUpperCase());
+      expect(t).not.toMatch(/smart tools|verbal conjugations|verb conjugations|, and /);
+    }
+    expect(resolveTitle(step("verb-conjugations"), snap())).toBe("Try Verb Conjugations in the Syntax Smart Tools");
+  });
+
   it("asks questions in the titles the reader asked for", () => {
     const titles = ORIENTATION_TOUR_STEPS.map((st) => st.title);
     for (const t of [
       "What are word boxes?",
-      "The boxes can be turned off",
+      "Word boxes can be turned off",
       "The data behind the word boxes",
-      "What are lines, strophes, and stanzas?",
+      "What are lines, strophes and stanzas?",
       "You can give strophes headings",
       "You can give stanzas headings",
       "Here are your color tools",
-      "What are smart tools?",
+      "What are Smart Tools?",
       "What are layers?",
     ]) expect(titles).toContain(t);
     expect(resolveTitle(step("way-color"), snap())).toBe("Open the Motif Smart Tools");
     expect(resolveTitle(step("way-color"), snap({ infoPaneAction: InfoPaneActionType.motif }))).toBe("Here are the Motif Smart Tools");
-    expect(step("verb-conjugations").title).toBe("Try verbal conjugations in the Syntax Smart Tools");
+    expect(step("verb-conjugations").title).toBe("Try Verb Conjugations in the Syntax Smart Tools");
   });
 
   it("leads the word boxes card with one word box per Hebrew word, and bolds word count and order", () => {
@@ -270,7 +283,7 @@ describe("Psalm 1 orientation tour", () => {
     expect(labels("not-color", start)[2]).toMatch(/click anywhere off it/);
   });
 
-  it("ends the smart tools card with “Take a look” in a green box", () => {
+  it("ends the Smart Tools card with “Take a look” in a green box", () => {
     expect(resolveBody(step("smart-tools"), snap())).not.toMatch(/Take a look/);
     expect(resolveCallout(step("smart-tools"), snap())).toBe("Take a look, then click Next.");
   });
