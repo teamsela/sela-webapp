@@ -11,6 +11,26 @@
 }
 
 @layer utilities {
+  /* The tour's "double-click" after a single click: two brief blue pulses
+     (see controlChips). Starts after 0.3s, so a double-click in progress
+     doesn't set it off. */
+  .tour-gesture-pulse {
+    animation: tour-gesture-pulse 0.7s ease-out 0.3s 2 both;
+  }
+  /* The tour: what to click instead, after a click the step doesn't want. */
+  .tour-miss-glow {
+    animation: tour-miss-glow 0.7s ease-in-out 2 both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tour-gesture-pulse {
+      animation: none;
+    }
+    .tour-miss-glow {
+      animation: none;
+      box-shadow: 0 0 0 3px rgba(60, 80, 224, 0.9), 0 0 18px 6px rgba(60, 80, 224, 0.45);
+    }
+  }
+
   /* Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -265,4 +285,46 @@ html:not([data-hebrew-font="system"]) body {
 .selaSwatches [title="transparent"] > div:last-child,
 .selaSwatches [data-no-color="true"] > div:last-child {
   display: none;
+}
+
+/*
+  Tutorial (TourOverlay): while a step is showing, controls outside it can't
+  be used, so they show a "not allowed" cursor rather than a hand. The step's
+  own controls ([data-tour-allowed]) and the tutorial bubble ([data-tour-ui])
+  keep their usual cursor.
+*/
+html[data-tour-blocking]
+  :is(button, a[href], input, select, textarea, label, summary, [role="button"], [role="tab"], [role="switch"], [role="radio"], [data-clicktype], [contenteditable="true"], .cursor-pointer, .cursor-grab, .cursor-text):not([data-tour-allowed], [data-tour-allowed] *, [data-tour-ui], [data-tour-ui] *) {
+  cursor: not-allowed !important;
+}
+/*
+  Word boxes and the smart tools' chips are the text, not controls: while
+  they can't be used (a step that works elsewhere) they keep a plain arrow,
+  not "not allowed". (The doubled attribute outranks the rule above, whose
+  list includes a[href].)
+*/
+html[data-tour-blocking][data-tour-blocking]
+  :is([data-word-id], [data-word-id] *, [data-tour-content], [data-tour-content] *):not([data-tour-allowed], [data-tour-allowed] *, [data-tour-ui], [data-tour-ui] *) {
+  cursor: default !important;
+}
+
+@keyframes tour-gesture-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(60, 80, 224, 0.5);
+    background-color: rgba(60, 80, 224, 0.14);
+  }
+  100% {
+    box-shadow: 0 0 0 7px rgba(60, 80, 224, 0);
+    background-color: rgba(60, 80, 224, 0);
+  }
+}
+
+@keyframes tour-miss-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 2px rgba(60, 80, 224, 0.6), 0 0 0 0 rgba(60, 80, 224, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 3px rgba(60, 80, 224, 1), 0 0 22px 8px rgba(60, 80, 224, 0.55);
+  }
 }

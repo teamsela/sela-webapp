@@ -126,7 +126,9 @@ export const useDragToSelect = (passageProps: PassageProps) => {
         const shouldSkip = skipClasses.some((cls) =>
             target.classList.contains(cls) || target.closest(`.${cls}`)
         );
-        if (shouldSkip) {
+        // Clicks in the tutorial's bubble (Continue, Back...) are not clicks
+        // on the page: they must not clear the selection a step built.
+        if (shouldSkip || target.closest?.("[data-tour-ui]")) {
             return;
         }
         if (!selectionEnd && clickToDeSelectRef.current) {

@@ -34,7 +34,7 @@ const VerbConjugationsInfo = () => {
           <InfoTitle id={titleId}>Verb Conjugations</InfoTitle>
           <h4 className={INFO_HEADING}>Overview</h4>
           <p className={`mt-2 ${INFO_BODY}`}>
-            This tool colors each verb by its conjugation to surface the poem&apos;s movement in
+            This tool colors each verb by its conjugation to surface the text&apos;s movement in
             time and mood. Look for chains of one form (a run of imperfects describing what God
             continually does) and for shifts between forms, such as description turning into a
             call to praise (imperfect to imperative), which often mark strophe and stanza

@@ -13,6 +13,7 @@ import { nanoid } from 'nanoid';
 import { parsePassageInfo, PassageInfo } from './utils';
 import { StudyData, PassageData, PassageStaticData, StudyMetadata, WordProps, FetchStudiesResult, DEMO_STUDY_ID, LayerData } from './data';
 import { transliterateHebrew } from './transliterate';
+import { sanitizeStudyNotes } from './richText';
 
 const SORT_COLUMNS = {
   name: study.name,
@@ -79,6 +80,7 @@ export async function fetchStudyById(studyId: string) {
       public: row?.public || false,
       model: row?.model || false,
       scriptura: row?.scriptura || false,
+      tutorial: row?.tutorial || false,
       metadata: (row?.metadata as StudyMetadata) || { words: {} },
       //layers: (row?.layers as LayerData[]) || { },
       notes: row?.notes || "",
@@ -113,6 +115,9 @@ export async function updateStudyName(id: string, studyName: string) {
 
 export async function updateStudyNotes(id: string, content: string) {
   if (id === DEMO_STUDY_ID && !(await isStudyOwner(id))) return;
+  if (!(await isStudyOwner(id))) {
+    return { message: 'Unauthorized: You do not have permission to modify this study.' };
+  }
   try {
     await db
       .update(study)
@@ -216,6 +221,7 @@ export async function createStudy(passage: string, book: string) {
           model: false,
           starred: false,
           scriptura: false,
+          tutorial: false,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()
         })
@@ -231,41 +237,82 @@ export async function createStudy(passage: string, book: string) {
   }
 }
 
+/*
+  Copy a study into the signed-in user's studies.
+
+  Only the study's id is trusted from the client for what is copied from: the
+  book, passage and name limits come from the stored study, and the visitor
+  must be allowed to read it (their own, or a shared one). In practice mode the
+  visitor copies their own work on a tutorial, so the client's metadata and
+  notes are taken, but the notes are sanitized exactly like /api/noteSync does
+  and both are size-capped. Returns an error message, or redirects on success.
+*/
+const MAX_CLONE_JSON_BYTES = 2_000_000;
+
 export async function cloneStudy(originalStudy: StudyData, newName: string) {
-
   const user = await currentUser();
+  if (!user) return { message: 'Sign in to copy this study.' };
 
-  if (user) {
-    let newId: string | null = null;
-
-    try {
-      const [record] = await db
-        .insert(study)
-        .values({
-          id: "rec_" + nanoid(20),
-          name: newName,
-          book: originalStudy.book,
-          passage: originalStudy.passage,
-          owner: user.id,
-          metadata: originalStudy.metadata,
-          notes: originalStudy.notes,
-          public: false,
-          model: false,
-          starred: false,
-          scriptura: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()          
-        })
-        .returning({ id: study.id });
-
-      newId = record?.id ?? null;
-    } catch (error) {
-      return { message: 'Database Error: Failed to Clone Study.' };
-    }
-
-    if (newId)
-      redirect('/study/' + newId.replace(/^rec_/, '') + '/edit');
+  if (typeof originalStudy?.id !== 'string') return { message: 'This study could not be copied.' };
+  let source: StudyData;
+  try {
+    source = await fetchStudyById(originalStudy.id);
+  } catch {
+    return { message: 'Database Error: Failed to Clone Study.' };
   }
+  if (!source.owner) return { message: 'This study no longer exists.' };
+  const readable =
+    source.owner === user.id || source.id === DEMO_STUDY_ID ||
+    source.public || source.model || source.scriptura || source.tutorial;
+  if (!readable) return { message: 'Unauthorized: You cannot copy this study.' };
+
+  // Practice work on a tutorial travels with the copy; anything else is copied as stored.
+  const useClientWork = source.tutorial;
+  let metadata = source.metadata;
+  let notes = source.notes;
+  if (useClientWork) {
+    try {
+      const metadataJson = JSON.stringify(originalStudy.metadata ?? {});
+      if (metadataJson.length > MAX_CLONE_JSON_BYTES) return { message: 'This study is too large to copy.' };
+      metadata = JSON.parse(metadataJson);
+      notes = originalStudy.notes ? sanitizeStudyNotes(originalStudy.notes) : '';
+      if (notes.length > MAX_CLONE_JSON_BYTES) return { message: 'This study is too large to copy.' };
+    } catch {
+      return { message: 'This study could not be copied.' };
+    }
+  }
+
+  const name = (typeof newName === 'string' ? newName.trim() : '').slice(0, 200) || `Copy of ${source.name}`;
+  let newId: string | null = null;
+
+  try {
+    const [record] = await db
+      .insert(study)
+      .values({
+        id: "rec_" + nanoid(20),
+        name,
+        book: source.book,
+        passage: source.passage,
+        owner: user.id,
+        metadata,
+        notes,
+        public: false,
+        model: false,
+        starred: false,
+        scriptura: false,
+        tutorial: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      })
+      .returning({ id: study.id });
+
+    newId = record?.id ?? null;
+  } catch (error) {
+    return { message: 'Database Error: Failed to Clone Study.' };
+  }
+
+  if (!newId) return { message: 'Database Error: Failed to Clone Study.' };
+  redirect('/study/' + newId.replace(/^rec_/, '') + '/edit');
 }
 
 export async function fetchPublicStudies(query: string, currentPage: number, sortKey: any, sortAsc: boolean) {
@@ -390,6 +437,7 @@ export async function fetchRecentStudies(
       public: row.public ?? false,
       starred: row.starred ?? false,
       scriptura: row.scriptura ?? false,
+      tutorial: row.tutorial ?? false,
       lastUpdated: row.updatedAt ? new Date(row.updatedAt) : undefined,
       createdAt: row.createdAt ? new Date(row.createdAt) : undefined,
       metadata: row.metadata as StudyMetadata,
@@ -458,6 +506,39 @@ export async function fetchModelStudies(query: string, currentPage: number, sort
   searchResult.totalPages = Math.ceil(totalCount / PAGINATION_SIZE);
 
   return searchResult;
+}
+
+export type TutorialStudySummary = {
+  id: string;
+  name: string;
+  book: string;
+  passage: string;
+};
+
+/*
+  Studies flagged tutorial = true, for the dashboard sidebar's Tutorials
+  folder. Tutorials are a short, curated list, so there is no paging or search.
+  Tutorial pages are public, signed in or not (see middleware and the view
+  page's access check), so this list is not secret either.
+*/
+export async function fetchTutorialStudies(): Promise<TutorialStudySummary[]> {
+  try {
+    const rows = await db
+      .select({ id: study.id, name: study.name, book: study.book, passage: study.passage })
+      .from(study)
+      .where(eq(study.tutorial, true))
+      .orderBy(asc(study.createdAt));
+
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name ?? "Tutorial",
+      book: row.book ?? "",
+      passage: row.passage ?? "",
+    }));
+  } catch (error) {
+    console.error('Database Error:', error);
+    return [];
+  }
 }
 
 export async function fetchScripturaStudies(query: string, currentPage: number, sortKey: any, sortAsc: boolean) {
@@ -1143,6 +1224,7 @@ export async function fetchPassageData(studyId: string) {
       public: currentStudy?.public || false,
       model: currentStudy?.model || false,
       scriptura: currentStudy?.scriptura || false,
+      tutorial: currentStudy?.tutorial || false,
       metadata: (currentStudy?.metadata as StudyMetadata) || {},
       notes: currentStudy?.notes || ""
     };

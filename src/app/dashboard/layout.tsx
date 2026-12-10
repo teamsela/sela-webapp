@@ -7,6 +7,7 @@ import Sidebar from "@/components/Sidebar";
 import Header from "@/components/StudyPane/Header";
 import NewStudyModal from "@/components/Modals/NewStudy";
 import NewClassroomModal from "@/components/Modals/NewClassroom";
+import { OrientationWelcome } from "@/components/Tutorials/OrientationWelcome";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
 
@@ -56,6 +57,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {/* <!-- ===== Create Study Modal Start ===== --> */}
             <NewStudyModal open={createStudyOpen} setOpen={setCreateStudyOpen} />
             <NewClassroomModal open={createClassroomOpen} setOpen={setCreateClassroomOpen} />
+            {/* Every user is invited, once, to the Orientation. */}
+            <OrientationWelcome />
             {/* <!-- ===== Create Study Modal End ===== --> */}
 
           </div>

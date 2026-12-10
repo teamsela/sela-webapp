@@ -1,15 +1,8 @@
 "use client";
 
-import { IconType } from "react-icons";
-
-import { LuArrowUpToLine, LuArrowDownToLine, LuArrowUpNarrowWide, LuArrowDownWideNarrow } from "react-icons/lu";
-import { MdOutlineModeEdit, MdOutlinePlaylistAdd } from "react-icons/md";
-import { BiSolidColorFill, BiFont } from "react-icons/bi";
-import { AiOutlineClear } from "react-icons/ai";
-import { VscClearAll } from "react-icons/vsc";
-import { TbArrowAutofitContent, TbEdit } from "react-icons/tb";
-import { CgArrowsBreakeV, CgArrowsBreakeH, CgFormatIndentIncrease, CgFormatIndentDecrease } from "react-icons/cg";
-import { TbBoxModel2 } from "react-icons/tb";
+import type React from "react";
+import { LuPaintBucket, LuRemoveFormatting, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
+import { BorderColorIcon, FontColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "@/components/StudyPane/Toolbar/ToolbarIcons";
 import { BsInfoCircle } from "react-icons/bs";
 import { IconX } from "@tabler/icons-react";
 
@@ -32,12 +25,26 @@ type ButtonInfoModalProps = {
   setActiveSection: (section: InfoModalSection | null) => void;
 };
 
+type InfoIcon = React.ComponentType<{ style?: React.CSSProperties }>;
+
 type InfoItem = {
-  icon: IconType;
+  icon: InfoIcon;
   iconStyle?: React.CSSProperties | {};
   title: string;
   description: string;
+  /** When the button can be used. */
+  needs?: string;
 };
+
+const structureIcon = (level: StructureLevel, action: StructureAction): InfoIcon => {
+  const Icon = () => <StructureIcon level={level} action={action} size="1.1em" />;
+  Icon.displayName = `StructureIcon_${level}_${action}`;
+  return Icon;
+};
+const BorderIcon: InfoIcon = () => <BorderColorIcon size="1.1em" />;
+const FontIcon: InfoIcon = () => <FontColorIcon size="1.1em" />;
+const BoxesIcon: InfoIcon = () => <WordBoxesIcon size="1.1em" />;
+const UniformIcon: InfoIcon = () => <UniformWidthIcon size="1.1em" />;
 
 type InfoSection = {
   title: InfoModalSection;
@@ -50,29 +57,34 @@ const INFO_SECTIONS: Record<InfoModalSection, InfoSection> = {
     title: "Color",
     items: [
       {
-        icon: BiSolidColorFill,
+        icon: LuPaintBucket,
         title: "Fill Color",
         description: "Add a background color to selected words or strophes.",
+        needs: "Words or a strophe selected.",
       },
       {
-        icon: MdOutlineModeEdit,
+        icon: BorderIcon,
         title: "Border Color",
         description: "Add a border color to selected words or strophes.",
+        needs: "Words or a strophe selected.",
       },
       {
-        icon: BiFont,
+        icon: FontIcon,
         title: "Font Color",
         description: "Change the color of selected text.",
+        needs: "Words selected. Font color does not apply to a whole strophe.",
       },
       {
-        icon: AiOutlineClear,
+        icon: LuRemoveFormatting,
         title: "Clear Color",
         description: "Remove fill, border, and font colors from the selection.",
+        needs: "Words or a strophe selected.",
       },
       {
-        icon: VscClearAll,
+        icon: LuEraser,
         title: "Clear All Color",
         description: "Remove all fill, border, and font colors from the entire text.",
+        needs: "Some color somewhere in the passage.",
       },
     ],
   },
@@ -80,33 +92,36 @@ const INFO_SECTIONS: Record<InfoModalSection, InfoSection> = {
     title: "Word Box",
     items: [
       {
-        icon: TbBoxModel2,
+        icon: BoxesIcon,
         title: "Enable Boxes",
         description:
           "Show word boxes that map one English word to one Hebrew word, preserving Hebrew word order and count.",
       },
       {
-        icon: TbArrowAutofitContent,
+        icon: UniformIcon,
         title: "Enable Uniform Boxes",
         description:
           "Make all word boxes the same width to compare word counts and see how parallel lines correspond.",
       },
       {
-        icon: CgFormatIndentIncrease,
+        icon: LuIndentIncrease,
         title: "Add Indent",
         description:
           "With uniform width enabled, shift a word forward one space to align ideas in parallel lines.",
+        needs: "Uniform boxes on, and exactly one word selected. Up to 3 indents.",
       },
       {
-        icon: CgFormatIndentDecrease,
+        icon: LuIndentDecrease,
         title: "Remove Indent",
         description: "Remove the indent from the selected word.",
+        needs: "Uniform boxes on, and one indented word selected.",
       },
       {
-        icon: TbEdit,
+        icon: LuTextCursorInput,
         title: "Edit English Gloss",
         description:
           "Edit the word by word English translation (gloss) for this document only. Hebrew text cannot be changed. Advanced users only.",
+        needs: "Exactly one word selected, in the English view (A).",
       },
     ],
   },
@@ -114,78 +129,85 @@ const INFO_SECTIONS: Record<InfoModalSection, InfoSection> = {
     title: "Line",
     items: [
       {
-        icon: MdOutlinePlaylistAdd,
+        icon: structureIcon("line", "new"),
         title: "New Line",
         description:
           "Move selected words to a new line. If one word is selected, all following words on that line move with it.",
+        needs: "Words next to each other in one strophe, not starting at the beginning of a line.",
       },
       {
-        icon: LuArrowUpToLine,
+        icon: structureIcon("line", "prev"),
         title: "Merge with Previous Line",
         description:
           "Merge selected words with the line above. If one word is selected, all preceding words on that line merge upward.",
+        needs: "A word that is not on the first line of its strophe.",
       },
       {
-        icon: LuArrowDownToLine,
+        icon: structureIcon("line", "next"),
         title: "Merge with Next Line",
         description:
           "Merge selected words with the line below. If one word is selected, all following words on that line merge downward.",
+        needs: "A word that is not on the last line of its strophe.",
       },
     ],
   },
   Strophe: {
     title: "Strophe",
     description: [
-      "A strophe is a coherent poetic unit made up of one or more parallel lines. A strophe may contain multiple bicola or tricola and is marked by shared syntax, sustained parallelism, and a unified poetic thought. A strophe ends where there is a clear break in grammar, imagery, speaker, or rhetorical function. Multiple strophes together form a stanza, the larger poetic unit of the poem.",
+      "A strophe is a coherent literary unit made up of one or more parallel lines. A strophe may contain multiple bicola or tricola and is marked by shared syntax, sustained parallelism, and a unified thought. A strophe ends where there is a clear break in grammar, imagery, speaker, or rhetorical function. Multiple strophes together form a stanza, the next larger unit of the text.",
       "By default, your entire passage starts as one strophe (white box), contained within a stanza (grey box). Each strophe includes a strophe selector, notes editor, and collapse button.",
     ],
     items: [
       {
-        icon: CgArrowsBreakeV,
+        icon: structureIcon("strophe", "new"),
         title: "New Strophe",
         description:
           "Start a new strophe at the selected word. All following words move into the new strophe. Selecting a consecutive group moves only that group into its own strophe.",
+        needs: "A word, or words next to each other.",
       },
       {
-        icon: LuArrowUpNarrowWide,
+        icon: structureIcon("strophe", "prev"),
         title: "Merge with Previous Strophe",
         description:
           "Merge the selected word and all preceding words into the strophe above. You can also merge an entire strophe using the strophe selector.",
+        needs: "A word, or one strophe, that is not the first in its stanza. Strophes only merge within a stanza.",
       },
       {
-        icon: LuArrowDownWideNarrow,
+        icon: structureIcon("strophe", "next"),
         title: "Merge with Next Strophe",
         description:
           "Merge the selected word and all following words into the strophe below. You can also merge an entire strophe using the strophe selector.",
+        needs: "A word, or one strophe, that is not the last in its stanza. Strophes only merge within a stanza.",
       },
     ],
   },
   Stanza: {
     title: "Stanza",
     description: [
-      "A stanza is a larger poetic unit made up of one or more strophes. It groups related strophes into a coherent section of the poem and is marked by shifts in theme, imagery, speaker, or rhetorical movement. Stanzas help organize the poem’s structure and guide interpretation at a macro level.",
+      "A stanza is a larger literary unit made up of one or more strophes. It groups related strophes into a coherent section of the text and is marked by shifts in theme, imagery, speaker, or rhetorical movement. Stanzas help organize the text’s structure and guide interpretation at a macro level.",
       "By default, your entire passage starts as one strophe (white box), contained within a stanza (grey box). Each stanza includes a collapse button.",
     ],
     items: [
       {
-        icon: CgArrowsBreakeH,
+        icon: structureIcon("stanza", "new"),
         title: "New Stanza",
         description:
           "Move the selected strophe into a new stanza. In single language view, stanzas appear side by side. In parallel view, new stanzas appear below.",
+        needs: "A strophe (its select icon) or a word in it. The passage needs at least two strophes.",
       },
       {
-        icon: LuArrowDownWideNarrow,
-        iconStyle: { transform: 'rotate(90deg)' },
+        icon: structureIcon("stanza", "prev"),
         title: "Merge with Previous Stanza",
         description:
           "Merge the selected strophe and all preceding strophes into the previous stanza. Multiple strophes can be merged at once.",
+        needs: "A strophe or a word in it, not in the first stanza.",
       },
       {
-        icon: LuArrowUpNarrowWide,
-        iconStyle: { transform: 'rotate(90deg)' },
+        icon: structureIcon("stanza", "next"),
         title: "Merge with Next Stanza",
         description:
           "Merge the selected strophe and all following strophes into the next stanza. Multiple strophes can be merged at once.",
+        needs: "A strophe or a word in it, not in the last stanza.",
       },
     ],
   },
@@ -238,13 +260,15 @@ const ButtonInfoModal = ({
 
     return (
       <div
-        className="fixed inset-0 z-[1200] flex items-start justify-center bg-black/60 px-4 pb-8 pt-[200px]"
+        // Centered, like the study's other info pop-ups (Motif, Syntax); the
+        // panel never runs off the screen (it scrolls as a last resort).
+        className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/60 px-4 py-8"
         role="dialog"
         aria-modal="true"
         aria-labelledby={modalTitleId}
         onClick={handleOverlayClick}
       >
-        <div className="relative w-full max-w-xl rounded-2xl bg-white p-6 text-left text-sm text-gray-700 shadow-2xl dark:bg-gray-900 dark:text-gray-200">
+        <div className="relative max-h-[85vh] w-full max-w-4xl overflow-y-auto rounded-2xl bg-white p-6 text-left text-sm text-gray-700 shadow-2xl dark:bg-gray-900 dark:text-gray-200">
           <button
             type="button"
             onClick={() => setActiveSection(null)}
@@ -273,6 +297,12 @@ const ButtonInfoModal = ({
                         <span className="text-sm font-semibold text-primary">{item.title}</span>
                     </div>
                     <p className={`mt-1 ${INFO_BODY}`}>{item.description}</p>
+                    {item.needs && (
+                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        <span className="font-semibold text-gray-700 dark:text-gray-200">Needs: </span>
+                        {item.needs}
+                      </p>
+                    )}
                 </div>
                 ))}
             </div>

@@ -15,6 +15,7 @@ import { PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT } from "@/lib/featureFlags";
 import PersonGenderNumber from "./PersonGenderNumber";
 import VerbConjugationsInfo from "./VerbConjugationsInfo";
 import { decideSmartHighlight, isClearHighlightState } from "../smartHighlight";
+import { usePanelSection } from "../common/usePanelSection";
 
 export type MorphFeatures = {
   tokens: Set<string>;
@@ -519,7 +520,7 @@ const Syntax = () => {
     preserveCustomColors: PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT,
   });
 
-  const [openSection, setOpenSection] = useState<SyntaxType | null>(SyntaxType.partsOfSpeech);
+  const [openSection, setOpenSection] = usePanelSection<SyntaxType | null>("syntax", SyntaxType.partsOfSpeech);
   const selectedWordIds = useMemo(() => {
     const ids = new Set<number>();
     ctxSelectedWords.forEach((word) => ids.add(word.wordId));
@@ -657,6 +658,9 @@ const Syntax = () => {
           return (
             <div
               key={section.id}
+              // The whole section, header and chips (the tutorial lights it).
+              data-tour="syntax-section-block"
+              data-section-id={section.id}
               className="mx-4 border-b border-stroke dark:border-strokedark"
             >
               {section.Info ? (
@@ -665,6 +669,9 @@ const Syntax = () => {
                     type="button"
                     className="ClickBlock flex min-w-0 items-center gap-2 text-left text-sm font-medium md:text-base"
                     onClick={() => toggleSection(section.type)}
+                    data-tour="syntax-section"
+                    data-section-id={section.id}
+                    aria-expanded={isOpen}
                   >
                     <AccordionToggleIcon isOpen={isOpen} />
                     <span className={isOpen ? "text-primary" : "text-black dark:text-white"}>
@@ -678,6 +685,9 @@ const Syntax = () => {
                   type="button"
                   className="ClickBlock flex w-full items-center gap-2 py-4 px-2 text-left text-sm font-medium md:text-base"
                   onClick={() => toggleSection(section.type)}
+                  data-tour="syntax-section"
+                  data-section-id={section.id}
+                  aria-expanded={isOpen}
                 >
                   <AccordionToggleIcon isOpen={isOpen} />
                   <span className={isOpen ? "text-primary" : "text-black dark:text-white"}>
