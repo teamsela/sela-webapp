@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "tutorial:create": "node scripts/create-interface-tutorial.mts",
-    "tutorial:check": "node scripts/check-tutorial-access.mts"
+    "tutorial:check": "node scripts/check-tutorial-access.mts",
+    "study:set-owner": "node scripts/set-study-owner.mts"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.39.3",
