@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placeBubble, type PlacementInput } from "./bubblePlacement";
+import { keepBubbleClear, placeBubble, type PlacementInput } from "./bubblePlacement";
 import { BUBBLE_WIDTH, EDGE, GAP, PAD, mergeClose, outlinePads } from "./tourMeasure";
 
 const base: PlacementInput = {
@@ -171,5 +171,42 @@ describe("outlinePads", () => {
   it("leaves pieces far apart at the usual padding", () => {
     const pads = outlinePads([{ top: 0, left: 0, width: 10, height: 10 }, { top: 200, left: 0, width: 10, height: 10 }]);
     expect(pads.every((p) => p.top === PAD && p.bottom === PAD)).toBe(true);
+  });
+});
+
+describe("keepBubbleClear", () => {
+  const viewport = { width: 1280, height: 720 };
+  const overlaps = (s: { top?: unknown; left?: unknown }, r: { top: number; left: number; width: number; height: number }, h: number) =>
+    (s.left as number) < r.left + r.width && (s.left as number) + BUBBLE_WIDTH > r.left && (s.top as number) < r.top + r.height && (s.top as number) + h > r.top;
+
+  it("moves a bubble off the word to click (a Hebrew word at the right of the passage)", () => {
+    const word = { top: 520, left: 700, width: 60, height: 36 };
+    const button = { top: 100, left: 900, width: 34, height: 34 };
+    // Where "below the target" put it on a short screen: right over the word.
+    const placed = { position: "fixed" as const, top: 400, left: 620, width: BUBBLE_WIDTH };
+    const { style, covered } = keepBubbleClear(placed, { keep: [word, button], bubbleHeight: 300, viewport, rightLimit: 1264 });
+    expect(covered).toBe(0);
+    expect(overlaps(style, word, 300)).toBe(false);
+    expect(overlaps(style, button, 300)).toBe(false);
+  });
+
+  it("leaves a bubble that covers nothing where it is", () => {
+    const placed = { position: "fixed" as const, top: 100, left: 100, width: BUBBLE_WIDTH };
+    expect(keepBubbleClear(placed, { keep: [{ top: 600, left: 900, width: 40, height: 30 }], bubbleHeight: 200, viewport, rightLimit: 1264 }).style).toBe(placed);
+  });
+
+  it("works from a bottom-right corner placement too", () => {
+    const placed = { position: "fixed" as const, right: 16, bottom: 80, width: BUBBLE_WIDTH };
+    const word = { top: 450, left: 1000, width: 80, height: 36 };
+    const { style, covered } = keepBubbleClear(placed, { keep: [word], bubbleHeight: 250, viewport, rightLimit: 1264 });
+    expect(covered).toBe(0);
+    expect(overlaps(style, word, 250)).toBe(false);
+  });
+
+  it("says when nothing fits, so the overlay can shrink the bubble", () => {
+    // A tiny window full of things to keep clear.
+    const tiny = { width: 420, height: 400 };
+    const keep = [0, 1, 2, 3].map((i) => ({ top: 20 + i * 95, left: 10, width: 400, height: 60 }));
+    expect(keepBubbleClear({ position: "fixed", top: 20, left: 16 }, { keep, bubbleHeight: 300, viewport: tiny, rightLimit: 404 }).covered).toBeGreaterThan(0);
   });
 });
