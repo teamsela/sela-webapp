@@ -170,3 +170,75 @@ export function placeBubble(p: PlacementInput): CSSProperties {
   }
   return style;
 }
+
+/*
+  The last word on where the bubble goes: it must never cover what the user
+  has to see or use. Given where placeBubble put it and the pieces to keep
+  clear (each piece of the target: the word and the button to press; what is
+  lit once done; the step's other usable spots), a bubble that covers any of
+  them moves to the nearest spot on the screen that covers none, preferring
+  the passage's side of the side panel. On a small window or at a high zoom
+  there may be no such spot: then it reports how much is still covered, and
+  the overlay shrinks the bubble to one line and tries again.
+*/
+export type ClearInput = {
+  keep: Rect[];
+  bubbleHeight: number;
+  viewport: { width: number; height: number };
+  /** How far right the bubble should reach (the side panel's edge); it may go past it if it must. */
+  rightLimit: number;
+};
+
+const toBox = (style: CSSProperties, h: number, viewport: { width: number; height: number }) => {
+  const top =
+    typeof style.top === "number" ? style.top : typeof style.bottom === "number" ? viewport.height - style.bottom - h : null;
+  const left =
+    typeof style.left === "number" ? style.left : typeof style.right === "number" ? viewport.width - style.right - BUBBLE_WIDTH : null;
+  return top === null || left === null ? null : { top, left };
+};
+
+export function keepBubbleClear(style: CSSProperties, p: ClearInput): { style: CSSProperties; covered: number } {
+  const { keep, viewport, rightLimit } = p;
+  // A bubble taller than the window scrolls inside it (TourOverlay caps its height).
+  const h = Math.min(p.bubbleHeight, viewport.height - 2 * EDGE);
+  const at = toBox(style, h, viewport);
+  if (!at || keep.length === 0) return { style, covered: 0 };
+  const now = coverage(keep, at.top, at.left, h);
+  if (now === 0) return { style, covered: 0 };
+
+  const maxTop = Math.max(EDGE, viewport.height - h - EDGE);
+  const maxLeft = Math.max(EDGE, viewport.width - BUBBLE_WIDTH - EDGE);
+  const cx = at.left + BUBBLE_WIDTH / 2;
+  const cy = at.top + h / 2;
+  let best = { top: at.top, left: at.left, score: now * 1000 };
+  const consider = (top: number, left: number) => {
+    const t = Math.min(Math.max(top, EDGE), maxTop);
+    const l = Math.min(Math.max(left, EDGE), maxLeft);
+    const covered = coverage(keep, t, l, h);
+    // Covering what must stay clear outweighs everything; then staying left
+    // of the side panel; then staying close to where it was meant to be.
+    const score =
+      covered * 1000 +
+      (l + BUBBLE_WIDTH > rightLimit + 1 ? 20000 : 0) +
+      Math.hypot(l + BUBBLE_WIDTH / 2 - cx, t + h / 2 - cy);
+    if (score < best.score) best = { top: t, left: l, score };
+  };
+  // Right next to each piece first (below, above, either side), then the whole screen.
+  for (const r of keep) {
+    const gap = GAP + PAD;
+    const centred = r.left + r.width / 2 - BUBBLE_WIDTH / 2;
+    consider(r.top + r.height + gap, centred);
+    consider(r.top - gap - h, centred);
+    consider(r.top, r.left + r.width + gap);
+    consider(r.top, r.left - gap - BUBBLE_WIDTH);
+  }
+  for (let top = EDGE; top <= maxTop; top += 12) {
+    for (let left = EDGE; left <= maxLeft; left += 16) consider(top, left);
+  }
+  consider(maxTop, maxLeft);
+  const covered = coverage(keep, best.top, best.left, h);
+  return {
+    style: { position: "fixed", top: best.top, left: best.left, width: BUBBLE_WIDTH, zIndex: Z + 1 },
+    covered,
+  };
+}
