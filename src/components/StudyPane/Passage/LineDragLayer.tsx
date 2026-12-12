@@ -19,9 +19,9 @@ import {
   Dragging selected words to another line (desktop).
 
   Select words next to each other in one line, then drag them: onto the line
-  above (they join its end), onto the line below (they join its start), or
-  into the gap just above or below their own line (they become a line of
-  their own). Anywhere else shows the not-allowed cursor, and letting go there
+  above or the gap above their line (they join its end), onto the line below
+  (they join its start), or into the gap just below their own line (they
+  become a line of their own). Anywhere else shows the not-allowed cursor, and letting go there
   changes nothing; so does Escape. See lineMoveEdits for what each drop does.
 
   While dragging, the lines a drop would change are faded and the new layout
@@ -42,7 +42,7 @@ type Drop = {
 };
 
 const dropLabel = (sel: MovableSelection, target: LineDropTarget | null): string => {
-  if (!target) return "Drop on the line above or below, or in the gap beside this line";
+  if (!target) return "Drop on the line above or below, or in the gap below this line";
   const n = movedWordIds(sel, target).length;
   const words = n === 1 ? "1 word" : `${n} words`;
   if (target === "prevLine") return `Join the line above (${words})`;
@@ -79,10 +79,9 @@ const findDrop = (row: Element, sel: MovableSelection, x: number, y: number): Dr
   const next = k < rows.length - 1 ? rectOf(rows[k + 1]) : null;
   const aboveTop = prev ? prev.bottom - GAP_REACH : own.top - OWN_LINE_BAND;
   const belowBottom = next ? next.top + GAP_REACH : own.bottom + OWN_LINE_BAND;
-  if (y >= aboveTop && y <= own.top + GAP_REACH) {
-    const at = prev ? (prev.bottom + own.top) / 2 : own.top;
-    return { target: "ownLine", rule: { x1: left, x2: right, y: at } };
-  }
+  // The gap above the line belongs to the line above: moving up joins it.
+  // (A line of their own is made only by moving down into the gap below.)
+  if (prev && y >= aboveTop && y <= own.top + GAP_REACH) return { target: "prevLine", box: prev };
   if (y >= own.bottom - GAP_REACH && y <= belowBottom) {
     const at = next ? (own.bottom + next.top) / 2 : own.bottom;
     return { target: "ownLine", rule: { x1: left, x2: right, y: at } };
