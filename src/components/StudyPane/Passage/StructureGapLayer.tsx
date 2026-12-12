@@ -165,19 +165,15 @@ const ICON: Record<GapEditKind, { level: StructureLevel; action: StructureAction
   stropheToStanza: { level: "stanza", action: "new" },
   joinStanzas: { level: "stanza", action: "prev" },
 };
+/* Drawn like the toolbar: a small menu (as its dropdowns) of toolbar buttons. */
+const MENU = "pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 rounded-md border border-stroke bg-white p-0.5 shadow-card";
 const ICON_BUTTON =
-  "group relative flex h-9 w-9 items-center justify-center rounded-full border bg-white shadow-md transition-colors hover:bg-gray-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
-const ICON_COLOR: Record<StructureLevel, string> = {
-  line: "border-stroke text-black",
-  strophe: "border-primary text-primary",
-  stanza: "border-[#B45309] text-[#B45309]",
-};
-const RULE_COLOR: Record<GapKind, string> = {
-  word: "#3C50E0",
-  line: "#3C50E0",
-  strophe: "#3C50E0",
-  stanza: "#B45309",
-};
+  "group relative flex h-9 w-9 items-center justify-center rounded-md text-black hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+const RULE_COLOR = "#3C50E0"; // primary
+// Between words the menu sits above the line, so its tooltips open above it
+// too, clear of the words being split.
+const TIPS_ABOVE =
+  "[&_[data-tooltip]]:top-auto [&_[data-tooltip]]:bottom-full [&_[data-tooltip]]:mt-0 [&_[data-tooltip]]:mb-3 [&_[data-tooltip]>span:first-child]:top-auto [&_[data-tooltip]>span:first-child]:bottom-[-3px]";
 
 // Buttons stay this far inside the window's edges.
 const EDGE = 8;
@@ -318,15 +314,15 @@ export const StructureGapLayer = ({
         className="absolute"
         style={
           horizontal
-            ? { left: rule.x1, top: rule.y1 - 1, width: rule.x2 - rule.x1, borderTop: `2px dashed ${RULE_COLOR[kind]}` }
-            : { left: rule.x1 - 1, top: rule.y1, height: rule.y2 - rule.y1, borderLeft: `2px ${kind === "word" ? "solid" : "dashed"} ${RULE_COLOR[kind]}` }
+            ? { left: rule.x1, top: rule.y1 - 1, width: rule.x2 - rule.x1, borderTop: `2px dashed ${RULE_COLOR}` }
+            : { left: rule.x1 - 1, top: rule.y1, height: rule.y2 - rule.y1, borderLeft: `2px ${kind === "word" ? "solid" : "dashed"} ${RULE_COLOR}` }
         }
       />
       <div
         ref={buttonsRef}
         role="group"
         aria-label="Structure"
-        className="pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 gap-2"
+        className={`${MENU} ${kind === "word" ? TIPS_ABOVE : ""}`}
         style={{ left, top: found.at.y }}
         onMouseEnter={() => {
           overButtons.current = true;
@@ -345,14 +341,14 @@ export const StructureGapLayer = ({
             type="button"
             data-gap-edit={edit}
             aria-label={GAP_EDIT_LABELS[edit]}
-            className={`${ICON_BUTTON} ${ICON_COLOR[ICON[edit].level]}`}
+            className={ICON_BUTTON}
             onClick={() => {
               overButtons.current = false;
               setFound(null);
               onEdit({ kind: edit, wordId: found.wordId });
             }}
           >
-            <StructureIcon level={ICON[edit].level} action={ICON[edit].action} rtl={found.rtl} size="1.35em" />
+            <StructureIcon level={ICON[edit].level} action={ICON[edit].action} rtl={found.rtl} size="1.5em" />
             <ToolTip text={GAP_EDIT_LABELS[edit]} />
           </button>
         ))}
