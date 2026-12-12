@@ -11,6 +11,8 @@ import {
   sideGapAt,
   stackedGapAt,
 } from "@/lib/structureGaps";
+import { StructureIcon, type StructureAction, type StructureLevel } from "../Toolbar/ToolbarIcons";
+import { ToolTip } from "../Toolbar/ToolbarButton";
 
 /*
   Desktop structure editing from the gaps (see lib/structureGaps).
@@ -32,6 +34,8 @@ type Found = {
   rule: { x1: number; y1: number; x2: number; y2: number };
   /** Where the buttons go, in viewport px (their centre). */
   at: { x: number; y: number };
+  /** Right to left (Hebrew): stanza arrows point the other way. */
+  rtl: boolean;
 };
 
 const rectOf = (el: Element): Box => {
@@ -54,7 +58,7 @@ const WORD_REACH = 2;
 const STANZA_REACH = 6;
 
 /** The gap under the pointer, if any, inside one language column. */
-export const findGap = (target: Element, x: number, y: number): Found | null => {
+const findGapIn = (target: Element, x: number, y: number): Omit<Found, "rtl"> | null => {
   const column = target.closest('[id^="selaPassage_"]');
   if (!column || column.id === "selaPassage_counter") return null;
   const p = { x, y };
@@ -142,16 +146,31 @@ export const findGap = (target: Element, x: number, y: number): Found | null => 
   };
 };
 
-const PILL =
-  "pointer-events-auto whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold shadow-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
-const PILL_STYLE: Record<GapEditKind, string> = {
-  splitLine: "border-stroke bg-white text-black hover:bg-gray-2",
-  joinLines: "border-stroke bg-white text-black hover:bg-gray-2",
-  joinStrophes: "border-stroke bg-white text-black hover:bg-gray-2",
-  joinStanzas: "border-stroke bg-white text-black hover:bg-gray-2",
-  newStrophe: "border-primary bg-primary text-white hover:bg-opacity-90",
-  newStanza: "border-[#B45309] bg-[#B45309] text-white hover:bg-[#92400E]",
-  stropheToStanza: "border-[#B45309] bg-[#B45309] text-white hover:bg-[#92400E]",
+/** The gap under the pointer, if any, inside one language column. */
+export const findGap = (target: Element, x: number, y: number): Found | null => {
+  const found = findGapIn(target, x, y);
+  if (!found) return null;
+  const column = target.closest('[id^="selaPassage_"]');
+  const rtl = column?.id === "selaPassage_hebrew" || getComputedStyle(column ?? target).direction === "rtl";
+  return { ...found, rtl };
+};
+
+/* Each edit's button shows the toolbar's icon for the same change. */
+const ICON: Record<GapEditKind, { level: StructureLevel; action: StructureAction }> = {
+  splitLine: { level: "line", action: "new" },
+  joinLines: { level: "line", action: "prev" },
+  newStrophe: { level: "strophe", action: "new" },
+  joinStrophes: { level: "strophe", action: "prev" },
+  newStanza: { level: "stanza", action: "new" },
+  stropheToStanza: { level: "stanza", action: "new" },
+  joinStanzas: { level: "stanza", action: "prev" },
+};
+const ICON_BUTTON =
+  "group relative flex h-9 w-9 items-center justify-center rounded-full border bg-white shadow-md transition-colors hover:bg-gray-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+const ICON_COLOR: Record<StructureLevel, string> = {
+  line: "border-stroke text-black",
+  strophe: "border-primary text-primary",
+  stanza: "border-[#B45309] text-[#B45309]",
 };
 const RULE_COLOR: Record<GapKind, string> = {
   word: "#3C50E0",
@@ -307,7 +326,7 @@ export const StructureGapLayer = ({
         ref={buttonsRef}
         role="group"
         aria-label="Structure"
-        className="pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 gap-1.5"
+        className="pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 gap-2"
         style={{ left, top: found.at.y }}
         onMouseEnter={() => {
           overButtons.current = true;
@@ -325,14 +344,16 @@ export const StructureGapLayer = ({
             key={edit}
             type="button"
             data-gap-edit={edit}
-            className={`${PILL} ${PILL_STYLE[edit]}`}
+            aria-label={GAP_EDIT_LABELS[edit]}
+            className={`${ICON_BUTTON} ${ICON_COLOR[ICON[edit].level]}`}
             onClick={() => {
               overButtons.current = false;
               setFound(null);
               onEdit({ kind: edit, wordId: found.wordId });
             }}
           >
-            {GAP_EDIT_LABELS[edit]}
+            <StructureIcon level={ICON[edit].level} action={ICON[edit].action} rtl={found.rtl} size="1.35em" />
+            <ToolTip text={GAP_EDIT_LABELS[edit]} />
           </button>
         ))}
       </div>
