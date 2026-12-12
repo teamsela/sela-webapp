@@ -123,6 +123,10 @@ const copyOfWordBox = (word: Element): string => {
   copy.style.margin = "0";
   copy.style.width = "100%";
   copy.style.height = "100%";
+  // Out of its line, the box's contents would sit at the top: centre them.
+  copy.style.display = "flex";
+  copy.style.alignItems = "center";
+  copy.style.justifyContent = "center";
   return copy.outerHTML;
 };
 
