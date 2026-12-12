@@ -1,6 +1,6 @@
 import React, { useContext, useState } from "react";
 
-import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn, 
+import { UndoBtn, RedoBtn, HistoryShortcuts, ColorActionBtn, ClearFormatBtn, 
   IndentBtn, UniformWidthBtn, StructureUpdateBtn, CloneStudyBtn, 
   ClearAllFormatBtn, EditWordBtn, BoxlessBtn,
   StanzaLayoutBtn, TextWidthBtn} from "./Buttons";
@@ -96,6 +96,7 @@ const Toolbar = ({
               <Group section="Undo" info={info}>
                 <UndoBtn />
                 <RedoBtn />
+                <HistoryShortcuts />
               </Group>
               <Group section="Display" info={info}>
                 <ScaleDropDown setScaleValue={setScaleValue} />
