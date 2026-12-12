@@ -367,7 +367,7 @@ export const StructureGapLayer = ({
         onMouseDown={(e) => e.stopPropagation()}
       >
         {open ? (
-          <div className={MENU} style={{ animation: "sela-gap-grow 320ms cubic-bezier(0.2, 0.8, 0.2, 1)", transformOrigin: "center" }}>
+          <div className={MENU} style={{ animation: "sela-gap-grow 320ms cubic-bezier(0.65, 0, 0.35, 1)", transformOrigin: "center" }}>
             {edits.map((edit) => (
               <button
                 key={edit}
