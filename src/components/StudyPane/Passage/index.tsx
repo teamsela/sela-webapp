@@ -735,7 +735,9 @@ const Passage = ({
       {isDragging && <div style={getSelectionBoxStyle()} />}
       <StructureGapLayer
         containerRef={containerRef}
-        enabled={!ctxInViewMode && !ctxReadmeBtnOn && !isDragging && !movingWords}
+        // (Not tied to the selection box's state, which can stick when the
+        // mouse is released outside the window; the layer checks the buttons.)
+        enabled={!ctxInViewMode && !ctxReadmeBtnOn && !movingWords}
         onEdit={handleGapEdit}
       />
       <LineDragLayer

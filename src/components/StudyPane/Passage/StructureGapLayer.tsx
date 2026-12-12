@@ -276,6 +276,9 @@ export const StructureGapLayer = ({
       return;
     }
     const onMove = (e: MouseEvent) => {
+      // The menu is drawn outside the passage, so a move here means the
+      // pointer isn't on it (whatever an unmatched enter/leave left behind).
+      overButtons.current = false;
       // Not while dragging a selection box or pressing a button.
       if (e.buttons !== 0) {
         setFound(null);
@@ -285,7 +288,7 @@ export const StructureGapLayer = ({
       const { clientX, clientY } = e;
       cancelAnimationFrame(frame.current);
       frame.current = requestAnimationFrame(() => {
-        if (overButtons.current || !target) return;
+        if (!target) return;
         const next = findGap(target, clientX, clientY);
         if (next) {
           window.clearTimeout(clearTimer.current);
@@ -339,6 +342,12 @@ export const StructureGapLayer = ({
       window.removeEventListener("resize", drop);
     };
   }, [found]);
+
+  // No menu on screen: the pointer can't be on it. (A menu removed under the
+  // pointer never gets its mouseleave.)
+  useEffect(() => {
+    if (!found || !active) overButtons.current = false;
+  }, [found, active]);
 
   // A new gap starts as a handle again.
   useEffect(() => {
