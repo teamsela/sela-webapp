@@ -98,10 +98,11 @@ const findDrop = (row: Element, sel: MovableSelection, x: number, y: number): Dr
 type WordShape = { id: number; box: Box; html: string; font: string };
 type RowShape = { box: Box; words: WordShape[] };
 /** The strophe as it looks when the drag starts (it doesn't change during it). */
-type StropheShape = { rows: RowShape[]; rtl: boolean; gap: number };
+type StropheShape = { box: Box; rows: RowShape[]; rtl: boolean; gap: number };
 
 type Ghost = { id: number; box: Box; html: string; font: string; moving: boolean };
-type Preview = { veil?: Box; ghosts: Ghost[]; marks: Box[] };
+/** `outline`: the strophe's new size, when the drop adds or removes a line. */
+type Preview = { veil?: Box; ghosts: Ghost[]; marks: Box[]; outline?: Box };
 
 // The colour that marks words being moved (the selection is yellow).
 const MOVING = { border: "#259AE6", fill: "rgba(37, 154, 230, 0.14)" };
@@ -128,7 +129,7 @@ const measureStrophe = (row: Element): StropheShape | null => {
   // The space between two word boxes, as laid out now.
   const pair = rows.find((r) => r.words.length > 1)?.words;
   const gap = pair ? Math.abs(rtl ? pair[0].box.left - pair[1].box.right : pair[1].box.left - pair[0].box.right) : 8;
-  return { rows, rtl, gap };
+  return { box: rectOf(strophe), rows, rtl, gap };
 };
 
 /** Outlines of the lines a drop would make, over the lines it changes. */
@@ -145,8 +146,13 @@ const previewOf = (shape: StropheShape, sel: MovableSelection, target: LineDropT
   const first = rows[after.from];
   const pitch = rows.length > 1 ? rows[1].box.top - rows[0].box.top : first.box.bottom - first.box.top + 4;
   const startX = rtl ? Math.max(...rows.map((r) => r.words[0]?.box.right ?? -Infinity)) : Math.min(...rows.map((r) => r.words[0]?.box.left ?? Infinity));
+  // The changed lines, then (when the drop adds or removes a line) every
+  // later line of the strophe, moved down or up to where it will be.
+  const delta = after.lines.length - (after.to - after.from + 1);
+  const later = delta !== 0 ? rows.slice(after.to + 1).map((r) => r.words.map((w) => w.id)) : [];
+  const newLines = [...after.lines, ...later];
   const ghosts: Ghost[] = [];
-  after.lines.forEach((line, j) => {
+  newLines.forEach((line, j) => {
     const rowTop = first.box.top + j * pitch;
     let x = startX;
     line.forEach((id) => {
@@ -165,7 +171,7 @@ const previewOf = (shape: StropheShape, sel: MovableSelection, target: LineDropT
       x = rtl ? x - width - gap : x + width + gap;
     });
   });
-  const changed = rows.slice(after.from, after.to + 1);
+  const changed = rows.slice(after.from, delta !== 0 ? rows.length : after.to + 1);
   const boxes = [...changed.map((r) => r.box), ...ghosts.map((g) => g.box)];
   const veil: Box = {
     top: Math.min(...boxes.map((b) => b.top)) - 2,
@@ -173,7 +179,8 @@ const previewOf = (shape: StropheShape, sel: MovableSelection, target: LineDropT
     left: Math.min(...boxes.map((b) => b.left)) - 6,
     right: Math.max(...boxes.map((b) => b.right)) + 6,
   };
-  return { veil, ghosts, marks: [] };
+  const outline = delta !== 0 ? { ...shape.box, bottom: shape.box.bottom + delta * pitch } : undefined;
+  return { veil, ghosts, marks: [], outline };
 };
 
 export const LineDragLayer = ({
@@ -328,6 +335,20 @@ export const LineDragLayer = ({
                 top: drag.preview.veil.top,
                 width: drag.preview.veil.right - drag.preview.veil.left,
                 height: drag.preview.veil.bottom - drag.preview.veil.top,
+              }}
+            />
+          )}
+          {drag.preview.outline && (
+            <div
+              aria-hidden="true"
+              data-strophe-outline
+              className="absolute rounded"
+              style={{
+                left: drag.preview.outline.left,
+                top: drag.preview.outline.top,
+                width: drag.preview.outline.right - drag.preview.outline.left,
+                height: drag.preview.outline.bottom - drag.preview.outline.top,
+                border: "2px dashed #8A99AF",
               }}
             />
           )}
