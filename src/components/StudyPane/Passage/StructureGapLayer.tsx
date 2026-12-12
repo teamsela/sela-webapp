@@ -94,7 +94,9 @@ const findGapIn = (target: Element, x: number, y: number): Omit<Found, "rtl"> | 
           kind: "word",
           wordId: Number(words[j].getAttribute("data-word-id")),
           rule: { x1: mid, y1: top, x2: mid, y2: bottom },
-          at: { x: mid, y: top - 18 },
+          // On the gap itself, halfway up the line: reaching it never
+          // crosses into the gap between lines.
+          at: { x: mid, y: (top + bottom) / 2 },
         };
       }
     }
@@ -170,13 +172,27 @@ const ICON: Record<GapEditKind, { level: StructureLevel; action: StructureAction
   part of the page rather than a call to action. The buttons use the
   toolbar's icons, smaller.
 */
-// See-through until the pointer is on it, so the words under it still show.
-const MENU =
-  "pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 rounded border border-stroke/70 bg-gray-2/60 p-0.5 shadow-card backdrop-blur-[1px] opacity-75 transition-opacity hover:opacity-100 hover:bg-gray-2/90";
+/*
+  First a small, plain handle (three dots) in the gap; resting on it grows it
+  into the menu of buttons. Between words the handle stands upright and
+  narrow, on the gap halfway up the line; elsewhere it lies flat and low.
+*/
+const HANDLE =
+  "flex items-center justify-center gap-[3px] rounded-full border border-stroke bg-gray-2/80 shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-bodydark";
+const HANDLE_FLAT = "h-3 w-6 flex-row";
+const HANDLE_UPRIGHT = "h-6 w-3 flex-col";
+const DOT = "block h-[3px] w-[3px] rounded-full bg-bodydark2";
+const MENU = "flex rounded border border-stroke bg-gray-2 p-0.5 shadow-card";
+// Room to spare around the handle, so it's easy to land on (between words,
+// only a little sideways, to leave the words themselves clickable).
+const HANDLE_HIT = "p-1.5";
+const HANDLE_HIT_WORD = "px-0.5 py-1.5";
+const BUTTON_SIZE = 28;
 const ICON_BUTTON =
   "group relative flex h-7 w-7 items-center justify-center rounded text-body hover:bg-gray hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-bodydark";
 const ICON_SIZE = "1.15em";
 const RULE_COLOR = "#AEB7C0"; // bodydark
+const GROW = `@keyframes sela-gap-grow { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }`;
 // Between words the menu sits above the line, so its tooltips open above it
 // too, clear of the words being split.
 const TIPS_ABOVE =
@@ -203,8 +219,8 @@ export const StructureGapLayer = ({
 }) => {
   const [found, setFound] = useState<Found | null>(null);
   const [canHover, setCanHover] = useState(false);
-  const buttonsRef = useRef<HTMLDivElement | null>(null);
-  const [buttonsWidth, setButtonsWidth] = useState(0);
+  // The handle grown into the menu.
+  const [open, setOpen] = useState(false);
   const overButtons = useRef(false);
   const clearTimer = useRef<number | undefined>(undefined);
   const frame = useRef(0);
@@ -303,22 +319,25 @@ export const StructureGapLayer = ({
     };
   }, [found]);
 
+  // A new gap starts as a handle again.
   useEffect(() => {
-    if (buttonsRef.current) setButtonsWidth(buttonsRef.current.offsetWidth);
+    setOpen(false);
   }, [found?.kind, found?.wordId]);
 
   if (!active || !found || typeof document === "undefined") return null;
 
   const { rule, kind } = found;
   const horizontal = rule.y1 === rule.y2;
-  const half = buttonsWidth / 2;
-  // Beside the pointer, not under it, so it stays see-through until reached
-  // for (between words it already sits above the line).
-  const beside = kind === "word" ? 0 : half + POINTER_GAP;
+  const edits = GAP_EDITS[kind];
+  // Half the opened menu's width, to keep it inside the window.
+  const half = (edits.length * BUTTON_SIZE + 6) / 2;
+  // Beside the pointer, not under it (between words it sits on the gap).
+  const beside = kind === "word" ? 0 : 12 + POINTER_GAP;
   const left = Math.min(Math.max(found.at.x + beside, EDGE + half), window.innerWidth - EDGE - half);
 
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-[9998]" data-structure-gap={kind}>
+      <style>{GROW}</style>
       <div
         aria-hidden="true"
         className="absolute"
@@ -329,39 +348,59 @@ export const StructureGapLayer = ({
         }
       />
       <div
-        ref={buttonsRef}
         role="group"
         aria-label="Structure"
-        className={`${MENU} ${kind === "word" ? TIPS_ABOVE : ""}`}
-        style={{ left, top: found.at.y }}
+        data-gap-open={open ? "true" : "false"}
+        className={`pointer-events-auto absolute ${kind === "word" ? `${HANDLE_HIT_WORD} ${TIPS_ABOVE}` : HANDLE_HIT}`}
+        style={{ left, top: found.at.y, transform: "translate(-50%, -50%)" }}
         onMouseEnter={() => {
           overButtons.current = true;
           window.clearTimeout(clearTimer.current);
+          setOpen(true);
         }}
         onMouseLeave={() => {
           overButtons.current = false;
+          setOpen(false);
           clearSoon();
         }}
         // Keep the passage's drag-to-select from starting under the buttons.
         onMouseDown={(e) => e.stopPropagation()}
       >
-        {GAP_EDITS[kind].map((edit) => (
+        {open ? (
+          <div className={MENU} style={{ animation: "sela-gap-grow 140ms ease-out", transformOrigin: "center" }}>
+            {edits.map((edit) => (
+              <button
+                key={edit}
+                type="button"
+                data-gap-edit={edit}
+                aria-label={GAP_EDIT_LABELS[edit]}
+                className={ICON_BUTTON}
+                onClick={() => {
+                  overButtons.current = false;
+                  setFound(null);
+                  onEdit({ kind: edit, wordId: found.wordId });
+                }}
+              >
+                <StructureIcon level={ICON[edit].level} action={ICON[edit].action} rtl={found.rtl} size={ICON_SIZE} />
+                <ToolTip text={GAP_EDIT_LABELS[edit]} />
+              </button>
+            ))}
+          </div>
+        ) : (
           <button
-            key={edit}
             type="button"
-            data-gap-edit={edit}
-            aria-label={GAP_EDIT_LABELS[edit]}
-            className={ICON_BUTTON}
-            onClick={() => {
-              overButtons.current = false;
-              setFound(null);
-              onEdit({ kind: edit, wordId: found.wordId });
-            }}
+            data-gap-handle
+            aria-label={kind === "word" ? "Line options" : "Structure options"}
+            aria-expanded={false}
+            className={`${HANDLE} ${kind === "word" ? HANDLE_UPRIGHT : HANDLE_FLAT}`}
+            onFocus={() => setOpen(true)}
+            onClick={() => setOpen(true)}
           >
-            <StructureIcon level={ICON[edit].level} action={ICON[edit].action} rtl={found.rtl} size={ICON_SIZE} />
-            <ToolTip text={GAP_EDIT_LABELS[edit]} />
+            <span className={DOT} />
+            <span className={DOT} />
+            <span className={DOT} />
           </button>
-        ))}
+        )}
       </div>
     </div>,
     document.body
