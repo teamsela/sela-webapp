@@ -178,7 +178,7 @@ const ICON: Record<GapEditKind, { level: StructureLevel; action: StructureAction
   narrow, on the gap halfway up the line; elsewhere it lies flat and low.
 */
 const HANDLE =
-  "flex items-center justify-center gap-[3px] rounded-full border border-stroke/70 bg-gray-2/60 backdrop-blur-[1px] shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-bodydark";
+  "flex cursor-pointer items-center justify-center gap-[3px] rounded-full border border-stroke/70 bg-gray-2/60 backdrop-blur-[1px] shadow-card hover:bg-gray-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-bodydark";
 const HANDLE_FLAT = "h-3 w-6 flex-row";
 const HANDLE_UPRIGHT = "h-6 w-3 flex-col";
 const DOT = "block h-[3px] w-[3px] rounded-full bg-bodydark2";
@@ -387,7 +387,10 @@ export const StructureGapLayer = ({
         onMouseEnter={() => {
           overButtons.current = true;
           window.clearTimeout(clearTimer.current);
-          openMenu();
+          // Between words the handle stays a handle until it's clicked (the
+          // pointer often rests there on its way to a word).
+          if (kind !== "word") openMenu();
+          else if (menu === "closing") openMenu();
         }}
         onMouseLeave={() => {
           overButtons.current = false;
@@ -430,7 +433,11 @@ export const StructureGapLayer = ({
             aria-label={kind === "word" ? "Line options" : "Structure options"}
             aria-expanded={false}
             className={`${HANDLE} ${kind === "word" ? HANDLE_UPRIGHT : HANDLE_FLAT}`}
-            onFocus={openMenu}
+            // Keyboard focus opens it too. (Between words, the focus a mouse
+            // click gives is left to onClick.)
+            onFocus={(e) => {
+              if (kind !== "word" || e.currentTarget.matches(":focus-visible")) openMenu();
+            }}
             onClick={openMenu}
           >
             <span className={DOT} />
