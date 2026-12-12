@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { PassageProps, StudyMetadata, WordProps } from "@/lib/data";
 import { mergeData } from "@/lib/utils";
-import { applyGapEdit, canDropOn, GapEdit, lineMoveEdits, LineDropTarget, movableSelection, sideGapAt, stackedGapAt } from "@/lib/structureGaps";
+import { applyGapEdit, canDropOn, GapEdit, lineMoveEdits, LineDropTarget, linesAfterMove, movableSelection, movedWordIds, sideGapAt, stackedGapAt } from "@/lib/structureGaps";
 
 // Eight words; the Bible's own lines start at words 1, 4 and 6.
 const bible = (): WordProps[] =>
@@ -142,5 +142,28 @@ describe("moving selected words to another line", () => {
   it("moves only words next to each other in one line", () => {
     expect(move([1, 3], "ownLine")).toBe("not movable");
     expect(move([3, 4], "ownLine")).toBe("not movable");
+  });
+});
+
+describe("previewing a move", () => {
+  // Lines: 1 2 3 / 4 5 / 6 7 8, as word ids per line.
+  const lines = [[1, 2, 3], [4, 5], [6, 7, 8]];
+  const preview = (ids: number[], target: LineDropTarget) => {
+    const sel = movableSelection(layout(start), ids)!;
+    const after = linesAfterMove(lines, sel, target);
+    return after && { ...after, moved: movedWordIds(sel, target) };
+  };
+
+  it("matches what the drop does", () => {
+    // Moving 7 up carries 6 along: 4 5 6 7 / 8
+    expect(preview([7], "prevLine")).toEqual({ from: 1, to: 2, lines: [[4, 5, 6, 7], [8]], moved: [6, 7] });
+    // Moving 2 down carries 3 along: 1 / 2 3 4 5
+    expect(preview([2], "nextLine")).toEqual({ from: 0, to: 1, lines: [[1], [2, 3, 4, 5]], moved: [2, 3] });
+    // 7 on its own: 6 / 7 / 8
+    expect(preview([7], "ownLine")).toEqual({ from: 2, to: 2, lines: [[6], [7], [8]], moved: [7] });
+  });
+
+  it("previews nothing for a drop that isn't allowed", () => {
+    expect(preview([1], "prevLine")).toBeNull();
   });
 });

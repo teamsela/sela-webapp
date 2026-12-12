@@ -262,3 +262,36 @@ export const lineMoveEdits = (sel: MovableSelection, target: LineDropTarget): Ga
   }
   return edits;
 };
+
+/** The words a drop moves (dragging the middle of a line carries the words beside it along). */
+export const movedWordIds = (sel: MovableSelection, target: LineDropTarget): number[] => {
+  const [from, to] =
+    target === "prevLine" ? [sel.lineFirst, sel.last] : target === "nextLine" ? [sel.first, sel.lineLast] : [sel.first, sel.last];
+  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+};
+
+/**
+  The strophe's lines after a drop, for drawing a preview: `lines` holds each
+  line's word ids, in order. Returns which lines change (`from`..`to`, by
+  index) and the lines that replace them.
+*/
+export const linesAfterMove = (
+  lines: number[][],
+  sel: MovableSelection,
+  target: LineDropTarget
+): { from: number; to: number; lines: number[][] } | null => {
+  if (!canDropOn(sel, target)) return null;
+  const k = sel.lineIndex;
+  const own = lines[k] ?? [];
+  const before = own.filter((id) => id < sel.first);
+  const chosen = own.filter((id) => id >= sel.first && id <= sel.last);
+  const after = own.filter((id) => id > sel.last);
+  const nonEmpty = (ls: number[][]) => ls.filter((l) => l.length > 0);
+  if (target === "prevLine") {
+    return { from: k - 1, to: k, lines: nonEmpty([[...lines[k - 1], ...before, ...chosen], after]) };
+  }
+  if (target === "nextLine") {
+    return { from: k, to: k + 1, lines: nonEmpty([before, [...chosen, ...after, ...lines[k + 1]]]) };
+  }
+  return { from: k, to: k, lines: nonEmpty([before, chosen, after]) };
+};
