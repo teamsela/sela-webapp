@@ -178,3 +178,87 @@ export const sideGapAt = (boxes: Box[], p: Point, reach = GAP_REACH): number | n
   }
   return null;
 };
+
+/* ---------- Moving selected words to another line (drag and drop) ---------- */
+
+/*
+  Selected words dragged onto the line above join the end of it; onto the line
+  below, the start of it; into the gap just above or below their own line,
+  they become a line of their own. Words never change order, so moving the
+  middle of a line up takes the words before it along (and down, the words
+  after it), and a line of their own is made where they already are.
+*/
+export type LineDropTarget = "prevLine" | "nextLine" | "ownLine";
+
+/** Where the selected words sit: their line's words, and the line's place in its strophe. */
+export type MovableSelection = {
+  /** Ids of the selection's first and last words. */
+  first: number;
+  last: number;
+  /** Ids of the first and last words of the line they're in. */
+  lineFirst: number;
+  lineLast: number;
+  /** The line's index in its strophe, and how many lines the strophe has. */
+  lineIndex: number;
+  lineCount: number;
+  /** The first word of the next line in the strophe, if there is one. */
+  nextLineFirst?: number;
+};
+
+/**
+  The selection as something that can be dragged: words next to each other,
+  all in one line. Otherwise null (the selection can't be moved).
+*/
+export const movableSelection = (passage: PassageProps, wordIds: number[]): MovableSelection | null => {
+  if (wordIds.length === 0) return null;
+  const ids = [...new Set(wordIds)].sort((a, b) => a - b);
+  for (const stanza of passage.stanzaProps) {
+    for (const strophe of stanza.strophes) {
+      for (let i = 0; i < strophe.lines.length; i++) {
+        const words = strophe.lines[i].words.map((w) => w.wordId);
+        if (!words.includes(ids[0])) continue;
+        // All in this line, with no gaps between them.
+        const start = words.indexOf(ids[0]);
+        const together = ids.every((id, k) => words[start + k] === id);
+        if (!together) return null;
+        return {
+          first: ids[0],
+          last: ids[ids.length - 1],
+          lineFirst: words[0],
+          lineLast: words[words.length - 1],
+          lineIndex: i,
+          lineCount: strophe.lines.length,
+          nextLineFirst: strophe.lines[i + 1]?.words[0]?.wordId,
+        };
+      }
+    }
+  }
+  return null;
+};
+
+/** Whether the selection can be dropped there. */
+export const canDropOn = (sel: MovableSelection, target: LineDropTarget): boolean => {
+  if (target === "prevLine") return sel.lineIndex > 0;
+  if (target === "nextLine") return sel.lineIndex < sel.lineCount - 1 && sel.nextLineFirst !== undefined;
+  return !(sel.first === sel.lineFirst && sel.last === sel.lineLast);
+};
+
+/** The line-break changes a drop makes, in order; empty if it can't be dropped there. */
+export const lineMoveEdits = (sel: MovableSelection, target: LineDropTarget): GapEdit[] => {
+  if (!canDropOn(sel, target)) return [];
+  const edits: GapEdit[] = [];
+  const after = sel.last < sel.lineLast ? sel.last + 1 : null;
+  if (target === "prevLine") {
+    // The line's start joins the line above; the rest stays on a line below.
+    edits.push({ kind: "joinLines", wordId: sel.lineFirst });
+    if (after !== null) edits.push({ kind: "splitLine", wordId: after });
+  } else if (target === "nextLine") {
+    // The line below joins on; the words before the selection keep their line.
+    edits.push({ kind: "joinLines", wordId: sel.nextLineFirst! });
+    if (sel.first > sel.lineFirst) edits.push({ kind: "splitLine", wordId: sel.first });
+  } else {
+    if (sel.first > sel.lineFirst) edits.push({ kind: "splitLine", wordId: sel.first });
+    if (after !== null) edits.push({ kind: "splitLine", wordId: after });
+  }
+  return edits;
+};

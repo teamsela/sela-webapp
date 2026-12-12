@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { PassageProps, StudyMetadata, WordProps } from "@/lib/data";
 import { mergeData } from "@/lib/utils";
-import { applyGapEdit, GapEdit, sideGapAt, stackedGapAt } from "@/lib/structureGaps";
+import { applyGapEdit, canDropOn, GapEdit, lineMoveEdits, LineDropTarget, movableSelection, sideGapAt, stackedGapAt } from "@/lib/structureGaps";
 
 // Eight words; the Bible's own lines start at words 1, 4 and 6.
 const bible = (): WordProps[] =>
@@ -97,5 +97,50 @@ describe("finding a gap", () => {
     const rtl = [box(0, 30, 58, 100), box(0, 30, 0, 50)];
     expect(sideGapAt(rtl, { x: 54, y: 15 }, 2)).toBe(1);
     expect(sideGapAt(rtl, { x: 54, y: 40 }, 2)).toBeNull();
+  });
+});
+
+describe("moving selected words to another line", () => {
+  // Lines: 1 2 3 / 4 5 / 6 7 8
+  const move = (ids: number[], target: LineDropTarget, metadata: StudyMetadata = start) => {
+    const sel = movableSelection(layout(metadata), ids);
+    if (!sel) return "not movable";
+    if (!canDropOn(sel, target)) return "not allowed";
+    return shape(edit(metadata, ...lineMoveEdits(sel, target)));
+  };
+
+  it("joins words to the end of the line above", () => {
+    expect(move([4], "prevLine")).toBe("1 2 3 4 / 5 / 6 7 8");
+    expect(move([4, 5], "prevLine")).toBe("1 2 3 4 5 / 6 7 8");
+  });
+
+  it("takes the words before along when moving the middle of a line up", () => {
+    expect(move([7], "prevLine")).toBe("1 2 3 / 4 5 6 7 / 8");
+  });
+
+  it("joins words to the start of the line below", () => {
+    expect(move([3], "nextLine")).toBe("1 2 / 3 4 5 / 6 7 8");
+    expect(move([2], "nextLine")).toBe("1 / 2 3 4 5 / 6 7 8");
+    expect(move([4, 5], "nextLine")).toBe("1 2 3 / 4 5 6 7 8");
+  });
+
+  it("makes a line of their own where they are", () => {
+    expect(move([2], "ownLine")).toBe("1 / 2 / 3 / 4 5 / 6 7 8");
+    expect(move([1, 2], "ownLine")).toBe("1 2 / 3 / 4 5 / 6 7 8");
+    expect(move([7, 8], "ownLine")).toBe("1 2 3 / 4 5 / 6 / 7 8");
+  });
+
+  it("refuses drops that change nothing or leave the strophe", () => {
+    expect(move([4, 5], "ownLine")).toBe("not allowed");
+    expect(move([1], "prevLine")).toBe("not allowed");
+    expect(move([8], "nextLine")).toBe("not allowed");
+    const strophes = edit(start, { kind: "newStrophe", wordId: 4 });
+    expect(move([4], "prevLine", strophes)).toBe("not allowed");
+    expect(move([3], "nextLine", strophes)).toBe("not allowed");
+  });
+
+  it("moves only words next to each other in one line", () => {
+    expect(move([1, 3], "ownLine")).toBe("not movable");
+    expect(move([3, 4], "ownLine")).toBe("not movable");
   });
 });
