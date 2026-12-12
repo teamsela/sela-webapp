@@ -170,7 +170,9 @@ const ICON: Record<GapEditKind, { level: StructureLevel; action: StructureAction
   part of the page rather than a call to action. The buttons use the
   toolbar's icons, smaller.
 */
-const MENU = "pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 rounded border border-stroke bg-gray-2 p-0.5 shadow-card";
+// See-through until the pointer is on it, so the words under it still show.
+const MENU =
+  "pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 rounded border border-stroke/70 bg-gray-2/60 p-0.5 shadow-card backdrop-blur-[1px] opacity-75 transition-opacity hover:opacity-100 hover:bg-gray-2/90";
 const ICON_BUTTON =
   "group relative flex h-7 w-7 items-center justify-center rounded text-body hover:bg-gray hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-bodydark";
 const ICON_SIZE = "1.15em";
@@ -182,6 +184,8 @@ const TIPS_ABOVE =
 
 // Buttons stay this far inside the window's edges.
 const EDGE = 8;
+// Space between the pointer and the menu beside it, in px.
+const POINTER_GAP = 14;
 // How long the pointer rests in a gap before its buttons show, in ms.
 export const SHOW_DELAY = 450;
 // How long the buttons stay after the pointer leaves the gap, so there is time
@@ -249,11 +253,9 @@ export const StructureGapLayer = ({
         if (next) {
           window.clearTimeout(clearTimer.current);
           if (shownRef.current) {
-            setFound((prev) =>
-              prev && prev.kind === next.kind && prev.wordId === next.wordId
-                ? { ...prev, at: { x: next.at.x, y: prev.at.y } }
-                : next
-            );
+            // Same gap: the menu stays where it opened, so the pointer can
+            // reach it.
+            setFound((prev) => (prev && prev.kind === next.kind && prev.wordId === next.wordId ? prev : next));
           } else {
             // Shown after a short pause, so moving across the passage doesn't
             // flash buttons under the pointer.
@@ -310,7 +312,10 @@ export const StructureGapLayer = ({
   const { rule, kind } = found;
   const horizontal = rule.y1 === rule.y2;
   const half = buttonsWidth / 2;
-  const left = Math.min(Math.max(found.at.x, EDGE + half), window.innerWidth - EDGE - half);
+  // Beside the pointer, not under it, so it stays see-through until reached
+  // for (between words it already sits above the line).
+  const beside = kind === "word" ? 0 : half + POINTER_GAP;
+  const left = Math.min(Math.max(found.at.x + beside, EDGE + half), window.innerWidth - EDGE - half);
 
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-[9998]" data-structure-gap={kind}>
