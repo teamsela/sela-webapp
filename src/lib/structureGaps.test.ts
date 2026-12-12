@@ -1,0 +1,101 @@
+import { describe, expect, it } from "vitest";
+
+import type { PassageProps, StudyMetadata, WordProps } from "@/lib/data";
+import { mergeData } from "@/lib/utils";
+import { applyGapEdit, GapEdit, sideGapAt, stackedGapAt } from "@/lib/structureGaps";
+
+// Eight words; the Bible's own lines start at words 1, 4 and 6.
+const bible = (): WordProps[] =>
+  [1, 2, 3, 4, 5, 6, 7, 8].map((wordId) => ({ wordId, verse: 1, newLine: [1, 4, 6].includes(wordId) }) as unknown as WordProps);
+
+const layout = (metadata: StudyMetadata): PassageProps => mergeData(bible(), metadata);
+
+/** The passage as text: "/" between lines, "|" between strophes, "||" between stanzas. */
+const shape = (metadata: StudyMetadata): string =>
+  layout(metadata)
+    .stanzaProps.map((stanza) =>
+      stanza.strophes.map((strophe) => strophe.lines.map((line) => line.words.map((w) => w.wordId).join(" ")).join(" / ")).join(" | ")
+    )
+    .join(" || ");
+
+const edit = (metadata: StudyMetadata, ...edits: GapEdit[]): StudyMetadata =>
+  edits.reduce((meta, e) => applyGapEdit(meta, layout(meta), e), metadata);
+
+const start: StudyMetadata = { words: { 1: { stanzaDiv: true } } };
+
+describe("applyGapEdit", () => {
+  it("starts from the Bible's lines", () => {
+    expect(shape(start)).toBe("1 2 3 / 4 5 / 6 7 8");
+  });
+
+  it("splits a line between two words", () => {
+    expect(shape(edit(start, { kind: "splitLine", wordId: 2 }))).toBe("1 / 2 3 / 4 5 / 6 7 8");
+  });
+
+  it("joins two lines, whether the break was the Bible's or added", () => {
+    expect(shape(edit(start, { kind: "joinLines", wordId: 4 }))).toBe("1 2 3 4 5 / 6 7 8");
+    const split = edit(start, { kind: "splitLine", wordId: 2 });
+    expect(shape(edit(split, { kind: "joinLines", wordId: 2 }))).toBe("1 2 3 / 4 5 / 6 7 8");
+  });
+
+  it("starts a strophe, and a stanza, at a line", () => {
+    expect(shape(edit(start, { kind: "newStrophe", wordId: 4 }))).toBe("1 2 3 | 4 5 / 6 7 8");
+    expect(shape(edit(start, { kind: "newStanza", wordId: 6 }))).toBe("1 2 3 / 4 5 || 6 7 8");
+  });
+
+  it("joins two strophes and keeps their lines", () => {
+    const two = edit(start, { kind: "newStrophe", wordId: 4 });
+    expect(shape(edit(two, { kind: "joinStrophes", wordId: 4 }))).toBe("1 2 3 / 4 5 / 6 7 8");
+  });
+
+  it("joins a strophe that began mid-line and keeps it on its own line", () => {
+    const midLine: StudyMetadata = { words: { 1: { stanzaDiv: true }, 2: { stropheDiv: true } } };
+    expect(shape(midLine)).toBe("1 | 2 3 / 4 5 / 6 7 8");
+    expect(shape(edit(midLine, { kind: "joinStrophes", wordId: 2 }))).toBe("1 / 2 3 / 4 5 / 6 7 8");
+  });
+
+  it("turns a strophe break into a stanza break, and joins stanzas back to strophes", () => {
+    const two = edit(start, { kind: "newStrophe", wordId: 4 });
+    const stanzas = edit(two, { kind: "stropheToStanza", wordId: 4 });
+    expect(shape(stanzas)).toBe("1 2 3 || 4 5 / 6 7 8");
+    expect(shape(edit(stanzas, { kind: "joinStanzas", wordId: 4 }))).toBe("1 2 3 | 4 5 / 6 7 8");
+  });
+
+  it("keeps both stanza titles when joining stanzas", () => {
+    const titled: StudyMetadata = {
+      words: { 1: { stanzaDiv: true, stanzaMd: { title: "Two ways" } }, 6: { stanzaDiv: true, stanzaMd: { title: "The end" } } },
+    };
+    const joined = edit(titled, { kind: "joinStanzas", wordId: 6 });
+    expect(shape(joined)).toBe("1 2 3 / 4 5 | 6 7 8");
+    expect(joined.words[1].stanzaMd?.title).toBe("Two ways | The end");
+    expect(joined.words[6].stanzaMd).toBeUndefined();
+  });
+
+  it("doesn't change the metadata it's given", () => {
+    const before = JSON.stringify(start);
+    edit(start, { kind: "newStanza", wordId: 4 });
+    expect(JSON.stringify(start)).toBe(before);
+  });
+});
+
+describe("finding a gap", () => {
+  const box = (top: number, bottom: number, left: number, right: number) => ({ top, bottom, left, right });
+
+  it("finds the gap between stacked boxes, reaching a little into each", () => {
+    const rows = [box(0, 40, 0, 300), box(44, 84, 0, 300), box(88, 128, 0, 300)];
+    expect(stackedGapAt(rows, { x: 100, y: 42 })).toBe(1);
+    expect(stackedGapAt(rows, { x: 100, y: 37 })).toBe(1);
+    expect(stackedGapAt(rows, { x: 100, y: 86 })).toBe(2);
+    expect(stackedGapAt(rows, { x: 100, y: 20 })).toBeNull();
+    expect(stackedGapAt(rows, { x: 400, y: 42 })).toBeNull();
+  });
+
+  it("finds the gap between boxes side by side, left to right or right to left", () => {
+    const ltr = [box(0, 30, 0, 50), box(0, 30, 58, 100)];
+    expect(sideGapAt(ltr, { x: 54, y: 15 }, 2)).toBe(1);
+    expect(sideGapAt(ltr, { x: 30, y: 15 }, 2)).toBeNull();
+    const rtl = [box(0, 30, 58, 100), box(0, 30, 0, 50)];
+    expect(sideGapAt(rtl, { x: 54, y: 15 }, 2)).toBe(1);
+    expect(sideGapAt(rtl, { x: 54, y: 40 }, 2)).toBeNull();
+  });
+});

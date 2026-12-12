@@ -1,0 +1,342 @@
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+
+import {
+  Box,
+  GAP_EDITS,
+  GAP_EDIT_LABELS,
+  GapEdit,
+  GapEditKind,
+  GapKind,
+  sideGapAt,
+  stackedGapAt,
+} from "@/lib/structureGaps";
+
+/*
+  Desktop structure editing from the gaps (see lib/structureGaps).
+
+  Hovering the empty space between two lines, words, strophes or stanzas draws
+  a dashed divider there with the edits that gap offers, as small buttons by
+  the pointer. Nothing is added to the passage's own layout: the gap is found
+  from the rendered boxes, and the divider and buttons are drawn in a layer
+  over the page. So every view (Hebrew, English, parallel, zoomed) stays as it
+  is, and the toolbar's structure buttons keep working as before.
+
+  Only with a mouse or trackpad (hover). Touch screens keep the toolbar.
+*/
+
+type Found = {
+  kind: GapKind;
+  wordId: number;
+  /** The divider: a horizontal or vertical line, in viewport px. */
+  rule: { x1: number; y1: number; x2: number; y2: number };
+  /** Where the buttons go, in viewport px (their centre). */
+  at: { x: number; y: number };
+};
+
+const rectOf = (el: Element): Box => {
+  const r = el.getBoundingClientRect();
+  return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+};
+const visible = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0;
+};
+const firstWordIdIn = (el: Element): number | null => {
+  const id = el.querySelector("[data-word-id]")?.getAttribute("data-word-id");
+  return id == null ? null : Number(id);
+};
+
+// Word boxes sit 8px apart; reach only a little into them, so clicking a word
+// near its edge still selects it.
+const WORD_REACH = 2;
+// Stanzas side by side share a border, so their gap is only what this reaches.
+const STANZA_REACH = 6;
+
+/** The gap under the pointer, if any, inside one language column. */
+export const findGap = (target: Element, x: number, y: number): Found | null => {
+  const column = target.closest('[id^="selaPassage_"]');
+  if (!column || column.id === "selaPassage_counter") return null;
+  const p = { x, y };
+
+  const strophe = target.closest("[data-strophe-block]");
+  if (strophe) {
+    const rows = Array.from(strophe.querySelectorAll("[data-strophe-line]")).filter(visible);
+    const boxes = rows.map(rectOf);
+    // Between two lines.
+    const i = stackedGapAt(boxes, p);
+    if (i !== null) {
+      const start = Number(rows[i].getAttribute("data-line-start"));
+      const a = boxes[i - 1];
+      const b = boxes[i];
+      const mid = (a.bottom + b.top) / 2;
+      const left = Math.min(a.left, b.left);
+      const right = Math.max(a.right, b.right);
+      return { kind: "line", wordId: start, rule: { x1: left, y1: mid, x2: right, y2: mid }, at: { x, y: mid } };
+    }
+    // Between two words of a line.
+    const row = rows.find((r, k) => p.y >= boxes[k].top && p.y <= boxes[k].bottom);
+    if (row) {
+      const words = Array.from(row.querySelectorAll("[data-word-id]")).filter(visible);
+      const wordBoxes = words.map(rectOf);
+      const j = sideGapAt(wordBoxes, p, WORD_REACH);
+      if (j !== null) {
+        const a = wordBoxes[j - 1];
+        const b = wordBoxes[j];
+        const mid = b.left >= a.right - 1 ? (a.right + b.left) / 2 : (b.right + a.left) / 2;
+        const top = Math.min(a.top, b.top);
+        const bottom = Math.max(a.bottom, b.bottom);
+        return {
+          kind: "word",
+          wordId: Number(words[j].getAttribute("data-word-id")),
+          rule: { x1: mid, y1: top, x2: mid, y2: bottom },
+          at: { x: mid, y: top - 18 },
+        };
+      }
+    }
+  }
+
+  const stanza = target.closest("[data-stanza-block]");
+  if (stanza) {
+    // Between two strophes of the stanza.
+    const strophes = Array.from(stanza.querySelectorAll("[data-strophe-block]")).filter(visible);
+    const boxes = strophes.map(rectOf);
+    const i = stackedGapAt(boxes, p);
+    const wordId = i === null ? null : firstWordIdIn(strophes[i]);
+    if (i !== null && wordId !== null) {
+      const a = boxes[i - 1];
+      const b = boxes[i];
+      const mid = (a.bottom + b.top) / 2;
+      return {
+        kind: "strophe",
+        wordId,
+        rule: { x1: Math.min(a.left, b.left), y1: mid, x2: Math.max(a.right, b.right), y2: mid },
+        at: { x, y: mid },
+      };
+    }
+  }
+
+  // Between two stanzas: side by side (often sharing a border), or stacked
+  // (notes and reader views).
+  const stanzas = Array.from(column.querySelectorAll("[data-stanza-block]")).filter(visible);
+  const boxes = stanzas.map(rectOf);
+  const side = sideGapAt(boxes, p, STANZA_REACH);
+  const i = side ?? stackedGapAt(boxes, p, STANZA_REACH);
+  if (i === null) return null;
+  const wordId = firstWordIdIn(stanzas[i]);
+  if (wordId === null) return null;
+  const a = boxes[i - 1];
+  const b = boxes[i];
+  if (side !== null) {
+    const mid = b.left >= a.right - 1 ? (a.right + b.left) / 2 : (b.right + a.left) / 2;
+    const top = Math.max(a.top, b.top);
+    const bottom = Math.min(a.bottom, b.bottom);
+    return { kind: "stanza", wordId, rule: { x1: mid, y1: top, x2: mid, y2: bottom }, at: { x: mid, y } };
+  }
+  const mid = (a.bottom + b.top) / 2;
+  return {
+    kind: "stanza",
+    wordId,
+    rule: { x1: Math.min(a.left, b.left), y1: mid, x2: Math.max(a.right, b.right), y2: mid },
+    at: { x, y: mid },
+  };
+};
+
+const PILL =
+  "pointer-events-auto whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold shadow-md transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+const PILL_STYLE: Record<GapEditKind, string> = {
+  splitLine: "border-stroke bg-white text-black hover:bg-gray-2",
+  joinLines: "border-stroke bg-white text-black hover:bg-gray-2",
+  joinStrophes: "border-stroke bg-white text-black hover:bg-gray-2",
+  joinStanzas: "border-stroke bg-white text-black hover:bg-gray-2",
+  newStrophe: "border-primary bg-primary text-white hover:bg-opacity-90",
+  newStanza: "border-[#B45309] bg-[#B45309] text-white hover:bg-[#92400E]",
+  stropheToStanza: "border-[#B45309] bg-[#B45309] text-white hover:bg-[#92400E]",
+};
+const RULE_COLOR: Record<GapKind, string> = {
+  word: "#3C50E0",
+  line: "#3C50E0",
+  strophe: "#3C50E0",
+  stanza: "#B45309",
+};
+
+// Buttons stay this far inside the window's edges.
+const EDGE = 8;
+// How long the pointer rests in a gap before its buttons show, in ms.
+export const SHOW_DELAY = 150;
+// How long the buttons stay after the pointer leaves the gap, so there is time
+// to reach them, in ms.
+const HIDE_DELAY = 400;
+
+export const StructureGapLayer = ({
+  containerRef,
+  enabled,
+  onEdit,
+}: {
+  containerRef: React.RefObject<HTMLElement | null>;
+  enabled: boolean;
+  onEdit: (edit: GapEdit) => void;
+}) => {
+  const [found, setFound] = useState<Found | null>(null);
+  const [canHover, setCanHover] = useState(false);
+  const buttonsRef = useRef<HTMLDivElement | null>(null);
+  const [buttonsWidth, setButtonsWidth] = useState(0);
+  const overButtons = useRef(false);
+  const clearTimer = useRef<number | undefined>(undefined);
+  const frame = useRef(0);
+  const showTimer = useRef<number | undefined>(undefined);
+  const pending = useRef<Found | null>(null);
+  const shownRef = useRef(false);
+  shownRef.current = found !== null;
+
+  // A mouse or trackpad only.
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => setCanHover(query.matches);
+    update();
+    query.addEventListener?.("change", update);
+    return () => query.removeEventListener?.("change", update);
+  }, []);
+
+  const active = enabled && canHover;
+
+  const clearSoon = useCallback(() => {
+    window.clearTimeout(clearTimer.current);
+    clearTimer.current = window.setTimeout(() => {
+      if (!overButtons.current) setFound(null);
+    }, HIDE_DELAY);
+  }, []);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || !active) {
+      setFound(null);
+      return;
+    }
+    const onMove = (e: MouseEvent) => {
+      // Not while dragging a selection box or pressing a button.
+      if (e.buttons !== 0) {
+        setFound(null);
+        return;
+      }
+      const target = e.target as Element | null;
+      const { clientX, clientY } = e;
+      cancelAnimationFrame(frame.current);
+      frame.current = requestAnimationFrame(() => {
+        if (overButtons.current || !target) return;
+        const next = findGap(target, clientX, clientY);
+        if (next) {
+          window.clearTimeout(clearTimer.current);
+          if (shownRef.current) {
+            setFound((prev) =>
+              prev && prev.kind === next.kind && prev.wordId === next.wordId
+                ? { ...prev, at: { x: next.at.x, y: prev.at.y } }
+                : next
+            );
+          } else {
+            // Shown after a short pause, so moving across the passage doesn't
+            // flash buttons under the pointer.
+            pending.current = next;
+            if (showTimer.current === undefined) {
+              showTimer.current = window.setTimeout(() => {
+                showTimer.current = undefined;
+                if (pending.current) setFound(pending.current);
+              }, SHOW_DELAY);
+            }
+          }
+        } else {
+          pending.current = null;
+          window.clearTimeout(showTimer.current);
+          showTimer.current = undefined;
+          clearSoon();
+        }
+      });
+    };
+    const onLeave = () => clearSoon();
+    el.addEventListener("mousemove", onMove);
+    el.addEventListener("mouseleave", onLeave);
+    return () => {
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
+      cancelAnimationFrame(frame.current);
+      window.clearTimeout(clearTimer.current);
+      window.clearTimeout(showTimer.current);
+      showTimer.current = undefined;
+    };
+  }, [containerRef, active, clearSoon]);
+
+  // Scrolling moves the passage under a fixed divider: drop it.
+  useEffect(() => {
+    if (!found) return;
+    const drop = () => {
+      overButtons.current = false;
+      setFound(null);
+    };
+    window.addEventListener("scroll", drop, true);
+    window.addEventListener("resize", drop);
+    return () => {
+      window.removeEventListener("scroll", drop, true);
+      window.removeEventListener("resize", drop);
+    };
+  }, [found]);
+
+  useEffect(() => {
+    if (buttonsRef.current) setButtonsWidth(buttonsRef.current.offsetWidth);
+  }, [found?.kind, found?.wordId]);
+
+  if (!active || !found || typeof document === "undefined") return null;
+
+  const { rule, kind } = found;
+  const horizontal = rule.y1 === rule.y2;
+  const half = buttonsWidth / 2;
+  const left = Math.min(Math.max(found.at.x, EDGE + half), window.innerWidth - EDGE - half);
+
+  return createPortal(
+    <div className="pointer-events-none fixed inset-0 z-[9998]" data-structure-gap={kind}>
+      <div
+        aria-hidden="true"
+        className="absolute"
+        style={
+          horizontal
+            ? { left: rule.x1, top: rule.y1 - 1, width: rule.x2 - rule.x1, borderTop: `2px dashed ${RULE_COLOR[kind]}` }
+            : { left: rule.x1 - 1, top: rule.y1, height: rule.y2 - rule.y1, borderLeft: `2px ${kind === "word" ? "solid" : "dashed"} ${RULE_COLOR[kind]}` }
+        }
+      />
+      <div
+        ref={buttonsRef}
+        role="group"
+        aria-label="Structure"
+        className="pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 gap-1.5"
+        style={{ left, top: found.at.y }}
+        onMouseEnter={() => {
+          overButtons.current = true;
+          window.clearTimeout(clearTimer.current);
+        }}
+        onMouseLeave={() => {
+          overButtons.current = false;
+          clearSoon();
+        }}
+        // Keep the passage's drag-to-select from starting under the buttons.
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        {GAP_EDITS[kind].map((edit) => (
+          <button
+            key={edit}
+            type="button"
+            data-gap-edit={edit}
+            className={`${PILL} ${PILL_STYLE[edit]}`}
+            onClick={() => {
+              overButtons.current = false;
+              setFound(null);
+              onEdit({ kind: edit, wordId: found.wordId });
+            }}
+          >
+            {GAP_EDIT_LABELS[edit]}
+          </button>
+        ))}
+      </div>
+    </div>,
+    document.body
+  );
+};

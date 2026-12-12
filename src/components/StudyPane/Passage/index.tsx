@@ -4,7 +4,7 @@ import { FormatContext } from '../index';
 import { PassageBlock } from './PassageBlock';
 import { StropheAlignContext } from './stropheAlign';
 
-import { WordProps } from '@/lib/data';
+import { StudyMetadata, WordProps } from '@/lib/data';
 import { StropheNote, StructureUpdateType, StudyNotes, LanguageMode, NonEnglishDisplayMode } from '@/lib/types';
 import { RichDoc, mergeRichDocs } from '@/lib/richText';
 import { updateMetadataInDb } from "@/lib/studyPersistence";
@@ -12,6 +12,8 @@ import { eventBus } from "@/lib/eventBus";
 import { mergeData, extractIdenticalWordsFromPassage, wordsInSameGroups } from '@/lib/utils';
 import { useState } from 'react';
 import { useDragToSelect } from '@/hooks/useDragToSelect';
+import { applyGapEdit, GapEdit } from '@/lib/structureGaps';
+import { StructureGapLayer } from './StructureGapLayer';
 
 
 // Line-break helpers shared by the structure-edit logic. In reader mode the
@@ -49,7 +51,7 @@ const Passage = ({
     ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxStructureUpdateType, ctxSetStructureUpdateType, ctxAddToHistory, 
     ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxStropheNoteBtnOn, ctxReadmeBtnOn,
-    ctxNonEnglishDisplayMode, ctxActiveLayerId,
+    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxInViewMode,
   } = useContext(FormatContext);
 
   const nonEnglishDisplayMode =
@@ -158,6 +160,120 @@ const Passage = ({
     });
     return map;
   }, [ctxPassageProps]);
+
+  /*
+    Save a new structure (from a toolbar structure button or a gap edit, see
+    StructureGapLayer): keep the passage's first stanza, record the change
+    for undo, lay the passage out again, move strophe notes to the strophes
+    they now belong to, save, and clear the selection.
+  */
+  const commitStructure = (newMetadata: StudyMetadata) => {
+    const firstWordIdInPassage = bibleData[0]?.wordId;
+    if (firstWordIdInPassage !== undefined) {
+      const preservedStanzaMd =
+        newMetadata.words[firstWordIdInPassage]?.stanzaMd ??
+        ctxStudyMetadata.words[firstWordIdInPassage]?.stanzaMd;
+      newMetadata.words[firstWordIdInPassage] = {
+        ...(newMetadata.words[firstWordIdInPassage] || {}),
+        stanzaDiv: true,
+        stanzaMd: preservedStanzaMd
+      };
+    }
+
+    ctxSetStudyMetadata(newMetadata);
+    ctxAddToHistory(newMetadata);
+    const updatedPassageProps = mergeData(bibleData, newMetadata, {
+      useSourceStanzaBreaks: ctxReadmeBtnOn,
+    });
+
+    // Build a table mapping new strophe index → word range for matching old
+    // notes. Shared by the root `strophes` migration and per-layer migration.
+    const stropheRanges: Array<{ firstWordId: number; lastWordId: number }> = [];
+    updatedPassageProps.stanzaProps.forEach((stanza) => {
+      stanza.strophes.forEach((strophe) => {
+        stropheRanges.push({
+          firstWordId: strophe.lines[0].words[0].wordId,
+          lastWordId: strophe.lines.at(-1)?.words.at(-1)?.wordId ?? 0,
+        });
+      });
+    });
+
+    // Migrate a single StropheNote[] (root `strophes` or any `layerStrophes`
+    // entry) by matching old notes to new strophes via word ranges.
+    const migrateStropheArray = (oldArr: StropheNote[]): StropheNote[] => {
+      const updated: StropheNote[] = [];
+      stropheRanges.forEach((range) => {
+        const bodyParts: Array<RichDoc | string> = [];
+        let title = "";
+        (oldArr ?? []).forEach((old) => {
+          if (old.firstWordId >= range.firstWordId && old.firstWordId <= range.lastWordId) {
+            const oldTitle = typeof old.title === "string" ? old.title : "";
+            if (title === "") {
+              title = oldTitle;
+            } else if (oldTitle) {
+              title += " | " + oldTitle;
+            }
+            bodyParts.push(old.text ?? "");
+          }
+        });
+        updated.push({
+          title,
+          text: mergeRichDocs(bodyParts),
+          firstWordId: range.firstWordId,
+          lastWordId: range.lastWordId,
+        });
+      });
+      return updated;
+    };
+
+    let oldNotes: StudyNotes = { main: "", strophes: [] };
+    try {
+      if (ctxStudyNotes) {
+        oldNotes = JSON.parse(ctxStudyNotes);
+      }
+    } catch (err) {
+      console.warn("Failed to parse study notes; resetting to defaults", err);
+    }
+
+    // Each layer has its own structure (layerWordMaps), and stropheRanges
+    // describes only the active layer's new structure. Migrate just the
+    // active layer's notes; other layers' strophes haven't changed, so
+    // re-mapping them here would merge/split their titles to match this one.
+    const activeLayerKey = String(ctxActiveLayerId ?? 0);
+    const updatedStudyNotes: StudyNotes = { ...oldNotes };
+
+    // The root `strophes` array is only read as layer 0's legacy fallback.
+    if ((ctxActiveLayerId ?? 0) === 0) {
+      updatedStudyNotes.strophes = migrateStropheArray(oldNotes.strophes ?? []);
+    }
+
+    const activeLayerArr = oldNotes.layerStrophes?.[activeLayerKey];
+    if (Array.isArray(activeLayerArr)) {
+      updatedStudyNotes.layerStrophes = {
+        ...oldNotes.layerStrophes,
+        [activeLayerKey]: migrateStropheArray(activeLayerArr),
+      };
+    }
+    ctxSetStudyNotes(JSON.stringify(updatedStudyNotes));
+    ctxSetNoteMerge(true);
+
+    // create a new array of notes, then migrate the old notes over:
+
+    
+    ctxSetPassageProps(updatedPassageProps);
+    ctxSetSelectedWords([]);
+    ctxSetNumSelectedWords(0);
+
+    updateMetadataInDb(ctxStudyId, newMetadata);
+
+    ctxSetSelectedStrophes([]);
+    ctxSetNumSelectedStrophes(0);
+  };
+
+  // A structure edit from a gap between lines, words, strophes or stanzas.
+  const handleGapEdit = (edit: GapEdit) => {
+    commitStructure(applyGapEdit(ctxStudyMetadata, ctxPassageProps, edit));
+  };
 
   useEffect(() => {
     if (ctxStructureUpdateType !== StructureUpdateType.none &&
@@ -538,106 +654,7 @@ const Passage = ({
         }
       }
 
-      const firstWordIdInPassage = bibleData[0]?.wordId;
-      if (firstWordIdInPassage !== undefined) {
-        const preservedStanzaMd =
-          newMetadata.words[firstWordIdInPassage]?.stanzaMd ??
-          ctxStudyMetadata.words[firstWordIdInPassage]?.stanzaMd;
-        newMetadata.words[firstWordIdInPassage] = {
-          ...(newMetadata.words[firstWordIdInPassage] || {}),
-          stanzaDiv: true,
-          stanzaMd: preservedStanzaMd
-        };
-      }
-
-      ctxSetStudyMetadata(newMetadata);
-      ctxAddToHistory(newMetadata);
-      const updatedPassageProps = mergeData(bibleData, newMetadata, {
-        useSourceStanzaBreaks: ctxReadmeBtnOn,
-      });
-
-      // Build a table mapping new strophe index → word range for matching old
-      // notes. Shared by the root `strophes` migration and per-layer migration.
-      const stropheRanges: Array<{ firstWordId: number; lastWordId: number }> = [];
-      updatedPassageProps.stanzaProps.forEach((stanza) => {
-        stanza.strophes.forEach((strophe) => {
-          stropheRanges.push({
-            firstWordId: strophe.lines[0].words[0].wordId,
-            lastWordId: strophe.lines.at(-1)?.words.at(-1)?.wordId ?? 0,
-          });
-        });
-      });
-
-      // Migrate a single StropheNote[] (root `strophes` or any `layerStrophes`
-      // entry) by matching old notes to new strophes via word ranges.
-      const migrateStropheArray = (oldArr: StropheNote[]): StropheNote[] => {
-        const updated: StropheNote[] = [];
-        stropheRanges.forEach((range) => {
-          const bodyParts: Array<RichDoc | string> = [];
-          let title = "";
-          (oldArr ?? []).forEach((old) => {
-            if (old.firstWordId >= range.firstWordId && old.firstWordId <= range.lastWordId) {
-              const oldTitle = typeof old.title === "string" ? old.title : "";
-              if (title === "") {
-                title = oldTitle;
-              } else if (oldTitle) {
-                title += " | " + oldTitle;
-              }
-              bodyParts.push(old.text ?? "");
-            }
-          });
-          updated.push({
-            title,
-            text: mergeRichDocs(bodyParts),
-            firstWordId: range.firstWordId,
-            lastWordId: range.lastWordId,
-          });
-        });
-        return updated;
-      };
-
-      let oldNotes: StudyNotes = { main: "", strophes: [] };
-      try {
-        if (ctxStudyNotes) {
-          oldNotes = JSON.parse(ctxStudyNotes);
-        }
-      } catch (err) {
-        console.warn("Failed to parse study notes; resetting to defaults", err);
-      }
-
-      // Each layer has its own structure (layerWordMaps), and stropheRanges
-      // describes only the active layer's new structure. Migrate just the
-      // active layer's notes; other layers' strophes haven't changed, so
-      // re-mapping them here would merge/split their titles to match this one.
-      const activeLayerKey = String(ctxActiveLayerId ?? 0);
-      const updatedStudyNotes: StudyNotes = { ...oldNotes };
-
-      // The root `strophes` array is only read as layer 0's legacy fallback.
-      if ((ctxActiveLayerId ?? 0) === 0) {
-        updatedStudyNotes.strophes = migrateStropheArray(oldNotes.strophes ?? []);
-      }
-
-      const activeLayerArr = oldNotes.layerStrophes?.[activeLayerKey];
-      if (Array.isArray(activeLayerArr)) {
-        updatedStudyNotes.layerStrophes = {
-          ...oldNotes.layerStrophes,
-          [activeLayerKey]: migrateStropheArray(activeLayerArr),
-        };
-      }
-      ctxSetStudyNotes(JSON.stringify(updatedStudyNotes));
-      ctxSetNoteMerge(true);
-
-      // create a new array of notes, then migrate the old notes over:
-
-      
-      ctxSetPassageProps(updatedPassageProps);
-      ctxSetSelectedWords([]);
-      ctxSetNumSelectedWords(0);
-
-      updateMetadataInDb(ctxStudyId, newMetadata);
-
-      ctxSetSelectedStrophes([]);
-      ctxSetNumSelectedStrophes(0);
+      commitStructure(newMetadata);
       
       // Reset the structure update type
       ctxSetStructureUpdateType(StructureUpdateType.none);
@@ -707,6 +724,11 @@ const Passage = ({
       </div>
       
       {isDragging && <div style={getSelectionBoxStyle()} />}
+      <StructureGapLayer
+        containerRef={containerRef}
+        enabled={!ctxInViewMode && !ctxReadmeBtnOn && !isDragging}
+        onEdit={handleGapEdit}
+      />
     </div>
     </StropheAlignContext.Provider>
   );
