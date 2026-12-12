@@ -94,18 +94,37 @@ const findDrop = (row: Element, sel: MovableSelection, x: number, y: number): Dr
 
 /* ---------- The preview of the new layout ---------- */
 
-/** `html`: the word box's own contents (verse number, text), drawn again in the preview. */
+/** `html`: a copy of the word box itself (its colours, border, verse number, text), drawn again in the preview. */
 type WordShape = { id: number; box: Box; html: string; font: string };
 type RowShape = { box: Box; words: WordShape[] };
 /** The strophe as it looks when the drag starts (it doesn't change during it). */
-type StropheShape = { box: Box; rows: RowShape[]; rtl: boolean; gap: number };
+type StropheShape = { box: Box; rows: RowShape[]; rtl: boolean; gap: number; hebrewFont: boolean };
 
 type Ghost = { id: number; box: Box; html: string; font: string; moving: boolean };
 /** `outline`: the strophe's new size, when the drop adds or removes a line. */
 type Preview = { veil?: Box; ghosts: Ghost[]; marks: Box[]; outline?: Box };
 
-// The colour that marks words being moved (the selection is yellow).
-const MOVING = { border: "#259AE6", fill: "rgba(37, 154, 230, 0.14)" };
+// The colour that marks words being moved (the selection is yellow): the
+// theme's blue (meta-5), as a ring like the selection's.
+const MOVING = { ring: "#259AE6", fill: "rgba(37, 154, 230, 0.14)" };
+const MOVING_RING = `0 0 0 2px ${MOVING.ring}, 0 4px 10px rgba(0, 0, 0, 0.12)`;
+
+/**
+  A copy of a word box as it looks now, for the preview: without its ids
+  (so nothing mistakes it for the word), its margin or the selection's glow.
+*/
+const copyOfWordBox = (word: Element): string => {
+  const copy = word.cloneNode(true) as HTMLElement;
+  [copy, ...Array.from(copy.querySelectorAll<HTMLElement>("*"))].forEach((el) => {
+    ["id", "data-word-id", "data-tour", "data-clicktype"].forEach((a) => el.removeAttribute(a));
+  });
+  copy.classList.remove("drop-shadow-md", "mx-1", "mx-0");
+  copy.style.boxShadow = "none";
+  copy.style.margin = "0";
+  copy.style.width = "100%";
+  copy.style.height = "100%";
+  return copy.outerHTML;
+};
 
 const measureStrophe = (row: Element): StropheShape | null => {
   const strophe = row.closest("[data-strophe-block]");
@@ -119,7 +138,7 @@ const measureStrophe = (row: Element): StropheShape | null => {
         return {
           id: Number(w.getAttribute("data-word-id")),
           box: rectOf(w),
-          html: w.innerHTML,
+          html: copyOfWordBox(w),
           font: css.font,
         };
       }),
@@ -129,7 +148,7 @@ const measureStrophe = (row: Element): StropheShape | null => {
   // The space between two word boxes, as laid out now.
   const pair = rows.find((r) => r.words.length > 1)?.words;
   const gap = pair ? Math.abs(rtl ? pair[0].box.left - pair[1].box.right : pair[1].box.left - pair[0].box.right) : 8;
-  return { box: rectOf(strophe), rows, rtl, gap };
+  return { box: rectOf(strophe), rows, rtl, gap, hebrewFont: !!row.closest(".hbFont") };
 };
 
 /** Outlines of the lines a drop would make, over the lines it changes. */
@@ -198,7 +217,7 @@ export const LineDragLayer = ({
   onMove: (edits: GapEdit[]) => void;
   onDraggingChange?: (dragging: boolean) => void;
 }) => {
-  const [drag, setDrag] = useState<{ x: number; y: number; drop: Drop; label: string; preview: Preview } | null>(null);
+  const [drag, setDrag] = useState<{ x: number; y: number; drop: Drop; label: string; preview: Preview; hebrewFont: boolean } | null>(null);
   const [canHover, setCanHover] = useState(false);
 
   // The latest values, for listeners added once per press.
@@ -273,7 +292,7 @@ export const LineDragLayer = ({
         if (drop.target && !canDropOn(sel, drop.target)) drop = { target: null };
         html.classList.toggle("sela-line-nodrop", !drop.target);
         const preview = shape ? previewOf(shape, sel, drop.target, latest.current.selectedWordIds) : { ghosts: [], marks: [] };
-        setDrag({ x: m.clientX, y: m.clientY, drop, label: dropLabel(sel, drop.target), preview });
+        setDrag({ x: m.clientX, y: m.clientY, drop, label: dropLabel(sel, drop.target), preview, hebrewFont: !!shape?.hebrewFont });
       };
       const onUp = (u?: MouseEvent) => {
         // This press is ours: the passage's selection box doesn't see its end
@@ -329,7 +348,7 @@ export const LineDragLayer = ({
           {drag.preview.veil && (
             <div
               aria-hidden="true"
-              className="absolute rounded bg-white/85"
+              className="absolute rounded bg-white/90"
               style={{
                 left: drag.preview.veil.left,
                 top: drag.preview.veil.top,
@@ -348,7 +367,8 @@ export const LineDragLayer = ({
                 top: drag.preview.outline.top,
                 width: drag.preview.outline.right - drag.preview.outline.left,
                 height: drag.preview.outline.bottom - drag.preview.outline.top,
-                border: "2px dashed #8A99AF",
+                border: "1.5px solid #AEB7C0",
+                boxShadow: "0px 1px 3px rgba(0, 0, 0, 0.12)",
               }}
             />
           )}
@@ -362,7 +382,7 @@ export const LineDragLayer = ({
                 top: b.top - 2,
                 width: b.right - b.left + 4,
                 height: b.bottom - b.top + 4,
-                border: `2px solid ${MOVING.border}`,
+                boxShadow: `0 0 0 2px ${MOVING.ring}`,
                 background: MOVING.fill,
               }}
             />
@@ -372,17 +392,16 @@ export const LineDragLayer = ({
               key={g.id}
               aria-hidden="true"
               data-ghost-moving={g.moving ? "true" : "false"}
-              className="absolute flex items-center justify-center overflow-hidden whitespace-nowrap rounded text-black"
+              className={`absolute overflow-visible rounded ${drag.hebrewFont ? "hbFont" : ""}`}
               style={{
                 left: g.box.left,
                 top: g.box.top,
                 width: g.box.right - g.box.left,
                 height: g.box.bottom - g.box.top,
                 font: g.font,
-                border: g.moving ? `2px solid ${MOVING.border}` : "1px dashed #8A99AF",
-                background: g.moving ? "rgba(235, 246, 253, 0.97)" : "rgba(255, 255, 255, 0.9)",
+                boxShadow: g.moving ? MOVING_RING : undefined,
               }}
-              // The word's own rendered contents, copied from the page.
+              // A copy of the word box, from the page.
               dangerouslySetInnerHTML={{ __html: g.html }}
             />
           ))}
