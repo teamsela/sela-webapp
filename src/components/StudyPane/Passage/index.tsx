@@ -23,6 +23,7 @@ import { useState } from 'react';
 import { useDragToSelect } from '@/hooks/useDragToSelect';
 import { applyGapEdit, GapEdit } from '@/lib/structureGaps';
 import { StructureGapLayer } from './StructureGapLayer';
+import { LineDragLayer } from './LineDragLayer';
 
 
 // Line-break helpers shared by the structure-edit logic.
@@ -314,6 +315,14 @@ const Passage = ({
   // A structure edit from a gap between lines, words, strophes or stanzas.
   const handleGapEdit = (edit: GapEdit) => {
     commitStructure(applyGapEdit(ctxStudyMetadata, ctxPassageProps, edit));
+  };
+
+  // Selected words dragged to another line (LineDragLayer): one change, one undo step.
+  const [movingWords, setMovingWords] = useState(false);
+  const selectedWordIds = useMemo(() => ctxSelectedWords.map((w) => w.wordId), [ctxSelectedWords]);
+  const handleLineMove = (edits: GapEdit[]) => {
+    const moved = edits.reduce((meta, edit) => applyGapEdit(meta, ctxPassageProps, edit), ctxStudyMetadata);
+    commitStructure(moved);
   };
 
   useEffect(() => {
@@ -773,8 +782,16 @@ const Passage = ({
       {isDragging && <div style={getSelectionBoxStyle()} />}
       <StructureGapLayer
         containerRef={containerRef}
-        enabled={!ctxInViewMode && !isDragging}
+        enabled={!ctxInViewMode && !isDragging && !movingWords}
         onEdit={handleGapEdit}
+      />
+      <LineDragLayer
+        containerRef={containerRef}
+        enabled={!ctxInViewMode}
+        passage={ctxPassageProps}
+        selectedWordIds={selectedWordIds}
+        onMove={handleLineMove}
+        onDraggingChange={setMovingWords}
       />
     </div>
     </RowLockContext.Provider>
