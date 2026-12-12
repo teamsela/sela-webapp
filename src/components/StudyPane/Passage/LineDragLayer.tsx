@@ -9,8 +9,10 @@ import {
   GapEdit,
   LineDropTarget,
   lineMoveEdits,
+  linesAfterMove,
   movableSelection,
   MovableSelection,
+  movedWordIds,
 } from "@/lib/structureGaps";
 
 /*
@@ -21,6 +23,11 @@ import {
   into the gap just above or below their own line (they become a line of
   their own). Anywhere else shows the not-allowed cursor, and letting go there
   changes nothing; so does Escape. See lineMoveEdits for what each drop does.
+
+  While dragging, the lines a drop would change are faded and the new layout
+  is drawn over them as outlines, the words that move in their own colour
+  (dragging the middle of a line carries the words beside it along, so more
+  than the selection can move).
 
   A drag starts only on a word that's already selected, so dragging anywhere
   else still draws the selection box, and a click without a drag still
@@ -34,13 +41,9 @@ type Drop = {
   rule?: { x1: number; x2: number; y: number };
 };
 
-/** How many words a drop moves: dragging the middle of a line carries the words beside it along. */
-const movedCount = (sel: MovableSelection, target: LineDropTarget): number =>
-  target === "prevLine" ? sel.last - sel.lineFirst + 1 : target === "nextLine" ? sel.lineLast - sel.first + 1 : sel.last - sel.first + 1;
-
 const dropLabel = (sel: MovableSelection, target: LineDropTarget | null): string => {
   if (!target) return "Drop on the line above or below, or in the gap beside this line";
-  const n = movedCount(sel, target);
+  const n = movedWordIds(sel, target).length;
   const words = n === 1 ? "1 word" : `${n} words`;
   if (target === "prevLine") return `Join the line above (${words})`;
   if (target === "nextLine") return `Join the line below (${words})`;
@@ -89,6 +92,90 @@ const findDrop = (row: Element, sel: MovableSelection, x: number, y: number): Dr
   return { target: null };
 };
 
+/* ---------- The preview of the new layout ---------- */
+
+/** `html`: the word box's own contents (verse number, text), drawn again in the preview. */
+type WordShape = { id: number; box: Box; html: string; font: string };
+type RowShape = { box: Box; words: WordShape[] };
+/** The strophe as it looks when the drag starts (it doesn't change during it). */
+type StropheShape = { rows: RowShape[]; rtl: boolean; gap: number };
+
+type Ghost = { id: number; box: Box; html: string; font: string; moving: boolean };
+type Preview = { veil?: Box; ghosts: Ghost[]; marks: Box[] };
+
+// The colour that marks words being moved (the selection is yellow).
+const MOVING = { border: "#259AE6", fill: "rgba(37, 154, 230, 0.14)" };
+
+const measureStrophe = (row: Element): StropheShape | null => {
+  const strophe = row.closest("[data-strophe-block]");
+  if (!strophe) return null;
+  const rows: RowShape[] = Array.from(strophe.querySelectorAll("[data-strophe-line]"))
+    .filter((r) => r.getBoundingClientRect().height > 0)
+    .map((r) => ({
+      box: rectOf(r),
+      words: Array.from(r.querySelectorAll("[data-word-id]")).map((w) => {
+        const css = getComputedStyle(w);
+        return {
+          id: Number(w.getAttribute("data-word-id")),
+          box: rectOf(w),
+          html: w.innerHTML,
+          font: css.font,
+        };
+      }),
+    }));
+  const column = row.closest('[id^="selaPassage_"]');
+  const rtl = column?.id === "selaPassage_hebrew" || getComputedStyle(row).direction === "rtl";
+  // The space between two word boxes, as laid out now.
+  const pair = rows.find((r) => r.words.length > 1)?.words;
+  const gap = pair ? Math.abs(rtl ? pair[0].box.left - pair[1].box.right : pair[1].box.left - pair[0].box.right) : 8;
+  return { rows, rtl, gap };
+};
+
+/** Outlines of the lines a drop would make, over the lines it changes. */
+const previewOf = (shape: StropheShape, sel: MovableSelection, target: LineDropTarget | null, selected: number[]): Preview => {
+  const all = new Map(shape.rows.flatMap((r) => r.words.map((w) => [w.id, w] as const)));
+  if (!target) {
+    // No drop here: just show what's being dragged.
+    return { ghosts: [], marks: selected.map((id) => all.get(id)?.box).filter((b): b is Box => !!b) };
+  }
+  const after = linesAfterMove(shape.rows.map((r) => r.words.map((w) => w.id)), sel, target);
+  if (!after) return { ghosts: [], marks: [] };
+  const moving = new Set(movedWordIds(sel, target));
+  const { rows, rtl, gap } = shape;
+  const first = rows[after.from];
+  const pitch = rows.length > 1 ? rows[1].box.top - rows[0].box.top : first.box.bottom - first.box.top + 4;
+  const startX = rtl ? Math.max(...rows.map((r) => r.words[0]?.box.right ?? -Infinity)) : Math.min(...rows.map((r) => r.words[0]?.box.left ?? Infinity));
+  const ghosts: Ghost[] = [];
+  after.lines.forEach((line, j) => {
+    const rowTop = first.box.top + j * pitch;
+    let x = startX;
+    line.forEach((id) => {
+      const w = all.get(id);
+      if (!w) return;
+      const width = w.box.right - w.box.left;
+      const top = rowTop + (w.box.top - rows.find((r) => r.words.includes(w))!.box.top);
+      const left = rtl ? x - width : x;
+      ghosts.push({
+        id,
+        box: { left, right: left + width, top, bottom: top + (w.box.bottom - w.box.top) },
+        html: w.html,
+        font: w.font,
+        moving: moving.has(id),
+      });
+      x = rtl ? x - width - gap : x + width + gap;
+    });
+  });
+  const changed = rows.slice(after.from, after.to + 1);
+  const boxes = [...changed.map((r) => r.box), ...ghosts.map((g) => g.box)];
+  const veil: Box = {
+    top: Math.min(...boxes.map((b) => b.top)) - 2,
+    bottom: Math.max(...boxes.map((b) => b.bottom)) + 2,
+    left: Math.min(...boxes.map((b) => b.left)) - 6,
+    right: Math.max(...boxes.map((b) => b.right)) + 6,
+  };
+  return { veil, ghosts, marks: [] };
+};
+
 export const LineDragLayer = ({
   containerRef,
   enabled,
@@ -104,7 +191,7 @@ export const LineDragLayer = ({
   onMove: (edits: GapEdit[]) => void;
   onDraggingChange?: (dragging: boolean) => void;
 }) => {
-  const [drag, setDrag] = useState<{ x: number; y: number; drop: Drop; label: string } | null>(null);
+  const [drag, setDrag] = useState<{ x: number; y: number; drop: Drop; label: string; preview: Preview } | null>(null);
   const [canHover, setCanHover] = useState(false);
 
   // The latest values, for listeners added once per press.
@@ -157,6 +244,7 @@ export const LineDragLayer = ({
       const startY = e.clientY;
       let dragging = false;
       let drop: Drop = { target: null };
+      let shape: StropheShape | null = null;
 
       const finish = () => {
         window.removeEventListener("mousemove", onDragMove, true);
@@ -170,13 +258,15 @@ export const LineDragLayer = ({
         if (!dragging) {
           if (Math.hypot(m.clientX - startX, m.clientY - startY) < DRAG_THRESHOLD) return;
           dragging = true;
+          shape = measureStrophe(row);
           latest.current.onDraggingChange?.(true);
           html.classList.add("sela-line-dragging");
         }
         drop = findDrop(row, sel, m.clientX, m.clientY);
         if (drop.target && !canDropOn(sel, drop.target)) drop = { target: null };
         html.classList.toggle("sela-line-nodrop", !drop.target);
-        setDrag({ x: m.clientX, y: m.clientY, drop, label: dropLabel(sel, drop.target) });
+        const preview = shape ? previewOf(shape, sel, drop.target, latest.current.selectedWordIds) : { ghosts: [], marks: [] };
+        setDrag({ x: m.clientX, y: m.clientY, drop, label: dropLabel(sel, drop.target), preview });
       };
       const onUp = (u?: MouseEvent) => {
         // This press is ours: the passage's selection box doesn't see its end
@@ -229,30 +319,52 @@ export const LineDragLayer = ({
       `}</style>
       {drag && (
         <div className="pointer-events-none fixed inset-0 z-[9998]" data-line-drag={drag.drop.target ?? "none"}>
-          {drag.drop.box && (
+          {drag.preview.veil && (
             <div
               aria-hidden="true"
-              className="absolute rounded border-2 border-bodydark2 bg-gray/40"
+              className="absolute rounded bg-white/85"
               style={{
-                left: drag.drop.box.left - 4,
-                top: drag.drop.box.top,
-                width: drag.drop.box.right - drag.drop.box.left + 8,
-                height: drag.drop.box.bottom - drag.drop.box.top,
+                left: drag.preview.veil.left,
+                top: drag.preview.veil.top,
+                width: drag.preview.veil.right - drag.preview.veil.left,
+                height: drag.preview.veil.bottom - drag.preview.veil.top,
               }}
             />
           )}
-          {drag.drop.rule && (
+          {drag.preview.marks.map((b, i) => (
             <div
+              key={`mark-${i}`}
               aria-hidden="true"
-              className="absolute"
+              className="absolute rounded"
               style={{
-                left: drag.drop.rule.x1,
-                top: drag.drop.rule.y - 1.5,
-                width: drag.drop.rule.x2 - drag.drop.rule.x1,
-                borderTop: "3px dashed #8A99AF",
+                left: b.left - 2,
+                top: b.top - 2,
+                width: b.right - b.left + 4,
+                height: b.bottom - b.top + 4,
+                border: `2px solid ${MOVING.border}`,
+                background: MOVING.fill,
               }}
             />
-          )}
+          ))}
+          {drag.preview.ghosts.map((g) => (
+            <div
+              key={g.id}
+              aria-hidden="true"
+              data-ghost-moving={g.moving ? "true" : "false"}
+              className="absolute flex items-center justify-center overflow-hidden whitespace-nowrap rounded text-black"
+              style={{
+                left: g.box.left,
+                top: g.box.top,
+                width: g.box.right - g.box.left,
+                height: g.box.bottom - g.box.top,
+                font: g.font,
+                border: g.moving ? `2px solid ${MOVING.border}` : "1px dashed #8A99AF",
+                background: g.moving ? "rgba(235, 246, 253, 0.97)" : "rgba(255, 255, 255, 0.9)",
+              }}
+              // The word's own rendered contents, copied from the page.
+              dangerouslySetInnerHTML={{ __html: g.html }}
+            />
+          ))}
           <div
             role="status"
             className="absolute whitespace-nowrap rounded bg-black px-3 py-1 text-xs text-white shadow-card"
