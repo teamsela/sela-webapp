@@ -165,11 +165,16 @@ const ICON: Record<GapEditKind, { level: StructureLevel; action: StructureAction
   stropheToStanza: { level: "stanza", action: "new" },
   joinStanzas: { level: "stanza", action: "prev" },
 };
-/* Drawn like the toolbar: a small menu (as its dropdowns) of toolbar buttons. */
-const MENU = "pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 rounded-md border border-stroke bg-white p-0.5 shadow-card";
+/*
+  A small, quiet menu: the app's light grey and stroke colours, so it reads as
+  part of the page rather than a call to action. The buttons use the
+  toolbar's icons, smaller.
+*/
+const MENU = "pointer-events-auto absolute flex -translate-x-1/2 -translate-y-1/2 rounded border border-stroke bg-gray-2 p-0.5 shadow-card";
 const ICON_BUTTON =
-  "group relative flex h-9 w-9 items-center justify-center rounded-md text-black hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
-const RULE_COLOR = "#3C50E0"; // primary
+  "group relative flex h-7 w-7 items-center justify-center rounded text-body hover:bg-gray hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-bodydark";
+const ICON_SIZE = "1.15em";
+const RULE_COLOR = "#AEB7C0"; // bodydark
 // Between words the menu sits above the line, so its tooltips open above it
 // too, clear of the words being split.
 const TIPS_ABOVE =
@@ -178,7 +183,7 @@ const TIPS_ABOVE =
 // Buttons stay this far inside the window's edges.
 const EDGE = 8;
 // How long the pointer rests in a gap before its buttons show, in ms.
-export const SHOW_DELAY = 150;
+export const SHOW_DELAY = 450;
 // How long the buttons stay after the pointer leaves the gap, so there is time
 // to reach them, in ms.
 const HIDE_DELAY = 400;
@@ -348,7 +353,7 @@ export const StructureGapLayer = ({
               onEdit({ kind: edit, wordId: found.wordId });
             }}
           >
-            <StructureIcon level={ICON[edit].level} action={ICON[edit].action} rtl={found.rtl} size="1.5em" />
+            <StructureIcon level={ICON[edit].level} action={ICON[edit].action} rtl={found.rtl} size={ICON_SIZE} />
             <ToolTip text={GAP_EDIT_LABELS[edit]} />
           </button>
         ))}
