@@ -178,11 +178,12 @@ const ICON: Record<GapEditKind, { level: StructureLevel; action: StructureAction
   narrow, on the gap halfway up the line; elsewhere it lies flat and low.
 */
 const HANDLE =
-  "flex items-center justify-center gap-[3px] rounded-full border border-stroke bg-gray-2/80 shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-bodydark";
+  "flex items-center justify-center gap-[3px] rounded-full border border-stroke/70 bg-gray-2/60 backdrop-blur-[1px] shadow-card focus:outline-none focus-visible:ring-2 focus-visible:ring-bodydark";
 const HANDLE_FLAT = "h-3 w-6 flex-row";
 const HANDLE_UPRIGHT = "h-6 w-3 flex-col";
 const DOT = "block h-[3px] w-[3px] rounded-full bg-bodydark2";
-const MENU = "flex rounded border border-stroke bg-gray-2 p-0.5 shadow-card";
+// See-through, so the words under it still show.
+const MENU = "flex rounded border border-stroke/70 bg-gray-2/60 p-0.5 shadow-card backdrop-blur-[1px]";
 // Room to spare around the handle, so it's easy to land on (between words,
 // only a little sideways, to leave the words themselves clickable).
 const HANDLE_HIT = "p-1.5";
@@ -192,7 +193,12 @@ const ICON_BUTTON =
   "group relative flex h-7 w-7 items-center justify-center rounded text-body hover:bg-gray hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-bodydark";
 const ICON_SIZE = "1.15em";
 const RULE_COLOR = "#AEB7C0"; // bodydark
-const GROW = `@keyframes sela-gap-grow { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }`;
+const KEYFRAMES =
+  "@keyframes sela-gap-grow { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }" +
+  "@keyframes sela-gap-shrink { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.4); } }";
+// Growing and shrinking: slow at both ends.
+const ANIMATION_MS = 320;
+const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
 // Between words the menu sits above the line, so its tooltips open above it
 // too, clear of the words being split.
 const TIPS_ABOVE =
@@ -220,7 +226,22 @@ export const StructureGapLayer = ({
   const [found, setFound] = useState<Found | null>(null);
   const [canHover, setCanHover] = useState(false);
   // The handle grown into the menu.
-  const [open, setOpen] = useState(false);
+  // handle -> open (growing) -> closing (shrinking) -> handle
+  const [menu, setMenu] = useState<"handle" | "open" | "closing">("handle");
+  const closeTimer = useRef<number | undefined>(undefined);
+  const openMenu = () => {
+    window.clearTimeout(closeTimer.current);
+    setMenu("open");
+  };
+  const closeMenu = () => {
+    setMenu((m) => (m === "open" ? "closing" : m));
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(
+      () => setMenu((m) => (m === "closing" ? "handle" : m)),
+      ANIMATION_MS
+    );
+  };
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
   const overButtons = useRef(false);
   const clearTimer = useRef<number | undefined>(undefined);
   const frame = useRef(0);
@@ -321,7 +342,8 @@ export const StructureGapLayer = ({
 
   // A new gap starts as a handle again.
   useEffect(() => {
-    setOpen(false);
+    window.clearTimeout(closeTimer.current);
+    setMenu("handle");
   }, [found?.kind, found?.wordId]);
 
   if (!active || !found || typeof document === "undefined") return null;
@@ -337,7 +359,7 @@ export const StructureGapLayer = ({
 
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-[9998]" data-structure-gap={kind}>
-      <style>{GROW}</style>
+      <style>{KEYFRAMES}</style>
       <div
         aria-hidden="true"
         className="absolute"
@@ -350,24 +372,30 @@ export const StructureGapLayer = ({
       <div
         role="group"
         aria-label="Structure"
-        data-gap-open={open ? "true" : "false"}
+        data-gap-open={menu === "open" ? "true" : "false"}
         className={`pointer-events-auto absolute ${kind === "word" ? `${HANDLE_HIT_WORD} ${TIPS_ABOVE}` : HANDLE_HIT}`}
         style={{ left, top: found.at.y, transform: "translate(-50%, -50%)" }}
         onMouseEnter={() => {
           overButtons.current = true;
           window.clearTimeout(clearTimer.current);
-          setOpen(true);
+          openMenu();
         }}
         onMouseLeave={() => {
           overButtons.current = false;
-          setOpen(false);
+          closeMenu();
           clearSoon();
         }}
         // Keep the passage's drag-to-select from starting under the buttons.
         onMouseDown={(e) => e.stopPropagation()}
       >
-        {open ? (
-          <div className={MENU} style={{ animation: "sela-gap-grow 320ms cubic-bezier(0.65, 0, 0.35, 1)", transformOrigin: "center" }}>
+        {menu !== "handle" ? (
+          <div
+            className={MENU}
+            style={{
+              animation: `${menu === "open" ? "sela-gap-grow" : "sela-gap-shrink"} ${ANIMATION_MS}ms ${EASE} both`,
+              transformOrigin: "center",
+            }}
+          >
             {edits.map((edit) => (
               <button
                 key={edit}
@@ -393,8 +421,8 @@ export const StructureGapLayer = ({
             aria-label={kind === "word" ? "Line options" : "Structure options"}
             aria-expanded={false}
             className={`${HANDLE} ${kind === "word" ? HANDLE_UPRIGHT : HANDLE_FLAT}`}
-            onFocus={() => setOpen(true)}
-            onClick={() => setOpen(true)}
+            onFocus={openMenu}
+            onClick={openMenu}
           >
             <span className={DOT} />
             <span className={DOT} />
