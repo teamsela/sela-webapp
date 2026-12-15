@@ -79,14 +79,15 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
   #E5F3FE), so it shows at a glance with the Hebrew tool alone; on a filled box
   (e.g. the English PGN colors) the frame stands alone, so the tint never
   blends into a dull mix with the box color.
-- Letter coloring fills the word box's full height, reaching through the text's
-  padding and the box's padding and border, so a colored column has no top or
-  bottom edge across a vowel or accent (the box clips what lies under its
-  border). In box styles the frame of unmarked forms stops at the box's
-  inside edge so all four sides show. Without boxes there is no room above or
-  below the pointing, so the unmarked frame runs full height on the
-  left and right sides only. An equal negative margin keeps every word box
-  exactly the same size. Sounds and Letters use the same rule.
+- Every letter coloring, solid affix or framed root, is a closed box filling
+  the word box's inside height, reaching through the text's padding and the
+  box's padding to the inside edge of its border. An equal negative margin keeps
+  every word box exactly the same size. Sounds and Letters use the same rule.
+- Hebrew text is lifted 1.25px inside its box (padding moves from top to
+  bottom; the box size is unchanged). The glyphs sat low: the lamed, the tallest
+  mark, left 6.5px above while the lowest pointing left 4px below in box style.
+  Centred, the closed boxes clear the pointing in box style; without boxes there
+  is only about 1px each side, so a frame can touch the deepest marks.
 - The root comes from the word's lexical form (STEP Bible) and is
   matched right to left: בָּרָא → ברא, הִגְדִּיל → גדל. Weak roots show only the letters
   they keep (בָּא, לֵךְ, תֵּן, הַט), and stem letters are skipped (Hifil ה, Nifal נ,

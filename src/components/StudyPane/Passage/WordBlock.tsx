@@ -45,6 +45,8 @@ const zoomLevelMap: ZoomLevel = {
 
 const DEFAULT_ZOOM_LEVEL = 5;
 const UNMARKED_FRAME = 2;
+// How far Hebrew text is lifted to centre its ink in the word box (px).
+const HEBREW_TEXT_LIFT = 1.25;
 
 export const WordBlock = ({
   wordProps,
@@ -379,22 +381,28 @@ export const WordBlock = ({
     ? new Set(ctxHighlightedPgnAffixCodes)
     : new Set<string>();
 
-  // Letter colouring fills the word box's full height: it reaches through the
-  // text's vertical padding (py-1, or py-0.5 without boxes), the box's padding
-  // and its border, so a coloured column has no top or bottom edge across the
-  // pointing (the box clips what lies under its border). In box styles a
-  // frame stops at the box's inside edge instead, so all four sides
-  // stay visible; without boxes it runs down the sides only.
-  // The equal negative margin keeps the layout exactly as it was: word boxes
-  // never change size.
-  const letterBoxStyle = (outlined = false): React.CSSProperties => {
-    const noBox = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox;
-    const inside = noBox ? 2 : 4 + (hasBorder ? 1 : 2);
-    const border = noBox ? 2 : hasBorder ? 3 : 2;
-    const reach = outlined ? inside : inside + border;
+  // Hebrew glyphs sit low in the line box: the lamed's ascender leaves more
+  // room above than the lowest pointing leaves below. Lifting the text by
+  // moving padding from top to bottom centres the ink without changing the
+  // word box's size.
+  const textPadBase = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 2 : 4;
+  const textLift = ctxDisplayMode === "hebrew" ? HEBREW_TEXT_LIFT : 0;
+  const textPadTop = textPadBase - textLift;
+  const textPadBottom = textPadBase + textLift;
+
+  // Letter colouring is a closed box filling the word box's inside height:
+  // it reaches through the text's padding and the box's padding to the
+  // inside edge of the border, with equal negative margins so the layout is
+  // exactly as it was (word boxes never change size).
+  const letterBoxStyle = (): React.CSSProperties => {
+    const boxPad = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 0 : hasBorder ? 1 : 2;
+    const top = textPadTop + boxPad;
+    const bottom = textPadBottom + boxPad;
     return {
-      paddingBlock: `${reach}px`,
-      marginBlock: `-${reach}px`,
+      paddingTop: `${top}px`,
+      paddingBottom: `${bottom}px`,
+      marginTop: `-${top}px`,
+      marginBottom: `-${bottom}px`,
       paddingInline: "1px",
       borderRadius: 4,
     };
@@ -409,23 +417,8 @@ export const WordBlock = ({
       // with no fill also gets a faint tint so the mark shows at a glance.
       const frame = unmarkedBorderColor(palette.fill);
       const tint = hasFill ? undefined : unmarkedTintColor(palette.fill);
-      if (ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox) {
-        // Without boxes there is no room above or below the pointing, so the
-        // frame runs full height on the left and right sides only, drawn as
-        // backgrounds to keep the layout.
-        const side = `linear-gradient(${frame}, ${frame})`;
-        return {
-          ...letterBoxStyle(),
-          borderRadius: 0,
-          backgroundColor: tint,
-          backgroundImage: `${side}, ${side}`,
-          backgroundSize: `${UNMARKED_FRAME}px 100%`,
-          backgroundPosition: "left top, right top",
-          backgroundRepeat: "no-repeat",
-        };
-      }
       return {
-        ...letterBoxStyle(true),
+        ...letterBoxStyle(),
         backgroundColor: tint,
         outline: `${UNMARKED_FRAME}px solid ${frame}`,
         outlineOffset: `-${UNMARKED_FRAME}px`,
@@ -576,10 +569,12 @@ export const WordBlock = ({
             (ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes) ? <sup {...verseNumStyles}></sup> : ''}
           <span
             className={`whitespace-nowrap break-keep flex select-none ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
-              (wordProps.showVerseNum ? 'px-1' : 'px-0') : 'px-2'} ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'py-0.5' : 'py-1'} items-center justify-center text-center hover:opacity-60 leading-none ClickBlock ${fontSize}
+              (wordProps.showVerseNum ? 'px-1' : 'px-0') : 'px-2'} items-center justify-center text-center hover:opacity-60 leading-none ClickBlock ${fontSize}
               ${ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes && (ctxDisplayMode === "hebrew" ? hebBlockSizeStyle : engBlockSizeStyle)} ${ctxDisplayMode === "transliteration" ? 'hbFontExemption' : ''} relative`}
             data-clicktype="clickable"
             style={{
+              paddingTop: `${textPadTop}px`,
+              paddingBottom: `${textPadBottom}px`,
               textDecoration: isCurrentSpokenWord ? 'underline' : 'none',
               textDecorationThickness: isCurrentSpokenWord ? '3px' : undefined,
               textUnderlineOffset: isCurrentSpokenWord ? '0.2em' : undefined,
