@@ -34,6 +34,8 @@ describe("PGN affix letters", () => {
     ["וּ֝מִשְׁעַנְתֶּ֗ךָ", "Conj-w | N-fsc | 2ms", "ומשענת[ך:2ms]"],
     ["הֵ֣מָּה", "Pro-3mp", "[המה:3mp]"],
     ["יִ֭רְדְּפוּנִי", "V-Qal-Imperf-3mp | 1cs", "[י:3mp]רדפ[ו:3mp][ני:1cs]"],
+    // Defective ־ֻ (no ו written): the letter with the "u" carries the ending
+    ["יְנַֽחֲמֻֽנִי׃", "V-Piel-Imperf-3mp | 1cs", "[י:3mp]נח[מ:3mp][ני:1cs]׃"],
     ["לְפָנַ֨י׀", "Prep-l | N-mpc | 1cs", "לפנ[י:1cs]׀"],
     ["דִּשַּׁ֖נְתָּ", "V-Piel-Perf-2ms", "דשנ[ת:2ms]"],
     ["וְשַׁבְתִּ֥י", "V-Qal-ConjPerf-1cs", "ושב[תי:1cs]"],

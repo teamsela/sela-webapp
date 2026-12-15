@@ -225,6 +225,20 @@ const IMPERFECT_PREFIX: Record<PgnAffixCode, string[]> = {
   "1cs": ["א"], "1cp": ["נ"], "3cp": ["י"],
 };
 
+const QUBBUTS = "\u05BB";
+
+/**
+ * The plural "-u" ending: ־וּ (with paragogic ־וּן or ־וּא), or written
+ * defectively as just a qubbuts under the last letter (יְנַחֲמֻנִי), in which
+ * case that letter carries the ending.
+ */
+const uEnding = (letters: Letter[], end: number): number => {
+  const has = (tail: string) => endsWith(letters, end, tail);
+  if (has("ונ") || has("וא")) return 2;
+  if (has("ו")) return 1;
+  return end > 0 && letters[end - 1].marks.includes(QUBBUTS) ? 1 : 0;
+};
+
 /** Ending of an imperfect (or imperative) subject, by code. */
 const imperfectEnding = (code: PgnAffixCode, letters: Letter[], end: number): number => {
   const has = (tail: string) => endsWith(letters, end, tail);
@@ -232,8 +246,8 @@ const imperfectEnding = (code: PgnAffixCode, letters: Letter[], end: number): nu
     case "2fs": // ־ִי, with paragogic nun ־ִין
       return has("ינ") ? 2 : has("י") ? 1 : 0;
     case "3mp":
-    case "2mp": // ־וּ, with paragogic nun ־וּן
-      return has("ונ") || has("וא") ? 2 : has("ו") ? 1 : 0;
+    case "2mp": // ־וּ, with paragogic nun ־וּן, or defective ־ֻ
+      return uEnding(letters, end);
     case "3fp":
     case "2fp":
       return has("נה") ? 2 : has("נ") ? 1 : 0;
@@ -257,7 +271,7 @@ const perfectEnding = (code: PgnAffixCode, letters: Letter[], end: number): numb
     case "3cp":
     case "3mp":
     case "3fp":
-      return has("וא") ? 2 : has("ו") ? 1 : 0;
+      return uEnding(letters, end);
     case "2mp": // ־תֶּם, ־תוּ before a suffix
       return has("תמ") || has("תו") ? 2 : 0;
     case "2fp":

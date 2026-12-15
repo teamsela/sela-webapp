@@ -61,6 +61,8 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
   infinitives, participles, את, הִנֵּה …): ־נִי/־ִי, ־נוּ, ־ךָ, ־ךְ, ־כֶם, ־כֶן,
   ־וֹ/־הוּ/־ָיו, ־הּ/־ֶיהָ, ־ם/־הֶם/־ֵיהֶם/־מוֹ, ־ן/־הֶן/־ָנָה, including the plural-noun
   forms with yod (־ֶיךָ, ־ֵינוּ …) and energic nun (־ֶנּוּ, מִמֶּנָּה).
+- When the plural ־וּ is written without its ו (defective, יְנַחֲמֻנִי), the letter
+  carrying the qubbuts "u" is colored, so 3mp/2mp/3cp never look like 3ms.
 - A verb with both shows both, in their own colors: יַרְבִּיצֵנִי → י (3ms) + נִי (1cs).
 - **Independent pronouns** (אֲנִי, הוּא, אַתֶּם …): every letter.
 - **Unmarked forms** (3ms perfect קָטַל, imperative ms שְׁמַע) have no affix letter;
