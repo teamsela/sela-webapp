@@ -76,9 +76,12 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
 - Letter coloring fills the word box's full height, reaching through the text's
   padding and the box's padding and border, so a colored column has no top or
   bottom edge across a vowel or accent (the box clips what lies under its
-  border). The dashed outline of unmarked forms stops at the box's inside edge
-  so all four sides show. An equal negative margin keeps every word box exactly
-  the same size. Sounds and Letters use the same rule. The root comes from the word's lexical form (STEP Bible) and is
+  border). In box styles the dashed outline of unmarked forms stops at the box's
+  inside edge so all four sides show. Without boxes there is no room above or
+  below the pointing, so the unmarked tint runs full height and is dashed on its
+  left and right sides only. An equal negative margin keeps every word box
+  exactly the same size. Sounds and Letters use the same rule.
+- The root comes from the word's lexical form (STEP Bible) and is
   matched right to left: בָּרָא → ברא, הִגְדִּיל → גדל. Weak roots show only the letters
   they keep (בָּא, לֵךְ, תֵּן, הַט), and stem letters are skipped (Hifil ה, Nifal נ,
   Hitpael הת). With no lexical form, the last two stem letters carrying full vowels are

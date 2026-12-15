@@ -382,8 +382,9 @@ export const WordBlock = ({
   // Letter colouring fills the word box's full height: it reaches through the
   // text's vertical padding (py-1, or py-0.5 without boxes), the box's padding
   // and its border, so a coloured column has no top or bottom edge across the
-  // pointing (the box clips what lies under its border). A dashed outline
-  // stops at the box's inside edge instead, so all four sides stay visible.
+  // pointing (the box clips what lies under its border). In box styles a
+  // dashed outline stops at the box's inside edge instead, so all four sides
+  // stay visible; without boxes it is dashed on the sides only.
   // The equal negative margin keeps the layout exactly as it was: word boxes
   // never change size.
   const letterBoxStyle = (outlined = false): React.CSSProperties => {
@@ -407,6 +408,21 @@ export const WordBlock = ({
       // dashed mark sets it apart from real affixes.
       // Dark fills (2ms) take a grey dash, like the solid letters' grey edge.
       const dash = palette.text === "#FFFFFF" ? UNMARKED_DARK_OUTLINE : palette.fill;
+      if (ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox) {
+        // Without boxes there is no room above or below the pointing, so the
+        // tint runs full height (like solid letters) and is dashed on its
+        // left and right sides only, drawn as backgrounds to keep the layout.
+        const side = `repeating-linear-gradient(to bottom, ${dash} 0 4px, transparent 4px 7px)`;
+        return {
+          ...letterBoxStyle(),
+          borderRadius: 0,
+          backgroundColor: `${palette.fill}59`,
+          backgroundImage: `${side}, ${side}`,
+          backgroundSize: "2px 100%",
+          backgroundPosition: "left top, right top",
+          backgroundRepeat: "no-repeat",
+        };
+      }
       return {
         ...letterBoxStyle(true),
         backgroundColor: `${palette.fill}59`,
