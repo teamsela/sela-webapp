@@ -379,15 +379,12 @@ export const WordBlock = ({
     ? new Set(ctxHighlightedPgnAffixCodes)
     : new Set<string>();
 
-  // Letter colouring reaches up and down into the word box's own padding, far
-  // enough to hold vowels and accents, so a coloured box or dashed outline does
-  // not cut through the pointing. The equal negative margin keeps the layout
-  // exactly as it was: word boxes never change size.
+  // Letter colouring fills the word box's full inside height (the box clips it at
+  // its padding edge), so a coloured column never stops on the vowels or
+  // accents. The equal negative margin keeps the layout exactly as it was:
+  // word boxes never change size.
   const letterBoxStyle = (): React.CSSProperties => {
-    // Stay inside the room the word box leaves around the text (py-1 plus its
-    // 2px padding; py-0.5 and none without boxes) so the outline is never clipped.
-    const room = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 1 : 5;
-    const reach = `min(${ctxDisplayMode === "transliteration" ? "0.15em" : "0.3em"}, ${room}px)`;
+    const reach = ctxDisplayMode === "transliteration" ? "0.4em" : "0.75em";
     return {
       paddingBlock: reach,
       marginBlock: `calc(-1 * ${reach})`,
@@ -404,11 +401,15 @@ export const WordBlock = ({
       // dashed mark sets it apart from real affixes.
       // Dark fills (2ms) take a grey dash, like the solid letters' grey edge.
       const dash = palette.text === "#FFFFFF" ? UNMARKED_DARK_OUTLINE : palette.fill;
+      // The column runs past the box edge, so the dashes go on its two sides.
+      const dashes = `repeating-linear-gradient(to bottom, ${dash} 0 4px, transparent 4px 7px)`;
       return {
         ...letterBoxStyle(),
         backgroundColor: `${palette.fill}59`,
-        outline: `1.5px dashed ${dash}`,
-        outlineOffset: "-1.5px",
+        backgroundImage: `${dashes}, ${dashes}`,
+        backgroundSize: "1.5px 100%",
+        backgroundPosition: "left top, right top",
+        backgroundRepeat: "no-repeat",
       };
     }
     return {

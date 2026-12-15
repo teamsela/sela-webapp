@@ -71,13 +71,12 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
   the bare root is the form, so the root gets one continuous dashed outline and light
   tint in the chip color, from its first letter to its last (letters inside, like the
   Hifil yod in הִ[סְגִּיר], are included). Solid color stays reserved for the exact
-  affix letters; dashed means "no ending". The dash is 1.5px, in the chip color,
+  affix letters; dashed means "no ending". The dashes are 1.5px, in the chip color,
   or grey (#9CA3AF) when the chip color is dark (2ms).
-- Letter coloring reaches up to 0.3em above and below the letters (0.15em in
-  transliteration), into the word box's own padding but never past it (5px, 1px
-  without boxes), so boxes and outlines clear
-  vowels and accents. An equal negative margin keeps every word box exactly the
-  same size. Sounds and Letters use the same rule. The root comes from the word's lexical form (STEP Bible) and is
+- Letter coloring fills the word box's full inside height (the box clips it at
+  its padding edge), so it never stops on a vowel or accent. An equal negative
+  margin keeps every word box exactly the same size. Unmarked forms show their
+  dashes on the two sides of the column. Sounds and Letters use the same rule. The root comes from the word's lexical form (STEP Bible) and is
   matched right to left: בָּרָא → ברא, הִגְדִּיל → גדל. Weak roots show only the letters
   they keep (בָּא, לֵךְ, תֵּן, הַט), and stem letters are skipped (Hifil ה, Nifal נ,
   Hitpael הת). With no lexical form, the last two stem letters carrying full vowels are
