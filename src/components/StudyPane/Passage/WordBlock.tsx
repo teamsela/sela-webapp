@@ -45,6 +45,7 @@ const zoomLevelMap: ZoomLevel = {
 
 const DEFAULT_ZOOM_LEVEL = 5;
 const UNMARKED_FRAME = 2;
+const UNMARKED_FRAME_GAP = 2;
 // How far Hebrew text is lifted to centre its ink in the word box (px).
 const HEBREW_TEXT_LIFT = 1.25;
 
@@ -414,8 +415,12 @@ export const WordBlock = ({
     if (highlight.kind === "unmarked") {
       // No affix letter: the bare root is the form, so it is framed in the
       // chip's own colour rather than filled.
+      // The frame sits inside the box, so it gets its own width plus a gap
+      // on each side: the word grows a few pixels rather than the frame
+      // cutting into the first and last letters.
       return {
         ...letterBoxStyle(),
+        paddingInline: `${UNMARKED_FRAME + UNMARKED_FRAME_GAP}px`,
         outline: `${UNMARKED_FRAME}px solid ${palette.fill}`,
         outlineOffset: `-${UNMARKED_FRAME}px`,
       };

@@ -80,6 +80,8 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
   letter's color is on the same palette row as the box and not at least two
   shades darker (a 3mp suffix #F06292 on a 2mp verb box #F06292, 3fs on 2fs,
   3fp on 2fp), it is shown two shades darker than the box instead.
+- Framed roots get 4px of padding on each side (the 2px frame plus a 2px gap),
+  so the frame never covers the first or last letter; the word grows slightly.
 - Affix letters are a solid fill with no edge; a border appears only on the
   framed unmarked roots (3ms, 2ms), where it is the indicator.
 - Every letter coloring, solid affix or framed root, is a closed box filling
