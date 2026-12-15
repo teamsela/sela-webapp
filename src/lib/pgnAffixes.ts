@@ -39,7 +39,7 @@ const palette = (fill: string, text: string) => ({ fill, text, border: DEFAULT_B
 export const PGN_AFFIX_CHIPS: readonly PgnAffixChip[] = [
   { code: "3ms", gloss: "He Him His", palette: palette("#64B5F6", "#000000") },
   { code: "3mp", gloss: "They Them Their", palette: palette("#F06292", "#000000") },
-  { code: "2ms", gloss: "You Your", palette: palette("#303F9F", "#FFFFFF") },
+  { code: "2ms", gloss: "You Your", palette: palette("#1A237E", "#FFFFFF") },
   { code: "2mp", gloss: "You Your", palette: palette("#C2185B", "#FFFFFF") },
   { code: "1cs", gloss: "I Me My", palette: palette("#FFEB3B", "#000000") },
   { code: "1cp", gloss: "We Us Our", palette: palette("#E8BB06", "#000000") },

@@ -59,7 +59,7 @@ const PgnAffixesInfo = () => {
             <p>Gender: m (masculine), f (feminine), c (common)</p>
             <p>Number: s (singular), p (plural)</p>
             <p>
-              Solid color: the affix letters themselves. Dashed outline: a form with no affix letter
+              Solid color: the affix letters themselves. Framed: a form with no affix letter
               (3ms perfect <span lang="he">קָטַל</span>, imperative ms{" "}
               <span lang="he">שְׁמַע</span>): no ending, so the bare root is outlined as one unit,
               as many letters as the word keeps (<span lang="he">בָּא</span>, <span lang="he">לֵךְ</span>).

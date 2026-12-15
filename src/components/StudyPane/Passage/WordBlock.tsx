@@ -1,6 +1,6 @@
 import { WordProps } from '@/lib/data';
 import React, { useState, useEffect, useContext, useRef, useCallback, useLayoutEffect } from 'react';
-import { unmarkedDashColor } from '@/lib/unmarkedDash';
+import { unmarkedBorderColor, unmarkedTintColor } from '@/lib/unmarkedRoot';
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, FormatContext } from '../index';
 import { hasBorderColor } from '@/lib/colors';
 import { eventBus } from '@/lib/eventBus';
@@ -44,7 +44,7 @@ const zoomLevelMap: ZoomLevel = {
 }
 
 const DEFAULT_ZOOM_LEVEL = 5;
-const UNMARKED_DASH = 1;
+const UNMARKED_FRAME = 2;
 
 export const WordBlock = ({
   wordProps,
@@ -383,8 +383,8 @@ export const WordBlock = ({
   // text's vertical padding (py-1, or py-0.5 without boxes), the box's padding
   // and its border, so a coloured column has no top or bottom edge across the
   // pointing (the box clips what lies under its border). In box styles a
-  // dashed outline stops at the box's inside edge instead, so all four sides
-  // stay visible; without boxes it is dashed on the sides only.
+  // frame stops at the box's inside edge instead, so all four sides
+  // stay visible; without boxes it runs down the sides only.
   // The equal negative margin keeps the layout exactly as it was: word boxes
   // never change size.
   const letterBoxStyle = (outlined = false): React.CSSProperties => {
@@ -404,27 +404,31 @@ export const WordBlock = ({
     const palette = highlight && PGN_AFFIX_CHIP_MAP.get(highlight.code as PgnAffixCode)?.palette;
     if (!palette) return undefined;
     if (highlight.kind === "unmarked") {
-      // No affix letter: the bare root is the form, so it gets no fill, only
-      // a thin dashed border in the darkest shade of the chip's colour.
-      const dash = unmarkedDashColor(palette.fill);
+      // No affix letter: the bare root is the form, so it is framed rather
+      // than filled, in the darkest shade of the chip's colour. A word box
+      // with no fill also gets a faint tint so the mark shows at a glance.
+      const frame = unmarkedBorderColor(palette.fill);
+      const tint = hasFill ? undefined : unmarkedTintColor(palette.fill);
       if (ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox) {
         // Without boxes there is no room above or below the pointing, so the
-        // dashes run full height on the left and right sides only, drawn as
+        // frame runs full height on the left and right sides only, drawn as
         // backgrounds to keep the layout.
-        const side = `repeating-linear-gradient(to bottom, ${dash} 0 4px, transparent 4px 7px)`;
+        const side = `linear-gradient(${frame}, ${frame})`;
         return {
           ...letterBoxStyle(),
           borderRadius: 0,
+          backgroundColor: tint,
           backgroundImage: `${side}, ${side}`,
-          backgroundSize: `${UNMARKED_DASH}px 100%`,
+          backgroundSize: `${UNMARKED_FRAME}px 100%`,
           backgroundPosition: "left top, right top",
           backgroundRepeat: "no-repeat",
         };
       }
       return {
         ...letterBoxStyle(true),
-        outline: `${UNMARKED_DASH}px dashed ${dash}`,
-        outlineOffset: `-${UNMARKED_DASH}px`,
+        backgroundColor: tint,
+        outline: `${UNMARKED_FRAME}px solid ${frame}`,
+        outlineOffset: `-${UNMARKED_FRAME}px`,
       };
     }
     return {

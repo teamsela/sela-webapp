@@ -21,7 +21,7 @@ row, so it sits well on the PGN tool's 3mp box; smart color can still recolor it
 | --- | --- | --- |
 | 3ms | #64B5F6 | #D7EBFD |
 | 3mp | #F06292 | #FCE0EA |
-| 2ms | #303F9F | #3F51B5 |
+| 2ms | #1A237E | #3F51B5 |
 | 2mp | #C2185B | #E91E63 |
 | 1cs | #FFEB3B | #FFF9C4 |
 | 1cp | #E8BB06 | #FFDB08 |
@@ -69,19 +69,22 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
 - A verb with both shows both, in their own colors: יַרְבִּיצֵנִי → י (3ms) + נִי (1cs).
 - **Independent pronouns** (אֲנִי, הוּא, אַתֶּם …): every letter.
 - **Unmarked forms** (3ms perfect קָטַל, imperative ms שְׁמַע) have no affix letter;
-  the bare root is the form, so the root gets one continuous dashed outline (no fill), from its first letter to its last (letters inside, like the
-  Hifil yod in הִ[סְגִּיר], are included). Solid color stays reserved for the exact
-  affix letters; dashed means "no ending". The dash is 1px, in the darkest shade of the
-  chip's palette row (2ms #303F9F -> #1A237E, 3ms #64B5F6 -> #0D47A1). A tint
-  of the chip color blended with the English PGN box fills into a dull color
-  that matched neither the chip nor the box, so the mark is a border only, and
-  the deep shade reads on white, light and dark word boxes alike.
+  the bare root is the form, so the root is framed as one unit rather than filled,
+  from its first letter to its last (letters inside, like the Hifil yod in
+  הִ[סְגִּיר], are included). Solid fill stays reserved for the exact affix letters;
+  a frame means "no ending", the same convention as the Accents tool's boxed
+  border for a unit. The frame is a solid 2px border in the darkest shade of the
+  chip's palette row (2ms #1A237E, 3ms #64B5F6 -> #0D47A1). On a word box with
+  no fill it also gets a faint tint, the row's lightest shade (2ms #EFF1FF, 3ms
+  #E5F3FE), so it shows at a glance with the Hebrew tool alone; on a filled box
+  (e.g. the English PGN colors) the frame stands alone, so the tint never
+  blends into a dull mix with the box color.
 - Letter coloring fills the word box's full height, reaching through the text's
   padding and the box's padding and border, so a colored column has no top or
   bottom edge across a vowel or accent (the box clips what lies under its
-  border). In box styles the dashed outline of unmarked forms stops at the box's
+  border). In box styles the frame of unmarked forms stops at the box's
   inside edge so all four sides show. Without boxes there is no room above or
-  below the pointing, so the unmarked dashes run full height on the
+  below the pointing, so the unmarked frame runs full height on the
   left and right sides only. An equal negative margin keeps every word box
   exactly the same size. Sounds and Letters use the same rule.
 - The root comes from the word's lexical form (STEP Bible) and is

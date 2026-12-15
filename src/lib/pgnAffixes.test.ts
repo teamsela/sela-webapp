@@ -191,7 +191,7 @@ describe("PGN affix chips", () => {
     expect(PGN_AFFIX_CHIPS.map(({ code, palette }) => [code, palette.fill])).toEqual([
       ["3ms", "#64B5F6"],
       ["3mp", "#F06292"],
-      ["2ms", "#303F9F"],
+      ["2ms", "#1A237E"],
       ["2mp", "#C2185B"],
       ["1cs", "#FFEB3B"],
       ["1cp", "#E8BB06"],
