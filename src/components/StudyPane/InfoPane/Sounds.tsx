@@ -573,6 +573,8 @@ const LETTER_TOOLTIP_BODY =
 const LETTER_TOOLTIP_NOTE =
   "Highlights from this tool are only visible in the Hebrew text, not in the default English gloss or transliteration display.";
 
+const SOUND_PANEL_NOTE =
+  "Colors Hebrew letters by sound. Visible in Hebrew and transliteration only, not in English.";
 const LETTER_PANEL_NOTE =
   "Colors individual Hebrew letters. Visible in the Hebrew text only, not in English or transliteration.";
 
@@ -1375,6 +1377,8 @@ const Sounds = () => {
     modalTitleId: "sound-dist-modal-title",
     tooltipBody: SOUND_TOOLTIP_BODY,
     tooltipNote: SOUND_TOOLTIP_NOTE,
+    panelNote: SOUND_PANEL_NOTE,
+    englishOnly: ctxLanguageMode === LanguageMode.English,
     chips: soundChips,
     selectedIds: ctxSelectedSoundChipIds,
     setSelectedIds: ctxSetSelectedSoundChipIds,

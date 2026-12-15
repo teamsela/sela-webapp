@@ -442,9 +442,24 @@ describe("Hebrew Letters Distribution visibility note", () => {
     );
   });
 
-  it("does not add the note to the Sound Distribution", () => {
+});
+
+describe("Hebrew Sound Distribution visibility note", () => {
+  it("says sound highlights show in Hebrew and transliteration", () => {
     renderHarness();
     openSoundSection();
-    expect(screen.queryByText(/Colors individual Hebrew letters/)).toBeNull();
+    expect(
+      screen.getByText(
+        "Colors Hebrew letters by sound. Visible in Hebrew and transliteration only, not in English.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("warns when viewing English only", () => {
+    renderHarness({ languageMode: 0 });
+    openSoundSection();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "You are viewing English only. Switch to Hebrew or Parallel to see these highlights.",
+    );
   });
 });
