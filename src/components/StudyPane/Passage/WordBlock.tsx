@@ -1,5 +1,6 @@
 import { WordProps } from '@/lib/data';
 import React, { useState, useEffect, useContext, useRef, useCallback, useLayoutEffect } from 'react';
+import { unmarkedDashColor } from '@/lib/unmarkedDash';
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, FormatContext } from '../index';
 import { hasBorderColor } from '@/lib/colors';
 import { eventBus } from '@/lib/eventBus';
@@ -43,8 +44,7 @@ const zoomLevelMap: ZoomLevel = {
 }
 
 const DEFAULT_ZOOM_LEVEL = 5;
-// Dashed edge for unmarked forms whose colour is dark (2ms).
-const UNMARKED_DARK_OUTLINE = "#9CA3AF";
+const UNMARKED_DASH = 1.5;
 
 export const WordBlock = ({
   wordProps,
@@ -407,8 +407,10 @@ export const WordBlock = ({
       // No affix letter: the stem's vowel pattern marks it, so a lighter,
       // dashed mark sets it apart from real affixes.
       // Dark fills (2ms) take a grey dash, like the solid letters' grey edge.
-      const dash = palette.text === "#FFFFFF" ? UNMARKED_DARK_OUTLINE : palette.fill;
-      if (ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox) {
+      const noBox = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox;
+      const boxFill = noBox && !hasFill ? DEFAULT_COLOR_FILL : colorFillLocal;
+      const dash = unmarkedDashColor(palette.fill, palette.text, boxFill);
+      if (noBox) {
         // Without boxes there is no room above or below the pointing, so the
         // tint runs full height (like solid letters) and is dashed on its
         // left and right sides only, drawn as backgrounds to keep the layout.
@@ -418,7 +420,7 @@ export const WordBlock = ({
           borderRadius: 0,
           backgroundColor: `${palette.fill}59`,
           backgroundImage: `${side}, ${side}`,
-          backgroundSize: "2px 100%",
+          backgroundSize: `${UNMARKED_DASH}px 100%`,
           backgroundPosition: "left top, right top",
           backgroundRepeat: "no-repeat",
         };
@@ -426,8 +428,8 @@ export const WordBlock = ({
       return {
         ...letterBoxStyle(true),
         backgroundColor: `${palette.fill}59`,
-        outline: `2px dashed ${dash}`,
-        outlineOffset: "-2px",
+        outline: `${UNMARKED_DASH}px dashed ${dash}`,
+        outlineOffset: `-${UNMARKED_DASH}px`,
       };
     }
     return {

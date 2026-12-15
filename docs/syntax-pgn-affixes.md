@@ -71,8 +71,12 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
   the bare root is the form, so the root gets one continuous dashed outline and light
   tint in the chip color, from its first letter to its last (letters inside, like the
   Hifil yod in הִ[סְגִּיר], are included). Solid color stays reserved for the exact
-  affix letters; dashed means "no ending". The dash is 2px, in the chip color,
-  or grey (#9CA3AF) when the chip color is dark (2ms).
+  affix letters; dashed means "no ending". The dash is 1.5px and its color
+  adapts to the word box behind it, so it reads in tandem with the English PGN
+  fills: dark chips (2ms) take mid grey (#9CA3AF) on light boxes and light grey
+  (#D1D5DB) on dark ones; light chips keep their own color unless it would melt
+  into the box (contrast under 2:1, e.g. a 3ms dash on the English 3ms fill),
+  when a deeper shade of it is used (lighter on dark boxes).
 - Letter coloring fills the word box's full height, reaching through the text's
   padding and the box's padding and border, so a colored column has no top or
   bottom edge across a vowel or accent (the box clips what lies under its
