@@ -379,15 +379,18 @@ export const WordBlock = ({
     ? new Set(ctxHighlightedPgnAffixCodes)
     : new Set<string>();
 
-  // Letter colouring fills the word box's full inside height: it reaches
-  // through the text's vertical padding (py-1, or py-0.5 without boxes) and the
-  // box's own padding, right to the edge, so a coloured column or dashed outline
-  // never stops on a vowel or accent. The equal negative margin keeps the
-  // layout exactly as it was: word boxes never change size.
-  const letterBoxStyle = (): React.CSSProperties => {
-    const reach = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox
-      ? 2
-      : 4 + (hasBorder ? 1 : 2);
+  // Letter colouring fills the word box's full height: it reaches through the
+  // text's vertical padding (py-1, or py-0.5 without boxes), the box's padding
+  // and its border, so a coloured column has no top or bottom edge across the
+  // pointing (the box clips what lies under its border). A dashed outline
+  // stops at the box's inside edge instead, so all four sides stay visible.
+  // The equal negative margin keeps the layout exactly as it was: word boxes
+  // never change size.
+  const letterBoxStyle = (outlined = false): React.CSSProperties => {
+    const noBox = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox;
+    const inside = noBox ? 2 : 4 + (hasBorder ? 1 : 2);
+    const border = noBox ? 2 : hasBorder ? 3 : 2;
+    const reach = outlined ? inside : inside + border;
     return {
       paddingBlock: `${reach}px`,
       marginBlock: `-${reach}px`,
@@ -405,10 +408,10 @@ export const WordBlock = ({
       // Dark fills (2ms) take a grey dash, like the solid letters' grey edge.
       const dash = palette.text === "#FFFFFF" ? UNMARKED_DARK_OUTLINE : palette.fill;
       return {
-        ...letterBoxStyle(),
+        ...letterBoxStyle(true),
         backgroundColor: `${palette.fill}59`,
-        outline: `2.5px dashed ${dash}`,
-        outlineOffset: "-2.5px",
+        outline: `2px dashed ${dash}`,
+        outlineOffset: "-2px",
       };
     }
     return {
