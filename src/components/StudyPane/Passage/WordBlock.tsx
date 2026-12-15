@@ -419,11 +419,12 @@ export const WordBlock = ({
         outlineOffset: `-${UNMARKED_FRAME}px`,
       };
     }
+    // Affix letters: solid fill only. A border is reserved for the framed
+    // unmarked roots, where it is the indicator.
     return {
       ...letterBoxStyle(),
       backgroundColor: palette.fill,
       color: palette.text,
-      boxShadow: `inset 0 0 0 1px ${palette.border ?? DEFAULT_BORDER_COLOR}`,
     };
   };
 

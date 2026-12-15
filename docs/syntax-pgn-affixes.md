@@ -76,6 +76,8 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
   border for a unit. The frame is a solid 2px border in the chip's own color
   (3ms light blue #64B5F6, 2ms dark blue #1A237E) with no fill, so the two read
   apart at a glance and the frame never blends with a box color.
+- Affix letters are a solid fill with no edge; a border appears only on the
+  framed unmarked roots (3ms, 2ms), where it is the indicator.
 - Every letter coloring, solid affix or framed root, is a closed box filling
   the word box's inside height, reaching through the text's padding and the
   box's padding to the inside edge of its border. An equal negative margin keeps
