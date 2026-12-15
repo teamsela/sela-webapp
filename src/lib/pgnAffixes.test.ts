@@ -62,6 +62,9 @@ describe("PGN affix letters", () => {
     ["דִּבֶּר", "V-Piel-Perf-3ms", "[דב:3ms~]ר"],
     ["יְלָדֶ֑ךָ", "V-Qal-Perf-3ms | 2ms", "י[לד:3ms~][ך:2ms]"],
     ["שְׁמַע", "V-Qal-Imp-ms", "[שמ:2ms~]ע"],
+    // Full vowels win over shewa: Song 1:4, Isa 40:2
+    ["מָשְׁכֵ֖נִי", "V-Qal-Imp-ms | 1cs", "[מ:2ms~]ש[כ:2ms~][ני:1cs]"],
+    ["נִרְצָ֖ה", "V-Nifal-Perf-3ms", "[נ:3ms~]ר[צ:3ms~]ה"],
     // Imperatives
     ["שִׁמְעוּ", "V-Qal-Imp-mp", "שמע[ו:2mp]"],
     // Suffixes on plural nouns and prepositions
@@ -75,6 +78,16 @@ describe("PGN affix letters", () => {
     ["לַאֲבֹתֵ֖ינוּ", "Prep-l | N-mpc | 1cp", "לאבת[ינו:1cp]"],
     ["וּכְפִתְחֵיהֶֽן׃", "Conj-w, Prep-k | N-mpc | 3fp", "וכפתח[יהן:3fp]׃"],
     ["לָֽךְ׃", "Prep | 2fs", "ל[ך:2fs]׃"],
+    // Poetic ־מוֹ: Ps 2:3-5
+    ["מֽוֹסְרוֹתֵ֑ימוֹ", "N-fpc | 3mp", "מוסרות[ימו:3mp]"],
+    ["אֵלֵ֣ימוֹ", "Prep | 3mp", "אל[ימו:3mp]"],
+    ["לָֽמוֹ׃", "Prep | 3mp", "ל[מו:3mp]׃"],
+    ["יְבַהֲלֵֽמוֹ׃", "V-Piel-Imperf-3ms | 3mp", "[י:3ms]בהל[מו:3mp]׃"],
+    // More passage checks: Gen 1:28, Deut 6:7, Ruth 1:16, Ps 51:5
+    ["וְכִבְשֻׁ֑הָ", "Conj-w | V-Qal-Imp-mp | 3fs", "וכב[ש:2mp][ה:3fs]"],
+    ["וְשִׁנַּנְתָּ֣ם", "V-Piel-ConjPerf-2ms | 3mp", "ושננ[ת:2ms][ם:3mp]"],
+    ["מֵאַחֲרָ֑יִךְ", "Prep-m | 2fs", "מאחר[יך:2fs]"],
+    ["יֶֽחֱמַ֥תְנִי", "V-Piel-Perf-3fs | 1cs", "יחמ[ת:3fs][ני:1cs]"],
     // Energic nun
     ["אֲבִיאֶ֔נּוּ", "V-Hifil-Imperf-1cs | 3mse", "[א:1cs]ביא[נו:3ms]"],
     ["מִמֶּ֥נָּה", "Prep | 3fs", "ממ[נה:3fs]"],

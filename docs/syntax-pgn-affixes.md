@@ -59,14 +59,14 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
   - Imperative: ־ִי (fs), ־וּ (mp), ־נָה (fp).
 - **Pronominal suffix** (object on verbs, possessive on nouns, on prepositions,
   infinitives, participles, את, הִנֵּה …): ־נִי/־ִי, ־נוּ, ־ךָ, ־ךְ, ־כֶם, ־כֶן,
-  ־וֹ/־הוּ/־ָיו, ־הּ/־ֶיהָ, ־ם/־הֶם/־ֵיהֶם/־מוֹ, ־ן/־הֶן/־ָנָה, including the plural-noun
+  ־וֹ/־הוּ/־ָיו, ־הּ/־ֶיהָ, ־ם/־הֶם/־ֵיהֶם/־מוֹ/־ֵימוֹ, ־ן/־הֶן/־ָנָה, including the plural-noun
   forms with yod (־ֶיךָ, ־ֵינוּ …) and energic nun (־ֶנּוּ, מִמֶּנָּה).
 - When the plural ־וּ is written without its ו (defective, יְנַחֲמֻנִי), the letter
   carrying the qubbuts "u" is colored, so 3mp/2mp/3cp never look like 3ms.
 - A verb with both shows both, in their own colors: יַרְבִּיצֵנִי → י (3ms) + נִי (1cs).
 - **Independent pronouns** (אֲנִי, הוּא, אַתֶּם …): every letter.
 - **Unmarked forms** (3ms perfect קָטַל, imperative ms שְׁמַע) have no affix letter;
-  the last two stem letters that carry vowels (קָ and טַ in קָטַל) get a dashed outline
+  the last two stem letters that carry full vowels (קָ and טַ in קָטַל; מָ and כֵ in מָשְׁכֵנִי; a vocal shewa counts only when needed, as in שְׁמַע) get a dashed outline
   and light tint in the chip color.
 - A bare ־ָה on a noun or adverb tagged 3fs is the directional ending
   (הַמִּדְבָּרָה) and is not highlighted.

@@ -201,6 +201,7 @@ const suffixLength = (
         [pluralOrPrep, "יהמ"],
         [true, "המה"],
         [true, "המ"],
+        [pluralOrPrep, "ימו"],
         [true, "מו"],
         [true, "מ"],
       );
@@ -228,6 +229,7 @@ const IMPERFECT_PREFIX: Record<PgnAffixCode, string[]> = {
 const QUBBUTS = "\u05BB";
 // Sheva … qubbuts, and qamets qatan.
 const VOWEL = /[\u05B0-\u05BB\u05C7]/;
+const FULL_VOWEL = /[\u05B1-\u05BB\u05C7]/;
 
 /**
  * The plural "-u" ending: ־וּ (with paragogic ־וּן or ־וּא), or written
@@ -381,12 +383,16 @@ export const analyzePgnAffixes = (
     matches.unshift({ code, kind: "subject", letters: subject.sort((a, b) => a - b) });
   } else if (unmarked && end - start >= 2) {
     // No affix: the vowel pattern marks it, so mark the last two stem letters
-    // that carry a vowel: קָטַל → קָ + טַ, שְׁמַע → שְׁ + מַ (not the bare final root letter).
-    const voweled = range(start, end).filter((index) => VOWEL.test(letters[index].marks));
+    // that carry a full vowel: קָטַל → קָ + טַ, מָשְׁכֵנִי → מָ + כֵ. Fall back to a
+    // vocal shewa (שְׁמַע → שְׁ + מַ), then to the last two letters.
+    const stem = range(start, end);
+    const full = stem.filter((index) => FULL_VOWEL.test(letters[index].marks));
+    const voweled = stem.filter((index) => VOWEL.test(letters[index].marks));
+    const pick = full.length >= 2 ? full : voweled.length >= 2 ? voweled : range(end - 2, end);
     matches.unshift({
       code,
       kind: "unmarked",
-      letters: voweled.length >= 2 ? voweled.slice(-2) : range(end - 2, end),
+      letters: pick.slice(-2),
     });
   }
   return matches;
