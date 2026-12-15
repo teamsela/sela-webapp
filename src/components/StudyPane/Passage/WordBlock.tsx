@@ -45,7 +45,8 @@ const zoomLevelMap: ZoomLevel = {
 
 const DEFAULT_ZOOM_LEVEL = 5;
 const UNMARKED_FRAME = 2;
-const UNMARKED_FRAME_GAP = 2;
+const UNMARKED_FRAME_GAP = 1; // clear room between the frame and the letters
+const UNMARKED_FRAME_PULL = 2; // pull the frame back so the word keeps its normal width
 // How far Hebrew text is lifted to centre its ink in the word box (px).
 const HEBREW_TEXT_LIFT = 1.25;
 
@@ -421,6 +422,7 @@ export const WordBlock = ({
       return {
         ...letterBoxStyle(),
         paddingInline: `${UNMARKED_FRAME + UNMARKED_FRAME_GAP}px`,
+        marginInline: `-${UNMARKED_FRAME_PULL}px`,
         outline: `${UNMARKED_FRAME}px solid ${palette.fill}`,
         outlineOffset: `-${UNMARKED_FRAME}px`,
       };
