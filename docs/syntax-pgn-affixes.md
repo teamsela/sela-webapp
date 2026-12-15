@@ -12,7 +12,9 @@ yellow notice when the study is in English-only mode).
 Eleven chips: the ten Person, Gender, Number codes plus **3cp** on its own (the
 perfect's ־וּ). Colors are the Person, Gender, Number hues one swatch darker in
 the toolbar palette (`FALLBACK_SWATCH_GROUPS`), because a few letters need more
-saturation than a whole box. 3cp's color is new (orange row, same step).
+saturation than a whole box. 1cs goes one more step (#FFEB3B) so it stands out
+on the PGN tool's light yellow box. 3cp is one step darker than 3mp on the pink
+row, so it sits well on the PGN tool's 3mp box; smart color can still recolor it.
 
 | Code | Fill | Was (word box) |
 | --- | --- | --- |
@@ -20,13 +22,13 @@ saturation than a whole box. 3cp's color is new (orange row, same step).
 | 3mp | #F06292 | #F8BBD0 |
 | 2ms | #303F9F | #3F51B5 |
 | 2mp | #C2185B | #E91E63 |
-| 1cs | #FFF176 | #FFF9C4 |
+| 1cs | #FFEB3B | #FFF9C4 |
 | 1cp | #FFDB08 | #FFE678 |
 | 2fs | #7B1FA2 | #9C27B0 |
 | 2fp | #455A64 | #607D8B |
 | 3fs | #BA68C8 | #E1BEE7 |
 | 3fp | #90A4AE | #CFD8DC |
-| 3cp | #FF985B | (grouped with 3mp) |
+| 3cp | #E91E63 | (grouped with 3mp) |
 
 Counters are the number of words with at least one highlighted letter for that
 code. Zero-count chips are muted and disabled.
@@ -69,7 +71,13 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
   the bare root is the form, so the root gets one continuous dashed outline and light
   tint in the chip color, from its first letter to its last (letters inside, like the
   Hifil yod in הִ[סְגִּיר], are included). Solid color stays reserved for the exact
-  affix letters; dashed means "no ending". The root comes from the word's lexical form (STEP Bible) and is
+  affix letters; dashed means "no ending". The dash is 1.5px, in the chip color,
+  or grey (#9CA3AF) when the chip color is dark (2ms).
+- Letter coloring reaches up to 0.3em above and below the letters (0.15em in
+  transliteration), into the word box's own padding but never past it (5px, 1px
+  without boxes), so boxes and outlines clear
+  vowels and accents. An equal negative margin keeps every word box exactly the
+  same size. Sounds and Letters use the same rule. The root comes from the word's lexical form (STEP Bible) and is
   matched right to left: בָּרָא → ברא, הִגְדִּיל → גדל. Weak roots show only the letters
   they keep (בָּא, לֵךְ, תֵּן, הַט), and stem letters are skipped (Hifil ה, Nifal נ,
   Hitpael הת). With no lexical form, the last two stem letters carrying full vowels are

@@ -85,7 +85,7 @@ describe("PGN Affixes (Hebrew)", () => {
     expect(state()).toMatchObject({ enabled: true, highlighted: ["3ms", "1cs"] });
     // Letter highlights share the Hebrew text: Sounds/Letters are turned off.
     expect(state()).toMatchObject({ soundEnabled: false, letterEnabled: false });
-    expect(chip("1cs").style.background).toBe("rgb(255, 241, 118)"); // #FFF176
+    expect(chip("1cs").style.background).toBe("rgb(255, 235, 59)"); // #FFEB3B
     expect(highlightButton().textContent).toBe("Clear Highlight");
     fireEvent.click(highlightButton());
     expect(state()).toMatchObject({ enabled: false, highlighted: [] });

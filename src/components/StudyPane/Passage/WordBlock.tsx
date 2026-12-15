@@ -43,6 +43,8 @@ const zoomLevelMap: ZoomLevel = {
 }
 
 const DEFAULT_ZOOM_LEVEL = 5;
+// Dashed edge for unmarked forms whose colour is dark (2ms).
+const UNMARKED_DARK_OUTLINE = "#9CA3AF";
 
 export const WordBlock = ({
   wordProps,
@@ -377,26 +379,43 @@ export const WordBlock = ({
     ? new Set(ctxHighlightedPgnAffixCodes)
     : new Set<string>();
 
+  // Letter colouring reaches up and down into the word box's own padding, far
+  // enough to hold vowels and accents, so a coloured box or dashed outline does
+  // not cut through the pointing. The equal negative margin keeps the layout
+  // exactly as it was: word boxes never change size.
+  const letterBoxStyle = (): React.CSSProperties => {
+    // Stay inside the room the word box leaves around the text (py-1 plus its
+    // 2px padding; py-0.5 and none without boxes) so the outline is never clipped.
+    const room = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 1 : 5;
+    const reach = `min(${ctxDisplayMode === "transliteration" ? "0.15em" : "0.3em"}, ${room}px)`;
+    return {
+      paddingBlock: reach,
+      marginBlock: `calc(-1 * ${reach})`,
+      paddingInline: "1px",
+      borderRadius: 4,
+    };
+  };
+
   const pgnSegmentStyle = (highlight?: PgnLetterHighlight): React.CSSProperties | undefined => {
     const palette = highlight && PGN_AFFIX_CHIP_MAP.get(highlight.code as PgnAffixCode)?.palette;
     if (!palette) return undefined;
     if (highlight.kind === "unmarked") {
       // No affix letter: the stem's vowel pattern marks it, so a lighter,
       // dashed mark sets it apart from real affixes.
+      // Dark fills (2ms) take a grey dash, like the solid letters' grey edge.
+      const dash = palette.text === "#FFFFFF" ? UNMARKED_DARK_OUTLINE : palette.fill;
       return {
+        ...letterBoxStyle(),
         backgroundColor: `${palette.fill}59`,
-        outline: `2px dashed ${palette.fill}`,
-        outlineOffset: "-2px",
-        borderRadius: 4,
-        paddingInline: "1px",
+        outline: `1.5px dashed ${dash}`,
+        outlineOffset: "-1.5px",
       };
     }
     return {
+      ...letterBoxStyle(),
       backgroundColor: palette.fill,
       color: palette.text,
       boxShadow: `inset 0 0 0 1px ${palette.border ?? DEFAULT_BORDER_COLOR}`,
-      borderRadius: 4,
-      paddingInline: "1px",
     };
   };
 
@@ -405,7 +424,7 @@ export const WordBlock = ({
       <span
         key={`${wordProps.wordId}-${key}-${index}`}
         data-pgn-affix={segment.highlight ? `${segment.highlight.code}:${segment.highlight.kind}` : undefined}
-        style={pgnSegmentStyle(segment.highlight)}
+        style={pgnSegmentStyle(segment.highlight) ?? letterBoxStyle()}
       >
         {segment.text}
       </span>
@@ -446,13 +465,14 @@ export const WordBlock = ({
         return (
           <span
             key={`${wordProps.wordId}-translit-${index}`}
-            style={palette ? {
-              backgroundColor: palette.fill,
-              color: palette.text,
-              boxShadow: `inset 0 0 0 1px ${palette.border ?? DEFAULT_BORDER_COLOR}`,
-              borderRadius: 4,
-              paddingInline: "1px",
-            } : undefined}
+            style={{
+              ...letterBoxStyle(),
+              ...(palette ? {
+                backgroundColor: palette.fill,
+                color: palette.text,
+                boxShadow: `inset 0 0 0 1px ${palette.border ?? DEFAULT_BORDER_COLOR}`,
+              } : {}),
+            }}
           >
             {segment.text}
           </span>
@@ -481,13 +501,14 @@ export const WordBlock = ({
       return (
         <span
           key={`${wordProps.wordId}-hebrew-${index}`}
-          style={palette ? {
-            backgroundColor: palette.fill,
-            color: palette.text,
-            boxShadow: `inset 0 0 0 1px ${palette.border ?? DEFAULT_BORDER_COLOR}`,
-            borderRadius: 4,
-            paddingInline: "1px",
-          } : undefined}
+          style={{
+            ...letterBoxStyle(),
+            ...(palette ? {
+              backgroundColor: palette.fill,
+              color: palette.text,
+              boxShadow: `inset 0 0 0 1px ${palette.border ?? DEFAULT_BORDER_COLOR}`,
+            } : {}),
+          }}
         >
           {segment.text}
         </span>

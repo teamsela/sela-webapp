@@ -33,19 +33,21 @@ const palette = (fill: string, text: string) => ({ fill, text, border: DEFAULT_B
 
 // Same hues as the Person, Gender, Number tool, each one swatch darker in the
 // toolbar palette (FALLBACK_SWATCH_GROUPS) so single letters stand out.
-// 3cp has its own chip here; its colour is new (orange row, same step).
+// 1cs goes one step further so it stands apart from the PGN tool's light
+// yellow box fill. 3cp has its own chip, one step darker than 3mp on the pink
+// row, so it sits well on the PGN tool's 3mp/3cp box colour.
 export const PGN_AFFIX_CHIPS: readonly PgnAffixChip[] = [
   { code: "3ms", gloss: "He Him His", palette: palette("#64B5F6", "#000000") },
   { code: "3mp", gloss: "They Them Their", palette: palette("#F06292", "#000000") },
   { code: "2ms", gloss: "You Your", palette: palette("#303F9F", "#FFFFFF") },
   { code: "2mp", gloss: "You Your", palette: palette("#C2185B", "#FFFFFF") },
-  { code: "1cs", gloss: "I Me My", palette: palette("#FFF176", "#000000") },
+  { code: "1cs", gloss: "I Me My", palette: palette("#FFEB3B", "#000000") },
   { code: "1cp", gloss: "We Us Our", palette: palette("#FFDB08", "#000000") },
   { code: "2fs", gloss: "You Your (f)", palette: palette("#7B1FA2", "#FFFFFF") },
   { code: "2fp", gloss: "You Your (f)", palette: palette("#455A64", "#FFFFFF") },
   { code: "3fs", gloss: "She Her Her", palette: palette("#BA68C8", "#000000") },
   { code: "3fp", gloss: "They Them Their (f)", palette: palette("#90A4AE", "#000000") },
-  { code: "3cp", gloss: "They (perfect)", palette: palette("#FF985B", "#000000") },
+  { code: "3cp", gloss: "They (perfect)", palette: palette("#E91E63", "#000000") },
 ];
 
 export const PGN_AFFIX_CHIP_MAP = new Map(PGN_AFFIX_CHIPS.map((chip) => [chip.code, chip]));
