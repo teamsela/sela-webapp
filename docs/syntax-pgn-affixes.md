@@ -66,7 +66,7 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
 - A verb with both shows both, in their own colors: יַרְבִּיצֵנִי → י (3ms) + נִי (1cs).
 - **Independent pronouns** (אֲנִי, הוּא, אַתֶּם …): every letter.
 - **Unmarked forms** (3ms perfect קָטַל, imperative ms שְׁמַע) have no affix letter;
-  their last two stem letters, which carry the vowel pattern, get a dashed outline
+  the last two stem letters that carry vowels (קָ and טַ in קָטַל) get a dashed outline
   and light tint in the chip color.
 - A bare ־ָה on a noun or adverb tagged 3fs is the directional ending
   (הַמִּדְבָּרָה) and is not highlighted.

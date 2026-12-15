@@ -57,9 +57,11 @@ describe("PGN affix letters", () => {
     ["אֲהַבְתָּ֑נוּ", "V-Qal-Perf-2ms | 1cp", "אהב[ת:2ms][נו:1cp]"],
     ["הִשִּׁיא֛וּךָ", "V-Hifil-Perf-3cp | 2ms", "השיא[ו:3cp][ך:2ms]"],
     // Unmarked forms: the two stem letters with the vowel pattern
-    ["אָמַר", "V-Qal-Perf-3ms", "א[מר:3ms~]"],
+    ["אָמַר", "V-Qal-Perf-3ms", "[אמ:3ms~]ר"],
+    ["בָּנָה", "V-Qal-Perf-3ms", "[בנ:3ms~]ה"],
+    ["דִּבֶּר", "V-Piel-Perf-3ms", "[דב:3ms~]ר"],
     ["יְלָדֶ֑ךָ", "V-Qal-Perf-3ms | 2ms", "י[לד:3ms~][ך:2ms]"],
-    ["שְׁמַע", "V-Qal-Imp-ms", "ש[מע:2ms~]"],
+    ["שְׁמַע", "V-Qal-Imp-ms", "[שמ:2ms~]ע"],
     // Imperatives
     ["שִׁמְעוּ", "V-Qal-Imp-mp", "שמע[ו:2mp]"],
     // Suffixes on plural nouns and prepositions
