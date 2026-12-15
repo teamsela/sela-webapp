@@ -407,8 +407,8 @@ export const WordBlock = ({
       return {
         ...letterBoxStyle(),
         backgroundColor: `${palette.fill}59`,
-        outline: `1.5px dashed ${dash}`,
-        outlineOffset: "-1.5px",
+        outline: `2.5px dashed ${dash}`,
+        outlineOffset: "-2.5px",
       };
     }
     return {
