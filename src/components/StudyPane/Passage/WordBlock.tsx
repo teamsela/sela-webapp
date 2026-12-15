@@ -1,6 +1,5 @@
 import { WordProps } from '@/lib/data';
 import React, { useState, useEffect, useContext, useRef, useCallback, useLayoutEffect } from 'react';
-import { unmarkedBorderColor, unmarkedTintColor } from '@/lib/unmarkedRoot';
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, FormatContext } from '../index';
 import { hasBorderColor } from '@/lib/colors';
 import { eventBus } from '@/lib/eventBus';
@@ -412,15 +411,11 @@ export const WordBlock = ({
     const palette = highlight && PGN_AFFIX_CHIP_MAP.get(highlight.code as PgnAffixCode)?.palette;
     if (!palette) return undefined;
     if (highlight.kind === "unmarked") {
-      // No affix letter: the bare root is the form, so it is framed rather
-      // than filled, in the darkest shade of the chip's colour. A word box
-      // with no fill also gets a faint tint so the mark shows at a glance.
-      const frame = unmarkedBorderColor(palette.fill);
-      const tint = hasFill ? undefined : unmarkedTintColor(palette.fill);
+      // No affix letter: the bare root is the form, so it is framed in the
+      // chip's own colour rather than filled.
       return {
         ...letterBoxStyle(),
-        backgroundColor: tint,
-        outline: `${UNMARKED_FRAME}px solid ${frame}`,
+        outline: `${UNMARKED_FRAME}px solid ${palette.fill}`,
         outlineOffset: `-${UNMARKED_FRAME}px`,
       };
     }

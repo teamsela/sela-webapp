@@ -73,12 +73,9 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
   from its first letter to its last (letters inside, like the Hifil yod in
   הִ[סְגִּיר], are included). Solid fill stays reserved for the exact affix letters;
   a frame means "no ending", the same convention as the Accents tool's boxed
-  border for a unit. The frame is a solid 2px border in the darkest shade of the
-  chip's palette row (2ms #1A237E, 3ms #64B5F6 -> #0D47A1). On a word box with
-  no fill it also gets a faint tint, the row's lightest shade (2ms #EFF1FF, 3ms
-  #E5F3FE), so it shows at a glance with the Hebrew tool alone; on a filled box
-  (e.g. the English PGN colors) the frame stands alone, so the tint never
-  blends into a dull mix with the box color.
+  border for a unit. The frame is a solid 2px border in the chip's own color
+  (3ms light blue #64B5F6, 2ms dark blue #1A237E) with no fill, so the two read
+  apart at a glance and the frame never blends with a box color.
 - Every letter coloring, solid affix or framed root, is a closed box filling
   the word box's inside height, reaching through the text's padding and the
   box's padding to the inside edge of its border. An equal negative margin keeps
