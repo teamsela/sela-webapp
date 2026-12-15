@@ -37,6 +37,7 @@ type CtxState = {
   highlightedLetterChipIds: string[];
   letterHighlightEnabled: boolean;
   numSelectedWords: number;
+  languageMode?: number;
 };
 
 const EMPTY_STATE: CtxState = {
@@ -105,6 +106,7 @@ function Harness({ initial }: { initial?: Partial<CtxState> }) {
     ctxSetPgnAffixHighlightEnabled: () => {},
     ctxSetSelectedWords: () => patch({}),
     ctxSetNumSelectedWords: asSetter("numSelectedWords"),
+    ctxLanguageMode: s.languageMode ?? 2,
   };
 
   return (
@@ -418,5 +420,31 @@ describe("click outside deselects chips", () => {
     // With the tooltip open, an outside click must NOT clear the selection.
     fireEvent.click(screen.getByTestId("outside"));
     expect(readState().selectedSoundChipIds).toEqual(["m"]);
+  });
+});
+
+describe("Hebrew Letters Distribution visibility note", () => {
+  it("says letter highlights show in the Hebrew text only", () => {
+    renderHarness();
+    openLetterSection();
+    expect(
+      screen.getByText(
+        "Colors individual Hebrew letters. Visible in the Hebrew text only, not in English or transliteration.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("warns when viewing English only", () => {
+    renderHarness({ languageMode: 0 });
+    openLetterSection();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "You are viewing English only. Switch to Hebrew or Parallel to see these highlights.",
+    );
+  });
+
+  it("does not add the note to the Sound Distribution", () => {
+    renderHarness();
+    openSoundSection();
+    expect(screen.queryByText(/Colors individual Hebrew letters/)).toBeNull();
   });
 });

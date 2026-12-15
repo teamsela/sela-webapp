@@ -11,6 +11,8 @@ import React, {
 import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
 
+import { LanguageMode } from "@/lib/types";
+
 import { FormatContext } from "..";
 import AccordionToggleIcon from "./common/AccordionToggleIcon";
 import InfoButton from "./common/InfoButton";
@@ -439,6 +441,9 @@ type DistributionConfig = {
   modalTitleId: string;
   tooltipBody: string;
   tooltipNote: string;
+  // Short visibility note shown at the top of the open panel (matches PGN Hebrew Affixes).
+  panelNote?: string;
+  englishOnly?: boolean;
   chips: DisplayChip[];
   selectedIds: string[];
   setSelectedIds: (ids: string[]) => void;
@@ -516,6 +521,20 @@ const DistributionSection = ({
             }
           }}
         >
+          {config.panelNote && (
+            <p
+              className={`mx-auto max-w-[25rem] rounded px-3 py-2 text-xs leading-5 ${
+                config.englishOnly
+                  ? "border border-[#FFC300] bg-[#FFFCDF] text-black"
+                  : "text-body dark:text-bodydark"
+              }`}
+              role={config.englishOnly ? "status" : undefined}
+            >
+              {config.englishOnly
+                ? "You are viewing English only. Switch to Hebrew or Parallel to see these highlights."
+                : config.panelNote}
+            </p>
+          )}
           <div className="grid grid-cols-4 gap-1">
             {config.chips.map((chip) => {
               const isSelected = chip.memberIds.every((id) => config.selectedIds.includes(id));
@@ -554,6 +573,9 @@ const LETTER_TOOLTIP_BODY =
 const LETTER_TOOLTIP_NOTE =
   "Highlights from this tool are only visible in the Hebrew text, not in the default English gloss or transliteration display.";
 
+const LETTER_PANEL_NOTE =
+  "Colors individual Hebrew letters. Visible in the Hebrew text only, not in English or transliteration.";
+
 const Sounds = () => {
   const {
     ctxSelectedWords,
@@ -577,6 +599,7 @@ const Sounds = () => {
     ctxSetSelectedPgnAffixCodes,
     ctxSetHighlightedPgnAffixCodes,
     ctxSetPgnAffixHighlightEnabled,
+    ctxLanguageMode,
   } = useContext(FormatContext);
   const [openSection, setOpenSection] = usePanelSection<SoundsSectionId | null>(
     "sounds",
@@ -1383,6 +1406,8 @@ const Sounds = () => {
     modalTitleId: "letter-dist-modal-title",
     tooltipBody: LETTER_TOOLTIP_BODY,
     tooltipNote: LETTER_TOOLTIP_NOTE,
+    panelNote: LETTER_PANEL_NOTE,
+    englishOnly: ctxLanguageMode === LanguageMode.English,
     chips: letterChips,
     selectedIds: ctxSelectedLetterChipIds,
     setSelectedIds: ctxSetSelectedLetterChipIds,
