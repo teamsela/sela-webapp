@@ -21,8 +21,8 @@ row, so it sits well on the PGN tool's 3mp box; smart color can still recolor it
 | --- | --- | --- |
 | 3ms | #64B5F6 | #D7EBFD |
 | 3mp | #F06292 | #FCE0EA |
-| 2ms | #1A237E | #3F51B5 |
-| 2mp | #C2185B | #E91E63 |
+| 2ms | #1A237E | #7986CB |
+| 2mp | #C2185B | #F06292 |
 | 1cs | #FFEB3B | #FFF9C4 |
 | 1cp | #E8BB06 | #FFDB08 |
 | 2fs | #7B1FA2 | #9C27B0 |

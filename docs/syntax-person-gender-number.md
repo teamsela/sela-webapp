@@ -85,8 +85,8 @@ explicit page 126 font table for those two chips, rather than mixing the grays.
 | --- | --- | --- | --- |
 | 3ms | He Him His | #D7EBFD | #666666 |
 | 3mp / 3cp | They Them Their | #FCE0EA | #666666 |
-| 2ms | You Your | #3F51B5 | #FFFFFF |
-| 2mp | You Your | #E91E63 | #FFFFFF |
+| 2ms | You Your | #7986CB | #FFFFFF |
+| 2mp | You Your | #F06292 | #FFFFFF |
 | 1cs | I Me My | #FFF9C4 | #666666 |
 | 1cp | We Us Our | #FFDB08 | #666666 |
 | 2fs | You Your (f) | #9C27B0 | #FFFFFF |
@@ -94,8 +94,8 @@ explicit page 126 font table for those two chips, rather than mixing the grays.
 | 3fs | She Her Her | #EFE4F5 | #666666 |
 | 3fp | They Them Their (f) | #CFD8DC | #666666 |
 
-3ms, 3mp/3cp and 3fs were later dropped one palette shade lighter (from #BBDEFB,
-#F8BBD0 and #E1BEE7) and 1cp moved up to the base yellow #FFDB08 (from #FFE678).
+3ms, 3mp/3cp, 3fs, 2ms and 2mp were later dropped one palette shade lighter
+(from #BBDEFB, #F8BBD0, #E1BEE7, #3F51B5 and #E91E63) and 1cp moved up to the base yellow #FFDB08 (from #FFE678).
 Studies saved with the earlier fills are still recognised as this tool's colors
 and are shown in the current ones.
 

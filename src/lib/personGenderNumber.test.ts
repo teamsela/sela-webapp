@@ -16,8 +16,8 @@ describe("Person, Gender, Number specification (pages 121-126)", () => {
     expect(PERSON_GENDER_NUMBER_CHIPS).toEqual([
       { code: "3ms", gloss: "He Him His", fill: "#D7EBFD", text: "#525252" },
       { code: "3mp", gloss: "They Them Their", fill: "#FCE0EA", text: "#525252" },
-      { code: "2ms", gloss: "You Your", fill: "#3F51B5", text: "#FFFFFF" },
-      { code: "2mp", gloss: "You Your", fill: "#E91E63", text: "#FFFFFF" },
+      { code: "2ms", gloss: "You Your", fill: "#7986CB", text: "#FFFFFF" },
+      { code: "2mp", gloss: "You Your", fill: "#F06292", text: "#FFFFFF" },
       { code: "1cs", gloss: "I Me My", fill: "#FFF9C4", text: "#525252" },
       { code: "1cp", gloss: "We Us Our", fill: "#FFDB08", text: "#525252" },
       { code: "2fs", gloss: "You Your (f)", fill: "#9C27B0", text: "#FFFFFF" },
@@ -62,21 +62,23 @@ describe("Person, Gender, Number specification (pages 121-126)", () => {
       });
     });
 
-    it("recognises the former 3ms, 3mp, 1cp and 3fs fills and shows the current ones", () => {
-      const cases: [string, string, string][] = [
-        ["V-Qal-Perf-3ms", "#BBDEFB", "#D7EBFD"],
-        ["V-Qal-Perf-3cp", "#F8BBD0", "#FCE0EA"],
-        ["V-Qal-Imperf-1cp", "#FFE678", "#FFDB08"],
-        ["V-Qal-Perf-3fs", "#E1BEE7", "#EFE4F5"],
+    it("recognises the former 3ms, 3mp, 1cp, 3fs, 2ms and 2mp fills and shows the current ones", () => {
+      const cases: [string, string, string, string][] = [
+        ["V-Qal-Perf-3ms", "#BBDEFB", "#D7EBFD", "#525252"],
+        ["V-Qal-Perf-3cp", "#F8BBD0", "#FCE0EA", "#525252"],
+        ["V-Qal-Imperf-1cp", "#FFE678", "#FFDB08", "#525252"],
+        ["V-Qal-Perf-3fs", "#E1BEE7", "#EFE4F5", "#525252"],
+        ["V-Qal-Imp-ms", "#3F51B5", "#7986CB", "#FFFFFF"],
+        ["V-Qal-Imp-mp", "#E91E63", "#F06292", "#FFFFFF"],
       ];
-      for (const [morphology, oldFill, newFill] of cases) {
+      for (const [morphology, oldFill, newFill, text] of cases) {
         const saved: StudyMetadata = {
-          words: { 1: { color: { fill: oldFill, text: "#525252", border: "#D9D9D9" } } },
-          personGenderNumberHighlights: { "0": ["3ms", "3mp", "1cp", "3fs"] },
+          words: { 1: { color: { fill: oldFill, text, border: "#D9D9D9" } } },
+          personGenderNumberHighlights: { "0": ["3ms", "3mp", "1cp", "3fs", "2ms", "2mp"] },
         };
         const state = getPersonGenderNumberHighlightState(saved, [{ ...word, morphology }]);
         expect(state?.wordsColorMap.get(1)).toEqual({
-          fill: newFill, text: "#525252", border: "#D9D9D9", source: "syntax",
+          fill: newFill, text, border: "#D9D9D9", source: "syntax",
         });
       }
     });

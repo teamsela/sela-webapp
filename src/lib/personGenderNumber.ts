@@ -6,8 +6,8 @@ import type { ColorData, StudyMetadata, WordProps } from "./data";
 export const PERSON_GENDER_NUMBER_CHIPS = [
   { code: "3ms", gloss: "He Him His", fill: "#D7EBFD", text: "#525252" },
   { code: "3mp", gloss: "They Them Their", fill: "#FCE0EA", text: "#525252" },
-  { code: "2ms", gloss: "You Your", fill: "#3F51B5", text: "#FFFFFF" },
-  { code: "2mp", gloss: "You Your", fill: "#E91E63", text: "#FFFFFF" },
+  { code: "2ms", gloss: "You Your", fill: "#7986CB", text: "#FFFFFF" },
+  { code: "2mp", gloss: "You Your", fill: "#F06292", text: "#FFFFFF" },
   { code: "1cs", gloss: "I Me My", fill: "#FFF9C4", text: "#525252" },
   { code: "1cp", gloss: "We Us Our", fill: "#FFDB08", text: "#525252" },
   { code: "2fs", gloss: "You Your (f)", fill: "#9C27B0", text: "#FFFFFF" },
@@ -23,14 +23,16 @@ const LEGACY_PRESET_TEXT: Record<string, string> = { "#525252": "#666666" };
 const isPresetText = (stored: string | undefined, presetText: string) =>
   stored === presetText || (stored !== undefined && stored === LEGACY_PRESET_TEXT[presetText]);
 
-// Fills these presets used before 3ms, 3mp/3cp and 3fs dropped one palette
-// shade lighter and 1cp moved up to the base yellow. Studies saved with them
+// Fills these presets used before 3ms, 3mp/3cp, 3fs, 2ms and 2mp dropped one
+// palette shade lighter and 1cp moved up to the base yellow. Studies saved with them
 // are still recognised and shown in the current colours.
 const LEGACY_PRESET_FILL: Record<string, string> = {
   "#D7EBFD": "#BBDEFB",
   "#FCE0EA": "#F8BBD0",
   "#FFDB08": "#FFE678",
   "#EFE4F5": "#E1BEE7",
+  "#7986CB": "#3F51B5",
+  "#F06292": "#E91E63",
 };
 const isPresetFill = (stored: string | undefined, presetFill: string) =>
   stored === presetFill || (stored !== undefined && stored === LEGACY_PRESET_FILL[presetFill]);
