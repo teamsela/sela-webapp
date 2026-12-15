@@ -179,11 +179,16 @@ const PersonGenderNumber = ({
               // the highlight is on). A word with two codes is coloured by its
               // first code, so it counts towards that chip's colour only.
               const colouredByChip = (primaryWordsByCode.get(chip.code) ?? []);
-              const palette = colouredByChip.length === 0 ? undefined
+              const derived = colouredByChip.length === 0 ? undefined
                 : deriveUniformWordPalette(colouredByChip, {
                     colorMap: ctxWordsColorMap,
                     metadataMap: ctxStudyMetadata.words,
                   });
+              // A coloured chip has no grey edge: unless the words carry a real
+              // border colour, the chip's border takes its fill colour.
+              const palette = derived && derived.fill && (!derived.border || derived.border === DEFAULT_BORDER_COLOR)
+                ? { ...derived, border: derived.fill }
+                : derived;
               return (
                 <SyntaxLabel
                   key={chip.code}

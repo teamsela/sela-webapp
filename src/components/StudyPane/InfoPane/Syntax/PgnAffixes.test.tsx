@@ -86,6 +86,9 @@ describe("PGN Hebrew Affixes", () => {
     // Letter highlights share the Hebrew text: Sounds/Letters are turned off.
     expect(state()).toMatchObject({ soundEnabled: false, letterEnabled: false });
     expect(chip("1cs").style.background).toBe("rgb(255, 235, 59)"); // #FFEB3B
+    // Highlighted chips have no grey edge; unavailable chips keep the grey outline.
+    expect(chip("1cs").style.border).toBe("2px solid rgb(255, 235, 59)");
+    expect(chip("3cp").style.border).not.toBe("2px solid rgb(233, 30, 99)");
     expect(highlightButton().textContent).toBe("Clear Highlight");
     fireEvent.click(highlightButton());
     expect(state()).toMatchObject({ enabled: false, highlighted: [] });

@@ -231,7 +231,8 @@ const PgnAffixes = ({ words, isOpen, onToggle }: Props) => {
                   label={chip.code}
                   gloss={chip.gloss}
                   wordCount={count}
-                  palette={isHighlighted ? chip.palette : undefined}
+                  // Highlighted chips have no grey edge: the border takes the fill colour.
+                  palette={isHighlighted ? { ...chip.palette, border: chip.palette.fill } : undefined}
                   isActive={false}
                   isSelected={selectedCodes.includes(chip.code)}
                   onToggleSelection={() => toggleChip(chip.code)}
