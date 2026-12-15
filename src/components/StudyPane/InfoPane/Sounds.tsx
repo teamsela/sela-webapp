@@ -574,6 +574,9 @@ const Sounds = () => {
     ctxSetLetterHighlightEnabled,
     ctxSetSelectedWords,
     ctxSetNumSelectedWords,
+    ctxSetSelectedPgnAffixCodes,
+    ctxSetHighlightedPgnAffixCodes,
+    ctxSetPgnAffixHighlightEnabled,
   } = useContext(FormatContext);
   const [openSection, setOpenSection] = usePanelSection<SoundsSectionId | null>(
     "sounds",
@@ -1315,7 +1318,14 @@ const Sounds = () => {
   ) => () => {
     ctxSetSelectedWords([]);
     ctxSetNumSelectedWords(0);
+    // The Syntax tab's PGN Affixes also colour letters: only one at a time.
+    const clearPgnAffixes = () => {
+      ctxSetSelectedPgnAffixCodes([]);
+      ctxSetHighlightedPgnAffixCodes([]);
+      ctxSetPgnAffixHighlightEnabled(false);
+    };
     if (self.selected.length > 0) {
+      clearPgnAffixes();
       self.setHighlighted([...new Set([...self.highlighted, ...self.selected])]);
       self.setEnabled(true);
       self.setSelected([]);
@@ -1327,6 +1337,7 @@ const Sounds = () => {
       self.setEnabled(false);
     } else {
       // Nothing selected and nothing highlighted — highlight all chips.
+      clearPgnAffixes();
       self.setHighlighted(self.allMemberIds);
       self.setEnabled(true);
       other.setHighlighted([]);

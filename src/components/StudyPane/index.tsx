@@ -142,6 +142,13 @@ export const FormatContext = createContext({
   ctxSetHighlightedLetterChipIds: (arg: string[]) => {},
   ctxLetterHighlightEnabled: false,
   ctxSetLetterHighlightEnabled: (arg: boolean) => {},
+  // PGN Affixes (Hebrew): letter-level person/gender/number highlights.
+  ctxSelectedPgnAffixCodes: [] as string[],
+  ctxSetSelectedPgnAffixCodes: (arg: string[]) => {},
+  ctxHighlightedPgnAffixCodes: [] as string[],
+  ctxSetHighlightedPgnAffixCodes: (arg: string[]) => {},
+  ctxPgnAffixHighlightEnabled: false,
+  ctxSetPgnAffixHighlightEnabled: (arg: boolean) => {},
   ctxNoteBox: undefined as undefined|DOMRect,
   ctxSetNoteBox: (arg: undefined|DOMRect) => {},
   /** Bumped to close every strophe's open note (the tutorial, between steps). */
@@ -311,6 +318,9 @@ const StudyPane = ({
   const [selectedLetterChipIds, setSelectedLetterChipIds] = useState<string[]>([]);
   const [highlightedLetterChipIds, setHighlightedLetterChipIds] = useState<string[]>([]);
   const [letterHighlightEnabled, setLetterHighlightEnabled] = useState(false);
+  const [selectedPgnAffixCodes, setSelectedPgnAffixCodes] = useState<string[]>([]);
+  const [highlightedPgnAffixCodes, setHighlightedPgnAffixCodes] = useState<string[]>([]);
+  const [pgnAffixHighlightEnabled, setPgnAffixHighlightEnabled] = useState(false);
   const [accentBorderWordIds, setAccentBorderWordIds] = useState<number[]>([]);
 
   const [noteBox, setNoteBox] = useState(undefined as undefined|DOMRect);
@@ -620,6 +630,12 @@ const StudyPane = ({
     ctxSetHighlightedLetterChipIds: setHighlightedLetterChipIds,
     ctxLetterHighlightEnabled: letterHighlightEnabled,
     ctxSetLetterHighlightEnabled: setLetterHighlightEnabled,
+    ctxSelectedPgnAffixCodes: selectedPgnAffixCodes,
+    ctxSetSelectedPgnAffixCodes: setSelectedPgnAffixCodes,
+    ctxHighlightedPgnAffixCodes: highlightedPgnAffixCodes,
+    ctxSetHighlightedPgnAffixCodes: setHighlightedPgnAffixCodes,
+    ctxPgnAffixHighlightEnabled: pgnAffixHighlightEnabled,
+    ctxSetPgnAffixHighlightEnabled: setPgnAffixHighlightEnabled,
     ctxNoteBox: noteBox,
     ctxSetNoteBox: setNoteBox,
     ctxCloseNotesKey: closeNotesKey,

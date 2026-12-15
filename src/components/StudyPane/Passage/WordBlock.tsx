@@ -15,6 +15,16 @@ import {
   LETTER_CHIP_MAP,
   SOUND_CHIP_MAP,
 } from '@/lib/hebrewHighlights';
+import {
+  analyzePgnAffixes,
+  buildPgnHebrewSegments,
+  buildPgnTransliterationSegments,
+  getPgnLetterHighlights,
+  PGN_AFFIX_CHIP_MAP,
+  PgnAffixCode,
+  PgnLetterHighlight,
+  PgnTextSegment,
+} from '@/lib/pgnAffixes';
 
 type ZoomLevel = {
   [level: number]: { fontSize: string, fontInPx: string, maxWidthPx: number };
@@ -50,6 +60,7 @@ export const WordBlock = ({
     ctxCurrentSpokenWordIds,
     ctxSelectedSoundChipIds, ctxHighlightedSoundChipIds, ctxSoundHighlightEnabled,
     ctxSelectedLetterChipIds, ctxHighlightedLetterChipIds, ctxLetterHighlightEnabled,
+    ctxHighlightedPgnAffixCodes, ctxPgnAffixHighlightEnabled,
   } = useContext(FormatContext)
 
   const { ctxIsHebrew, ctxDisplayMode } = useContext(LanguageContext)
@@ -360,7 +371,66 @@ export const WordBlock = ({
     ? new Set(ctxHighlightedLetterChipIds)
     : new Set<string>();
 
+  // PGN Affixes (Hebrew): colour only the letters carrying person/gender/number.
+  const pgnCodes = ctxPgnAffixHighlightEnabled
+    ? new Set(ctxHighlightedPgnAffixCodes)
+    : new Set<string>();
+
+  const pgnSegmentStyle = (highlight?: PgnLetterHighlight): React.CSSProperties | undefined => {
+    const palette = highlight && PGN_AFFIX_CHIP_MAP.get(highlight.code as PgnAffixCode)?.palette;
+    if (!palette) return undefined;
+    if (highlight.kind === "unmarked") {
+      // No affix letter: the stem's vowel pattern marks it, so a lighter,
+      // dashed mark sets it apart from real affixes.
+      return {
+        backgroundColor: `${palette.fill}59`,
+        outline: `2px dashed ${palette.fill}`,
+        outlineOffset: "-2px",
+        borderRadius: 4,
+        paddingInline: "1px",
+      };
+    }
+    return {
+      backgroundColor: palette.fill,
+      color: palette.text,
+      boxShadow: `inset 0 0 0 1px ${palette.border ?? DEFAULT_BORDER_COLOR}`,
+      borderRadius: 4,
+      paddingInline: "1px",
+    };
+  };
+
+  const renderPgnSegments = (segments: PgnTextSegment[], key: string) =>
+    segments.map((segment, index) => (
+      <span
+        key={`${wordProps.wordId}-${key}-${index}`}
+        data-pgn-affix={segment.highlight ? `${segment.highlight.code}:${segment.highlight.kind}` : undefined}
+        style={pgnSegmentStyle(segment.highlight)}
+      >
+        {segment.text}
+      </span>
+    ));
+
   const renderInlineHighlightSegments = () => {
+    if (pgnCodes.size > 0) {
+      if (ctxDisplayMode === "transliteration") {
+        const source = wordProps.passageTransliterationSource || wordProps.wlcWord || "";
+        const highlights = getPgnLetterHighlights(
+          analyzePgnAffixes(source, wordProps.morphology),
+          pgnCodes,
+        );
+        return renderPgnSegments(
+          buildPgnTransliterationSegments(transliterationValue, source, highlights),
+          "pgn-translit",
+        );
+      }
+      // Analyse the fully pointed text; the display may have marks removed.
+      const highlights = getPgnLetterHighlights(
+        analyzePgnAffixes(wordProps.wlcWord || hebrewValue, wordProps.morphology),
+        pgnCodes,
+      );
+      return renderPgnSegments(buildPgnHebrewSegments(hebrewValue, highlights), "pgn-hebrew");
+    }
+
     if (ctxDisplayMode === "transliteration") {
       const segments = buildHighlightedTransliterationSegments(
         transliterationValue,

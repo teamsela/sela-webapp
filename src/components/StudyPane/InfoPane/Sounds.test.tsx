@@ -100,6 +100,9 @@ function Harness({ initial }: { initial?: Partial<CtxState> }) {
     ctxSetHighlightedLetterChipIds: asSetter("highlightedLetterChipIds"),
     ctxLetterHighlightEnabled: s.letterHighlightEnabled,
     ctxSetLetterHighlightEnabled: asSetter("letterHighlightEnabled"),
+    ctxSetSelectedPgnAffixCodes: () => {},
+    ctxSetHighlightedPgnAffixCodes: () => {},
+    ctxSetPgnAffixHighlightEnabled: () => {},
     ctxSetSelectedWords: () => patch({}),
     ctxSetNumSelectedWords: asSetter("numSelectedWords"),
   };

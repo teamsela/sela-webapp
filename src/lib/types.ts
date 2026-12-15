@@ -72,7 +72,8 @@ export enum SyntaxType {
     partsOfSpeech,
     verbalConjugations,
     verbalStems,
-    personsGenderNumber
+    personsGenderNumber,
+    pgnAffixes
 }
 
 // `title` stays single-line plain text (shown on the strophe when notes are
