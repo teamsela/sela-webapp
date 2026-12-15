@@ -66,8 +66,12 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
 - A verb with both shows both, in their own colors: יַרְבִּיצֵנִי → י (3ms) + נִי (1cs).
 - **Independent pronouns** (אֲנִי, הוּא, אַתֶּם …): every letter.
 - **Unmarked forms** (3ms perfect קָטַל, imperative ms שְׁמַע) have no affix letter;
-  the last two stem letters that carry full vowels (קָ and טַ in קָטַל; מָ and כֵ in מָשְׁכֵנִי; a vocal shewa counts only when needed, as in שְׁמַע) get a dashed outline
-  and light tint in the chip color.
+  the bare root is the form, so its root letters get a dashed outline and light tint
+  in the chip color. The root comes from the word's lexical form (STEP Bible) and is
+  matched right to left: בָּרָא → ברא, הִגְדִּיל → גדל. Weak roots show only the letters
+  they keep (בָּא, לֵךְ, תֵּן, הַט), and stem letters are skipped (Hifil ה, Nifal נ,
+  Hitpael הת). With no lexical form, the last two stem letters carrying full vowels are
+  outlined instead (קָ and טַ in קָטַל; a vocal shewa only when needed, as in שְׁמַע).
 - A bare ־ָה on a noun or adverb tagged 3fs is the directional ending
   (הַמִּדְבָּרָה) and is not highlighted.
 

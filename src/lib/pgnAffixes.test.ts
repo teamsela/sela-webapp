@@ -12,8 +12,8 @@ import { transliterateHebrew } from "./transliterate";
 const NIQQUD = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
 
 /** Render a word as "plain[letters:code]plain", consonants only, all codes on. */
-const mark = (hebrew: string, morphology: string) => {
-  const matches = analyzePgnAffixes(hebrew, morphology);
+const mark = (hebrew: string, morphology: string, lemma?: string) => {
+  const matches = analyzePgnAffixes(hebrew, morphology, lemma);
   const highlights = getPgnLetterHighlights(matches, new Set(matches.map((m) => m.code)));
   return buildPgnHebrewSegments(hebrew, highlights)
     .map(({ text, highlight }) => {
@@ -56,7 +56,7 @@ describe("PGN affix letters", () => {
     ["הִרְשָֽׁעְנוּ׃", "V-Hifil-Perf-1cp", "הרשע[נו:1cp]׃"],
     ["אֲהַבְתָּ֑נוּ", "V-Qal-Perf-2ms | 1cp", "אהב[ת:2ms][נו:1cp]"],
     ["הִשִּׁיא֛וּךָ", "V-Hifil-Perf-3cp | 2ms", "השיא[ו:3cp][ך:2ms]"],
-    // Unmarked forms: the two stem letters with the vowel pattern
+    // Unmarked forms without a lemma: the two stem letters with the vowel pattern
     ["אָמַר", "V-Qal-Perf-3ms", "[אמ:3ms~]ר"],
     ["בָּנָה", "V-Qal-Perf-3ms", "[בנ:3ms~]ה"],
     ["דִּבֶּר", "V-Piel-Perf-3ms", "[דב:3ms~]ר"],
@@ -153,6 +153,35 @@ describe("PGN affix letters", () => {
     const matches = analyzePgnAffixes("שְׁמֽוֹ׃", "N-msc | 3ms");
     const highlights = getPgnLetterHighlights(matches, new Set(["3ms"]));
     expect(buildPgnTransliterationSegments("a.do.nai", "שְׁמֽוֹ׃", highlights)).toEqual([{ text: "a.do.nai" }]);
+  });
+});
+
+describe("Unmarked forms outline the root", () => {
+  it.each([
+    ["בָּרָ֥א", "V-Qal-Perf-3ms", "בָּרָא", "[ברא:3ms~]"],
+    ["וְהָיָ֣ה", "V-Qal-ConjPerf-3ms", "הָיָה", "ו[היה:3ms~]"],
+    ["דִּבֶּ֛ר", "V-Piel-Perf-3ms", "דָבַר", "[דבר:3ms~]"],
+    ["יְלָדֶ֑ךָ", "V-Qal-Perf-3ms | 2ms", "יָלַד", "[ילד:3ms~][ך:2ms]"],
+    // Weak roots show only the letters they keep
+    ["בָּ֥א", "V-Qal-Perf-3ms", "בּוֹא", "[בא:3ms~]"],
+    ["לֵ֤ךְ", "V-Qal-Imp-ms", "הָלַךְ", "[לך:2ms~]"],
+    ["תֵּן־", "V-Qal-Imp-ms", "נָתַן", "[תן:2ms~]־"],
+    ["הַט־", "V-Hifil-Imp-ms", "נָטָה", "ה[ט:2ms~]־"],
+    // Stem letters are not root letters
+    ["הִסְגִּ֣יר", "V-Hifil-Perf-3ms", "סָגַר", "ה[סג:3ms~]י[ר:3ms~]"],
+    ["הֽוֹלִיכָ֔ם", "V-Hifil-Perf-3ms | 3mp", "הָלַךְ", "הו[ל:3ms~]י[כ:3ms~][ם:3mp]"],
+    ["נִרְאָה", "V-Nifal-Perf-3ms", "רָאָה", "נ[ראה:3ms~]"],
+    ["נוֹדַ֥ע", "V-Nifal-Perf-3ms", "יָדַע", "נו[דע:3ms~]"],
+    ["הִשָּׁ֧מֶר", "V-Nifal-Imp-ms", "שָׁמַר", "ה[שמר:2ms~]"],
+    ["וְהִתְפַּלֵּ֤ל", "Conj-w | V-Hitpael-Imp-ms", "פָּלַל", "והת[פלל:2ms~]"],
+    ["הִשְׁתַּחֲוָה", "V-Hitpael-Perf-3ms", "שָׁחָה", "ה[ש:3ms~]ת[ח:3ms~]ו[ה:3ms~]"],
+  ])("%s (%s, root %s)", (hebrew, morphology, lemma, expected) => {
+    expect(mark(hebrew, morphology, lemma)).toBe(expected);
+  });
+
+  it("falls back to the vowel-bearing letters without a lemma", () => {
+    expect(mark("מָשְׁכֵ֖נִי", "V-Qal-Imp-ms | 1cs")).toBe("[מ:2ms~]ש[כ:2ms~][ני:1cs]");
+    expect(mark("מָשְׁכֵ֖נִי", "V-Qal-Imp-ms | 1cs", "לְ")).toBe("[מ:2ms~]ש[כ:2ms~][ני:1cs]");
   });
 });
 

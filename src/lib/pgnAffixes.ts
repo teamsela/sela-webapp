@@ -287,6 +287,71 @@ const perfectEnding = (code: PgnAffixCode, letters: Letter[], end: number): numb
   }
 };
 
+/** Letters a stem adds in front of the root in the perfect and imperative. */
+const stemFormative = (
+  letters: Letter[],
+  start: number,
+  host: string,
+  tense: Verb["tense"],
+): number[] => {
+  const stem = host.match(/^V-([A-Za-z]+)-/)?.[1] ?? "";
+  const at = (index: number, chars: string) =>
+    index < letters.length && chars.includes(letters[index].char);
+  if (/^Hit|^Nith/.test(stem)) {
+    const lead = stem.startsWith("Nith") ? "נ" : "ה";
+    if (!at(start, lead)) return [];
+    // הִתְ…, or after a sibilant (metathesis) הִשְׁתַּ…, הִצְטַ…
+    if (at(start + 1, "ת")) return [start, start + 1];
+    if (at(start + 1, "שסצז") && at(start + 2, "תט")) return [start, start + 2];
+    return [start];
+  }
+  if (/^(Hifil|Hofal)$/.test(stem) && at(start, "ה")) return [start];
+  if (stem === "Nifal") {
+    if (tense === "perfect" && at(start, "נ")) return [start];
+    if (tense === "imperative" && at(start, "ה")) return [start];
+  }
+  return [];
+};
+
+/**
+ * The root letters of the word, matched right to left against the lexical form
+ * (STEP Bible lemma). Letters a weak root drops are skipped (בּוֹא → בָּא),
+ * as are the stem's own letters (Hifil ה, Nifal נ, Hitpael הת).
+ */
+const findRootLetters = (
+  letters: Letter[],
+  start: number,
+  end: number,
+  lemma: string | null | undefined,
+  host: string,
+  tense: Verb["tense"],
+): number[] | undefined => {
+  if (!lemma) return undefined;
+  const root = getLetters(lemma).map((letter) => letter.char);
+  if (root.length < 2 || root.length > 4) return undefined;
+  const skip = new Set(stemFormative(letters, start, host, tense));
+  const found: number[] = [];
+  let cursor = end - 1;
+  for (let r = root.length - 1; r >= 0 && cursor >= start; r -= 1) {
+    let index = cursor;
+    while (index >= start && (skip.has(index) || letters[index].char !== root[r])) index -= 1;
+    if (index >= start) {
+      found.unshift(index);
+      cursor = index - 1;
+    }
+  }
+  return found.length ? found : undefined;
+};
+
+/** Fallback: the last two stem letters carrying a full vowel (then a vocal shewa). */
+const vowelLetters = (letters: Letter[], start: number, end: number) => {
+  const stem = range(start, end);
+  const full = stem.filter((index) => FULL_VOWEL.test(letters[index].marks));
+  const voweled = stem.filter((index) => VOWEL.test(letters[index].marks));
+  const pick = full.length >= 2 ? full : voweled.length >= 2 ? voweled : range(end - 2, end);
+  return pick.slice(-2);
+};
+
 /**
  * Find the letters carrying person, gender and number in a word.
  *
@@ -296,6 +361,7 @@ const perfectEnding = (code: PgnAffixCode, letters: Letter[], end: number): numb
 export const analyzePgnAffixes = (
   hebrew: string | undefined | null,
   morphology: string | undefined | null,
+  lemma?: string | null,
 ): PgnAffixMatch[] => {
   if (!hebrew || !morphology) return [];
   const letters = getLetters(hebrew);
@@ -382,17 +448,15 @@ export const analyzePgnAffixes = (
   if (subject.length) {
     matches.unshift({ code, kind: "subject", letters: subject.sort((a, b) => a - b) });
   } else if (unmarked && end - start >= 2) {
-    // No affix: the vowel pattern marks it, so mark the last two stem letters
-    // that carry a full vowel: קָטַל → קָ + טַ, מָשְׁכֵנִי → מָ + כֵ. Fall back to a
-    // vocal shewa (שְׁמַע → שְׁ + מַ), then to the last two letters.
-    const stem = range(start, end);
-    const full = stem.filter((index) => FULL_VOWEL.test(letters[index].marks));
-    const voweled = stem.filter((index) => VOWEL.test(letters[index].marks));
-    const pick = full.length >= 2 ? full : voweled.length >= 2 ? voweled : range(end - 2, end);
+    // No affix: the bare root is the form. Outline the root letters
+    // (בָּרָא → ברא, הִגְדִּיל → גדל, בָּא → בא), or failing that the last two
+    // stem letters that carry the vowel pattern.
     matches.unshift({
       code,
       kind: "unmarked",
-      letters: pick.slice(-2),
+      letters:
+        findRootLetters(letters, start, end, lemma, host, verb.tense) ??
+        vowelLetters(letters, start, end),
     });
   }
   return matches;
@@ -403,7 +467,13 @@ export const getWordHebrew = (word: Pick<WordProps, "wlcWord" | "wordInformation
   word.wlcWord || word.wordInformation?.hebrew?.trim() || "";
 
 export const getWordPgnAffixes = (word: Pick<WordProps, "wlcWord" | "wordInformation" | "morphology">) =>
-  analyzePgnAffixes(getWordHebrew(word), word.morphology);
+  analyzePgnAffixes(getWordHebrew(word), word.morphology, getWordLemma(word));
+
+/** The word's lexical form, when it differs from the word itself. */
+export const getWordLemma = (word: Pick<WordProps, "wlcWord" | "wordInformation">) => {
+  const lemma = word.wordInformation?.hebrew?.trim();
+  return lemma && lemma !== word.wlcWord?.trim() ? lemma : undefined;
+};
 
 /** Number of words in which each code has at least one highlighted letter. */
 export const countPgnAffixWords = (words: WordProps[]) => {

@@ -17,6 +17,7 @@ import {
 } from '@/lib/hebrewHighlights';
 import {
   analyzePgnAffixes,
+  getWordLemma,
   buildPgnHebrewSegments,
   buildPgnTransliterationSegments,
   getPgnLetterHighlights,
@@ -415,7 +416,7 @@ export const WordBlock = ({
       if (ctxDisplayMode === "transliteration") {
         const source = wordProps.passageTransliterationSource || wordProps.wlcWord || "";
         const highlights = getPgnLetterHighlights(
-          analyzePgnAffixes(source, wordProps.morphology),
+          analyzePgnAffixes(source, wordProps.morphology, getWordLemma(wordProps)),
           pgnCodes,
         );
         return renderPgnSegments(
@@ -425,7 +426,7 @@ export const WordBlock = ({
       }
       // Analyse the fully pointed text; the display may have marks removed.
       const highlights = getPgnLetterHighlights(
-        analyzePgnAffixes(wordProps.wlcWord || hebrewValue, wordProps.morphology),
+        analyzePgnAffixes(wordProps.wlcWord || hebrewValue, wordProps.morphology, getWordLemma(wordProps)),
         pgnCodes,
       );
       return renderPgnSegments(buildPgnHebrewSegments(hebrewValue, highlights), "pgn-hebrew");
