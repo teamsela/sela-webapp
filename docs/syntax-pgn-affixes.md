@@ -13,20 +13,21 @@ Eleven chips: the ten Person, Gender, Number codes plus **3cp** on its own (the
 perfect's ־וּ). Colors are the Person, Gender, Number hues one swatch darker in
 the toolbar palette (`FALLBACK_SWATCH_GROUPS`), because a few letters need more
 saturation than a whole box. 1cs goes one more step (#FFEB3B) so it stands out
-on the PGN tool's light yellow box. 3cp is one step darker than 3mp on the pink
+on the PGN tool's light yellow box. 1cp sits one step below the PGN tool's
+base-yellow 1cp box (#E8BB06 on #FFDB08). 3cp is one step darker than 3mp on the pink
 row, so it sits well on the PGN tool's 3mp box; smart color can still recolor it.
 
 | Code | Fill | Was (word box) |
 | --- | --- | --- |
-| 3ms | #64B5F6 | #BBDEFB |
-| 3mp | #F06292 | #F8BBD0 |
+| 3ms | #64B5F6 | #D7EBFD |
+| 3mp | #F06292 | #FCE0EA |
 | 2ms | #303F9F | #3F51B5 |
 | 2mp | #C2185B | #E91E63 |
 | 1cs | #FFEB3B | #FFF9C4 |
-| 1cp | #FFDB08 | #FFE678 |
+| 1cp | #E8BB06 | #FFDB08 |
 | 2fs | #7B1FA2 | #9C27B0 |
 | 2fp | #455A64 | #607D8B |
-| 3fs | #BA68C8 | #E1BEE7 |
+| 3fs | #BA68C8 | #EFE4F5 |
 | 3fp | #90A4AE | #CFD8DC |
 | 3cp | #E91E63 | (grouped with 3mp) |
 

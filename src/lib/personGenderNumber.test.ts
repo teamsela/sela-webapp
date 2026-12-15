@@ -14,15 +14,15 @@ import { deriveUniformFill, deriveUniformWordPalette } from "./utils";
 describe("Person, Gender, Number specification (pages 121-126)", () => {
   it("keeps the ten chips in the mockup's row-major order with the exact fill/font hex values", () => {
     expect(PERSON_GENDER_NUMBER_CHIPS).toEqual([
-      { code: "3ms", gloss: "He Him His", fill: "#BBDEFB", text: "#525252" },
-      { code: "3mp", gloss: "They Them Their", fill: "#F8BBD0", text: "#525252" },
+      { code: "3ms", gloss: "He Him His", fill: "#D7EBFD", text: "#525252" },
+      { code: "3mp", gloss: "They Them Their", fill: "#FCE0EA", text: "#525252" },
       { code: "2ms", gloss: "You Your", fill: "#3F51B5", text: "#FFFFFF" },
       { code: "2mp", gloss: "You Your", fill: "#E91E63", text: "#FFFFFF" },
       { code: "1cs", gloss: "I Me My", fill: "#FFF9C4", text: "#525252" },
-      { code: "1cp", gloss: "We Us Our", fill: "#FFE678", text: "#525252" },
+      { code: "1cp", gloss: "We Us Our", fill: "#FFDB08", text: "#525252" },
       { code: "2fs", gloss: "You Your (f)", fill: "#9C27B0", text: "#FFFFFF" },
       { code: "2fp", gloss: "You Your (f)", fill: "#607D8B", text: "#FFFFFF" },
-      { code: "3fs", gloss: "She Her Her", fill: "#E1BEE7", text: "#525252" },
+      { code: "3fs", gloss: "She Her Her", fill: "#EFE4F5", text: "#525252" },
       { code: "3fp", gloss: "They Them Their (f)", fill: "#CFD8DC", text: "#525252" },
     ]);
   });
@@ -60,6 +60,25 @@ describe("Person, Gender, Number specification (pages 121-126)", () => {
       expect(state?.wordsColorMap.get(1)).toEqual({
         fill: "#FFF9C4", text: "#666666", border: "#D9D9D9", source: "syntax",
       });
+    });
+
+    it("recognises the former 3ms, 3mp, 1cp and 3fs fills and shows the current ones", () => {
+      const cases: [string, string, string][] = [
+        ["V-Qal-Perf-3ms", "#BBDEFB", "#D7EBFD"],
+        ["V-Qal-Perf-3cp", "#F8BBD0", "#FCE0EA"],
+        ["V-Qal-Imperf-1cp", "#FFE678", "#FFDB08"],
+        ["V-Qal-Perf-3fs", "#E1BEE7", "#EFE4F5"],
+      ];
+      for (const [morphology, oldFill, newFill] of cases) {
+        const saved: StudyMetadata = {
+          words: { 1: { color: { fill: oldFill, text: "#525252", border: "#D9D9D9" } } },
+          personGenderNumberHighlights: { "0": ["3ms", "3mp", "1cp", "3fs"] },
+        };
+        const state = getPersonGenderNumberHighlightState(saved, [{ ...word, morphology }]);
+        expect(state?.wordsColorMap.get(1)).toEqual({
+          fill: newFill, text: "#525252", border: "#D9D9D9", source: "syntax",
+        });
+      }
     });
 
     it("never imports another layer's highlight scope", () => {

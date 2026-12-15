@@ -194,7 +194,7 @@ describe("PGN affix chips", () => {
       ["2ms", "#303F9F"],
       ["2mp", "#C2185B"],
       ["1cs", "#FFEB3B"],
-      ["1cp", "#FFDB08"],
+      ["1cp", "#E8BB06"],
       ["2fs", "#7B1FA2"],
       ["2fp", "#455A64"],
       ["3fs", "#BA68C8"],

@@ -42,7 +42,7 @@ export const PGN_AFFIX_CHIPS: readonly PgnAffixChip[] = [
   { code: "2ms", gloss: "You Your", palette: palette("#303F9F", "#FFFFFF") },
   { code: "2mp", gloss: "You Your", palette: palette("#C2185B", "#FFFFFF") },
   { code: "1cs", gloss: "I Me My", palette: palette("#FFEB3B", "#000000") },
-  { code: "1cp", gloss: "We Us Our", palette: palette("#FFDB08", "#000000") },
+  { code: "1cp", gloss: "We Us Our", palette: palette("#E8BB06", "#000000") },
   { code: "2fs", gloss: "You Your (f)", palette: palette("#7B1FA2", "#FFFFFF") },
   { code: "2fp", gloss: "You Your (f)", palette: palette("#455A64", "#FFFFFF") },
   { code: "3fs", gloss: "She Her Her", palette: palette("#BA68C8", "#000000") },
