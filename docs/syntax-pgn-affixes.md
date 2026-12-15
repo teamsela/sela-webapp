@@ -1,4 +1,4 @@
-# PGN Affixes (Hebrew)
+# PGN Hebrew Affixes
 
 A Syntax tool directly below **Person, Gender, Number**. That tool colors whole
 word boxes (so it also works in English); this one colors only the **Hebrew

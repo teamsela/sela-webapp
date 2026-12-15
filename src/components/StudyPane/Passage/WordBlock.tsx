@@ -375,7 +375,7 @@ export const WordBlock = ({
     ? new Set(ctxHighlightedLetterChipIds)
     : new Set<string>();
 
-  // PGN Affixes (Hebrew): colour only the letters carrying person/gender/number.
+  // PGN Hebrew Affixes: colour only the letters carrying person/gender/number.
   const pgnCodes = ctxPgnAffixHighlightEnabled
     ? new Set(ctxHighlightedPgnAffixCodes)
     : new Set<string>();

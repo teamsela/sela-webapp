@@ -1,5 +1,5 @@
 /**
- * PGN Affixes (Hebrew): finds the Hebrew letters inside a word that carry its
+ * PGN Hebrew Affixes: finds the Hebrew letters inside a word that carry its
  * person, gender and number, so they can be highlighted letter by letter.
  *
  * Unlike the word-box Person, Gender, Number tool, a word can show several

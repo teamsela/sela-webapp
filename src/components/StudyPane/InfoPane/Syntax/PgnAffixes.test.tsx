@@ -68,10 +68,10 @@ const state = (): State => JSON.parse(screen.getByTestId("state").textContent ??
 const chip = (code: string) => screen.getByRole("button", { name: new RegExp(`^${code} `) });
 const highlightButton = () => screen.getByRole("button", { name: /Smart Highlight|Clear Highlight/ });
 
-describe("PGN Affixes (Hebrew)", () => {
+describe("PGN Hebrew Affixes", () => {
   it("shows all eleven chips, with 3cp separate, and counts words with letters", () => {
     render(<Harness />);
-    expect(screen.getByRole("button", { name: "PGN Affixes (Hebrew)" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "PGN Hebrew Affixes" })).toBeTruthy();
     PGN_AFFIX_CHIPS.forEach(({ code }) => expect(chip(code)).toBeTruthy());
     expect(within(chip("1cs")).getByText("2")).toBeTruthy();
     expect(within(chip("3ms")).getByText("2")).toBeTruthy();

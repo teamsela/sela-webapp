@@ -11,7 +11,7 @@ import InfoButton from "../common/InfoButton";
 import { INFO_BODY, INFO_HEADING, INFO_NOTE, InfoTitle } from "../common/infoModalStyles";
 import SyntaxLabel from "./SyntaxLabel";
 
-export const PGN_AFFIXES_TITLE = "PGN Affixes (Hebrew)";
+export const PGN_AFFIXES_TITLE = "PGN Hebrew Affixes";
 export const PGN_AFFIXES_VISIBILITY_NOTE =
   "Highlights from this tool are only visible in the Hebrew text and transliteration, not in the default English display.";
 
@@ -21,7 +21,7 @@ const PgnAffixesInfo = () => {
 
   return (
     <>
-      <InfoButton label="About PGN Affixes" onClick={() => dialogRef.current?.showModal()} />
+      <InfoButton label="About PGN Hebrew Affixes" onClick={() => dialogRef.current?.showModal()} />
       <dialog
         ref={dialogRef}
         aria-labelledby={titleId}

@@ -1318,7 +1318,7 @@ const Sounds = () => {
   ) => () => {
     ctxSetSelectedWords([]);
     ctxSetNumSelectedWords(0);
-    // The Syntax tab's PGN Affixes also colour letters: only one at a time.
+    // The Syntax tab's PGN Hebrew Affixes also colour letters: only one at a time.
     const clearPgnAffixes = () => {
       ctxSetSelectedPgnAffixCodes([]);
       ctxSetHighlightedPgnAffixCodes([]);

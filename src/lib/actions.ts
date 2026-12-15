@@ -1147,7 +1147,7 @@ async function loadBibleData(book: string, passage: string): Promise<WordProps[]
     // Passage transliteration: transliterates the actual passage text (with prefixes/suffixes)
     // from heb_bible. H3068 is always "a.do.nai" (qere perpetuum).
     // Used by the passage display in transliteration mode — separate from wordInformation.
-    // The Hebrew it was made from is kept so letter highlights (PGN Affixes)
+    // The Hebrew it was made from is kept so letter highlights (PGN Hebrew Affixes)
     // can be mapped onto the transliteration.
     let passageTransliterationSource: string | undefined;
     const passageTransliteration = (() => {

@@ -142,7 +142,7 @@ export const FormatContext = createContext({
   ctxSetHighlightedLetterChipIds: (arg: string[]) => {},
   ctxLetterHighlightEnabled: false,
   ctxSetLetterHighlightEnabled: (arg: boolean) => {},
-  // PGN Affixes (Hebrew): letter-level person/gender/number highlights.
+  // PGN Hebrew Affixes: letter-level person/gender/number highlights.
   ctxSelectedPgnAffixCodes: [] as string[],
   ctxSetSelectedPgnAffixCodes: (arg: string[]) => {},
   ctxHighlightedPgnAffixCodes: [] as string[],
