@@ -68,21 +68,19 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
 - A verb with both shows both, in their own colors: יַרְבִּיצֵנִי → י (3ms) + נִי (1cs).
 - **Independent pronouns** (אֲנִי, הוּא, אַתֶּם …): every letter.
 - **Unmarked forms** (3ms perfect קָטַל, imperative ms שְׁמַע) have no affix letter;
-  the bare root is the form, so the root gets one continuous dashed outline and light
-  tint in the chip color, from its first letter to its last (letters inside, like the
+  the bare root is the form, so the root gets one continuous dashed outline (no fill), from its first letter to its last (letters inside, like the
   Hifil yod in הִ[סְגִּיר], are included). Solid color stays reserved for the exact
-  affix letters; dashed means "no ending". The dash is 1.5px and its color
-  adapts to the word box behind it, so it reads in tandem with the English PGN
-  fills: dark chips (2ms) take mid grey (#9CA3AF) on light boxes and light grey
-  (#D1D5DB) on dark ones; light chips keep their own color unless it would melt
-  into the box (contrast under 2:1, e.g. a 3ms dash on the English 3ms fill),
-  when a deeper shade of it is used (lighter on dark boxes).
+  affix letters; dashed means "no ending". The dash is 1px, in the darkest shade of the
+  chip's palette row (2ms #303F9F -> #1A237E, 3ms #64B5F6 -> #0D47A1). A tint
+  of the chip color blended with the English PGN box fills into a dull color
+  that matched neither the chip nor the box, so the mark is a border only, and
+  the deep shade reads on white, light and dark word boxes alike.
 - Letter coloring fills the word box's full height, reaching through the text's
   padding and the box's padding and border, so a colored column has no top or
   bottom edge across a vowel or accent (the box clips what lies under its
   border). In box styles the dashed outline of unmarked forms stops at the box's
   inside edge so all four sides show. Without boxes there is no room above or
-  below the pointing, so the unmarked tint runs full height and is dashed on its
+  below the pointing, so the unmarked dashes run full height on the
   left and right sides only. An equal negative margin keeps every word box
   exactly the same size. Sounds and Letters use the same rule.
 - The root comes from the word's lexical form (STEP Bible) and is

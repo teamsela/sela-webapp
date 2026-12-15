@@ -1,23 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { UNMARKED_DARK_OUTLINE, UNMARKED_DARK_OUTLINE_ON_DARK, unmarkedDashColor } from "./unmarkedDash";
+import { PGN_AFFIX_CHIPS } from "./pgnAffixes";
+import { unmarkedDashColor } from "./unmarkedDash";
 
 describe("unmarkedDashColor", () => {
-  it("gives dark chips (2ms) mid grey on light boxes, light grey on dark ones", () => {
-    expect(unmarkedDashColor("#303F9F", "#FFFFFF", "#FFFFFF")).toBe(UNMARKED_DARK_OUTLINE);
-    expect(unmarkedDashColor("#303F9F", "#FFFFFF", "#BBDEFB")).toBe(UNMARKED_DARK_OUTLINE);
-    expect(unmarkedDashColor("#303F9F", "#FFFFFF", "#3F51B5")).toBe(UNMARKED_DARK_OUTLINE_ON_DARK);
+  it("uses the darkest shade of the chip's palette row", () => {
+    expect(unmarkedDashColor("#303F9F")).toBe("#1A237E"); // 2ms
+    expect(unmarkedDashColor("#64B5F6")).toBe("#0D47A1"); // 3ms
+    expect(unmarkedDashColor("#e91e63")).toBe("#880E4F"); // 3cp, any case
   });
 
-  it("keeps a light chip's own colour when it stands out from the box", () => {
-    expect(unmarkedDashColor("#64B5F6", "#525252", "#FFFFFF")).toBe("#64B5F6");
-    expect(unmarkedDashColor("#64B5F6", "#525252", "#3F51B5")).toBe("#64B5F6");
+  it("gives every PGN affix chip a palette shade", () => {
+    for (const chip of PGN_AFFIX_CHIPS) {
+      expect(unmarkedDashColor(chip.palette.fill)).toMatch(/^#[0-9A-F]{6}$/);
+    }
   });
 
-  it("deepens a light chip that would melt into a box of the same hue", () => {
-    expect(unmarkedDashColor("#64B5F6", "#525252", "#BBDEFB")).toBe("#3c6d94");
-  });
-
-  it("treats an unreadable box colour as white", () => {
-    expect(unmarkedDashColor("#64B5F6", "#525252", "transparent")).toBe("#64B5F6");
+  it("darkens a colour that is not in the palette", () => {
+    expect(unmarkedDashColor("#808080")).toBe("#3A3A3A");
   });
 });

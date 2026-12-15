@@ -44,7 +44,7 @@ const zoomLevelMap: ZoomLevel = {
 }
 
 const DEFAULT_ZOOM_LEVEL = 5;
-const UNMARKED_DASH = 1.5;
+const UNMARKED_DASH = 1;
 
 export const WordBlock = ({
   wordProps,
@@ -404,21 +404,17 @@ export const WordBlock = ({
     const palette = highlight && PGN_AFFIX_CHIP_MAP.get(highlight.code as PgnAffixCode)?.palette;
     if (!palette) return undefined;
     if (highlight.kind === "unmarked") {
-      // No affix letter: the stem's vowel pattern marks it, so a lighter,
-      // dashed mark sets it apart from real affixes.
-      // Dark fills (2ms) take a grey dash, like the solid letters' grey edge.
-      const noBox = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox;
-      const boxFill = noBox && !hasFill ? DEFAULT_COLOR_FILL : colorFillLocal;
-      const dash = unmarkedDashColor(palette.fill, palette.text, boxFill);
-      if (noBox) {
+      // No affix letter: the bare root is the form, so it gets no fill, only
+      // a thin dashed border in the darkest shade of the chip's colour.
+      const dash = unmarkedDashColor(palette.fill);
+      if (ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox) {
         // Without boxes there is no room above or below the pointing, so the
-        // tint runs full height (like solid letters) and is dashed on its
-        // left and right sides only, drawn as backgrounds to keep the layout.
+        // dashes run full height on the left and right sides only, drawn as
+        // backgrounds to keep the layout.
         const side = `repeating-linear-gradient(to bottom, ${dash} 0 4px, transparent 4px 7px)`;
         return {
           ...letterBoxStyle(),
           borderRadius: 0,
-          backgroundColor: `${palette.fill}59`,
           backgroundImage: `${side}, ${side}`,
           backgroundSize: `${UNMARKED_DASH}px 100%`,
           backgroundPosition: "left top, right top",
@@ -427,7 +423,6 @@ export const WordBlock = ({
       }
       return {
         ...letterBoxStyle(true),
-        backgroundColor: `${palette.fill}59`,
         outline: `${UNMARKED_DASH}px dashed ${dash}`,
         outlineOffset: `-${UNMARKED_DASH}px`,
       };
