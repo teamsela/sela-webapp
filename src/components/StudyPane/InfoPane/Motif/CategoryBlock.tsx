@@ -1,4 +1,5 @@
 import { useContext, useState, useEffect } from "react";
+import { chipBorderColor } from "@/lib/colors";
 import { DEFAULT_BORDER_COLOR, DEFAULT_COLOR_FILL, DEFAULT_TEXT_COLOR, FormatContext } from "../..";
 import { WordProps } from "@/lib/data";
 import { ColorActionType } from "@/lib/types";
@@ -85,7 +86,7 @@ export const CategoryBlock = ({
                 style={
                     {
                         background: `${colorFillLocal}`,
-                        border: `2px solid ${borderColorLocal}`,
+                        border: `2px solid ${chipBorderColor(colorFillLocal, borderColorLocal)}`,
                         color: `${textColorLocal}`,
                     }
                 }>

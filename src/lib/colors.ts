@@ -32,6 +32,17 @@ export const hasBorderColor = (border?: string | null): boolean =>
   border.toUpperCase() !== DEFAULT_BORDER_COLOR;
 
 /**
+ * Border for a tool chip in the side panels. A coloured chip has no grey edge:
+ * unless it carries a real border colour of its own, its border takes its fill
+ * colour. A blank (white) chip keeps the grey outline so it stays visible.
+ */
+export const chipBorderColor = (fill?: string | null, border?: string | null): string => {
+  if (hasBorderColor(border)) return border as string;
+  if (fill && fill !== CLEAR_SWATCH && fill.toUpperCase() !== DEFAULT_COLOR_FILL) return fill;
+  return DEFAULT_BORDER_COLOR;
+};
+
+/**
  * Value for the toolbar's colour indicator: the stored colour, or CLEAR_SWATCH
  * when none is stored (so "No color" is ticked, not white or grey).
  */
