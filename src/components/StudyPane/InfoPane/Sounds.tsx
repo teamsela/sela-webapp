@@ -260,7 +260,6 @@ const DistributionChip = ({
   label,
   count,
   fill,
-  border,
   text,
   isSelected,
   isHighlighted,
@@ -269,7 +268,6 @@ const DistributionChip = ({
   label: string;
   count: number;
   fill?: string;
-  border?: string;
   text?: string;
   isSelected: boolean;
   isHighlighted: boolean;
@@ -283,7 +281,9 @@ const DistributionChip = ({
 
   // Colors only show when highlighted — default is white/gray (matching PDF page 7)
   const chipFill = isHighlighted ? (fill ?? "#FFFFFF") : "#FFFFFF";
-  const chipBorder = isHighlighted ? (border ?? "#D9D9D9") : "#D9D9D9";
+  // Highlighted chips have no grey edge: the border takes the fill colour,
+  // matching the passage highlights. Unhighlighted chips keep the grey outline.
+  const chipBorder = isHighlighted ? chipFill : "#D9D9D9";
   const chipText = isHighlighted ? (text ?? "#525252") : "#525252";
 
   return (
@@ -546,7 +546,6 @@ const DistributionSection = ({
                   label={chip.label}
                   count={chip.count}
                   fill={chip.palette.fill}
-                  border={chip.palette.border}
                   text={chip.palette.text}
                   isSelected={isSelected}
                   isHighlighted={isHighlighted}

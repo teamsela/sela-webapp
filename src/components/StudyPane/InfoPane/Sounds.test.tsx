@@ -463,3 +463,15 @@ describe("Hebrew Sound Distribution visibility note", () => {
     );
   });
 });
+
+describe("distribution chip borders", () => {
+  it("highlighted chips have no grey edge; unhighlighted chips keep it", () => {
+    renderHarness({ highlightedSoundChipIds: ["m"], soundHighlightEnabled: true });
+    openSoundSection();
+    const on = chipButton("m");
+    const off = chipButton("l");
+    expect(on.style.background).not.toBe("rgb(255, 255, 255)");
+    expect(on.style.border).toBe(`2px solid ${on.style.background}`);
+    expect(off.style.border).toBe("2px solid rgb(217, 217, 217)");
+  });
+});
