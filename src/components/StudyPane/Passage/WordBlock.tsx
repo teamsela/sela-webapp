@@ -487,7 +487,6 @@ export const WordBlock = ({
               ...(palette ? {
                 backgroundColor: palette.fill,
                 color: palette.text,
-                boxShadow: `inset 0 0 0 1px ${palette.border ?? DEFAULT_BORDER_COLOR}`,
               } : {}),
             }}
           >
@@ -523,7 +522,6 @@ export const WordBlock = ({
             ...(palette ? {
               backgroundColor: palette.fill,
               color: palette.text,
-              boxShadow: `inset 0 0 0 1px ${palette.border ?? DEFAULT_BORDER_COLOR}`,
             } : {}),
           }}
         >
