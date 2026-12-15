@@ -15,7 +15,7 @@
  * recognise is left unhighlighted rather than highlighted wrongly.
  */
 
-import { DEFAULT_BORDER_COLOR } from "@/lib/colors";
+import { DEFAULT_BORDER_COLOR, FALLBACK_SWATCH_GROUPS } from "@/lib/colors";
 import type { WordProps } from "@/lib/data";
 import { transliterateHebrewWithSources } from "@/lib/transliterate";
 
@@ -51,6 +51,44 @@ export const PGN_AFFIX_CHIPS: readonly PgnAffixChip[] = [
 ];
 
 export const PGN_AFFIX_CHIP_MAP = new Map(PGN_AFFIX_CHIPS.map((chip) => [chip.code, chip]));
+
+const swatchPosition = (color: string): [string[], number] | undefined => {
+  const target = color.toUpperCase();
+  for (const row of FALLBACK_SWATCH_GROUPS) {
+    const index = row.findIndex((swatch) => swatch.toUpperCase() === target);
+    if (index >= 0) return [row, index];
+  }
+  return undefined;
+};
+
+const isDark = (hex: string) => {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const channel = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+  return lum < 0.2;
+};
+
+/**
+ * Affix letters are always darker than the English Person, Gender, Number box
+ * behind them. When a letter's colour is on the same palette row as the box
+ * and not at least two shades darker (a 3mp suffix on a 2mp verb, both
+ * #F06292), it moves to two shades darker than the box so it stays visible.
+ */
+export const pgnAffixFillOn = (
+  fill: string,
+  text: string,
+  boxFill: string | undefined,
+): { fill: string; text: string } => {
+  if (!boxFill) return { fill, text };
+  const letter = swatchPosition(fill);
+  const box = swatchPosition(boxFill);
+  if (!letter || !box || letter[0] !== box[0] || letter[1] <= box[1] - 2) return { fill, text };
+  const darker = box[0][Math.max(0, box[1] - 2)];
+  return { fill: darker, text: isDark(darker) ? "#FFFFFF" : "#000000" };
+};
 const CODES = new Set<string>(PGN_AFFIX_CHIPS.map((chip) => chip.code));
 
 /**

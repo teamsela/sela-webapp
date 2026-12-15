@@ -20,10 +20,10 @@ describe("Person, Gender, Number specification (pages 121-126)", () => {
       { code: "2mp", gloss: "You Your", fill: "#F06292", text: "#FFFFFF" },
       { code: "1cs", gloss: "I Me My", fill: "#FFF9C4", text: "#525252" },
       { code: "1cp", gloss: "We Us Our", fill: "#FFDB08", text: "#525252" },
-      { code: "2fs", gloss: "You Your (f)", fill: "#9C27B0", text: "#FFFFFF" },
-      { code: "2fp", gloss: "You Your (f)", fill: "#607D8B", text: "#FFFFFF" },
+      { code: "2fs", gloss: "You Your (f)", fill: "#BA68C8", text: "#FFFFFF" },
+      { code: "2fp", gloss: "You Your (f)", fill: "#90A4AE", text: "#FFFFFF" },
       { code: "3fs", gloss: "She Her Her", fill: "#EFE4F5", text: "#525252" },
-      { code: "3fp", gloss: "They Them Their (f)", fill: "#CFD8DC", text: "#525252" },
+      { code: "3fp", gloss: "They Them Their (f)", fill: "#DFE5E7", text: "#525252" },
     ]);
   });
 
@@ -70,11 +70,14 @@ describe("Person, Gender, Number specification (pages 121-126)", () => {
         ["V-Qal-Perf-3fs", "#E1BEE7", "#EFE4F5", "#525252"],
         ["V-Qal-Imp-ms", "#3F51B5", "#7986CB", "#FFFFFF"],
         ["V-Qal-Imp-mp", "#E91E63", "#F06292", "#FFFFFF"],
+        ["V-Qal-Imperf-2fs", "#9C27B0", "#BA68C8", "#FFFFFF"],
+        ["V-Qal-Imp-fp", "#607D8B", "#90A4AE", "#FFFFFF"],
+        ["V-Qal-Imperf-3fp", "#CFD8DC", "#DFE5E7", "#525252"],
       ];
       for (const [morphology, oldFill, newFill, text] of cases) {
         const saved: StudyMetadata = {
           words: { 1: { color: { fill: oldFill, text, border: "#D9D9D9" } } },
-          personGenderNumberHighlights: { "0": ["3ms", "3mp", "1cp", "3fs", "2ms", "2mp"] },
+          personGenderNumberHighlights: { "0": ["3ms", "3mp", "1cp", "3fs", "2ms", "2mp", "2fs", "2fp", "3fp"] },
         };
         const state = getPersonGenderNumberHighlightState(saved, [{ ...word, morphology }]);
         expect(state?.wordsColorMap.get(1)).toEqual({

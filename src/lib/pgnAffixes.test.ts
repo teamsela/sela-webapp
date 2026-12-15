@@ -6,6 +6,7 @@ import {
   buildPgnTransliterationSegments,
   getPgnLetterHighlights,
   PGN_AFFIX_CHIPS,
+  pgnAffixFillOn,
 } from "./pgnAffixes";
 import { transliterateHebrew } from "./transliterate";
 
@@ -203,3 +204,21 @@ describe("PGN affix chips", () => {
     ]);
   });
 });
+
+describe("pgnAffixFillOn", () => {
+  it("keeps the letter colour on a white box or a different hue", () => {
+    expect(pgnAffixFillOn("#F06292", "#000000", undefined)).toEqual({ fill: "#F06292", text: "#000000" });
+    expect(pgnAffixFillOn("#F06292", "#000000", "#D7EBFD")).toEqual({ fill: "#F06292", text: "#000000" });
+    expect(pgnAffixFillOn("#F06292", "#000000", "#FCE0EA")).toEqual({ fill: "#F06292", text: "#000000" });
+  });
+
+  it("moves a letter two shades darker than a same-hue box it would melt into", () => {
+    // 3mp suffix on a 2mp verb box
+    expect(pgnAffixFillOn("#F06292", "#000000", "#F06292")).toEqual({ fill: "#C2185B", text: "#FFFFFF" });
+    // 3fs suffix on a 2fs verb box
+    expect(pgnAffixFillOn("#BA68C8", "#000000", "#BA68C8")).toEqual({ fill: "#7B1FA2", text: "#FFFFFF" });
+    // 3fp suffix on a 2fp verb box
+    expect(pgnAffixFillOn("#90A4AE", "#000000", "#90A4AE")).toEqual({ fill: "#455A64", text: "#FFFFFF" });
+  });
+});
+

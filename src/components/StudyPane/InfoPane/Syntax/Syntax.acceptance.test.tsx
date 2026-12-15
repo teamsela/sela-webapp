@@ -66,10 +66,10 @@ const PRESETS = [
   { code: "2mp", gloss: "You Your", fill: "#F06292", text: "#FFFFFF" },
   { code: "1cs", gloss: "I Me My", fill: "#FFF9C4", text: "#525252" },
   { code: "1cp", gloss: "We Us Our", fill: "#FFDB08", text: "#525252" },
-  { code: "2fs", gloss: "You Your (f)", fill: "#9C27B0", text: "#FFFFFF" },
-  { code: "2fp", gloss: "You Your (f)", fill: "#607D8B", text: "#FFFFFF" },
+  { code: "2fs", gloss: "You Your (f)", fill: "#BA68C8", text: "#FFFFFF" },
+  { code: "2fp", gloss: "You Your (f)", fill: "#90A4AE", text: "#FFFFFF" },
   { code: "3fs", gloss: "She Her Her", fill: "#EFE4F5", text: "#525252" },
-  { code: "3fp", gloss: "They Them Their (f)", fill: "#CFD8DC", text: "#525252" },
+  { code: "3fp", gloss: "They Them Their (f)", fill: "#DFE5E7", text: "#525252" },
 ] as const;
 
 type Code = (typeof PRESETS)[number]["code"];
@@ -489,9 +489,9 @@ describe("Person, Gender, Number acceptance", () => {
 
   it.each([
     { morphology: "V-Qal-Imp-ms", code: "2ms", fill: "#7986CB", text: "#FFFFFF" },
-    { morphology: "V-Qal-Imp-fs", code: "2fs", fill: "#9C27B0", text: "#FFFFFF" },
+    { morphology: "V-Qal-Imp-fs", code: "2fs", fill: "#BA68C8", text: "#FFFFFF" },
     { morphology: "V-Piel-Imp-mp", code: "2mp", fill: "#F06292", text: "#FFFFFF" },
-    { morphology: "V-Qal-Imp-fp", code: "2fp", fill: "#607D8B", text: "#FFFFFF" },
+    { morphology: "V-Qal-Imp-fp", code: "2fp", fill: "#90A4AE", text: "#FFFFFF" },
     { morphology: "V-Qal-Perf-3cp", code: "3mp", fill: "#FCE0EA", text: "#525252" },
   ] as const)("counts, selects, colors, persists and reloads $morphology under $code", async ({
     morphology, code, fill, text,
@@ -590,8 +590,8 @@ describe("Person, Gender, Number acceptance", () => {
     expect(context().ctxWordsColorMap.size).toBe(7);
     expectPalette(wordBlock(1), "#7986CB", "#FFFFFF");
     expectPalette(wordBlock(2), "#F06292", "#FFFFFF");
-    expectPalette(wordBlock(3), "#9C27B0", "#FFFFFF");
-    expectPalette(wordBlock(4), "#607D8B", "#FFFFFF");
+    expectPalette(wordBlock(3), "#BA68C8", "#FFFFFF");
+    expectPalette(wordBlock(4), "#90A4AE", "#FFFFFF");
     expectPalette(wordBlock(5), "#FCE0EA", "#525252");
     expectPalette(wordBlock(6), "#D7EBFD", "#525252");
     expectPalette(wordBlock(7), "#7986CB", "#FFFFFF");

@@ -89,15 +89,18 @@ explicit page 126 font table for those two chips, rather than mixing the grays.
 | 2mp | You Your | #F06292 | #FFFFFF |
 | 1cs | I Me My | #FFF9C4 | #666666 |
 | 1cp | We Us Our | #FFDB08 | #666666 |
-| 2fs | You Your (f) | #9C27B0 | #FFFFFF |
-| 2fp | You Your (f) | #607D8B | #FFFFFF |
+| 2fs | You Your (f) | #BA68C8 | #FFFFFF |
+| 2fp | You Your (f) | #90A4AE | #FFFFFF |
 | 3fs | She Her Her | #EFE4F5 | #666666 |
-| 3fp | They Them Their (f) | #CFD8DC | #666666 |
+| 3fp | They Them Their (f) | #DFE5E7 | #666666 |
 
-3ms, 3mp/3cp, 3fs, 2ms and 2mp were later dropped one palette shade lighter
-(from #BBDEFB, #F8BBD0, #E1BEE7, #3F51B5 and #E91E63) and 1cp moved up to the base yellow #FFDB08 (from #FFE678).
-Studies saved with the earlier fills are still recognised as this tool's colors
-and are shown in the current ones.
+The fills were later made lighter so the PGN Hebrew Affixes letters, which are
+always darker, read on top of them: 3rd person uses the second-lightest shade of
+its palette row (3ms #D7EBFD, 3mp/3cp #FCE0EA, 3fs #EFE4F5, 3fp #DFE5E7) and 2nd
+person the middle shade with white text (2ms #7986CB, 2mp #F06292, 2fs #BA68C8,
+2fp #90A4AE); 1cp moved up to the base yellow #FFDB08. Studies saved with the
+earlier fills are still recognised as this tool's colors and are shown in the
+current ones.
 
 Chips follow this row-major order in two columns. Reduced horizontal padding,
 compact counters, and a smaller grid minimum retain both columns in 320px and

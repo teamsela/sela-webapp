@@ -25,10 +25,10 @@ row, so it sits well on the PGN tool's 3mp box; smart color can still recolor it
 | 2mp | #C2185B | #F06292 |
 | 1cs | #FFEB3B | #FFF9C4 |
 | 1cp | #E8BB06 | #FFDB08 |
-| 2fs | #7B1FA2 | #9C27B0 |
-| 2fp | #455A64 | #607D8B |
+| 2fs | #7B1FA2 | #BA68C8 |
+| 2fp | #455A64 | #90A4AE |
 | 3fs | #BA68C8 | #EFE4F5 |
-| 3fp | #90A4AE | #CFD8DC |
+| 3fp | #90A4AE | #DFE5E7 |
 | 3cp | #E91E63 | (grouped with 3mp) |
 
 Counters are the number of words with at least one highlighted letter for that
@@ -76,6 +76,10 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
   border for a unit. The frame is a solid 2px border in the chip's own color
   (3ms light blue #64B5F6, 2ms dark blue #1A237E) with no fill, so the two read
   apart at a glance and the frame never blends with a box color.
+- Affix letters are always darker than the English PGN box behind them. If a
+  letter's color is on the same palette row as the box and not at least two
+  shades darker (a 3mp suffix #F06292 on a 2mp verb box #F06292, 3fs on 2fs,
+  3fp on 2fp), it is shown two shades darker than the box instead.
 - Affix letters are a solid fill with no edge; a border appears only on the
   framed unmarked roots (3ms, 2ms), where it is the indicator.
 - Every letter coloring, solid affix or framed root, is a closed box filling

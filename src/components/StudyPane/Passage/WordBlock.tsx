@@ -22,6 +22,7 @@ import {
   buildPgnTransliterationSegments,
   getPgnLetterHighlights,
   PGN_AFFIX_CHIP_MAP,
+  pgnAffixFillOn,
   PgnAffixCode,
   PgnLetterHighlight,
   PgnTextSegment,
@@ -421,10 +422,11 @@ export const WordBlock = ({
     }
     // Affix letters: solid fill only. A border is reserved for the framed
     // unmarked roots, where it is the indicator.
+    const shown = pgnAffixFillOn(palette.fill, palette.text, hasFill ? colorFillLocal : undefined);
     return {
       ...letterBoxStyle(),
-      backgroundColor: palette.fill,
-      color: palette.text,
+      backgroundColor: shown.fill,
+      color: shown.text,
     };
   };
 
