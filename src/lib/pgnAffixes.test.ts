@@ -63,8 +63,8 @@ describe("PGN affix letters", () => {
     ["יְלָדֶ֑ךָ", "V-Qal-Perf-3ms | 2ms", "י[לד:3ms~][ך:2ms]"],
     ["שְׁמַע", "V-Qal-Imp-ms", "[שמ:2ms~]ע"],
     // Full vowels win over shewa: Song 1:4, Isa 40:2
-    ["מָשְׁכֵ֖נִי", "V-Qal-Imp-ms | 1cs", "[מ:2ms~]ש[כ:2ms~][ני:1cs]"],
-    ["נִרְצָ֖ה", "V-Nifal-Perf-3ms", "[נ:3ms~]ר[צ:3ms~]ה"],
+    ["מָשְׁכֵ֖נִי", "V-Qal-Imp-ms | 1cs", "[משכ:2ms~][ני:1cs]"],
+    ["נִרְצָ֖ה", "V-Nifal-Perf-3ms", "[נרצ:3ms~]ה"],
     // Imperatives
     ["שִׁמְעוּ", "V-Qal-Imp-mp", "שמע[ו:2mp]"],
     // Suffixes on plural nouns and prepositions
@@ -168,20 +168,21 @@ describe("Unmarked forms outline the root", () => {
     ["תֵּן־", "V-Qal-Imp-ms", "נָתַן", "[תן:2ms~]־"],
     ["הַט־", "V-Hifil-Imp-ms", "נָטָה", "ה[ט:2ms~]־"],
     // Stem letters are not root letters
-    ["הִסְגִּ֣יר", "V-Hifil-Perf-3ms", "סָגַר", "ה[סג:3ms~]י[ר:3ms~]"],
-    ["הֽוֹלִיכָ֔ם", "V-Hifil-Perf-3ms | 3mp", "הָלַךְ", "הו[ל:3ms~]י[כ:3ms~][ם:3mp]"],
+    ["הִסְגִּ֣יר", "V-Hifil-Perf-3ms", "סָגַר", "ה[סגיר:3ms~]"],
+    ["הֽוֹלִיכָ֔ם", "V-Hifil-Perf-3ms | 3mp", "הָלַךְ", "הו[ליכ:3ms~][ם:3mp]"],
+    ["הֱבִיאַ֨נִי", "V-Hifil-Perf-3ms | 1cs", "בּוֹא", "ה[ביא:3ms~][ני:1cs]"],
     ["נִרְאָה", "V-Nifal-Perf-3ms", "רָאָה", "נ[ראה:3ms~]"],
     ["נוֹדַ֥ע", "V-Nifal-Perf-3ms", "יָדַע", "נו[דע:3ms~]"],
     ["הִשָּׁ֧מֶר", "V-Nifal-Imp-ms", "שָׁמַר", "ה[שמר:2ms~]"],
     ["וְהִתְפַּלֵּ֤ל", "Conj-w | V-Hitpael-Imp-ms", "פָּלַל", "והת[פלל:2ms~]"],
-    ["הִשְׁתַּחֲוָה", "V-Hitpael-Perf-3ms", "שָׁחָה", "ה[ש:3ms~]ת[ח:3ms~]ו[ה:3ms~]"],
+    ["הִשְׁתַּחֲוָה", "V-Hitpael-Perf-3ms", "שָׁחָה", "ה[שתחוה:3ms~]"],
   ])("%s (%s, root %s)", (hebrew, morphology, lemma, expected) => {
     expect(mark(hebrew, morphology, lemma)).toBe(expected);
   });
 
   it("falls back to the vowel-bearing letters without a lemma", () => {
-    expect(mark("מָשְׁכֵ֖נִי", "V-Qal-Imp-ms | 1cs")).toBe("[מ:2ms~]ש[כ:2ms~][ני:1cs]");
-    expect(mark("מָשְׁכֵ֖נִי", "V-Qal-Imp-ms | 1cs", "לְ")).toBe("[מ:2ms~]ש[כ:2ms~][ני:1cs]");
+    expect(mark("מָשְׁכֵ֖נִי", "V-Qal-Imp-ms | 1cs")).toBe("[משכ:2ms~][ני:1cs]");
+    expect(mark("מָשְׁכֵ֖נִי", "V-Qal-Imp-ms | 1cs", "לְ")).toBe("[משכ:2ms~][ני:1cs]");
   });
 });
 

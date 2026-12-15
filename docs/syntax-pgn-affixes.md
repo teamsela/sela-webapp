@@ -66,8 +66,10 @@ rule checks the actual letters, so anything unrecognised is left unhighlighted.
 - A verb with both shows both, in their own colors: יַרְבִּיצֵנִי → י (3ms) + נִי (1cs).
 - **Independent pronouns** (אֲנִי, הוּא, אַתֶּם …): every letter.
 - **Unmarked forms** (3ms perfect קָטַל, imperative ms שְׁמַע) have no affix letter;
-  the bare root is the form, so its root letters get a dashed outline and light tint
-  in the chip color. The root comes from the word's lexical form (STEP Bible) and is
+  the bare root is the form, so the root gets one continuous dashed outline and light
+  tint in the chip color, from its first letter to its last (letters inside, like the
+  Hifil yod in הִ[סְגִּיר], are included). Solid color stays reserved for the exact
+  affix letters; dashed means "no ending". The root comes from the word's lexical form (STEP Bible) and is
   matched right to left: בָּרָא → ברא, הִגְדִּיל → גדל. Weak roots show only the letters
   they keep (בָּא, לֵךְ, תֵּן, הַט), and stem letters are skipped (Hifil ה, Nifal נ,
   Hitpael הת). With no lexical form, the last two stem letters carrying full vowels are

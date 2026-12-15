@@ -343,6 +343,9 @@ const findRootLetters = (
   return found.length ? found : undefined;
 };
 
+/** Every letter from the first index to the last, so the outline is one unit. */
+const span = (indices: number[]) => range(Math.min(...indices), Math.max(...indices) + 1);
+
 /** Fallback: the last two stem letters carrying a full vowel (then a vocal shewa). */
 const vowelLetters = (letters: Letter[], start: number, end: number) => {
   const stem = range(start, end);
@@ -448,15 +451,16 @@ export const analyzePgnAffixes = (
   if (subject.length) {
     matches.unshift({ code, kind: "subject", letters: subject.sort((a, b) => a - b) });
   } else if (unmarked && end - start >= 2) {
-    // No affix: the bare root is the form. Outline the root letters
-    // (בָּרָא → ברא, הִגְדִּיל → גדל, בָּא → בא), or failing that the last two
-    // stem letters that carry the vowel pattern.
+    // No affix: the bare root is the form. Outline it as one unit, from the
+    // first root letter to the last (בָּרָא, הִ[גְדִּיל], בָּא), or failing that
+    // from the first to the last of the two stem letters carrying the vowels.
     matches.unshift({
       code,
       kind: "unmarked",
-      letters:
+      letters: span(
         findRootLetters(letters, start, end, lemma, host, verb.tense) ??
-        vowelLetters(letters, start, end),
+          vowelLetters(letters, start, end),
+      ),
     });
   }
   return matches;

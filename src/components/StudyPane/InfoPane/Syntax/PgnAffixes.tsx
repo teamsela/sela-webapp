@@ -61,8 +61,8 @@ const PgnAffixesInfo = () => {
             <p>
               Solid color: the affix letters themselves. Dashed outline: a form with no affix letter
               (3ms perfect <span lang="he">קָטַל</span>, imperative ms{" "}
-              <span lang="he">שְׁמַע</span>): the bare root letters are outlined, as many as the
-              word keeps (<span lang="he">בָּא</span>, <span lang="he">לֵךְ</span>).
+              <span lang="he">שְׁמַע</span>): no ending, so the bare root is outlined as one unit,
+              as many letters as the word keeps (<span lang="he">בָּא</span>, <span lang="he">לֵךְ</span>).
             </p>
           </div>
           <h4 className={INFO_HEADING}>Notes</h4>
