@@ -10,6 +10,7 @@ import AccordionToggleIcon from "../common/AccordionToggleIcon";
 import InfoButton from "../common/InfoButton";
 import { INFO_BODY, INFO_HEADING, INFO_NOTE, InfoTitle } from "../common/infoModalStyles";
 import SyntaxLabel from "./SyntaxLabel";
+import { PRESET_HIGHLIGHT_HINT, PRESET_HIGHLIGHT_HOW_TO } from "../common/presetHighlightCopy";
 
 export const PGN_AFFIXES_TITLE = "PGN Hebrew Affixes";
 export const PGN_AFFIXES_VISIBILITY_NOTE =
@@ -52,6 +53,8 @@ const PgnAffixesInfo = () => {
             <span lang="he">י</span> is 3ms (he) and the <span lang="he">נִי</span> is 1cs (me).
             Highlight both chips to see both participants in one word.
           </p>
+          <h4 className={INFO_HEADING}>How to use</h4>
+          <p className={`mt-2 ${INFO_BODY}`}>{PRESET_HIGHLIGHT_HOW_TO}</p>
           <h4 className={INFO_HEADING}>Legend</h4>
           <div className={`mt-2 space-y-1 ${INFO_BODY}`}>
             <p>Each code is Person, Gender, Number.</p>
@@ -217,6 +220,9 @@ const PgnAffixes = ({ words, isOpen, onToggle }: Props) => {
             {englishOnly
               ? "You are viewing English only. Switch to Hebrew or Parallel to see these highlights."
               : "Colors individual Hebrew letters. Visible in Hebrew and transliteration only, not in English."}
+          </p>
+          <p className="mx-auto max-w-[25rem] px-3 text-xs leading-5 text-body dark:text-bodydark">
+            {PRESET_HIGHLIGHT_HINT}
           </p>
           <div
             className="mx-auto grid max-w-[25rem] gap-2"

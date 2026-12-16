@@ -12,6 +12,7 @@ import { WordProps } from "@/lib/data";
 import { PGN_AFFIX_CHIPS } from "@/lib/pgnAffixes";
 import { LanguageMode } from "@/lib/types";
 import PgnAffixes from "./PgnAffixes";
+import { PRESET_HIGHLIGHT_HINT, PRESET_HIGHLIGHT_HOW_TO } from "../common/presetHighlightCopy";
 
 const word = (wordId: number, wlcWord: string, morphology: string) =>
   ({ wordId, wlcWord, morphology }) as unknown as WordProps;
@@ -112,5 +113,13 @@ describe("PGN Hebrew Affixes", () => {
     unmount();
     render(<Harness languageMode={LanguageMode.English} />);
     expect(screen.getByRole("status").textContent).toMatch(/viewing English only/);
+  });
+});
+
+describe("PGN Hebrew Affixes preset-only instructions", () => {
+  it("shows the one-liner in the panel and the full how-to in the info pop-up", () => {
+    render(<Harness />);
+    expect(screen.getByText(PRESET_HIGHLIGHT_HINT)).toBeTruthy();
+    expect(screen.getByText(PRESET_HIGHLIGHT_HOW_TO)).toBeTruthy();
   });
 });

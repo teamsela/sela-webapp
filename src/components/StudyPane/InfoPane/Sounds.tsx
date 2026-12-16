@@ -25,6 +25,7 @@ import {
 } from "@/lib/hebrewHighlights";
 import { INFO_BODY, INFO_NOTE, InfoTitle } from "./common/infoModalStyles";
 import { usePanelSection } from "./common/usePanelSection";
+import { PRESET_HIGHLIGHT_HINT, PRESET_HIGHLIGHT_HOW_TO } from "./common/presetHighlightCopy";
 
 // All accordion sections rendered in the Sounds tab. "read-aloud" and
 // "wordplays" power the text-to-speech tools; "sound-distribution" and
@@ -371,6 +372,9 @@ const DistributionInfoModal = ({
         <InfoTitle id={titleId}>{title}</InfoTitle>
         <div className={`mt-4 space-y-3 ${INFO_BODY}`}>
           <p>{body}</p>
+          <p>
+            <span className="font-semibold">How to use:</span> {PRESET_HIGHLIGHT_HOW_TO}
+          </p>
           <p className={`${INFO_NOTE} italic`}>
             <span className="font-semibold not-italic">Note:</span> {note}
           </p>
@@ -535,6 +539,9 @@ const DistributionSection = ({
                 : config.panelNote}
             </p>
           )}
+          <p className="mx-auto max-w-[25rem] px-3 text-xs leading-5 text-body dark:text-bodydark">
+            {PRESET_HIGHLIGHT_HINT}
+          </p>
           <div className="grid grid-cols-4 gap-1">
             {config.chips.map((chip) => {
               const isSelected = chip.memberIds.every((id) => config.selectedIds.includes(id));

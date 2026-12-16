@@ -22,6 +22,7 @@ vi.mock("..", async () => {
 import Sounds from "./Sounds";
 import { FormatContext } from "..";
 import { SOUND_CHIPS, LETTER_CHIP_GROUPS } from "@/lib/hebrewHighlights";
+import { PRESET_HIGHLIGHT_HINT, PRESET_HIGHLIGHT_HOW_TO } from "./common/presetHighlightCopy";
 
 // ---------------------------------------------------------------------------
 // Stateful harness: holds every ctx* value the Sounds component reads/writes so
@@ -473,5 +474,24 @@ describe("distribution chip borders", () => {
     expect(on.style.background).not.toBe("rgb(255, 255, 255)");
     expect(on.style.border).toBe(`2px solid ${on.style.background}`);
     expect(off.style.border).toBe("2px solid rgb(217, 217, 217)");
+  });
+});
+
+describe("preset-only instructions", () => {
+  it.each([
+    ["sound", openSoundSection, "About sound distribution"],
+    ["letter", openLetterSection, "About letter distribution"],
+  ])("%s: panel shows the one-liner; info pop-up has the full how-to", (_n, open, infoLabel) => {
+    renderHarness();
+    open();
+    expect(screen.getByText(PRESET_HIGHLIGHT_HINT)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: infoLabel }));
+    expect(within(screen.getByRole("dialog")).getByText(PRESET_HIGHLIGHT_HOW_TO)).toBeInTheDocument();
+  });
+
+  it("the one-liner stays when viewing English only", () => {
+    renderHarness({ languageMode: 0 });
+    openLetterSection();
+    expect(screen.getByText(PRESET_HIGHLIGHT_HINT)).toBeInTheDocument();
   });
 });
