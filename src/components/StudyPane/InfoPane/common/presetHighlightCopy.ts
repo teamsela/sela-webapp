@@ -4,7 +4,7 @@
 // and are applied only through Smart Highlight.
 
 /** How-to half of the one-line panel note (follows where the highlights show). */
-export const PRESET_HIGHLIGHT_HINT = "Select chips, then Smart Highlight (none selected colors all).";
+export const PRESET_HIGHLIGHT_HINT = "Select chips, then press Smart Highlight (with no chips selected, it highlights all of them).";
 
 /** Full instructions for the info pop-up. */
 export const PRESET_HIGHLIGHT_HOW_TO =
