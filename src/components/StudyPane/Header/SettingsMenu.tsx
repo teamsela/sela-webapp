@@ -98,7 +98,7 @@ const dividerClass = "my-1 border-t border-[#E2E8F0]";
 const sectionLabelClass =
   "px-3.5 pb-0.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]";
 
-const SettingsMenu = () => {
+const SettingsMenu = ({ onExport }: { onExport?: () => void } = {}) => {
   const [open, setOpen] = useState(false);
   const [flyout, setFlyout] = useState<Flyout>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -213,17 +213,31 @@ const SettingsMenu = () => {
           />
 
           <div className={dividerClass} />
-          <button
-            type="button"
-            role="menuitem"
-            disabled
-            className="flex h-10 w-full cursor-not-allowed items-center gap-2 px-3.5 text-left text-sm text-[#64748B]"
-          >
-            <span className="flex-1">Export study…</span>
-            <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
-              Soon
-            </span>
-          </button>
+          {onExport ? (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                close();
+                onExport();
+              }}
+              className={rowClass}
+            >
+              Export study…
+            </button>
+          ) : (
+            <button
+              type="button"
+              role="menuitem"
+              disabled
+              className="flex h-10 w-full cursor-not-allowed items-center gap-2 px-3.5 text-left text-sm text-[#64748B]"
+            >
+              <span className="flex-1">Export study…</span>
+              <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
+                Soon
+              </span>
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"
