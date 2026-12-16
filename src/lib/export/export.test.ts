@@ -3,7 +3,7 @@ import type { PassageProps, WordProps } from "@/lib/data";
 import { bookAbbreviation, formatRange, formatVerses, letterLines } from "./references";
 import { DEFAULT_EXPORT_OPTIONS, GLOSS_CREDIT, buildExportModel, type ExportOptions } from "./model";
 import { crc32, zip } from "./zip";
-import { documentXml, modelToDocx } from "./docx";
+import { documentXml, modelToDocx, stylesXml } from "./docx";
 import { modelToHtml, modelToText } from "./clipboard";
 
 const span = (c1: number, v1: number, c2 = c1, v2 = v1) => ({ first: { chapter: c1, verse: v1 }, last: { chapter: c2, verse: v2 } });
@@ -203,7 +203,7 @@ describe("colours", () => {
     return p;
   };
   const make = (options: Partial<ExportOptions>, wordColor?: (id: number) => any) =>
-    buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", wordColor, options: { ...DEFAULT_EXPORT_OPTIONS, ...options } });
+    buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", wordColor, options: { ...DEFAULT_EXPORT_OPTIONS, look: "handout", ...options } });
 
   it("leaves colours out by default", () => {
     const m = make({});
@@ -255,9 +255,45 @@ describe("colours", () => {
     const words = p.stanzaProps[0].strophes[0].lines[0].words;
     words[0].wlcWord = "עַל־";
     words[1].metadata = { color: { fill: "#C5CAE9" } };
-    const m = buildExportModel({ passage: p, book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all" } });
+    const m = buildExportModel({ passage: p, book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, look: "handout", colours: "all" } });
     const parts = m.stanzas[0].strophes[0].lines[0].hebrew;
     expect(parts[1]).toMatchObject({ glue: true });
     expect(modelToText(m)).toContain("על־האיש");
+  });
+});
+
+describe("looks", () => {
+  it("makes a plain journal table by default: black text, no shading, rules only top, under the header and bottom", () => {
+    const m = build();
+    const xml = documentXml(m);
+    expect(xml).not.toContain("<w:shd ");
+    expect(xml).toContain('<w:tblBorders><w:top w:val="single" w:sz="8" w:space="0" w:color="000000"/><w:bottom w:val="single" w:sz="8" w:space="0" w:color="000000"/></w:tblBorders>');
+    expect(xml).toContain('<w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/>');
+    expect(xml).not.toContain("<w:b/></w:rPr><w:t xml:space=\"preserve\">Table 1.");
+    expect(stylesXml("journal")).not.toContain("<w:color ");
+    expect(m.notes).not.toContain("Made with Sela.");
+  });
+
+  it("ignores colours in a journal table", () => {
+    const p = passage();
+    p.stanzaProps[0].strophes[0].metadata = { color: { fill: "#FFEAEA" } };
+    const m = buildExportModel({ passage: p, book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all" } });
+    expect(m.stanzas[0].strophes[0].color).toBeUndefined();
+  });
+
+  it("styles a handout: shaded headings, ruled cells, muted references", () => {
+    const xml = documentXml(build({ look: "handout" }));
+    expect(xml).toContain('w:fill="E8EDF3"');
+    expect(xml).toContain('<w:insideV w:val="single"');
+    expect(stylesXml("handout")).toContain('<w:color w:val="444444"/>');
+  });
+
+  it("adds the Sela line only when asked", () => {
+    expect(build({ credit: true }).notes).toContain("Made with Sela.");
+  });
+
+  it("copies the same look", () => {
+    expect(modelToHtml(build())).not.toContain("background:");
+    expect(modelToHtml(build({ look: "handout" }))).toContain("background:#E8EDF3");
   });
 });

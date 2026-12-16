@@ -5,10 +5,9 @@ import { createPortal } from "react-dom";
 
 import { FormatContext } from "../index";
 import { readStropheNoteTitle } from "@/lib/counter";
-import { DEFAULT_EXPORT_OPTIONS, buildExportModel, type ExportModel, type ExportOptions, type TextPart } from "@/lib/export/model";
+import { DEFAULT_EXPORT_OPTIONS, buildExportModel, type ExportModel, type ExportOptions } from "@/lib/export/model";
 import { DOCX_MIME, modelToDocx } from "@/lib/export/docx";
-import { copyModel, wordCss } from "@/lib/export/clipboard";
-import { stropheOutline } from "@/lib/export/model";
+import { copyModel, modelToHtml } from "@/lib/export/clipboard";
 
 /*
   Export the study as a table for a paper: the active layer's stanzas,
@@ -48,120 +47,17 @@ const Segmented = <T extends string>({ value, options, onChange, label }: { valu
   </div>
 );
 
-/** "background:#FFF;color:#000" as a React style object. */
-const cssObject = (css: string): React.CSSProperties =>
-  Object.fromEntries(
-    css
-      .split(";")
-      .filter(Boolean)
-      .map((d) => {
-        const [k, ...v] = d.split(":");
-        return [k.trim().replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()), v.join(":").trim()];
-      })
-  );
-
-const Parts = ({ parts, borders }: { parts: TextPart[]; borders: ExportOptions["wordBorders"] }) => (
-  <>
-    {parts.map((p, i) => (
-      <span key={i}>
-        {i > 0 && !p.glue ? " " : ""}
-        {p.verse && <sup className="text-[0.65em] text-[#64748B]">{p.verse}</sup>}
-        {p.color ? <span style={cssObject(wordCss(p.color, borders))}>{p.text}</span> : p.text}
-      </span>
-    ))}
-  </>
+/** The table as it will come out: the same HTML "Copy for Word" puts on the clipboard. */
+const Preview = ({ model }: { model: ExportModel }) => (
+  // modelToHtml escapes all text it writes.
+  <div className="text-black" dangerouslySetInnerHTML={{ __html: modelToHtml(model) }} />
 );
 
-/** The table as it will come out, drawn from the same model as the files. */
-const Preview = ({ model }: { model: ExportModel }) => {
-  const cols = model.options.gloss ? 3 : 2;
-  const [label, ...rest] = model.caption.split(". ");
-  const cell = "border border-[#999] px-2 py-1 align-top";
-  return (
-    <div className="font-serif text-black">
-      <p className="mb-2 text-[13px]">
-        <b>{label}.</b> {rest.join(". ")}
-      </p>
-      <table className="w-full border-collapse text-[13px]">
-        <thead>
-          <tr className="bg-[#F2F2F2] text-left">
-            <th className={`${cell} w-[72px]`}>Ref.</th>
-            <th className={cell}>Hebrew</th>
-            {model.options.gloss && <th className={cell}>Gloss</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {model.stanzas.map((stanza, zi) => (
-            <StanzaRows key={zi} stanza={stanza} cols={cols} cell={cell} gloss={model.options.gloss} borders={model.options.wordBorders} />
-          ))}
-        </tbody>
-      </table>
-      {model.notes.map((n) => (
-        <p key={n} className="mt-1.5 text-[11px] text-[#555]">
-          {n}
-        </p>
-      ))}
-    </div>
-  );
-};
-
-type RowProps = { cols: number; cell: string; gloss: boolean; borders: ExportOptions["wordBorders"] };
-
-const StanzaRows = ({ stanza, ...rest }: { stanza: ExportModel["stanzas"][number] } & RowProps) => (
-  <>
-    {stanza.heading && (
-      <tr>
-        <td colSpan={rest.cols} className={`${rest.cell} bg-[#E8EDF3] font-bold`}>
-          {stanza.heading}
-        </td>
-      </tr>
-    )}
-    {stanza.strophes.map((strophe, si) => (
-      <StropheRows key={si} strophe={strophe} {...rest} />
-    ))}
-  </>
-);
-
-const StropheRows = ({ strophe, cols, cell, gloss, borders }: { strophe: ExportModel["stanzas"][number]["strophes"][number] } & RowProps) => {
-  const outline = stropheOutline(strophe);
-  const { fill, border } = strophe.color ?? {};
-  // The strophe's fill shades its rows; its border colour outlines them.
-  const box = (r: number, c: number, n: number): React.CSSProperties => {
-    const e = outline(r, c, n);
-    const edge = `2px solid #${border}`;
-    return {
-      ...(fill ? { background: `#${fill}` } : {}),
-      ...(border && e.top ? { borderTop: edge } : {}),
-      ...(border && e.bottom ? { borderBottom: edge } : {}),
-      ...(border && e.left ? { borderLeft: edge } : {}),
-      ...(border && e.right ? { borderRight: edge } : {}),
-    };
-  };
-  return (
-    <>
-      {strophe.heading && (
-        <tr>
-          <td colSpan={cols} className={`${cell} bg-[#F7F7F7] italic`} style={box(-1, 0, 1)}>
-            {strophe.heading}
-          </td>
-        </tr>
-      )}
-      {strophe.lines.map((line, li) => (
-        <tr key={li}>
-          <td className={`${cell} whitespace-nowrap text-[11px] text-[#444]`} style={box(li, 0, cols)}>{line.ref}</td>
-          <td dir="rtl" lang="he" className={`${cell} text-right text-[16px] leading-snug`} style={{ fontFamily: "'Sela SBL Hebrew', 'SBL Hebrew', serif", ...box(li, 1, cols) }}>
-            <Parts parts={line.hebrew} borders={borders} />
-          </td>
-          {gloss && (
-            <td className={`${cell} text-[12px]`} style={box(li, 2, cols)}>
-              <Parts parts={line.gloss} borders={borders} />
-            </td>
-          )}
-        </tr>
-      ))}
-    </>
-  );
-};
+/** The style choices: a journal's reference style and plain table, or a styled handout. */
+type Preset = "sbl" | "sage" | "handout";
+const presetOf = (o: ExportOptions): Preset => (o.look === "handout" ? "handout" : o.style);
+const applyPreset = (o: ExportOptions, p: Preset): ExportOptions =>
+  p === "handout" ? { ...o, look: "handout", style: "sbl", credit: true } : { ...o, look: "journal", style: p, credit: false };
 
 /** A file name from the passage reference: "Ps 1-1-6 structure.docx". */
 export const exportFileName = (passageRef: string) =>
@@ -240,8 +136,18 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
           <div className="flex w-full shrink-0 flex-col gap-4 border-b border-stroke p-5 md:w-[280px] md:overflow-y-auto md:border-b-0 md:border-r">
             <div className="flex flex-col gap-1.5">
-              <span className={labelClass}>Reference style</span>
-              <Segmented label="Reference style" value={options.style} onChange={(v) => set("style", v)} options={[{ value: "sbl", label: "SBL (Ps 1:1)" }, { value: "sage", label: "Sage (Ps. 1.1)" }]} />
+              <span className={labelClass}>Style</span>
+              <Segmented
+                label="Style"
+                value={presetOf(options)}
+                onChange={(v) => setOptions((o) => applyPreset(o, v))}
+                options={[{ value: "sbl", label: "SBL" }, { value: "sage", label: "Sage" }, { value: "handout", label: "Handout" }]}
+              />
+              <span className="text-xs text-[#64748B]">
+                {options.look === "handout"
+                  ? "Shaded headings and ruled cells, with your colours if you like. References as Ps 1:1."
+                  : `A plain table for a journal or book to restyle. References as ${options.style === "sage" ? "Ps. 1.1 (JSOT)" : "Ps 1:1 (JBL, CBQ, BBR…)"}.`}
+              </span>
             </div>
             <div className="flex flex-col">
               <span className={labelClass}>Hebrew</span>
@@ -251,16 +157,18 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
               <span className={labelClass}>Gloss</span>
               <Toggle label="English gloss column" hint="Discovery Bible, with your edits. A credit line is added." checked={options.gloss} onChange={(v) => set("gloss", v)} />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <span className={labelClass}>Colours</span>
-              <Segmented label="Colours" value={options.colours} onChange={(v) => set("colours", v)} options={[{ value: "off", label: "Off" }, { value: "strophes", label: "Strophes" }, { value: "all", label: "+ Words" }]} />
-              {options.colours === "all" && (
-                <div className="flex flex-col gap-1">
-                  <span className="text-xs text-[#64748B]">Word borders as</span>
-                  <Segmented label="Word borders" value={options.wordBorders} onChange={(v) => set("wordBorders", v)} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }]} />
-                </div>
-              )}
-            </div>
+            {options.look === "handout" && (
+              <div className="flex flex-col gap-1.5">
+                <span className={labelClass}>Colours</span>
+                <Segmented label="Colours" value={options.colours} onChange={(v) => set("colours", v)} options={[{ value: "off", label: "Off" }, { value: "strophes", label: "Strophes" }, { value: "all", label: "+ Words" }]} />
+                {options.colours === "all" && (
+                  <div className="flex flex-col gap-1">
+                    <span className="text-xs text-[#64748B]">Word borders as</span>
+                    <Segmented label="Word borders" value={options.wordBorders} onChange={(v) => set("wordBorders", v)} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }]} />
+                  </div>
+                )}
+              </div>
+            )}
             <div className="flex flex-col">
               <span className={labelClass}>Headings</span>
               <Toggle label="Stanza titles" checked={options.stanzaTitles} onChange={(v) => set("stanzaTitles", v)} />
@@ -270,6 +178,10 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
                 </div>
               )}
               <Toggle label="Strophe titles" checked={options.stropheTitles} onChange={(v) => set("stropheTitles", v)} />
+            </div>
+            <div className="flex flex-col">
+              <span className={labelClass}>Notes</span>
+              <Toggle label="“Made with Sela.” under the table" hint={options.look === "journal" ? "Usually left out of a submission" : undefined} checked={options.credit} onChange={(v) => set("credit", v)} />
             </div>
             {layerName && (
               <p className="text-xs text-[#64748B]">

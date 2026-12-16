@@ -13,6 +13,14 @@ import { RefPoint, RefStyle, bookAbbreviation, formatRange, formatVerses, letter
 
 export type ExportOptions = {
   style: RefStyle;
+  /**
+    How the table looks. "journal": plain, for a publisher to restyle (black
+    text, no shading, horizontal rules only). "handout": shaded headings,
+    ruled cells, and the study's colours if chosen.
+  */
+  look: "journal" | "handout";
+  /** A "Made with Sela." line under the table. */
+  credit: boolean;
   /** Vowel points on the Hebrew (cantillation is always left out). */
   pointed: boolean;
   /** A gloss column (the Discovery Bible glosses Sela shows, with any edits the user made). */
@@ -29,6 +37,8 @@ export type ExportOptions = {
 
 export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   style: "sbl",
+  look: "journal",
+  credit: false,
   pointed: false,
   gloss: true,
   stanzaTitles: true,
@@ -164,8 +174,10 @@ const partsOf = (
 
 export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordColor, options }: ExportInput): ExportModel => {
   const { style } = options;
+  // Colours belong to the handout look; a journal table is plain.
+  const colours = options.look === "handout" ? options.colours : "off";
   const colorOfWord = (w: WordProps) =>
-    options.colours === "all" ? exportColor(wordColor ? wordColor(w.wordId) : w.metadata?.color) : undefined;
+    colours === "all" ? exportColor(wordColor ? wordColor(w.wordId) : w.metadata?.color) : undefined;
   let colouredWords = 0;
   const lines = passage.stanzaProps.flatMap((z) => z.strophes.flatMap((s) => s.lines)).filter((l) => l.words.length > 0);
   const points = letterLines(lines.map((l) => ({
@@ -206,7 +218,7 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
         });
         const range = formatVerses(pointsOf.get(own[0])!.start, pointsOf.get(own[own.length - 1])!.end, style);
         const heading = options.stropheTitles ? `Strophe ${stropheNumber}${title ? `: ${title}` : ""} (${range})` : "";
-        const color = options.colours === "off" ? undefined : exportColor(strophe.metadata?.color);
+        const color = colours === "off" ? undefined : exportColor(strophe.metadata?.color);
         colouredWords += own.reduce((n, l) => n + l.words.filter((w) => colorOfWord(w)).length, 0);
         return { heading, title, lines: exportLines, ...(color ? { color } : {}) };
       });
@@ -226,7 +238,10 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   if (options.gloss) {
     checks.push({ ok: false, text: "Discovery Bible glosses: credit line added; reuse in publications is still to be confirmed with HELPS Ministries" });
   }
-  if (options.colours !== "off") {
+  if (options.look === "journal") {
+    checks.push({ ok: true, text: "Plain table (black text, no shading, horizontal rules only), ready for the publisher's house style" });
+  }
+  if (colours !== "off") {
     checks.push({ ok: false, text: "Colours: most journals print in black and white, so check the table still reads without them" });
     if (colouredWords && options.wordBorders === "box") {
       checks.push({ ok: false, text: "Word boxes show in Word, LibreOffice and Pages; Google Docs drops them (fills and text colours stay)" });
@@ -237,7 +252,7 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   const notes = [
     `Hebrew: Westminster Leningrad Codex, ${options.pointed ? "with vowel points" : "unpointed"}. Lines are lettered within each verse as divided here; a raised number marks where a verse begins mid-line.`,
     ...(options.gloss ? [GLOSS_CREDIT] : []),
-    "Made with Sela.",
+    ...(options.credit ? ["Made with Sela."] : []),
   ];
 
   return {

@@ -49,10 +49,18 @@ const runs = (parts: TextPart[], hebrew: boolean, borders: "box" | "underline") 
 const para = (style: string, body: string, extra = "") =>
   `<w:p><w:pPr><w:pStyle w:val="${style}"/>${extra}</w:pPr>${body}</w:p>`;
 
-const cell = (width: number, content: string, opts: { span?: number; fill?: string; edge?: string; edges?: Edges } = {}) => {
-  const sides = opts.edge && opts.edges ? (["top", "left", "bottom", "right"] as const).filter((k) => opts.edges![k]) : [];
+type Side = "top" | "left" | "bottom" | "right";
+type Rule = { sz: number; color: string };
+type CellOpts = { span?: number; fill?: string; rules?: Partial<Record<Side, Rule>> };
+
+/** A strophe's outline in its border colour, on the cell's outer edges. */
+const outlineRules = (edge: string | undefined, edges: Edges): CellOpts["rules"] =>
+  edge ? Object.fromEntries((["top", "left", "bottom", "right"] as const).filter((k) => edges[k]).map((k) => [k, { sz: 12, color: edge }])) : undefined;
+
+const cell = (width: number, content: string, opts: CellOpts = {}) => {
+  const sides = (["top", "left", "bottom", "right"] as const).filter((k) => opts.rules?.[k]);
   const borders = sides.length
-    ? `<w:tcBorders>${sides.map((k) => `<w:${k} w:val="single" w:sz="12" w:space="0" w:color="${opts.edge}"/>`).join("")}</w:tcBorders>`
+    ? `<w:tcBorders>${sides.map((k) => `<w:${k} w:val="single" w:sz="${opts.rules![k]!.sz}" w:space="0" w:color="${opts.rules![k]!.color}"/>`).join("")}</w:tcBorders>`
     : "";
   return `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${opts.span ? `<w:gridSpan w:val="${opts.span}"/>` : ""}${borders}${
     opts.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${opts.fill}"/>` : ""
@@ -68,27 +76,37 @@ export const documentXml = (model: ExportModel): string => {
   const cols = widths.length;
 
   const [label, ...rest] = model.caption.split(". ");
-  const caption = para("SelaCaption", run(`${label}.`, rPr({ bold: true })) + run(` ${rest.join(". ")}`));
+  const journal = model.options.look === "journal";
+  // A journal caption is plain text; a handout's label is bold.
+  const caption = para("SelaCaption", journal ? run(model.caption) : run(`${label}.`, rPr({ bold: true })) + run(` ${rest.join(". ")}`));
   const borders = model.options.wordBorders;
+  const BLACK = "000000";
+  // Journal: a rule under the header row and a thin rule above each stanza after the first.
+  const head: CellOpts = journal ? { rules: { bottom: { sz: 6, color: BLACK } } } : { fill: "F2F2F2" };
 
   const rows: string[] = [];
   rows.push(
     row(
-      cell(widths[0], para("SelaRef", run("Ref.", rPr({ bold: true }))), { fill: "F2F2F2" }) +
-        cell(widths[1], para("SelaGloss", run("Hebrew", rPr({ bold: true }))), { fill: "F2F2F2" }) +
-        (gloss ? cell(widths[2], para("SelaGloss", run("Gloss", rPr({ bold: true }))), { fill: "F2F2F2" }) : ""),
+      cell(widths[0], para("SelaRef", run("Ref.", rPr({ bold: true }))), head) +
+        cell(widths[1], para("SelaGloss", run("Hebrew", rPr({ bold: true }))), head) +
+        (gloss ? cell(widths[2], para("SelaGloss", run("Gloss", rPr({ bold: true }))), head) : ""),
       true
     )
   );
-  model.stanzas.forEach((stanza) => {
-    if (stanza.heading) rows.push(row(cell(PAGE_WIDTH, para("SelaStanza", run(stanza.heading)), { span: cols, fill: "E8EDF3" })));
+  model.stanzas.forEach((stanza, zi) => {
+    if (stanza.heading) {
+      const opts: CellOpts = journal ? (zi > 0 ? { rules: { top: { sz: 4, color: BLACK } } } : {}) : { fill: "E8EDF3" };
+      rows.push(row(cell(PAGE_WIDTH, para("SelaStanza", run(stanza.heading)), { span: cols, ...opts })));
+    }
     stanza.strophes.forEach((strophe) => {
       const { fill, border: edge } = strophe.color ?? {};
       const outline = stropheOutline(strophe);
       if (strophe.heading)
-        rows.push(row(cell(PAGE_WIDTH, para("SelaStrophe", run(strophe.heading)), { span: cols, fill: fill ?? "F7F7F7", edge, edges: outline(-1, 0, 1) })));
+        rows.push(
+          row(cell(PAGE_WIDTH, para("SelaStrophe", run(strophe.heading)), { span: cols, fill: fill ?? (journal ? undefined : "F7F7F7"), rules: outlineRules(edge, outline(-1, 0, 1)) }))
+        );
       strophe.lines.forEach((line, li) => {
-        const at = (c: number) => ({ fill, edge, edges: outline(li, c, cols) });
+        const at = (c: number): CellOpts => ({ fill, rules: outlineRules(edge, outline(li, c, cols)) });
         rows.push(
           row(
             cell(widths[0], para("SelaRef", run(line.ref)), at(0)) +
@@ -100,10 +118,12 @@ export const documentXml = (model: ExportModel): string => {
     });
   });
 
-  const border = (side: string) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`;
+  const tableBorders = journal
+    ? `<w:top w:val="single" w:sz="8" w:space="0" w:color="${BLACK}"/><w:bottom w:val="single" w:sz="8" w:space="0" w:color="${BLACK}"/>`
+    : ["top", "left", "bottom", "right", "insideH", "insideV"].map((side) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="999999"/>`).join("");
   const table =
     `<w:tbl><w:tblPr><w:tblW w:w="${PAGE_WIDTH}" w:type="dxa"/><w:tblLayout w:type="fixed"/>` +
-    `<w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map(border).join("")}</w:tblBorders>` +
+    `<w:tblBorders>${tableBorders}</w:tblBorders>` +
     `<w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
     `<w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${rows.join("")}</w:tbl>`;
 
@@ -127,7 +147,8 @@ const style = (id: string, name: string, { keepNext, bidi, before = 0, after = 0
 
 const size = (half: number, cs = half) => `<w:sz w:val="${half}"/><w:szCs w:val="${cs}"/>`;
 
-export const stylesXml = (): string =>
+/** The document's styles; a journal table keeps all text black. */
+export const stylesXml = (look: "journal" | "handout" = "journal"): string =>
   `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
   `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">` +
   `<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="${HEBREW_FONT}"/>` +
@@ -135,7 +156,7 @@ export const stylesXml = (): string =>
   `<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>` +
   `<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>` +
   style("SelaCaption", "Sela Caption", { keepNext: true, after: 120, rPr: size(20) }) +
-  style("SelaRef", "Sela Reference", { rPr: `<w:color w:val="444444"/>${size(18)}` }) +
+  style("SelaRef", "Sela Reference", { rPr: `${look === "handout" ? `<w:color w:val="444444"/>` : ""}${size(18)}` }) +
   style("SelaHebrew", "Sela Hebrew", {
     bidi: true,
     rPr: `<w:rFonts w:ascii="${HEBREW_FONT}" w:hAnsi="${HEBREW_FONT}" w:cs="${HEBREW_FONT}"/>${size(26, 28)}<w:rtl/>`,
@@ -143,7 +164,7 @@ export const stylesXml = (): string =>
   style("SelaGloss", "Sela Gloss", { rPr: size(20) }) +
   style("SelaStanza", "Sela Stanza Heading", { keepNext: true, rPr: `<w:b/>${size(20)}` }) +
   style("SelaStrophe", "Sela Strophe Heading", { keepNext: true, rPr: `<w:i/>${size(20)}` }) +
-  style("SelaNote", "Sela Note", { before: 60, rPr: `<w:color w:val="555555"/>${size(18)}` }) +
+  style("SelaNote", "Sela Note", { before: 60, rPr: `${look === "handout" ? `<w:color w:val="555555"/>` : ""}${size(18)}` }) +
   `</w:styles>`;
 
 const CONTENT_TYPES =
@@ -185,7 +206,7 @@ export const modelToDocx = (model: ExportModel, date = new Date()): Uint8Array =
       { name: "docProps/core.xml", data: coreXml(model.caption, date) },
       { name: "word/document.xml", data: documentXml(model) },
       { name: "word/_rels/document.xml.rels", data: DOC_RELS },
-      { name: "word/styles.xml", data: stylesXml() },
+      { name: "word/styles.xml", data: stylesXml(model.options.look) },
     ],
     date
   );
