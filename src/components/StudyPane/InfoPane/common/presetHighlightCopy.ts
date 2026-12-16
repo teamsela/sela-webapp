@@ -5,7 +5,7 @@
 
 /** One-liner shown in the open panel, under the visibility note. */
 export const PRESET_HIGHLIGHT_HINT =
-  "Select chips, then press Smart Highlight (or press it with none selected to color all). Toolbar colors don't apply here.";
+  "Select chips, then press Smart Highlight (or press it with none selected to color all).";
 
 /** Full instructions for the info pop-up. */
 export const PRESET_HIGHLIGHT_HOW_TO =
