@@ -3,9 +3,8 @@
 // their chips can't be recoloured with the toolbar: they use preset colours
 // and are applied only through Smart Highlight.
 
-/** One-liner shown in the open panel, under the visibility note. */
-export const PRESET_HIGHLIGHT_HINT =
-  "Select chips, then press Smart Highlight (or press it with none selected to color all).";
+/** How-to half of the one-line panel note (follows where the highlights show). */
+export const PRESET_HIGHLIGHT_HINT = "Select chips, then Smart Highlight (none selected colors all).";
 
 /** Full instructions for the info pop-up. */
 export const PRESET_HIGHLIGHT_HOW_TO =

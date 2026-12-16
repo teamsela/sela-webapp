@@ -517,7 +517,7 @@ const DistributionSection = ({
 
       {isOpen && (
         <div
-          className="space-y-4 p-4"
+          className="space-y-4 px-4 pb-4"
           onClick={(e) => {
             // Deselect chips when clicking blank space (not on a button).
             if (!(e.target as HTMLElement).closest("button")) {
@@ -527,9 +527,9 @@ const DistributionSection = ({
         >
           {config.panelNote && (
             <p
-              className={`mx-auto max-w-[25rem] rounded px-3 py-2 text-xs leading-5 ${
+              className={`mx-auto max-w-[25rem] rounded px-3 text-xs leading-5 ${
                 config.englishOnly
-                  ? "border border-[#FFC300] bg-[#FFFCDF] text-black"
+                  ? "border border-[#FFC300] bg-[#FFFCDF] py-2 text-black"
                   : "text-body dark:text-bodydark"
               }`}
               role={config.englishOnly ? "status" : undefined}
@@ -539,9 +539,7 @@ const DistributionSection = ({
                 : config.panelNote}
             </p>
           )}
-          <p className="mx-auto max-w-[25rem] px-3 text-xs leading-5 text-body dark:text-bodydark">
-            {PRESET_HIGHLIGHT_HINT}
-          </p>
+
           <div className="grid grid-cols-4 gap-1">
             {config.chips.map((chip) => {
               const isSelected = chip.memberIds.every((id) => config.selectedIds.includes(id));
@@ -579,10 +577,8 @@ const LETTER_TOOLTIP_BODY =
 const LETTER_TOOLTIP_NOTE =
   "Highlights from this tool are only visible in the Hebrew text, not in the default English gloss or transliteration display.";
 
-const SOUND_PANEL_NOTE =
-  "Colors Hebrew letters by sound. Visible in Hebrew and transliteration only, not in English.";
-const LETTER_PANEL_NOTE =
-  "Colors individual Hebrew letters. Visible in the Hebrew text only, not in English or transliteration.";
+const SOUND_PANEL_NOTE = `Hebrew and transliteration only. ${PRESET_HIGHLIGHT_HINT}`;
+const LETTER_PANEL_NOTE = `Hebrew text only. ${PRESET_HIGHLIGHT_HINT}`;
 
 const Sounds = () => {
   const {

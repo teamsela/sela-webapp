@@ -430,7 +430,7 @@ describe("Hebrew Letters Distribution visibility note", () => {
     openLetterSection();
     expect(
       screen.getByText(
-        "Colors individual Hebrew letters. Visible in the Hebrew text only, not in English or transliteration.",
+        `Hebrew text only. ${PRESET_HIGHLIGHT_HINT}`,
       ),
     ).toBeInTheDocument();
   });
@@ -451,7 +451,7 @@ describe("Hebrew Sound Distribution visibility note", () => {
     openSoundSection();
     expect(
       screen.getByText(
-        "Colors Hebrew letters by sound. Visible in Hebrew and transliteration only, not in English.",
+        `Hebrew and transliteration only. ${PRESET_HIGHLIGHT_HINT}`,
       ),
     ).toBeInTheDocument();
   });
@@ -484,14 +484,15 @@ describe("preset-only instructions", () => {
   ])("%s: panel shows the one-liner; info pop-up has the full how-to", (_n, open, infoLabel) => {
     renderHarness();
     open();
-    expect(screen.getByText(PRESET_HIGHLIGHT_HINT)).toBeInTheDocument();
+    expect(screen.getByText((t) => t.endsWith(PRESET_HIGHLIGHT_HINT))).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: infoLabel }));
     expect(within(screen.getByRole("dialog")).getByText(PRESET_HIGHLIGHT_HOW_TO)).toBeInTheDocument();
   });
 
-  it("the one-liner stays when viewing English only", () => {
+  it("viewing English only, the note gives way to the switch-language warning", () => {
     renderHarness({ languageMode: 0 });
     openLetterSection();
-    expect(screen.getByText(PRESET_HIGHLIGHT_HINT)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Switch to Hebrew or Parallel");
+    expect(screen.queryByText((t) => t.endsWith(PRESET_HIGHLIGHT_HINT))).toBeNull();
   });
 });

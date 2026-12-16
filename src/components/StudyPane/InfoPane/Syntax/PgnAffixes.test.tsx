@@ -109,7 +109,7 @@ describe("PGN Hebrew Affixes", () => {
 
   it("explains that it does not show in English", () => {
     const { unmount } = render(<Harness />);
-    expect(screen.getByText(/Visible in Hebrew and transliteration only/)).toBeTruthy();
+    expect(screen.getByText(/^Hebrew and transliteration only\./)).toBeTruthy();
     unmount();
     render(<Harness languageMode={LanguageMode.English} />);
     expect(screen.getByRole("status").textContent).toMatch(/viewing English only/);
@@ -119,7 +119,7 @@ describe("PGN Hebrew Affixes", () => {
 describe("PGN Hebrew Affixes preset-only instructions", () => {
   it("shows the one-liner in the panel and the full how-to in the info pop-up", () => {
     render(<Harness />);
-    expect(screen.getByText(PRESET_HIGHLIGHT_HINT)).toBeTruthy();
+    expect(screen.getByText(`Hebrew and transliteration only. ${PRESET_HIGHLIGHT_HINT}`)).toBeTruthy();
     expect(screen.getByText(PRESET_HIGHLIGHT_HOW_TO)).toBeTruthy();
   });
 });

@@ -210,19 +210,16 @@ const PgnAffixes = ({ words, isOpen, onToggle }: Props) => {
           }}
         >
           <p
-            className={`mx-auto max-w-[25rem] rounded px-3 py-2 text-xs leading-5 ${
+            className={`mx-auto max-w-[25rem] rounded px-3 text-xs leading-5 ${
               englishOnly
-                ? "border border-[#FFC300] bg-[#FFFCDF] text-black"
+                ? "border border-[#FFC300] bg-[#FFFCDF] py-2 text-black"
                 : "text-body dark:text-bodydark"
             }`}
             role={englishOnly ? "status" : undefined}
           >
             {englishOnly
               ? "You are viewing English only. Switch to Hebrew or Parallel to see these highlights."
-              : "Colors individual Hebrew letters. Visible in Hebrew and transliteration only, not in English."}
-          </p>
-          <p className="mx-auto max-w-[25rem] px-3 text-xs leading-5 text-body dark:text-bodydark">
-            {PRESET_HIGHLIGHT_HINT}
+              : `Hebrew and transliteration only. ${PRESET_HIGHLIGHT_HINT}`}
           </p>
           <div
             className="mx-auto grid max-w-[25rem] gap-2"
