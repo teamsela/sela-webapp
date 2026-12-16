@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
 import { MdInfoOutline } from "react-icons/md";
 
-import { DEFAULT_BORDER_COLOR } from "@/lib/colors";
+import { DEFAULT_BORDER_COLOR, chipBorderColor } from "@/lib/colors";
 import { WordProps } from "@/lib/data";
 import { ScanResult } from "@/lib/poeticAccents";
 import { parsePausalCatalogue, selectPausalTokens } from "@/lib/pausalForms";
@@ -168,7 +168,7 @@ const PausalForms = ({ allWords, scan }: PausalFormsProps) => {
   // exactly like the Accents-in-Poetry category buttons.
   const uniform = count > 0 ? deriveUniformWordPalette(pausalWords, paletteOptions) : undefined;
   const activeColors = uniform?.fill
-    ? { fill: uniform.fill, border: uniform.border ?? uniform.fill, text: uniform.text ?? "#000000" }
+    ? { fill: uniform.fill, border: chipBorderColor(uniform.fill, uniform.border), text: uniform.text ?? "#000000" }
     : undefined;
 
   const highlightDisabled = ctxInViewMode || !isPsalms || count === 0;

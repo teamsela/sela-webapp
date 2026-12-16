@@ -83,16 +83,24 @@ explicit page 126 font table for those two chips, rather than mixing the grays.
 
 | Code | Gloss | Fill | Font |
 | --- | --- | --- | --- |
-| 3ms | He Him His | #BBDEFB | #666666 |
-| 3mp / 3cp | They Them Their | #F8BBD0 | #666666 |
-| 2ms | You Your | #3F51B5 | #FFFFFF |
-| 2mp | You Your | #E91E63 | #FFFFFF |
+| 3ms | He Him His | #D7EBFD | #666666 |
+| 3mp / 3cp | They Them Their | #FCE0EA | #666666 |
+| 2ms | You Your | #7986CB | #FFFFFF |
+| 2mp | You Your | #F06292 | #FFFFFF |
 | 1cs | I Me My | #FFF9C4 | #666666 |
-| 1cp | We Us Our | #FFD54F | #666666 |
-| 2fs | You Your (f) | #9C27B0 | #FFFFFF |
-| 2fp | You Your (f) | #607D8B | #FFFFFF |
-| 3fs | She Her Her | #E1BEE7 | #666666 |
-| 3fp | They Them Their (f) | #CFD8DC | #666666 |
+| 1cp | We Us Our | #FFDB08 | #666666 |
+| 2fs | You Your (f) | #BA68C8 | #FFFFFF |
+| 2fp | You Your (f) | #90A4AE | #FFFFFF |
+| 3fs | She Her Her | #EFE4F5 | #666666 |
+| 3fp | They Them Their (f) | #DFE5E7 | #666666 |
+
+The fills were later made lighter so the PGN Hebrew Affixes letters, which are
+always darker, read on top of them: 3rd person uses the second-lightest shade of
+its palette row (3ms #D7EBFD, 3mp/3cp #FCE0EA, 3fs #EFE4F5, 3fp #DFE5E7) and 2nd
+person the middle shade with white text (2ms #7986CB, 2mp #F06292, 2fs #BA68C8,
+2fp #90A4AE); 1cp moved up to the base yellow #FFDB08. Studies saved with the
+earlier fills are still recognised as this tool's colors and are shown in the
+current ones.
 
 Chips follow this row-major order in two columns. Reduced horizontal padding,
 compact counters, and a smaller grid minimum retain both columns in 320px and

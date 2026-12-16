@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { chipBorderColor } from "@/lib/colors";
 
 import { WordProps } from '@/lib/data';
 import { ColorActionType, LanguageMode } from "@/lib/types";
@@ -84,7 +85,7 @@ export const IdenticalWordBlock = ({
         style={
           {
             background: `${colorFillLocal}`,
-            border: `2px solid ${borderColorLocal}`,
+            border: `2px solid ${chipBorderColor(colorFillLocal, borderColorLocal)}`,
             color: `${textColorLocal}`,
           }
         }>

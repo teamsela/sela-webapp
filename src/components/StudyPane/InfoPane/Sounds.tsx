@@ -11,6 +11,8 @@ import React, {
 import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
 
+import { LanguageMode } from "@/lib/types";
+
 import { FormatContext } from "..";
 import AccordionToggleIcon from "./common/AccordionToggleIcon";
 import InfoButton from "./common/InfoButton";
@@ -23,6 +25,7 @@ import {
 } from "@/lib/hebrewHighlights";
 import { INFO_BODY, INFO_NOTE, InfoTitle } from "./common/infoModalStyles";
 import { usePanelSection } from "./common/usePanelSection";
+import { PRESET_HIGHLIGHT_HINT, PRESET_HIGHLIGHT_HOW_TO } from "./common/presetHighlightCopy";
 
 // All accordion sections rendered in the Sounds tab. "read-aloud" and
 // "wordplays" power the text-to-speech tools; "sound-distribution" and
@@ -258,7 +261,6 @@ const DistributionChip = ({
   label,
   count,
   fill,
-  border,
   text,
   isSelected,
   isHighlighted,
@@ -267,7 +269,6 @@ const DistributionChip = ({
   label: string;
   count: number;
   fill?: string;
-  border?: string;
   text?: string;
   isSelected: boolean;
   isHighlighted: boolean;
@@ -281,7 +282,9 @@ const DistributionChip = ({
 
   // Colors only show when highlighted — default is white/gray (matching PDF page 7)
   const chipFill = isHighlighted ? (fill ?? "#FFFFFF") : "#FFFFFF";
-  const chipBorder = isHighlighted ? (border ?? "#D9D9D9") : "#D9D9D9";
+  // Highlighted chips have no grey edge: the border takes the fill colour,
+  // matching the passage highlights. Unhighlighted chips keep the grey outline.
+  const chipBorder = isHighlighted ? chipFill : "#D9D9D9";
   const chipText = isHighlighted ? (text ?? "#525252") : "#525252";
 
   return (
@@ -369,6 +372,9 @@ const DistributionInfoModal = ({
         <InfoTitle id={titleId}>{title}</InfoTitle>
         <div className={`mt-4 space-y-3 ${INFO_BODY}`}>
           <p>{body}</p>
+          <p>
+            <span className="font-semibold">How to use:</span> {PRESET_HIGHLIGHT_HOW_TO}
+          </p>
           <p className={`${INFO_NOTE} italic`}>
             <span className="font-semibold not-italic">Note:</span> {note}
           </p>
@@ -439,6 +445,9 @@ type DistributionConfig = {
   modalTitleId: string;
   tooltipBody: string;
   tooltipNote: string;
+  // Short visibility note shown at the top of the open panel (matches PGN Hebrew Affixes).
+  panelNote?: string;
+  englishOnly?: boolean;
   chips: DisplayChip[];
   selectedIds: string[];
   setSelectedIds: (ids: string[]) => void;
@@ -508,7 +517,7 @@ const DistributionSection = ({
 
       {isOpen && (
         <div
-          className="space-y-4 p-4"
+          className="space-y-4 px-4 pb-4"
           onClick={(e) => {
             // Deselect chips when clicking blank space (not on a button).
             if (!(e.target as HTMLElement).closest("button")) {
@@ -516,6 +525,21 @@ const DistributionSection = ({
             }
           }}
         >
+          {config.panelNote && (
+            <p
+              className={`mx-auto max-w-[25rem] rounded px-3 text-xs leading-5 ${
+                config.englishOnly
+                  ? "border border-[#FFC300] bg-[#FFFCDF] py-2 text-black"
+                  : "text-body dark:text-bodydark"
+              }`}
+              role={config.englishOnly ? "status" : undefined}
+            >
+              {config.englishOnly
+                ? "You are viewing English only. Switch to Hebrew or Parallel to see these highlights."
+                : config.panelNote}
+            </p>
+          )}
+
           <div className="grid grid-cols-4 gap-1">
             {config.chips.map((chip) => {
               const isSelected = chip.memberIds.every((id) => config.selectedIds.includes(id));
@@ -527,7 +551,6 @@ const DistributionSection = ({
                   label={chip.label}
                   count={chip.count}
                   fill={chip.palette.fill}
-                  border={chip.palette.border}
                   text={chip.palette.text}
                   isSelected={isSelected}
                   isHighlighted={isHighlighted}
@@ -554,6 +577,9 @@ const LETTER_TOOLTIP_BODY =
 const LETTER_TOOLTIP_NOTE =
   "Highlights from this tool are only visible in the Hebrew text, not in the default English gloss or transliteration display.";
 
+const SOUND_PANEL_NOTE = `Hebrew and transliteration only. ${PRESET_HIGHLIGHT_HINT}`;
+const LETTER_PANEL_NOTE = `Hebrew text only. ${PRESET_HIGHLIGHT_HINT}`;
+
 const Sounds = () => {
   const {
     ctxSelectedWords,
@@ -574,6 +600,10 @@ const Sounds = () => {
     ctxSetLetterHighlightEnabled,
     ctxSetSelectedWords,
     ctxSetNumSelectedWords,
+    ctxSetSelectedPgnAffixCodes,
+    ctxSetHighlightedPgnAffixCodes,
+    ctxSetPgnAffixHighlightEnabled,
+    ctxLanguageMode,
   } = useContext(FormatContext);
   const [openSection, setOpenSection] = usePanelSection<SoundsSectionId | null>(
     "sounds",
@@ -1315,7 +1345,14 @@ const Sounds = () => {
   ) => () => {
     ctxSetSelectedWords([]);
     ctxSetNumSelectedWords(0);
+    // The Syntax tab's PGN Hebrew Affixes also colour letters: only one at a time.
+    const clearPgnAffixes = () => {
+      ctxSetSelectedPgnAffixCodes([]);
+      ctxSetHighlightedPgnAffixCodes([]);
+      ctxSetPgnAffixHighlightEnabled(false);
+    };
     if (self.selected.length > 0) {
+      clearPgnAffixes();
       self.setHighlighted([...new Set([...self.highlighted, ...self.selected])]);
       self.setEnabled(true);
       self.setSelected([]);
@@ -1327,6 +1364,7 @@ const Sounds = () => {
       self.setEnabled(false);
     } else {
       // Nothing selected and nothing highlighted — highlight all chips.
+      clearPgnAffixes();
       self.setHighlighted(self.allMemberIds);
       self.setEnabled(true);
       other.setHighlighted([]);
@@ -1341,6 +1379,8 @@ const Sounds = () => {
     modalTitleId: "sound-dist-modal-title",
     tooltipBody: SOUND_TOOLTIP_BODY,
     tooltipNote: SOUND_TOOLTIP_NOTE,
+    panelNote: SOUND_PANEL_NOTE,
+    englishOnly: ctxLanguageMode === LanguageMode.English,
     chips: soundChips,
     selectedIds: ctxSelectedSoundChipIds,
     setSelectedIds: ctxSetSelectedSoundChipIds,
@@ -1372,6 +1412,8 @@ const Sounds = () => {
     modalTitleId: "letter-dist-modal-title",
     tooltipBody: LETTER_TOOLTIP_BODY,
     tooltipNote: LETTER_TOOLTIP_NOTE,
+    panelNote: LETTER_PANEL_NOTE,
+    englishOnly: ctxLanguageMode === LanguageMode.English,
     chips: letterChips,
     selectedIds: ctxSelectedLetterChipIds,
     setSelectedIds: ctxSetSelectedLetterChipIds,

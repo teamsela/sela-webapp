@@ -12,6 +12,7 @@ import SyntaxLabel, { LabelPalette } from "./SyntaxLabel";
 import SyntaxSmartHighlight from "./SmartHighlight";
 import { HighlightGroup, useHighlightManager } from "../useHighlightManager";
 import { PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT } from "@/lib/featureFlags";
+import PgnAffixes from "./PgnAffixes";
 import PersonGenderNumber from "./PersonGenderNumber";
 import VerbConjugationsInfo from "./VerbConjugationsInfo";
 import { decideSmartHighlight, isClearHighlightState } from "../smartHighlight";
@@ -776,6 +777,11 @@ const Syntax = () => {
           onToggle={() => toggleSection(SyntaxType.personsGenderNumber)}
           activeHighlightId={activeHighlightId}
           onHighlight={handleHighlightToggle}
+        />
+        <PgnAffixes
+          words={allWords}
+          isOpen={openSection === SyntaxType.pgnAffixes}
+          onToggle={() => toggleSection(SyntaxType.pgnAffixes)}
         />
       </div>
     </div>

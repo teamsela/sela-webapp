@@ -60,16 +60,16 @@ type FormatState = ContextType<typeof FormatContext>;
 // Literal acceptance oracle from PDF pages 121-126, independent of production
 // palette constants and matching helpers. The order is the two-column row order.
 const PRESETS = [
-  { code: "3ms", gloss: "He Him His", fill: "#BBDEFB", text: "#525252" },
-  { code: "3mp", gloss: "They Them Their", fill: "#F8BBD0", text: "#525252" },
-  { code: "2ms", gloss: "You Your", fill: "#3F51B5", text: "#FFFFFF" },
-  { code: "2mp", gloss: "You Your", fill: "#E91E63", text: "#FFFFFF" },
+  { code: "3ms", gloss: "He Him His", fill: "#D7EBFD", text: "#525252" },
+  { code: "3mp", gloss: "They Them Their", fill: "#FCE0EA", text: "#525252" },
+  { code: "2ms", gloss: "You Your", fill: "#7986CB", text: "#FFFFFF" },
+  { code: "2mp", gloss: "You Your", fill: "#F06292", text: "#FFFFFF" },
   { code: "1cs", gloss: "I Me My", fill: "#FFF9C4", text: "#525252" },
-  { code: "1cp", gloss: "We Us Our", fill: "#FFE678", text: "#525252" },
-  { code: "2fs", gloss: "You Your (f)", fill: "#9C27B0", text: "#FFFFFF" },
-  { code: "2fp", gloss: "You Your (f)", fill: "#607D8B", text: "#FFFFFF" },
-  { code: "3fs", gloss: "She Her Her", fill: "#E1BEE7", text: "#525252" },
-  { code: "3fp", gloss: "They Them Their (f)", fill: "#CFD8DC", text: "#525252" },
+  { code: "1cp", gloss: "We Us Our", fill: "#FFDB08", text: "#525252" },
+  { code: "2fs", gloss: "You Your (f)", fill: "#BA68C8", text: "#FFFFFF" },
+  { code: "2fp", gloss: "You Your (f)", fill: "#90A4AE", text: "#FFFFFF" },
+  { code: "3fs", gloss: "She Her Her", fill: "#EFE4F5", text: "#525252" },
+  { code: "3fp", gloss: "They Them Their (f)", fill: "#DFE5E7", text: "#525252" },
 ] as const;
 
 type Code = (typeof PRESETS)[number]["code"];
@@ -301,6 +301,12 @@ function Harness({
     ctxSetHighlightedLetterChipIds: noop,
     ctxLetterHighlightEnabled: false,
     ctxSetLetterHighlightEnabled: noop,
+    ctxSelectedPgnAffixCodes: [],
+    ctxSetSelectedPgnAffixCodes: noop,
+    ctxHighlightedPgnAffixCodes: [],
+    ctxSetHighlightedPgnAffixCodes: noop,
+    ctxPgnAffixHighlightEnabled: false,
+    ctxSetPgnAffixHighlightEnabled: noop,
     ctxNoteBox: undefined,
     ctxSetNoteBox: noop,
     ctxCloseNotesKey: 0,
@@ -482,11 +488,11 @@ describe("Person, Gender, Number acceptance", () => {
   });
 
   it.each([
-    { morphology: "V-Qal-Imp-ms", code: "2ms", fill: "#3F51B5", text: "#FFFFFF" },
-    { morphology: "V-Qal-Imp-fs", code: "2fs", fill: "#9C27B0", text: "#FFFFFF" },
-    { morphology: "V-Piel-Imp-mp", code: "2mp", fill: "#E91E63", text: "#FFFFFF" },
-    { morphology: "V-Qal-Imp-fp", code: "2fp", fill: "#607D8B", text: "#FFFFFF" },
-    { morphology: "V-Qal-Perf-3cp", code: "3mp", fill: "#F8BBD0", text: "#525252" },
+    { morphology: "V-Qal-Imp-ms", code: "2ms", fill: "#7986CB", text: "#FFFFFF" },
+    { morphology: "V-Qal-Imp-fs", code: "2fs", fill: "#BA68C8", text: "#FFFFFF" },
+    { morphology: "V-Piel-Imp-mp", code: "2mp", fill: "#F06292", text: "#FFFFFF" },
+    { morphology: "V-Qal-Imp-fp", code: "2fp", fill: "#90A4AE", text: "#FFFFFF" },
+    { morphology: "V-Qal-Perf-3cp", code: "3mp", fill: "#FCE0EA", text: "#525252" },
   ] as const)("counts, selects, colors, persists and reloads $morphology under $code", async ({
     morphology, code, fill, text,
   }) => {
@@ -534,10 +540,10 @@ describe("Person, Gender, Number acceptance", () => {
     await user.click(chip("3ms"));
     expectSelection(context(), [1, 2]);
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
-    expectPalette(wordBlock(1), "#E91E63", "#FFFFFF");
-    expectPalette(wordBlock(2), "#BBDEFB", "#525252");
-    expectPalette(chip("3ms"), "#BBDEFB", "#525252");
-    expectPalette(chip("2mp"), "#E91E63", "#FFFFFF");
+    expectPalette(wordBlock(1), "#F06292", "#FFFFFF");
+    expectPalette(wordBlock(2), "#D7EBFD", "#525252");
+    expectPalette(chip("3ms"), "#D7EBFD", "#525252");
+    expectPalette(chip("2mp"), "#F06292", "#FFFFFF");
   });
 
   it("chips show a manual recolor only once every word under the chip has it", async () => {
@@ -547,7 +553,7 @@ describe("Person, Gender, Number acceptance", () => {
     await openPerson(user);
     await user.click(chip("3ms"));
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
-    expectPalette(chip("3ms"), "#BBDEFB", "#525252");
+    expectPalette(chip("3ms"), "#D7EBFD", "#525252");
 
     // Recolor the way the toolbar does: write metadata and drop the highlight entry.
     const recolor = (ids: number[]) => act(() => {
@@ -582,20 +588,20 @@ describe("Person, Gender, Number acceptance", () => {
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
     const saved = structuredClone(lastSavedMetadata());
     expect(context().ctxWordsColorMap.size).toBe(7);
-    expectPalette(wordBlock(1), "#3F51B5", "#FFFFFF");
-    expectPalette(wordBlock(2), "#E91E63", "#FFFFFF");
-    expectPalette(wordBlock(3), "#9C27B0", "#FFFFFF");
-    expectPalette(wordBlock(4), "#607D8B", "#FFFFFF");
-    expectPalette(wordBlock(5), "#F8BBD0", "#525252");
-    expectPalette(wordBlock(6), "#BBDEFB", "#525252");
-    expectPalette(wordBlock(7), "#3F51B5", "#FFFFFF");
+    expectPalette(wordBlock(1), "#7986CB", "#FFFFFF");
+    expectPalette(wordBlock(2), "#F06292", "#FFFFFF");
+    expectPalette(wordBlock(3), "#BA68C8", "#FFFFFF");
+    expectPalette(wordBlock(4), "#90A4AE", "#FFFFFF");
+    expectPalette(wordBlock(5), "#FCE0EA", "#525252");
+    expectPalette(wordBlock(6), "#D7EBFD", "#525252");
+    expectPalette(wordBlock(7), "#7986CB", "#FFFFFF");
     expectDefaultWord(8);
     await user.click(screen.getByRole("button", { name: "Clear Highlight" }));
     for (let id = 1; id <= 8; id++) expectDefaultWord(id);
     await user.click(screen.getByRole("button", { name: "Restore previous snapshot" }));
     expect(context().ctxStudyMetadata).toEqual(saved);
-    expectPalette(wordBlock(2), "#E91E63", "#FFFFFF");
-    expectPalette(wordBlock(5), "#F8BBD0", "#525252");
+    expectPalette(wordBlock(2), "#F06292", "#FFFFFF");
+    expectPalette(wordBlock(5), "#FCE0EA", "#525252");
     await user.click(screen.getByRole("button", { name: "Restore next snapshot" }));
     expect(context().ctxWordsColorMap.size).toBe(0);
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
@@ -617,10 +623,10 @@ describe("Person, Gender, Number acceptance", () => {
       });
     });
     expectPalette(wordBlock(11), "#FFF9C4", "#525252");
-    expectPalette(wordBlock(12), "#BBDEFB", "#525252");
-    expectPalette(wordBlock(13), "#BBDEFB", "#525252");
+    expectPalette(wordBlock(12), "#D7EBFD", "#525252");
+    expectPalette(wordBlock(13), "#D7EBFD", "#525252");
     expect(saved.words[11].color).toEqual({ fill: "#FFF9C4", text: "#525252", border: "#D9D9D9" });
-    expect(saved.words[12].color).toEqual({ fill: "#BBDEFB", text: "#525252", border: "#D9D9D9" });
+    expect(saved.words[12].color).toEqual({ fill: "#D7EBFD", text: "#525252", border: "#D9D9D9" });
     for (let id = 14; id <= 20; id++) {
       expectDefaultWord(id);
       expect(saved.words[id]?.color).toBeUndefined();
@@ -660,7 +666,7 @@ describe("Person, Gender, Number acceptance", () => {
     expectPalette(wordBlock(primaryId), fill, text);
     expect(lastSavedMetadata().words[primaryId].color).toEqual({ fill, text, border: "#D9D9D9" });
     if (expectedIds.includes(11)) expectPalette(wordBlock(11), "#FFF9C4", "#525252");
-    if (expectedIds.includes(12)) expectPalette(wordBlock(12), "#BBDEFB", "#525252");
+    if (expectedIds.includes(12)) expectPalette(wordBlock(12), "#D7EBFD", "#525252");
     for (let id = 1; id <= 20; id++) {
       if (!expectedIds.includes(id)) {
         expectDefaultWord(id);
@@ -697,7 +703,7 @@ describe("Person, Gender, Number acceptance", () => {
         expectPalette(button, "#FFFFFF", "#666666");
       }
     });
-    expectPalette(wordBlock(1), "#BBDEFB", "#525252");
+    expectPalette(wordBlock(1), "#D7EBFD", "#525252");
     expect(saveMetadata).toHaveBeenCalledTimes(1);
     await user.click(screen.getByRole("button", { name: "Clear Highlight" }));
     expect(chip("3mp")).toHaveClass("opacity-60");
@@ -707,7 +713,7 @@ describe("Person, Gender, Number acceptance", () => {
 
   it.each([
     { morphology: "V-Piel-Imperf.h-1cs | 2ms", fill: "#FFF9C4", text: "#525252" },
-    { morphology: "V-Piel-Imperf.h-2ms | 1cs", fill: "#3F51B5", text: "#FFFFFF" },
+    { morphology: "V-Piel-Imperf.h-2ms | 1cs", fill: "#7986CB", text: "#FFFFFF" },
   ])("uses the first source code in $morphology without changing either occurrence count", async ({ morphology, fill, text }) => {
     const { user } = renderHarness({
       words: [makeWord(1, "Pro-1cs"), makeWord(2, "Pro-2ms"), makeWord(3, morphology)],
@@ -742,7 +748,7 @@ describe("Person, Gender, Number acceptance", () => {
     // With a chip selected the button applies (adds) rather than clears.
     expectSelection(context(), [2]);
     expect(screen.queryByRole("button", { name: "Clear Highlight" })).not.toBeInTheDocument();
-    expectPalette(wordBlock(1), "#BBDEFB", "#525252");
+    expectPalette(wordBlock(1), "#D7EBFD", "#525252");
     expectDefaultWord(2);
     expect(saveMetadata).toHaveBeenCalledTimes(1);
 
@@ -750,10 +756,10 @@ describe("Person, Gender, Number acceptance", () => {
     expect(context().ctxActiveHighlightIds.syntax).toBe("person-gender-number__3ms,2ms");
     expectSelection(context(), []);
     expect(context().ctxSelectedPersonGenderNumberCodes).toEqual([]);
-    expectPalette(wordBlock(1), "#BBDEFB", "#525252");
-    expectPalette(wordBlock(2), "#3F51B5", "#FFFFFF");
-    expectPalette(chip("3ms"), "#BBDEFB", "#525252");
-    expectPalette(chip("2ms"), "#3F51B5", "#FFFFFF");
+    expectPalette(wordBlock(1), "#D7EBFD", "#525252");
+    expectPalette(wordBlock(2), "#7986CB", "#FFFFFF");
+    expectPalette(chip("3ms"), "#D7EBFD", "#525252");
+    expectPalette(chip("2ms"), "#7986CB", "#FFFFFF");
     expect(saveMetadata).toHaveBeenCalledTimes(2);
     const accumulated = structuredClone(lastSavedMetadata());
 
@@ -773,7 +779,7 @@ describe("Person, Gender, Number acceptance", () => {
     await user.click(screen.getByRole("button", { name: "Restore previous snapshot" }));
     expect(context().ctxActiveHighlightIds.syntax).toBe("person-gender-number__3ms,2ms");
     expect(context().ctxStudyMetadata).toEqual(accumulated);
-    expectPalette(chip("2ms"), "#3F51B5", "#FFFFFF");
+    expectPalette(chip("2ms"), "#7986CB", "#FFFFFF");
     expect(screen.getByRole("button", { name: "Clear Highlight" })).toBeEnabled();
     await user.click(screen.getByRole("button", { name: "Restore next snapshot" }));
     expect(context().ctxActiveHighlightIds).toEqual(NO_HIGHLIGHTS);
@@ -801,7 +807,7 @@ describe("Person, Gender, Number acceptance", () => {
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
     expectPalette(wordBlock(11), "#FFF9C4", "#525252");
     expectPalette(chip("1cs"), "#FFFFFF", "#666666");
-    expectPalette(chip("2ms"), "#3F51B5", "#FFFFFF");
+    expectPalette(chip("2ms"), "#7986CB", "#FFFFFF");
     expect([...context().ctxWordsColorMap.keys()].sort((a, b) => a - b)).toEqual([3, 11]);
   });
 
@@ -817,12 +823,12 @@ describe("Person, Gender, Number acceptance", () => {
     expect([...context().ctxWordsColorMap.keys()].sort((a, b) => a - b)).toEqual([1, 3, 11, 12, 13]);
     expectDefaultWord(2);
     expectDefaultWord(14);
-    expectPalette(chip("3ms"), "#BBDEFB", "#525252");
-    expectPalette(chip("2ms"), "#3F51B5", "#FFFFFF");
+    expectPalette(chip("3ms"), "#D7EBFD", "#525252");
+    expectPalette(chip("2ms"), "#7986CB", "#FFFFFF");
     expectPalette(chip("3mp"), "#FFFFFF", "#666666");
     expectPalette(chip("1cs"), "#FFFFFF", "#666666");
     expectPalette(wordBlock(11), "#FFF9C4", "#525252");
-    expectPalette(wordBlock(12), "#BBDEFB", "#525252");
+    expectPalette(wordBlock(12), "#D7EBFD", "#525252");
     expect(saveMetadata).toHaveBeenCalledTimes(1);
   });
 
@@ -932,7 +938,7 @@ describe("Person, Gender, Number acceptance", () => {
         expect(chip(code)).not.toHaveClass("opacity-60");
       }
     });
-    expectPalette(wordBlock(1), "#BBDEFB", "#525252");
+    expectPalette(wordBlock(1), "#D7EBFD", "#525252");
     expect(saveMetadata).toHaveBeenCalledTimes(1);
     await second.user.click(screen.getByRole("button", { name: "Clear Highlight" }));
     PRESETS.forEach(({ code }) => expectPalette(chip(code), "#FFFFFF", "#666666"));
@@ -946,7 +952,7 @@ describe("Person, Gender, Number acceptance", () => {
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
     await user.click(screen.getByRole("button", { name: "Clear Highlight" }));
     await user.click(screen.getByRole("button", { name: "Restore previous snapshot" }));
-    expectPalette(chip("3ms"), "#BBDEFB", "#525252");
+    expectPalette(chip("3ms"), "#D7EBFD", "#525252");
     expectPalette(chip("3fp"), "#FFFFFF", "#666666");
     expect(chip("3fp")).toHaveClass("opacity-60");
     await user.click(screen.getByRole("button", { name: "Restore next snapshot" }));
@@ -960,14 +966,14 @@ describe("Person, Gender, Number acceptance", () => {
       words: [makeWord(1, "Pro-3ms")],
       inViewMode: true,
       metadata: {
-        words: { 1: { color: { fill: "#BBDEFB", text: "#525252", border: "#D9D9D9" } } },
+        words: { 1: { color: { fill: "#D7EBFD", text: "#525252", border: "#D9D9D9" } } },
         personGenderNumberHighlights: { "0": ["3ms", "3fp"] },
       },
     });
     await openPerson(user);
     expect(chip("3ms")).toBeDisabled();
     expect(chip("3ms")).not.toHaveClass("opacity-60");
-    expectPalette(chip("3ms"), "#BBDEFB", "#525252");
+    expectPalette(chip("3ms"), "#D7EBFD", "#525252");
     expect(chip("3fp")).toBeDisabled();
     expect(chip("3fp")).toHaveClass("opacity-60");
     expectPalette(chip("3fp"), "#FFFFFF", "#666666");
@@ -975,7 +981,7 @@ describe("Person, Gender, Number acceptance", () => {
   });
 
   it("Clear removes visible chip and word colors even when embedded word metadata is stale", async () => {
-    const color = { fill: "#BBDEFB", text: "#525252", border: "#D9D9D9" };
+    const color = { fill: "#D7EBFD", text: "#525252", border: "#D9D9D9" };
     const { user, context } = renderHarness({
       words: [{ ...makeWord(1, "Pro-3ms"), metadata: { color } }],
       metadata: {
@@ -985,7 +991,7 @@ describe("Person, Gender, Number acceptance", () => {
       keepEmbeddedWordMetadata: true,
     });
     await openPerson(user);
-    expectPalette(wordBlock(1), "#BBDEFB", "#525252");
+    expectPalette(wordBlock(1), "#D7EBFD", "#525252");
     await user.click(screen.getByRole("button", { name: "Clear Highlight" }));
     expect(context().ctxStudyMetadata).toEqual({ words: {} });
     expect(context().ctxWordsColorMap.size).toBe(0);
@@ -1081,7 +1087,7 @@ describe("Person, Gender, Number acceptance", () => {
     for (const id of [1, 12, 13]) {
       expected.words[id] = {
         ...expected.words[id],
-        color: { fill: "#BBDEFB", text: "#525252", border: "#D9D9D9" },
+        color: { fill: "#D7EBFD", text: "#525252", border: "#D9D9D9" },
       };
     }
     expect(lastSavedMetadata()).toEqual(expected);
@@ -1143,8 +1149,8 @@ describe("Person, Gender, Number acceptance", () => {
     await user.click(screen.getByRole("button", { name: "Restore previous snapshot" }));
     expect(context().ctxStudyMetadata).toEqual(highlighted.metadata);
     expect(context().ctxWordsColorMap).toEqual(highlighted.wordsColorMap);
-    expectPalette(chip("3ms"), "#BBDEFB", "#525252");
-    expectPalette(chip("2ms"), "#3F51B5", "#FFFFFF");
+    expectPalette(chip("3ms"), "#D7EBFD", "#525252");
+    expectPalette(chip("2ms"), "#7986CB", "#FFFFFF");
     expectPalette(chip("1cs"), "#FFFFFF", "#666666");
     expectPalette(chip("1cp"), "#FFFFFF", "#666666");
     expectPalette(wordBlock(11), "#FFF9C4", "#525252");
@@ -1176,7 +1182,7 @@ describe("Person, Gender, Number acceptance", () => {
     await user.click(screen.getByRole("button", { name: "Verbal Stems" }));
     expect(context().ctxActiveHighlightIds.syntax).toBe("person-gender-number__2ms");
     await openPerson(user);
-    expectPalette(chip("2ms"), "#3F51B5", "#FFFFFF");
+    expectPalette(chip("2ms"), "#7986CB", "#FFFFFF");
     expectPalette(chip("1cs"), "#FFFFFF", "#666666");
     expect(screen.getByRole("button", { name: "Clear Highlight" })).toBeEnabled();
 
@@ -1187,7 +1193,7 @@ describe("Person, Gender, Number acceptance", () => {
     expect(context().ctxWordsColorMap.has(14)).toBe(true);
     await openPerson(user);
     expect(screen.getByRole("button", { name: "Smart Highlight" })).toBeEnabled();
-    expect(chip("2ms")).not.toHaveStyle({ backgroundColor: "#3F51B5" });
+    expect(chip("2ms")).not.toHaveStyle({ backgroundColor: "#7986CB" });
     await user.click(screen.getByRole("button", { name: "Parts of Speech" }));
     await user.click(screen.getByRole("button", { name: "Clear Highlight" }));
     await openPerson(user);
@@ -1463,7 +1469,7 @@ describe("existing Syntax section regressions", () => {
     expect(lastSavedMetadata()).toEqual(saved);
     await openPerson(user);
     await user.click(screen.getByRole("button", { name: "Smart Highlight" }));
-    expectPalette(wordBlock(7), "#3F51B5", "#FFFFFF");
+    expectPalette(wordBlock(7), "#7986CB", "#FFFFFF");
     expectPalette(wordBlock(8), "#FFF9C4", "#525252");
     expect(context().ctxActiveHighlightIds.syntax).toContain("person-gender-number__");
   });
