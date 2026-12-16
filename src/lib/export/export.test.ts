@@ -191,3 +191,73 @@ describe("clipboard", () => {
     expect(text).toContain("1:1b–2a\tלא [2] כי\tnot [2] rather");
   });
 });
+
+describe("colours", () => {
+  const coloured = () => {
+    const p = passage();
+    const s = p.stanzaProps[0].strophes[0];
+    s.metadata = { color: { fill: "#FFEAEA", border: "#E0001B" } };
+    const [w1, w2] = s.lines[0].words;
+    w1.metadata = { color: { fill: "#c5cae9", border: "#303F9F", text: "#1A237E" } };
+    w2.metadata = { color: { fill: "#FFFFFF", border: "#D9D9D9" } }; // white fill, resting grey: no colour
+    return p;
+  };
+  const make = (options: Partial<ExportOptions>, wordColor?: (id: number) => any) =>
+    buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", wordColor, options: { ...DEFAULT_EXPORT_OPTIONS, ...options } });
+
+  it("leaves colours out by default", () => {
+    const m = make({});
+    expect(m.stanzas[0].strophes[0].color).toBeUndefined();
+    expect(m.stanzas[0].strophes[0].lines[0].hebrew).toEqual([{ text: "אשרי האיש" }]);
+  });
+
+  it("carries strophe colours only, when asked", () => {
+    const m = make({ colours: "strophes" });
+    expect(m.stanzas[0].strophes[0].color).toEqual({ fill: "FFEAEA", border: "E0001B" });
+    expect(m.stanzas[0].strophes[0].lines[0].hebrew[0].color).toBeUndefined();
+    expect(m.stanzas[1].strophes[0].color).toBeUndefined();
+  });
+
+  it("gives each coloured word its own run, in Hebrew and gloss, and skips default colours", () => {
+    const line = make({ colours: "all" }).stanzas[0].strophes[0].lines[0];
+    const c = { fill: "C5CAE9", border: "303F9F", text: "1A237E" };
+    expect(line.hebrew).toEqual([{ text: "אשרי", color: c }, { text: "האיש" }]);
+    expect(line.gloss).toEqual([{ text: "Blessed", color: c }, { text: "the man" }]);
+  });
+
+  it("prefers the colours the passage shows (highlights) over the word's own", () => {
+    const line = make({ colours: "all" }, () => ({ fill: "#000" })).stanzas[0].strophes[0].lines[0];
+    expect(line.hebrew.every((p) => p.color?.fill === "000000")).toBe(true);
+  });
+
+  it("writes word boxes or underlines, highlights and text colour in the Word file", () => {
+    const box = documentXml(make({ colours: "all" }));
+    expect(box).toContain('<w:color w:val="1A237E"/><w:bdr w:val="single" w:sz="8" w:space="0" w:color="303F9F"/><w:shd w:val="clear" w:color="auto" w:fill="C5CAE9"/><w:rtl/>');
+    const under = documentXml(make({ colours: "all", wordBorders: "underline" }));
+    expect(under).toContain('<w:u w:val="thick" w:color="303F9F"/>');
+    expect(under).not.toContain("<w:bdr ");
+  });
+
+  it("shades and outlines a coloured strophe's rows in the Word file", () => {
+    const xml = documentXml(make({ colours: "strophes" }));
+    expect(xml).toContain('<w:top w:val="single" w:sz="12" w:space="0" w:color="E0001B"/>');
+    expect(xml).toContain('<w:shd w:val="clear" w:color="auto" w:fill="FFEAEA"/>');
+  });
+
+  it("copies coloured words as styled spans", () => {
+    const html = modelToHtml(make({ colours: "all" }));
+    expect(html).toContain('<span style="background:#C5CAE9;color:#1A237E;border:1px solid #303F9F;padding:0 1px">אשרי</span> האיש');
+    expect(html).toContain("border-top:2px solid #E0001B;");
+  });
+
+  it("keeps maqaf-joined words together when they are separate runs", () => {
+    const p = passage();
+    const words = p.stanzaProps[0].strophes[0].lines[0].words;
+    words[0].wlcWord = "עַל־";
+    words[1].metadata = { color: { fill: "#C5CAE9" } };
+    const m = buildExportModel({ passage: p, book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all" } });
+    const parts = m.stanzas[0].strophes[0].lines[0].hebrew;
+    expect(parts[1]).toMatchObject({ glue: true });
+    expect(modelToText(m)).toContain("על־האיש");
+  });
+});

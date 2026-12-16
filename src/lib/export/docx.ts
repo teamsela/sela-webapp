@@ -1,4 +1,4 @@
-import type { ExportModel, TextPart } from "./model";
+import { stropheOutline, type Edges, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { zip } from "./zip";
 
 /*
@@ -19,23 +19,45 @@ const esc = (s: string) =>
 const run = (text: string, rPr = "") =>
   `<w:r>${rPr ? `<w:rPr>${rPr}</w:rPr>` : ""}<w:t xml:space="preserve">${esc(text)}</w:t></w:r>`;
 
-/** A line's text runs, with a raised verse number where a verse begins mid-line. */
-const runs = (parts: TextPart[], hebrew: boolean) =>
+type RunProps = { bold?: boolean; color?: ExportColor; borders?: "box" | "underline"; superscript?: boolean; rtl?: boolean };
+
+/** Run properties, in the order Word's schema requires. */
+const rPr = ({ bold, color, borders = "box", superscript, rtl }: RunProps) =>
+  (bold ? "<w:b/>" : "") +
+  (color?.text ? `<w:color w:val="${color.text}"/>` : "") +
+  (color?.border && borders === "underline" ? `<w:u w:val="thick" w:color="${color.border}"/>` : "") +
+  (color?.border && borders === "box" ? `<w:bdr w:val="single" w:sz="8" w:space="0" w:color="${color.border}"/>` : "") +
+  (color?.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${color.fill}"/>` : "") +
+  (superscript ? `<w:vertAlign w:val="superscript"/>` : "") +
+  (rtl ? "<w:rtl/>" : "");
+
+/**
+  A line's text runs: a raised verse number where a verse begins mid-line,
+  and each coloured word in its own run (highlight, text colour, and a box
+  or underline in its border colour). Spaces are separate, plain runs, so
+  neighbouring boxes stay apart.
+*/
+const runs = (parts: TextPart[], hebrew: boolean, borders: "box" | "underline") =>
   parts
     .map((p, i) => {
-      const lead = i > 0 ? " " : "";
-      const mark = p.verse ? run(lead + p.verse, `${hebrew ? "<w:rtl/>" : ""}<w:vertAlign w:val="superscript"/>`) : "";
-      return mark + run((p.verse ? "" : lead) + p.text, hebrew ? "<w:rtl/>" : "");
+      const space = i > 0 && !p.glue ? run(" ", rPr({ rtl: hebrew })) : "";
+      const mark = p.verse ? run(p.verse, rPr({ superscript: true, rtl: hebrew })) : "";
+      return space + mark + (p.text ? run(p.text, rPr({ color: p.color, borders, rtl: hebrew })) : "");
     })
     .join("");
 
 const para = (style: string, body: string, extra = "") =>
   `<w:p><w:pPr><w:pStyle w:val="${style}"/>${extra}</w:pPr>${body}</w:p>`;
 
-const cell = (width: number, content: string, opts: { span?: number; fill?: string } = {}) =>
-  `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${opts.span ? `<w:gridSpan w:val="${opts.span}"/>` : ""}${
+const cell = (width: number, content: string, opts: { span?: number; fill?: string; edge?: string; edges?: Edges } = {}) => {
+  const sides = opts.edge && opts.edges ? (["top", "left", "bottom", "right"] as const).filter((k) => opts.edges![k]) : [];
+  const borders = sides.length
+    ? `<w:tcBorders>${sides.map((k) => `<w:${k} w:val="single" w:sz="12" w:space="0" w:color="${opts.edge}"/>`).join("")}</w:tcBorders>`
+    : "";
+  return `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${opts.span ? `<w:gridSpan w:val="${opts.span}"/>` : ""}${borders}${
     opts.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${opts.fill}"/>` : ""
   }</w:tcPr>${content}</w:tc>`;
+};
 
 const row = (cells: string, header = false) =>
   `<w:tr>${header ? "<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>" : "<w:trPr><w:cantSplit/></w:trPr>"}${cells}</w:tr>`;
@@ -46,27 +68,32 @@ export const documentXml = (model: ExportModel): string => {
   const cols = widths.length;
 
   const [label, ...rest] = model.caption.split(". ");
-  const caption = para("SelaCaption", run(`${label}.`, "<w:b/>") + run(` ${rest.join(". ")}`));
+  const caption = para("SelaCaption", run(`${label}.`, rPr({ bold: true })) + run(` ${rest.join(". ")}`));
+  const borders = model.options.wordBorders;
 
   const rows: string[] = [];
   rows.push(
     row(
-      cell(widths[0], para("SelaRef", run("Ref.", "<w:b/>")), { fill: "F2F2F2" }) +
-        cell(widths[1], para("SelaGloss", run("Hebrew", "<w:b/>")), { fill: "F2F2F2" }) +
-        (gloss ? cell(widths[2], para("SelaGloss", run("Gloss", "<w:b/>")), { fill: "F2F2F2" }) : ""),
+      cell(widths[0], para("SelaRef", run("Ref.", rPr({ bold: true }))), { fill: "F2F2F2" }) +
+        cell(widths[1], para("SelaGloss", run("Hebrew", rPr({ bold: true }))), { fill: "F2F2F2" }) +
+        (gloss ? cell(widths[2], para("SelaGloss", run("Gloss", rPr({ bold: true }))), { fill: "F2F2F2" }) : ""),
       true
     )
   );
   model.stanzas.forEach((stanza) => {
     if (stanza.heading) rows.push(row(cell(PAGE_WIDTH, para("SelaStanza", run(stanza.heading)), { span: cols, fill: "E8EDF3" })));
     stanza.strophes.forEach((strophe) => {
-      if (strophe.heading) rows.push(row(cell(PAGE_WIDTH, para("SelaStrophe", run(strophe.heading)), { span: cols, fill: "F7F7F7" })));
-      strophe.lines.forEach((line) => {
+      const { fill, border: edge } = strophe.color ?? {};
+      const outline = stropheOutline(strophe);
+      if (strophe.heading)
+        rows.push(row(cell(PAGE_WIDTH, para("SelaStrophe", run(strophe.heading)), { span: cols, fill: fill ?? "F7F7F7", edge, edges: outline(-1, 0, 1) })));
+      strophe.lines.forEach((line, li) => {
+        const at = (c: number) => ({ fill, edge, edges: outline(li, c, cols) });
         rows.push(
           row(
-            cell(widths[0], para("SelaRef", run(line.ref))) +
-              cell(widths[1], para("SelaHebrew", runs(line.hebrew, true))) +
-              (gloss ? cell(widths[2], para("SelaGloss", runs(line.gloss, false))) : "")
+            cell(widths[0], para("SelaRef", run(line.ref)), at(0)) +
+              cell(widths[1], para("SelaHebrew", runs(line.hebrew, true, borders)), at(1)) +
+              (gloss ? cell(widths[2], para("SelaGloss", runs(line.gloss, false, borders)), at(2)) : "")
           )
         );
       });
@@ -91,29 +118,32 @@ export const documentXml = (model: ExportModel): string => {
   );
 };
 
-const style = (id: string, name: string, pPr: string, rPr: string) =>
+type StyleProps = { keepNext?: boolean; bidi?: boolean; before?: number; after?: number; rPr: string };
+
+/** A paragraph style; properties in the order Word's schema requires. */
+const style = (id: string, name: string, { keepNext, bidi, before = 0, after = 0, rPr }: StyleProps) =>
   `<w:style w:type="paragraph" w:customStyle="1" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:qFormat/>` +
-  `<w:pPr><w:spacing w:before="0" w:after="0"/>${pPr}</w:pPr><w:rPr>${rPr}</w:rPr></w:style>`;
+  `<w:pPr>${keepNext ? "<w:keepNext/>" : ""}${bidi ? "<w:bidi/>" : ""}<w:spacing w:before="${before}" w:after="${after}"/></w:pPr><w:rPr>${rPr}</w:rPr></w:style>`;
+
+const size = (half: number, cs = half) => `<w:sz w:val="${half}"/><w:szCs w:val="${cs}"/>`;
 
 export const stylesXml = (): string =>
   `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
   `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">` +
   `<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="${HEBREW_FONT}"/>` +
-  `<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:bidi="he-IL"/></w:rPr></w:rPrDefault>` +
+  `${size(22)}<w:lang w:val="en-US" w:bidi="he-IL"/></w:rPr></w:rPrDefault>` +
   `<w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>` +
   `<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>` +
-  style("SelaCaption", "Sela Caption", `<w:spacing w:before="0" w:after="120"/><w:keepNext/>`, `<w:sz w:val="20"/><w:szCs w:val="20"/>`) +
-  style("SelaRef", "Sela Reference", "", `<w:sz w:val="18"/><w:szCs w:val="18"/><w:color w:val="444444"/>`) +
-  style(
-    "SelaHebrew",
-    "Sela Hebrew",
-    `<w:bidi/>`,
-    `<w:rFonts w:ascii="${HEBREW_FONT}" w:hAnsi="${HEBREW_FONT}" w:cs="${HEBREW_FONT}"/><w:rtl/><w:sz w:val="26"/><w:szCs w:val="28"/>`
-  ) +
-  style("SelaGloss", "Sela Gloss", "", `<w:sz w:val="20"/><w:szCs w:val="20"/>`) +
-  style("SelaStanza", "Sela Stanza Heading", `<w:keepNext/>`, `<w:b/><w:sz w:val="20"/><w:szCs w:val="20"/>`) +
-  style("SelaStrophe", "Sela Strophe Heading", `<w:keepNext/>`, `<w:i/><w:sz w:val="20"/><w:szCs w:val="20"/>`) +
-  style("SelaNote", "Sela Note", `<w:spacing w:before="60" w:after="0"/>`, `<w:sz w:val="18"/><w:szCs w:val="18"/><w:color w:val="555555"/>`) +
+  style("SelaCaption", "Sela Caption", { keepNext: true, after: 120, rPr: size(20) }) +
+  style("SelaRef", "Sela Reference", { rPr: `<w:color w:val="444444"/>${size(18)}` }) +
+  style("SelaHebrew", "Sela Hebrew", {
+    bidi: true,
+    rPr: `<w:rFonts w:ascii="${HEBREW_FONT}" w:hAnsi="${HEBREW_FONT}" w:cs="${HEBREW_FONT}"/>${size(26, 28)}<w:rtl/>`,
+  }) +
+  style("SelaGloss", "Sela Gloss", { rPr: size(20) }) +
+  style("SelaStanza", "Sela Stanza Heading", { keepNext: true, rPr: `<w:b/>${size(20)}` }) +
+  style("SelaStrophe", "Sela Strophe Heading", { keepNext: true, rPr: `<w:i/>${size(20)}` }) +
+  style("SelaNote", "Sela Note", { before: 60, rPr: `<w:color w:val="555555"/>${size(18)}` }) +
   `</w:styles>`;
 
 const CONTENT_TYPES =
