@@ -6,6 +6,7 @@ import { useClerk, useUser } from "@clerk/nextjs";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 import { HEBREW_FONT_OPTIONS } from "@/lib/hebrewFont";
 import { VOCALIZATION_OPTIONS } from "@/lib/vocalization";
+import { HelpManualHost, openHelpManual } from "@/components/Help/HelpManual";
 
 const PersonIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -142,6 +143,8 @@ const SettingsMenu = () => {
 
   return (
     <div className="relative" ref={ref}>
+      {/* The manual is portaled to the page, so it stays open when this menu closes. */}
+      <HelpManualHost />
       {/* Profile photo opens the menu (generic person icon when signed out). */}
       <button
         type="button"
@@ -227,13 +230,13 @@ const SettingsMenu = () => {
           <button
             type="button"
             role="menuitem"
-            disabled
-            className="flex h-10 w-full cursor-not-allowed items-center gap-2 px-3.5 text-left text-sm text-[#64748B]"
+            onClick={() => {
+              close();
+              openHelpManual();
+            }}
+            className={rowClass}
           >
             <span className="flex-1">Help &amp; tutorial</span>
-            <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
-              Soon
-            </span>
           </button>
 
           {isSignedIn && (

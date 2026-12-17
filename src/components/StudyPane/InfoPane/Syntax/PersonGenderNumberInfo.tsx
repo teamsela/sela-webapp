@@ -1,4 +1,5 @@
 import { useId, useRef } from "react";
+import { ManualHowTo } from "@/components/Help/ManualInfoDialog";
 import { IconX } from "@tabler/icons-react";
 import InfoButton from "../common/InfoButton";
 import { INFO_BODY, INFO_HEADING, INFO_NOTE, InfoTitle } from "../common/infoModalStyles";
@@ -41,6 +42,7 @@ const PersonGenderNumberInfo = () => {
             (&quot;I will praise&quot; to &quot;let us praise&quot;), and address to YHWH shifting
             from direct (&quot;you&quot;) to descriptive (&quot;he&quot;), a classic hymnic pivot.
           </p>
+          <ManualHowTo sectionId="pgn" />
           <h4 className={INFO_HEADING}>Legend</h4>
           <div className={`mt-2 space-y-1 ${INFO_BODY}`}>
             <p>Each code is Person, Gender, Number.</p>

@@ -1,0 +1,237 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import Link from "next/link";
+import { LuSearch, LuX, LuBookOpen } from "react-icons/lu";
+
+import { eventBus } from "@/lib/eventBus";
+import { MANUAL, findSection, searchManual } from "@/lib/help/manual";
+import { ManualSectionView, ManualTopicView } from "./ManualTopicView";
+
+const FIRST_SECTION = MANUAL[0].sections[0].id;
+
+/**
+ * The Sela manual: every tool, in the order Box Display, Toolbar, Smart
+ * Tools, with a search box. Opened from the profile menu (Help & tutorial)
+ * and from the "Open the full manual" link in the ⓘ pop-ups.
+ */
+export const HelpManual = ({
+  open,
+  initialSectionId,
+  onClose,
+}: {
+  open: boolean;
+  initialSectionId?: string;
+  onClose: () => void;
+}) => {
+  const [mounted, setMounted] = useState(false);
+  const [sectionId, setSectionId] = useState(initialSectionId ?? FIRST_SECTION);
+  const [query, setQuery] = useState("");
+  const titleId = useId();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => setMounted(true), []);
+
+  // Each time it opens: go to the asked-for section and clear the search.
+  useEffect(() => {
+    if (!open) return;
+    setSectionId(initialSectionId && findSection(initialSectionId) ? initialSectionId : FIRST_SECTION);
+    setQuery("");
+    window.setTimeout(() => searchRef.current?.focus(), 0);
+  }, [open, initialSectionId]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  useEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [sectionId, query]);
+
+  const results = useMemo(() => searchManual(query), [query]);
+  const current = findSection(sectionId) ?? findSection(FIRST_SECTION)!;
+  const searching = query.trim().length > 0;
+
+  if (!open || !mounted) return null;
+
+  const goTo = (id: string) => {
+    setQuery("");
+    setSectionId(id);
+  };
+
+  return createPortal(
+    <div
+      className="ClickBlock fixed inset-0 z-[100000] flex items-center justify-center bg-black/60 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      data-help-manual
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="flex h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-boxdark">
+        {/* Header: title, search, close */}
+        <div className="flex flex-wrap items-center gap-3 border-b border-stroke px-5 py-4 dark:border-strokedark">
+          <div className="flex items-center gap-2 text-primary">
+            <LuBookOpen size={22} aria-hidden="true" />
+            <h2 id={titleId} className="text-lg font-semibold">
+              Sela Manual
+            </h2>
+          </div>
+          <label className="relative ml-auto flex min-w-[220px] flex-1 items-center sm:max-w-sm">
+            <span className="sr-only">Search the manual</span>
+            <LuSearch className="pointer-events-none absolute left-3 text-body" aria-hidden="true" />
+            <input
+              ref={searchRef}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search, e.g. new line, merge, indent"
+              className="w-full rounded-full border border-stroke bg-gray-2 py-2 pl-9 pr-4 text-sm text-black outline-none focus:border-primary dark:border-strokedark dark:bg-meta-4 dark:text-white"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close manual"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-2 text-body transition hover:text-black dark:bg-meta-4 dark:hover:text-white"
+          >
+            <LuX size={18} />
+          </button>
+        </div>
+
+        <div className="flex min-h-0 flex-1">
+          {/* Contents */}
+          <nav aria-label="Manual contents" className="hidden w-60 shrink-0 overflow-y-auto border-r border-stroke px-3 py-4 dark:border-strokedark md:block">
+            {MANUAL.map((part, i) => (
+              <div key={part.id} className="mb-4">
+                <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-body">
+                  {i + 1}. {part.title}
+                </p>
+                <ul>
+                  {part.sections.map((section) => {
+                    const active = !searching && section.id === current.section.id;
+                    return (
+                      <li key={section.id}>
+                        <button
+                          type="button"
+                          onClick={() => goTo(section.id)}
+                          aria-current={active ? "page" : undefined}
+                          className={`w-full rounded-md px-2 py-1.5 text-left text-sm transition ${
+                            active ? "bg-primary/10 font-medium text-primary" : "text-black hover:bg-gray-2 dark:text-white dark:hover:bg-meta-4"
+                          }`}
+                        >
+                          {section.title}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+            <div className="border-t border-stroke px-2 pt-3 text-sm dark:border-strokedark">
+              <Link href="/dashboard/tutorials" className="text-primary hover:underline" onClick={onClose}>
+                Interactive tutorials →
+              </Link>
+            </div>
+          </nav>
+
+          {/* Content */}
+          <div ref={contentRef} className="min-w-0 flex-1 overflow-y-auto px-5 py-5">
+            {/* Small screens: pick a section from a list instead of the sidebar. */}
+            {!searching && (
+              <label className="mb-4 block md:hidden">
+                <span className="sr-only">Section</span>
+                <select
+                  value={current.section.id}
+                  onChange={(e) => goTo(e.target.value)}
+                  className="w-full rounded-md border border-stroke bg-white px-3 py-2 text-sm dark:border-strokedark dark:bg-boxdark"
+                >
+                  {MANUAL.map((part) => (
+                    <optgroup key={part.id} label={part.title}>
+                      {part.sections.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.title}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            {searching ? (
+              <div>
+                <p className="mb-3 text-sm text-body" role="status">
+                  {results.length === 0
+                    ? `No results for "${query.trim()}". Try another word, such as "merge" or "color".`
+                    : `${results.length} result${results.length === 1 ? "" : "s"} for "${query.trim()}"`}
+                </p>
+                <div className="space-y-4">
+                  {results.map(({ part, section, topic }) => (
+                    <div key={`${section.id}-${topic.id}`}>
+                      <button
+                        type="button"
+                        onClick={() => goTo(section.id)}
+                        className="mb-1 text-xs font-medium text-body hover:text-primary hover:underline"
+                      >
+                        {part.title} › {section.title}
+                      </button>
+                      <ManualTopicView topic={topic} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-body">{current.part.title}</p>
+                <h3 className="mt-0.5 text-xl font-semibold text-black dark:text-white">{current.section.title}</h3>
+                {current.section.id === current.part.sections[0].id && (
+                  <p className="mt-2 text-sm leading-relaxed text-body dark:text-bodydark">{current.part.intro}</p>
+                )}
+                <div className="mt-4">
+                  <ManualSectionView section={current.section} />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+};
+
+/**
+ * Keeps the manual's open state and opens it on the `openHelpManual` event,
+ * so any pop-up can link to it. Mount once per page.
+ */
+export const HelpManualHost = () => {
+  const [state, setState] = useState<{ open: boolean; sectionId?: string }>({ open: false });
+
+  useEffect(() => {
+    const onOpen = (payload: { sectionId?: string }) => setState({ open: true, sectionId: payload?.sectionId });
+    eventBus.on("openHelpManual", onOpen);
+    return () => eventBus.off("openHelpManual", onOpen);
+  }, []);
+
+  return (
+    <HelpManual
+      open={state.open}
+      initialSectionId={state.sectionId}
+      onClose={() => setState((s) => ({ ...s, open: false }))}
+    />
+  );
+};
+
+export const openHelpManual = (sectionId?: string) => eventBus.emit("openHelpManual", { sectionId });
+
+export default HelpManual;

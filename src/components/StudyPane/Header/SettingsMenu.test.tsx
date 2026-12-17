@@ -96,4 +96,13 @@ describe("SettingsMenu vocalization", () => {
     );
     expect(screen.getByTestId("word").textContent).toBe("רעי");
   });
+
+  it("Help & tutorial opens the manual", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: "Account and settings" }));
+    await user.click(screen.getByRole("menuitem", { name: "Help & tutorial" }));
+    expect(screen.getByRole("dialog", { name: "Sela Manual" })).toBeInTheDocument();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
 });

@@ -1307,7 +1307,10 @@ describe("Person, Gender, Number acceptance", () => {
     expect(dialog).toHaveTextContent("Gender: m (masculine), f (feminine), c (common, unmarked for gender)");
     expect(dialog).toHaveTextContent("Number: s (singular), p (plural)");
     expect(dialog).toHaveTextContent('For example, 2ms means 2nd person, masculine, singular: "you," addressing one person.');
-    expect(within(dialog).getAllByRole("listitem")).toHaveLength(3);
+    // The manual's "How to use" steps come first; the Notes list keeps its three notes.
+    expect(within(dialog).getByRole("heading", { name: "How to use" })).toBeVisible();
+    const notesList = within(dialog).getByRole("heading", { name: "Notes" }).nextElementSibling as HTMLElement;
+    expect(within(notesList).getAllByRole("listitem")).toHaveLength(3);
     expect(dialog).toHaveTextContent(
       'Imperatives are included under 2nd person, since commands always address "you" (e.g., Imp-ms appears under 2ms).',
     );

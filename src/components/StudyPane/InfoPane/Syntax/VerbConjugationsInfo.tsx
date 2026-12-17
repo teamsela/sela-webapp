@@ -1,4 +1,5 @@
 import { useId, useRef } from "react";
+import { ManualHowTo } from "@/components/Help/ManualInfoDialog";
 import { IconX } from "@tabler/icons-react";
 import InfoButton from "../common/InfoButton";
 import { INFO_BODY, INFO_HEADING, INFO_NOTE, InfoTitle } from "../common/infoModalStyles";
@@ -40,6 +41,7 @@ const VerbConjugationsInfo = () => {
             call to praise (imperfect to imperative), which often mark strophe and stanza
             boundaries.
           </p>
+          <ManualHowTo sectionId="verb-conjugations" />
           <h4 className={INFO_HEADING}>Legend</h4>
           <div className={`mt-2 space-y-1 ${INFO_BODY}`}>
             <p>Perfect: completed action (&quot;he made&quot;)</p>

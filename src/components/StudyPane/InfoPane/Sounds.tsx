@@ -25,6 +25,7 @@ import {
 } from "@/lib/hebrewHighlights";
 import { INFO_BODY, INFO_NOTE, InfoTitle } from "./common/infoModalStyles";
 import { usePanelSection } from "./common/usePanelSection";
+import { ManualInfoButton } from "@/components/Help/ManualInfoDialog";
 import { PRESET_HIGHLIGHT_HINT, PRESET_HIGHLIGHT_HOW_TO } from "./common/presetHighlightCopy";
 
 // All accordion sections rendered in the Sounds tab. "read-aloud" and
@@ -1442,15 +1443,20 @@ const Sounds = () => {
     <div className="flex h-full flex-col overflow-y-auto">
       <div className="accordion">
         <div className="mx-4 border-b border-stroke dark:border-strokedark">
-          <button
-            className={sectionButtonClassName}
-            onClick={() => toggleSection("read-aloud")}
-          >
-            <AccordionToggleIcon isOpen={openSection === "read-aloud"} />
-            <span className={sectionLabelClassName(openSection === "read-aloud")}>
-              Read Aloud
-            </span>
-          </button>
+          <div className="flex items-center gap-2 px-2 py-4">
+            <button
+              type="button"
+              className="ClickBlock flex min-w-0 items-center gap-2 text-left text-sm font-medium md:text-base"
+              onClick={() => toggleSection("read-aloud")}
+              aria-expanded={openSection === "read-aloud"}
+            >
+              <AccordionToggleIcon isOpen={openSection === "read-aloud"} />
+              <span className={sectionLabelClassName(openSection === "read-aloud")}>
+                Read Aloud
+              </span>
+            </button>
+            <ManualInfoButton sectionId="read-aloud" label="About read aloud" title="Read Aloud" />
+          </div>
           {openSection === "read-aloud" && (
             <div className="px-4 pb-6">
               <div className="rounded-sm border border-stroke bg-white p-6 dark:border-strokedark dark:bg-boxdark">

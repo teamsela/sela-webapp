@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { ManualHowTo } from "@/components/Help/ManualInfoDialog";
 import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
 import { MdInfoOutline } from "react-icons/md";
@@ -64,6 +65,8 @@ const PausalInfoModal = ({ onClose }: { onClose: () => void }) =>
           The catalogue covers <strong>Psalms</strong> only, so the tool is enabled when a Psalms
           study is open.
         </p>
+
+        <ManualHowTo sectionId="pausal" />
 
         <p className={`mt-5 border-t border-gray-200 pt-3 dark:border-gray-700 ${INFO_NOTE}`}>
           Source: E. J. Revell,{" "}

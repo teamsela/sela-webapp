@@ -16,6 +16,7 @@ import AccordionToggleIcon from "./common/AccordionToggleIcon";
 import PausalForms from "./PausalForms";
 import { HighlightGroup, useHighlightManager } from "./useHighlightManager";
 import { usePanelSection } from "./common/usePanelSection";
+import { ManualHowTo, ManualInfoButton } from "@/components/Help/ManualInfoDialog";
 
 const STRUCTURE_HIGHLIGHT_ID = "accents-in-poetry";
 
@@ -206,6 +207,8 @@ const AccentsInfoModal = ({ onClose }: { onClose: () => void }) =>
           These are the accent marks used in the poetic books: Psalms, Job, Proverbs. Use this
           tool to highlight words in the passage by their accent function and rank.
         </p>
+
+        <ManualHowTo sectionId="accents" />
 
         <h4 className={INFO_HEADING}>
           Disjunctive Accents
@@ -634,16 +637,20 @@ const Structure = () => {
         <PausalForms allWords={allWords} scan={scan} />
 
         <div className="mx-4 border-b border-stroke dark:border-strokedark">
-          <button
-            type="button"
-            className="ClickBlock flex w-full items-center gap-2 py-4 px-2 text-left text-sm font-medium md:text-base"
-            onClick={() => setIsCounterOpen((prev) => !prev)}
-          >
-            <AccordionToggleIcon isOpen={isCounterOpen} />
-            <span className={isCounterOpen ? "text-primary" : "text-black dark:text-white"}>
-              Word and Line Counter
-            </span>
-          </button>
+          <div className="flex items-center gap-2 py-4 px-2">
+            <button
+              type="button"
+              className="ClickBlock flex min-w-0 items-center gap-2 text-left text-sm font-medium md:text-base"
+              onClick={() => setIsCounterOpen((prev) => !prev)}
+              aria-expanded={isCounterOpen}
+            >
+              <AccordionToggleIcon isOpen={isCounterOpen} />
+              <span className={isCounterOpen ? "text-primary" : "text-black dark:text-white"}>
+                Word and Line Counter
+              </span>
+            </button>
+            <ManualInfoButton sectionId="counter" label="About the word and line counter" title="Word and Line Counter" />
+          </div>
 
           {isCounterOpen && (
             <div className="space-y-4 p-4">
