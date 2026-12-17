@@ -349,15 +349,21 @@ export const HelpManual = ({
 };
 
 /**
- * Keeps the manual's open state and opens it on the `openHelpManual` event,
- * so any pop-up can link to it. Mount once per page.
+ * Keeps the manual's open state and opens it on the `openHelpManual` event.
+ * Mount once per page, somewhere that stays mounted (the study header): the
+ * ⓘ pop-ups open here too, so switching tabs or collapsing the panel that
+ * opened one doesn't close it while the reader follows its steps.
  */
 export const HelpManualHost = () => {
-  const [state, setState] = useState<{ open: boolean; sectionId?: string; key: number }>({ open: false, key: 0 });
+  const [state, setState] = useState<{ open: boolean; sectionId?: string; minimized: boolean; key: number }>({
+    open: false,
+    minimized: false,
+    key: 0,
+  });
 
   useEffect(() => {
-    const onOpen = (payload: { sectionId?: string }) =>
-      setState((s) => ({ open: true, sectionId: payload?.sectionId, key: s.key + 1 }));
+    const onOpen = (payload: { sectionId?: string; minimized?: boolean }) =>
+      setState((s) => ({ open: true, sectionId: payload?.sectionId, minimized: !!payload?.minimized, key: s.key + 1 }));
     eventBus.on("openHelpManual", onOpen);
     return () => eventBus.off("openHelpManual", onOpen);
   }, []);
@@ -367,14 +373,24 @@ export const HelpManualHost = () => {
       open={state.open}
       initialSectionId={state.sectionId}
       openKey={state.key}
+      startMinimized={state.minimized}
       onClose={() => setState((s) => ({ ...s, open: false }))}
     />
   );
 };
 
+/** Opens the full manual (profile menu), optionally at one section. */
 export const openHelpManual = (sectionId?: string) => {
   markManualOpened();
   eventBus.emit("openHelpManual", { sectionId });
+};
+
+/** True when a HelpManualHost is mounted to receive open requests. */
+export const hasHelpManualHost = () => (eventBus.all.get("openHelpManual")?.length ?? 0) > 0;
+
+/** Opens one section as the small window, centred (the ⓘ pop-ups). */
+export const openManualPopup = (sectionId: string) => {
+  eventBus.emit("openHelpManual", { sectionId, minimized: true });
 };
 
 export default HelpManual;

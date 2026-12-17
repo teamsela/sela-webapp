@@ -3,8 +3,8 @@ import { describe, it, expect, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { HelpManual } from "./HelpManual";
-import { ManualInfoDialog } from "./ManualInfoDialog";
+import { HelpManual, HelpManualHost } from "./HelpManual";
+import { ManualInfoButton, ManualInfoDialog } from "./ManualInfoDialog";
 import { MANUAL, MANUAL_ICONS, findSection, searchManual, splitIconTokens, stripIconTokens } from "@/lib/help/manual";
 
 const allTexts = () =>
@@ -167,5 +167,26 @@ describe("ManualInfoDialog", () => {
     act(() => dialog.focus());
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("ⓘ pop-ups on a page with a HelpManualHost", () => {
+  it("stay open when the panel that opened them goes away (e.g. switching tabs)", async () => {
+    const user = userEvent.setup();
+    const Page = ({ showPanel }: { showPanel: boolean }) => (
+      <>
+        <HelpManualHost />
+        {showPanel && <ManualInfoButton sectionId="accents" label="About accents" />}
+      </>
+    );
+    const { rerender } = render(<Page showPanel />);
+    await user.click(screen.getByRole("button", { name: "About accents" }));
+    expect(screen.getByRole("dialog", { name: "Accents in Poetry" })).toHaveAttribute("data-minimized");
+
+    rerender(<Page showPanel={false} />);
+    expect(screen.getByRole("dialog", { name: "Accents in Poetry" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Close manual" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
