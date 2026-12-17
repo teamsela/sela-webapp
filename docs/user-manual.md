@@ -760,7 +760,7 @@ Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). T
 
 ### Syntax: Person, Gender, Number
 
-Colors every verb, pronoun and pronoun suffix by who it refers to. A code like 3ms means 3rd person, masculine, singular ("he").
+Colors every verb, pronoun and pronoun suffix by who it refers to, in both the English and the Hebrew. A code like 3ms means 3rd person, masculine, singular ("he").
 
 #### How do I see who is speaking to whom?
 
@@ -776,6 +776,7 @@ Colors every verb, pronoun and pronoun suffix by who it refers to. A code like 3
 
 #### Why it matters
 
+- It supports participant tracking, a basic step in exegesis: following each person in the text (the speaker, God, the enemies, the people) from verse to verse, so you always know who is doing what to whom. Hebrew often names a person once and then refers to them only by a verb ending or a suffix, which English hides; the colors keep each participant in view.
 - Shifts in who speaks and who is addressed often mark a new strophe or stanza.
 - Watch for the speaker becoming the community ("I will praise" to "let us praise"), and for God addressed as "you" and then described as "he", a classic turn in hymns.
 
