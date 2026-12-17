@@ -222,23 +222,42 @@ export const MANUAL: ManualPart[] = [
       "The buttons above the passage. Select first, then click. A greyed-out button can't act on your selection: hover over or tap it to see why.",
     sections: [
       {
-        id: "view-controls",
-        title: "Zoom, Undo and Redo",
+        id: "zoom",
+        title: "Zoom",
         topics: [
           {
             id: "zoom",
             title: "How do I zoom in or out?",
             steps: ["Click + or − to change the size by 5%.", "Or click the percentage and pick 25% to 200%."],
+            result: "Only the passage changes size; the toolbar and panels stay the same.",
             keywords: ["zoom", "scale", "size", "enlarge", "reduce"],
           },
+        ],
+      },
+      {
+        id: "undo-redo",
+        title: "Undo and Redo",
+        topics: [
           {
-            id: "undo-redo",
+            id: "undo",
             title: "How do I undo a change?",
             icon: "undo",
             button: "Undo",
-            steps: ["Click {{undo}} Undo to step back.", "Click {{redo}} Redo to step forward again."],
+            steps: ["Click {{undo}} Undo. Each click steps back one change."],
             result: "Colors, divisions, indents, Smart Highlights and layer changes all undo in order.",
-            keywords: ["undo", "redo", "mistake", "revert"],
+            details: ["Undo also brings back colors removed by Smart Highlight or {{clear-all}} Clear all color."],
+            needs: "A change to undo.",
+            keywords: ["undo", "mistake", "revert", "back"],
+          },
+          {
+            id: "redo",
+            title: "How do I redo a change I undid?",
+            icon: "redo",
+            button: "Redo",
+            steps: ["Click {{redo}} Redo. Each click puts back one change you undid."],
+            details: ["Making a new change after Undo clears what Redo could put back."],
+            needs: "A change you just undid.",
+            keywords: ["redo", "forward"],
           },
         ],
       },
