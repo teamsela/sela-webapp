@@ -289,6 +289,38 @@ describe("selectPausalTokens on real verses", () => {
     expect(indices.map((index) => tokens[index].wlcWord)).toEqual(["וַיִּסֹּ֣גוּ"]);
   });
 
+  // Shipped catalogue + shipped offsets, real scanner.
+  const shipped = (tokens: PausalToken[]) => {
+    const scan = scanAccents(tokens.map((token) => ({ ...token, hebrew: token.wlcWord ?? "" })));
+    const { indices } = selectPausalTokens(tokens, scan.spans, parsePausalCatalogue(PAUSAL_FORMS_RAW));
+    return indices.map((index) => tokens[index].wlcWord);
+  };
+
+  it("Ps 3:8 (Masoretic 3:9 Munach, absorbed into Tarcha Munach) — marks בִרְכָתֶ֣ךָ", () => {
+    const tokens = verseTokens(3, 8, "לַיהוָ֥ה הַיְשׁוּעָ֑ה עַֽל־ עַמְּךָ֖ בִרְכָתֶ֣ךָ סֶּֽלָה׃");
+    expect(shipped(tokens)).toEqual(["בִרְכָתֶ֣ךָ"]);
+  });
+
+  it("Ps 52:3 (Masoretic 52:5 Munach?) — marks רָּ֣ע, not צֶ֣דֶק or אָהַ֣בְתָּ", () => {
+    const tokens = verseTokens(52, 3, "אָהַ֣בְתָּ רָּ֣ע מִטּ֑וֹב שֶׁ֓קֶר׀ מִדַּבֵּ֖ר צֶ֣דֶק סֶֽלָה׃");
+    expect(shipped(tokens).filter((word) => word !== "סֶֽלָה׃" && word !== "מִטּ֑וֹב")).toEqual(["רָּ֣ע"]);
+  });
+
+  it("Ps 119:43 Munach! (absorbed) — marks לְמִשְׁפָּטֶ֣ךָ, not מִפִּ֣י or אֱמֶ֣ת", () => {
+    const tokens = verseTokens(
+      119,
+      43,
+      "וְֽאַל־ תַּצֵּ֬ל מִפִּ֣י דְבַר־ אֱמֶ֣ת עַד־ מְאֹ֑ד כִּ֖י לְמִשְׁפָּטֶ֣ךָ יִחָֽלְתִּי׃",
+    );
+    expect(shipped(tokens).filter((word) => word !== "מְאֹ֑ד" && word !== "יִחָֽלְתִּי׃")).toEqual([
+      "לְמִשְׁפָּטֶ֣ךָ",
+    ]);
+  });
+
+  it("absorbed marks are only a fallback: Ps 4:2 does not pick up כָזָ֣ב (Tarcha Munach)", () => {
+    expect(shipped(PS_4_2)).not.toContain("כָזָ֣ב");
+  });
+
   it("Ps 8:1 with the shipped offsets (+1) — marks only הַשָּׁמָֽיִם׃ (Masoretic 8:2 Sof Pasuq)", () => {
     const tokens = verseTokens(
       8,

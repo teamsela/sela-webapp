@@ -195,19 +195,20 @@ export function masoreticVerses(tokens: PausalToken[], offsets: Map<number, numb
  * or silluq (pause). Comments give the evidence. The table is a superset: entries
  * for ties the accent scanner does not produce are inert.
  *
- * Not listed: Ps 52:5, 73:8 (their Munach is read as part of a two-word
- * disjunctive, so nothing is matched anyway).
- *
- * Two manual entries, marked below (both confirmed in review):
+ * Manual entries, marked below:
  * - Ps 76:8 Revia*: the pausal feature of אַ֗תָּה is its STRESS (retracted to the
  *   first syllable; Revell's "*" category is defined as exactly this form),
  *   which a vowel comparison cannot see.
  * - Ps 78:57 Munach: the script leans to וַיִּסֹּגוּ on too few examples (5 < 10),
  *   and the other candidate, כְּקֶשֶׁת, is a construct that never occurs in pause.
+ * - Ps 52:5 and 73:8 Munach?: רָע leans pausal (76/76 pause vs 9/18 context;
+ *   context is mixed because רָע also has qamets as a noun). It is exactly
+ *   Revell's "?" category 1 (monosyllabic noun with qamets from short *a before a
+ *   doubled consonant, here רעע); the other candidates have contextual vowels.
  *
  * If a listed word is not found (a text variant), every candidate is marked.
- * Applied AFTER the disjunctive rule (see `selectPausalTokens`); if a listed word
- * was already excluded by that rule, the rule's result stands (a conflict).
+ * Applied after the disjunctive rule drops conjunctive-only candidates, and
+ * before the strongest-level tie-break (see `selectPausalTokens`).
  */
 export const PAUSAL_WORD_CHOICE: Readonly<Record<string, readonly string[]>> = {
   "4:3:munach": ["תאהבון"], // full vowel before -וּ (paradigm: 399/512 pause vs 125/610 context); not כְבוֹדִי
@@ -222,9 +223,11 @@ export const PAUSAL_WORD_CHOICE: Readonly<Record<string, readonly string[]>> = {
   "44:4:revia": ["ארץ"], // אָרֶץ 105/109 pause vs 3/60 context; not פָּנֶיךָ
   "47:10:revia": ["נאספו"], // full vowel before -וּ (52/66 pause vs 13/110 context); אֶרֶץ here is contextual
   "51:6:revia": ["בדברך"], // ־ֶךָ ending 7/22 pause vs 0/40 context; not בְּעֵינֶיךָ
+  "52:5:munach": ["רע"], // MANUAL: רָע (ctx. רַע), Revell's "?" category 1; not צֶדֶק / אָהַבְתָּ (contextual)
   "56:7:revia": ["יצפונו"], // full vowel before -וּ (paradigm); not כַּאֲשֶׁר
   "68:13:munach": ["ידדון"], // full vowel before -וּ (paradigm); not מַלְכֵי (never in pause)
   "68:19:revia": ["שבי"], // שֶּׁבִי 3/3 pause vs 0/2 context
+  "73:8:munach": ["ברע"], // MANUAL: בְרָע (ctx. בְרַע), as 52:5; not וִידַבְּרוּ
   "76:8:revia": ["אתה"], // MANUAL: stressed patah, Revell's "*" (see above); not לְפָנֶיךָ
   "78:57:munach": ["ויסגו"], // MANUAL: leans pausal (5/5 pause vs 9/58 context); כְּקֶשֶׁת is construct, never in pause
   "79:1:revia": ["בנחלתך"], // בְּנַחֲלָתֶךָ 6/6 pause vs 0/3 context; not מִזְמוֹר
@@ -237,6 +240,13 @@ export const PAUSAL_WORD_CHOICE: Readonly<Record<string, readonly string[]>> = {
   "119:48:revia": ["אהבתי"], // אָהָבְתִּי 4/4 pause vs 0/5 context; not כַפַּי
   "135:21:revia": ["ירושלם"], // qamets under ל (as 79:3); not מִצִּיּוֹן
   "138:2:revia": ["שמך"], // שְׁמֶךָ 29/29 pause vs 0/31 context
+};
+
+/** Mark codepoint → catalogue id, for the conjunctives Revell names. */
+const CONJUNCTIVE_BY_MARK: Readonly<Record<string, string>> = {
+  "\u05A3": "munach",
+  "\u05A5": "merkha",
+  "\u0596": "tarcha",
 };
 
 /** Rank given to a word whose accents are all conjunctive (weaker than Level 4). */
@@ -270,9 +280,11 @@ export function tokenStrengths(spans: AccentSpans): Map<number, number> {
  *
  * A psalm's superscription is matched against its own Masoretic verse(s), not the
  * verse it is merged into (see `masoreticVerses`). Where the accent occurs on
- * several words of the verse, the candidates are narrowed first by the
- * disjunctive rule (strongest accent on the word wins), then by
- * `PAUSAL_WORD_CHOICE`; whatever is still tied stays marked.
+ * several words of the verse, the candidates are narrowed by (1) dropping
+ * conjunctive-only words beside a disjunctive one, (2) `PAUSAL_WORD_CHOICE`,
+ * (3) the strongest accent level; whatever is still tied stays marked. A
+ * conjunctive Revell names but the scanner absorbed into a disjunctive compound
+ * is matched through the absorbed mark when the verse has no plain occurrence.
  */
 export function selectPausalTokens(
   tokens: PausalToken[],
@@ -308,6 +320,38 @@ export function selectPausalTokens(
     }
   }
 
+  // Absorbed marks: Revell sometimes names a conjunctive (Munach, Merkha, Tarcha)
+  // whose mark the scanner reads as part of a two-word disjunctive (e.g. Tarcha
+  // Munach, Munach Munach). When the verse has NO plain occurrence of that
+  // conjunctive, each word carrying such an absorbed mark becomes a candidate.
+  const absorbed = new Map<string, AccentOccurrence[]>();
+  for (const [id, occurrences] of Object.entries(spans)) {
+    for (const occ of occurrences) {
+      for (const claim of occ.claims ?? []) {
+        const token = tokens[claim.t];
+        const conjunctive = CONJUNCTIVE_BY_MARK[(token?.wlcWord ?? "")[claim.i] ?? ""];
+        if (!token || !conjunctive || conjunctive === id) {
+          continue;
+        }
+        const verse = verses[claim.t];
+        if (!catalogue.get(`${token.chapter}:${verse}`)?.has(conjunctive)) {
+          continue;
+        }
+        const key = `${token.chapter}:${verse}:${conjunctive}`;
+        let list = absorbed.get(key);
+        if (!list) {
+          absorbed.set(key, (list = []));
+        }
+        list.push({ lead: [], head: [claim.t], claims: [claim] });
+      }
+    }
+  }
+  for (const [key, list] of absorbed) {
+    if (!groups.has(key)) {
+      groups.set(key, list);
+    }
+  }
+
   // Strength of every token: the strongest accent whose marks it carries
   // (disjunctive level 1–4; conjunctive-only = CONJUNCTIVE_ONLY).
   const strength = tokenStrengths(spans);
@@ -317,15 +361,13 @@ export function selectPausalTokens(
   const selected = new Set<number>();
   for (const [key, occurrences] of groups) {
     let chosen = occurrences;
-    // Disjunctive rule: a pause falls on a disjunctive accent, so when the listed
-    // accent occurs on several words keep only the candidates whose word carries
-    // the strongest accent (Level 1 > 2 > 3 > 4 > conjunctive-only). A word whose
-    // only accent is conjunctive is never kept beside a disjunctive candidate.
-    if (chosen.length > 1) {
-      const best = Math.min(...chosen.map(strengthOf));
-      chosen = chosen.filter((occ) => strengthOf(occ) === best);
+    // 1. Disjunctive rule: a pause falls on a disjunctive accent, so a word whose
+    //    only accent is conjunctive is never kept beside a disjunctive candidate.
+    if (chosen.length > 1 && chosen.some((occ) => strengthOf(occ) < CONJUNCTIVE_ONLY)) {
+      chosen = chosen.filter((occ) => strengthOf(occ) < CONJUNCTIVE_ONLY);
     }
-    // Vowel rule: the word named in PAUSAL_WORD_CHOICE, among the survivors.
+    // 2. Vowel rule: the word named in PAUSAL_WORD_CHOICE (evidence about that
+    //    very word), among the survivors.
     const words = PAUSAL_WORD_CHOICE[key];
     if (words && chosen.length > 1) {
       const narrowed = chosen.filter((occ) =>
@@ -334,6 +376,12 @@ export function selectPausalTokens(
       if (narrowed.length) {
         chosen = narrowed;
       }
+    }
+    // 3. Still tied: keep the candidates whose word carries the strongest accent
+    //    (Level 1 > 2 > 3 > 4).
+    if (chosen.length > 1) {
+      const best = Math.min(...chosen.map(strengthOf));
+      chosen = chosen.filter((occ) => strengthOf(occ) === best);
     }
     chosen.forEach((occ) => occ.claims.forEach((claim) => selected.add(claim.t)));
   }
