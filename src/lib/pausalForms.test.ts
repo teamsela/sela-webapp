@@ -11,6 +11,7 @@ import {
   masoreticVerses,
   parsePausalCatalogue,
   selectPausalTokens,
+  tokenStrengths,
 } from "@/lib/pausalForms";
 import { PAUSAL_FORMS_RAW } from "@/lib/pausalFormsData";
 
@@ -273,6 +274,55 @@ describe("selectPausalTokens on real verses", () => {
       "נְדִ֘יבֵ֤י עַמִּ֨ים׀ נֶאֱסָ֗פוּ עַם֮ אֱלֹהֵ֪י אַבְרָ֫הָ֥ם כִּ֣י לֵֽ֭אלֹהִים מָֽגִנֵּי־ אֶ֗רֶץ מְאֹ֣ד נַעֲלָֽה׃",
     );
     expect(markedWords(tokens, "Ps 47:10 Revia", new Map([[47, 1]]))).toEqual(["נֶאֱסָ֗פוּ", "אֶ֗רֶץ"]);
+  });
+});
+
+describe("disjunctive rule — ties broken by the strongest accent on the word", () => {
+  const tokens: PausalToken[] = [
+    { chapter: 1, verse: 1, wlcWord: "א" },
+    { chapter: 1, verse: 1, wlcWord: "ב" },
+    { chapter: 1, verse: 1, wlcWord: "ג" },
+  ];
+  const none = new Map<number, number>();
+
+  it("tokenStrengths: strongest level per token, conjunctive-only = 5", () => {
+    const spans: AccentSpans = { munach: [occ([0]), occ([1])], dechi: [occ([1])], etnachta: [occ([2])] };
+    const strengths = tokenStrengths(spans);
+    expect(strengths.get(0)).toBe(5);
+    expect(strengths.get(1)).toBe(3);
+    expect(strengths.get(2)).toBe(2);
+  });
+
+  it("drops a conjunctive-only candidate when another candidate carries a disjunctive", () => {
+    // Munach is listed and occurs on tokens 0 and 1; token 1 also carries a Dechi.
+    const spans: AccentSpans = { munach: [occ([0]), occ([1])], dechi: [occ([1])] };
+    const { indices } = selectPausalTokens(tokens, spans, parsePausalCatalogue("Ps 1:1 Munach"), none);
+    expect(indices).toEqual([1]);
+  });
+
+  it("among disjunctive candidates keeps the strongest level", () => {
+    // Revia listed on tokens 0 and 2; token 2 also carries an Etnachta (Level 2).
+    const spans: AccentSpans = { revia: [occ([0]), occ([2])], etnachta: [occ([2])] };
+    const { indices } = selectPausalTokens(tokens, spans, parsePausalCatalogue("Ps 1:1 Revia"), none);
+    expect(indices).toEqual([2]);
+  });
+
+  it("keeps every candidate when they are equally strong", () => {
+    const spans: AccentSpans = { revia: [occ([0]), occ([2])] };
+    const { indices } = selectPausalTokens(tokens, spans, parsePausalCatalogue("Ps 1:1 Revia"), none);
+    expect(indices).toEqual([0, 2]);
+  });
+
+  it("disjunctive rule wins over the vowel table when they conflict", () => {
+    // PAUSAL_WORD_CHOICE names תאהבון for 4:3 Munach; here the OTHER candidate
+    // also carries a Dechi, so the disjunctive rule keeps it and the table is moot.
+    const ps4: PausalToken[] = [
+      { chapter: 4, verse: 3, wlcWord: "כְבוֹדִ֣י" },
+      { chapter: 4, verse: 3, wlcWord: "תֶּאֱהָב֣וּן" },
+    ];
+    const spans: AccentSpans = { munach: [occ([0]), occ([1])], dechi: [occ([0])] };
+    const { indices } = selectPausalTokens(ps4, spans, parsePausalCatalogue("Ps 4:3 Munach?"), none);
+    expect(indices).toEqual([0]);
   });
 });
 

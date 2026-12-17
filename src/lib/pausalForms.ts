@@ -16,6 +16,7 @@
  * not, exactly as in the accent panel.
  */
 
+import { getAccentLevel } from "@/lib/poeticAccents";
 import type { AccentOccurrence } from "@/lib/poeticAccents";
 
 /** Catalogue keyed by `"chapter:verse"` (Masoretic) → set of detector accent ids. */
@@ -234,6 +235,9 @@ export function masoreticVerses(tokens: PausalToken[], offsets: Map<number, numb
  * Revia) and Ps 47:10 Revia (both נֶאֱסָפוּ and אָרֶץ are pausal) are deliberately
  * absent, so every candidate stays marked. If a listed word is not found (a text
  * variant), every candidate is marked as well.
+ *
+ * Applied AFTER the disjunctive rule (see `selectPausalTokens`); if a listed word
+ * was already excluded by that rule, the rule's result stands (a conflict).
  */
 export const PAUSAL_WORD_CHOICE: Readonly<Record<string, readonly string[]>> = {
   "4:3:munach": ["תאהבון"], // תֶּאֱהָבוּן (contextual תֶּאֶהֱבוּן), not כְבוֹדִי
@@ -245,6 +249,27 @@ export const PAUSAL_WORD_CHOICE: Readonly<Record<string, readonly string[]>> = {
   "119:48:revia": ["אהבתי"], // אָהָבְתִּי (contextual אָהַבְתִּי), not כַפַּי
 };
 
+/** Rank given to a word whose accents are all conjunctive (weaker than Level 4). */
+const CONJUNCTIVE_ONLY = 5;
+
+/**
+ * Per token, the strongest accent level among the occurrences that claim one of
+ * its marks (1 = strongest). Conjunctive-only tokens get CONJUNCTIVE_ONLY; tokens
+ * with no accent are absent.
+ */
+export function tokenStrengths(spans: AccentSpans): Map<number, number> {
+  const strength = new Map<number, number>();
+  for (const [id, occurrences] of Object.entries(spans)) {
+    const level = getAccentLevel(id) ?? CONJUNCTIVE_ONLY;
+    for (const occ of occurrences) {
+      for (const claim of occ.claims ?? []) {
+        strength.set(claim.t, Math.min(strength.get(claim.t) ?? CONJUNCTIVE_ONLY, level));
+      }
+    }
+  }
+  return strength;
+}
+
 /**
  * Token indices (into `tokens`) of every word that carries a mark of a catalogued
  * pausal accent for its Masoretic verse (spec §5), plus the offsets used.
@@ -255,7 +280,9 @@ export const PAUSAL_WORD_CHOICE: Readonly<Record<string, readonly string[]>> = {
  *
  * A psalm's superscription is matched against its own Masoretic verse(s), not the
  * verse it is merged into (see `masoreticVerses`). Where the accent occurs on
- * several words of the verse, `PAUSAL_WORD_CHOICE` narrows the match.
+ * several words of the verse, the candidates are narrowed first by the
+ * disjunctive rule (strongest accent on the word wins), then by
+ * `PAUSAL_WORD_CHOICE`; whatever is still tied stays marked.
  */
 export function selectPausalTokens(
   tokens: PausalToken[],
@@ -291,12 +318,27 @@ export function selectPausalTokens(
     }
   }
 
+  // Strength of every token: the strongest accent whose marks it carries
+  // (disjunctive level 1–4; conjunctive-only = CONJUNCTIVE_ONLY).
+  const strength = tokenStrengths(spans);
+  const strengthOf = (occ: AccentOccurrence): number =>
+    Math.min(...occ.claims.map((claim) => strength.get(claim.t) ?? CONJUNCTIVE_ONLY));
+
   const selected = new Set<number>();
   for (const [key, occurrences] of groups) {
     let chosen = occurrences;
+    // Disjunctive rule: a pause falls on a disjunctive accent, so when the listed
+    // accent occurs on several words keep only the candidates whose word carries
+    // the strongest accent (Level 1 > 2 > 3 > 4 > conjunctive-only). A word whose
+    // only accent is conjunctive is never kept beside a disjunctive candidate.
+    if (chosen.length > 1) {
+      const best = Math.min(...chosen.map(strengthOf));
+      chosen = chosen.filter((occ) => strengthOf(occ) === best);
+    }
+    // Vowel rule: the word named in PAUSAL_WORD_CHOICE, among the survivors.
     const words = PAUSAL_WORD_CHOICE[key];
-    if (words && occurrences.length > 1) {
-      const narrowed = occurrences.filter((occ) =>
+    if (words && chosen.length > 1) {
+      const narrowed = chosen.filter((occ) =>
         occ.claims.some((claim) => words.includes(consonantalSkeleton(tokens[claim.t].wlcWord ?? ""))),
       );
       if (narrowed.length) {
