@@ -305,6 +305,11 @@ Line buttons split and join lines inside a strophe. Which words move depends on 
 
 **Works when:** A word not on the last line of its strophe.
 
+#### Why it matters
+
+- The line (colon) is the basic unit of Hebrew poetry. Everything else is built from it.
+- How you divide the lines decides what you see: which lines pair as a bicolon or tricolon, how they run parallel, and how their lengths balance. Change a line break and the analysis of the cola changes with it.
+
 ### Strophe
 
 A strophe is a group of lines with one thought, often a bicolon or tricolon or a few of them. It ends where the grammar, image, speaker or purpose changes.
@@ -351,6 +356,11 @@ Each strophe is a white box with `Select` select, `Notes` notes and `Collapse` c
 - Strophes merge only within a stanza. Merge the stanzas first if needed.
 
 **Works when:** A strophe (or a word in it) that isn't last in its stanza.
+
+#### Why it matters
+
+- Strophes gather lines into thought units: each one holds a single idea or movement.
+- Zooming out from lines to strophes helps you synthesize the passage: you can follow the major flow of ideas and see how one thought connects to the next.
 
 ### Stanza
 
@@ -400,6 +410,11 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 - The selected strophe and those after it move; earlier strophes stay as their own stanza.
 
 **Works when:** A strophe not in the last stanza.
+
+#### Why it matters
+
+- A stanza is a larger collection of related ideas: a group of strophes that belong together.
+- Together, lines, strophes and stanzas lay out the passage's thought units from smallest to largest, so you can trace its argument as a whole and compare one section with another.
 
 ### Reader View, Notes and Language
 

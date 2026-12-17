@@ -422,6 +422,10 @@ export const MANUAL: ManualPart[] = [
           "A line is one row of boxes: a single poetic line. Two or three parallel lines form a bicolon or tricolon.",
           "Line buttons split and join lines inside a strophe. Which words move depends on the word you click.",
         ],
+        significance: [
+          "The line (colon) is the basic unit of Hebrew poetry. Everything else is built from it.",
+          "How you divide the lines decides what you see: which lines pair as a bicolon or tricolon, how they run parallel, and how their lengths balance. Change a line break and the analysis of the cola changes with it.",
+        ],
         topics: [
           {
             id: "line-new",
@@ -472,6 +476,10 @@ export const MANUAL: ManualPart[] = [
         intro: [
           "A strophe is a group of lines with one thought, often a bicolon or tricolon or a few of them. It ends where the grammar, image, speaker or purpose changes.",
           "Each strophe is a white box with {{select}} select, {{notes}} notes and {{collapse}} collapse at its top corner. A new study starts as one strophe.",
+        ],
+        significance: [
+          "Strophes gather lines into thought units: each one holds a single idea or movement.",
+          "Zooming out from lines to strophes helps you synthesize the passage: you can follow the major flow of ideas and see how one thought connects to the next.",
         ],
         topics: [
           {
@@ -533,6 +541,10 @@ export const MANUAL: ManualPart[] = [
           "A stanza is a larger section of one or more strophes, marked by a bigger shift in theme, image or speaker. It shows as a grey box.",
           "Stanza buttons move whole strophes, so first make at least two strophes.",
           "In the A and א views stanzas sit side by side; in Aא they stack.",
+        ],
+        significance: [
+          "A stanza is a larger collection of related ideas: a group of strophes that belong together.",
+          "Together, lines, strophes and stanzas lay out the passage's thought units from smallest to largest, so you can trace its argument as a whole and compare one section with another.",
         ],
         topics: [
           {
