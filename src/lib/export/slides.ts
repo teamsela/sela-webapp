@@ -34,7 +34,7 @@ export type SlideSpec = { label: string; shapes: Shape[]; speakerNotes: string; 
 // Hebrew points and accents take no width of their own.
 const MARKS = /[\u0591-\u05AF\u05B0-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
 const hebrewWidth = (s: string, pt: number) => (s.replace(MARKS, "").length * pt * 0.6) / 72;
-const latinWidth = (s: string, pt: number) => (s.length * pt * 0.47) / 72;
+const latinWidth = (s: string, pt: number) => (s.length * pt * 0.5) / 72;
 
 type Placed = { shapes: Shape[]; height: number };
 
@@ -45,11 +45,11 @@ const layoutLines = (s: ViewStrophe, x: number, y: number, width: number, scale:
   const hH = show !== "gloss" ? (heb * 1.3) / 72 : 0;
   const gH = show !== "hebrew" ? (gl * 1.3) / 72 : 0;
   const boxH = hH + gH + pad * 1.2;
-  const refW = 0.7 * scale;
+  const refW = Math.max(0.55, 0.7 * scale);
   const shapes: Shape[] = [];
   let cy = y;
   s.lines.forEach((ln) => {
-    shapes.push({ type: "text", x, y: cy, w: refW, h: boxH, text: ln.ref, size: 11 * scale, color: "64748B", font: "sans", valign: "middle" });
+    shapes.push({ type: "text", x, y: cy, w: refW, h: boxH, text: ln.ref, size: Math.max(9, 11 * scale), color: "64748B", font: "sans", valign: "middle" });
     let right = x + width;
     const left = x + refW;
     ln.words.forEach((w) => {
@@ -106,23 +106,32 @@ const keyFor = (L: ViewLayer, strophes: ViewStrophe[]): KeyEntry[] => {
   return L.key.filter((k) => used.has(`${k.kind}|${k.hex}`));
 };
 
-/** Strophes stacked in a box each, scaled down until they fit between `top` and `bottom`. */
-const fitStrophes = (strophes: ViewStrophe[], top: number, bottom: number, start: number, show: Shown, withTitles: boolean): { shapes: Shape[]; bottom: number; scale: number } => {
+/** Smallest scale before a strophe goes on to another slide (about 20 pt Hebrew, 9 pt gloss). */
+const MIN_SCALE = 0.7;
+
+/** Strophes stacked in a box each, at one scale. */
+const layoutAt = (strophes: ViewStrophe[], top: number, scale: number, show: Shown, withTitles: boolean) => {
   const width = SLIDE_W - MARGIN * 2;
-  for (let scale = start; ; scale *= 0.92) {
-    const shapes: Shape[] = [];
-    let y = top;
-    strophes.forEach((s, i) => {
-      const inner = 0.22 * Math.max(scale, 0.6);
-      const titleH = withTitles && s.title ? 0.32 * Math.max(scale, 0.7) : 0;
-      const body = layoutLines(s, MARGIN + inner, y + inner + titleH, width - inner * 2, scale, show);
-      const h = body.height + inner * 2 + titleH;
-      shapes.push({ type: "box", x: MARGIN, y, w: width, h, radius: 0.12, ...(s.fill ? { fill: s.fill.slice(1) } : { fill: "FFFFFF" }), line: (s.border ?? "#CBD5E1").slice(1), lineW: s.border ? 2.25 : 1 });
-      if (titleH) shapes.push({ type: "text", x: MARGIN + inner, y: y + inner * 0.6, w: width - inner * 2, h: titleH, text: s.title, size: 15 * Math.max(scale, 0.7), italic: true, color: "334155", font: "serif" });
-      shapes.push(...body.shapes);
-      y += h + (i < strophes.length - 1 ? 0.18 : 0);
-    });
-    if (y <= bottom || scale < 0.3) return { shapes, bottom: y, scale };
+  const shapes: Shape[] = [];
+  let y = top;
+  strophes.forEach((s, i) => {
+    const inner = 0.22 * Math.max(scale, 0.6);
+    const titleH = withTitles && s.title ? 0.32 * Math.max(scale, 0.7) : 0;
+    const body = layoutLines(s, MARGIN + inner, y + inner + titleH, width - inner * 2, scale, show);
+    const h = body.height + inner * 2 + titleH;
+    shapes.push({ type: "box", x: MARGIN, y, w: width, h, radius: 0.12, ...(s.fill ? { fill: s.fill.slice(1) } : { fill: "FFFFFF" }), line: (s.border ?? "#CBD5E1").slice(1), lineW: s.border ? 2.25 : 1 });
+    if (titleH) shapes.push({ type: "text", x: MARGIN + inner, y: y + inner * 0.6, w: width - inner * 2, h: titleH, text: s.title, size: 15 * Math.max(scale, 0.7), italic: true, color: "334155", font: "serif" });
+    shapes.push(...body.shapes);
+    y += h + (i < strophes.length - 1 ? 0.18 : 0);
+  });
+  return { shapes, bottom: y };
+};
+
+/** The largest scale (from `start` down) at which the strophes fit between `top` and `bottom`. */
+const fitStrophes = (strophes: ViewStrophe[], top: number, bottom: number, start: number, show: Shown, withTitles: boolean): { shapes: Shape[]; bottom: number; scale: number } => {
+  for (let scale = start; ; scale *= 0.94) {
+    const laid = layoutAt(strophes, top, scale, show, withTitles);
+    if (laid.bottom <= bottom || scale < 0.3) return { ...laid, scale };
   }
 };
 
@@ -150,22 +159,65 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
         ? L.stanzas.map((z, i) => ({ title: z.title || `Stanza ${i + 1}`, strophes: z.strophes, range: formatRange(z.strophes[0].from, z.strophes[z.strophes.length - 1].to, "sbl") }))
         : L.stanzas.flatMap((z) => z.strophes.map((s) => ({ title: s.title ? s.title : s.range, strophes: [s], range: s.range })));
     groups.forEach((g) => {
-      const notes = g.strophes.flatMap((s) => s.note);
-      const noteText = notes.join(" ");
-      const onSlide = o.notes === "slide" && noteText;
-      const key = keyFor(L, g.strophes);
-      const keyH = key.length ? 0.4 : 0;
-      const noteH = onSlide ? noteLines(noteText, 16, SLIDE_W - MARGIN * 2) * 0.32 + 0.15 : 0;
-      const top = 1.35, bottom = SLIDE_H - MARGIN - keyH - noteH;
-      const fitted = fitStrophes(g.strophes, top, bottom, o.per === "stanza" ? 0.8 : 1, o.show, o.per === "stanza");
-      const shapes: Shape[] = [
-        { type: "text", x: MARGIN, y: 0.45, w: SLIDE_W - MARGIN * 2 - 3.2, h: 0.65, text: o.per === "stanza" ? g.title : g.title.replace(/ \(.*\)$/, ""), size: 28, bold: true, color: "1C2434", font: "sans", valign: "middle" },
-        { type: "text", x: SLIDE_W - MARGIN - 3.2, y: 0.45, w: 3.2, h: 0.65, text: `${L.name} · ${g.range}`, size: 13, color: "64748B", font: "sans", align: "right", valign: "middle" },
-        ...fitted.shapes,
-      ];
-      if (onSlide) shapes.push({ type: "text", x: MARGIN, y: fitted.bottom + 0.15, w: SLIDE_W - MARGIN * 2, h: noteH, text: noteText, size: 16, color: "334155", font: "serif" });
-      if (key.length) shapes.push(...keyShapes(key, SLIDE_H - MARGIN - 0.3));
-      slides.push({ label: g.title.replace(/ \(.*\)$/, ""), shapes, speakerNotes: o.notes === "speaker" ? notes.join("\n\n") : "", scale: fitted.scale });
+      const withTitles = o.per === "stanza";
+      const top = 1.35;
+      const noteOf = (parts: ViewStrophe[]) => parts.flatMap((s) => s.note);
+      const reserve = (parts: ViewStrophe[]) => {
+        const noteText = noteOf(parts).join(" ");
+        const noteH = o.notes === "slide" && noteText ? noteLines(noteText, 16, SLIDE_W - MARGIN * 2) * 0.32 + 0.15 : 0;
+        const keyH = keyFor(L, parts).length ? 0.4 : 0;
+        return SLIDE_H - MARGIN - keyH - noteH;
+      };
+      const fits = (parts: ViewStrophe[]) => layoutAt(parts, top, MIN_SCALE, o.show, withTitles).bottom <= reserve(parts);
+
+      // A strophe too long for one slide at a readable size goes on over
+      // several, by whole lines; its note stays with the first part.
+      const units: ViewStrophe[] = g.strophes.flatMap((s) => {
+        if (fits([s]) || s.lines.length < 2) return [s];
+        const parts: ViewStrophe[] = [];
+        let cur: ViewStrophe = { ...s, lines: [] };
+        s.lines.forEach((line) => {
+          const next = { ...cur, lines: [...cur.lines, line] };
+          if (cur.lines.length && !fits([next])) {
+            parts.push(cur);
+            cur = { ...s, title: s.title ? `${s.title} (cont.)` : "", note: [], lines: [line] };
+          } else cur = next;
+        });
+        parts.push(cur);
+        // Even the parts out (7 + 3 lines reads worse than 5 + 5) when they still fit.
+        const per = Math.ceil(s.lines.length / parts.length);
+        const even = parts.map((p, i) => ({ ...p, lines: s.lines.slice(i * per, (i + 1) * per) })).filter((p) => p.lines.length);
+        return even.length === parts.length && even.every((p) => fits([p])) ? even : parts;
+      });
+
+      // Slides: one per strophe (or part); per stanza, as many strophes as fit.
+      const pages: ViewStrophe[][] = [];
+      units.forEach((u) => {
+        const last = pages[pages.length - 1];
+        if (o.per === "stanza" && last && fits([...last, u])) last.push(u);
+        else pages.push([u]);
+      });
+
+      pages.forEach((parts, pi) => {
+        const notes = noteOf(parts);
+        const noteText = notes.join(" ");
+        const onSlide = o.notes === "slide" && noteText;
+        const key = keyFor(L, parts);
+        const bottom = reserve(parts);
+        const fitted = fitStrophes(parts, top, bottom, o.per === "stanza" ? 0.8 : 1, o.show, withTitles);
+        const lines = parts.flatMap((s) => s.lines);
+        const range = formatRange(lines[0].from, lines[lines.length - 1].to, "sbl");
+        const base = o.per === "stanza" ? g.title : g.title.replace(/ \(.*\)$/, "");
+        const of = pages.length > 1 ? ` (${pi + 1} of ${pages.length})` : "";
+        const shapes: Shape[] = [
+          { type: "text", x: MARGIN, y: 0.45, w: SLIDE_W - MARGIN * 2 - 3.2, h: 0.65, text: base + of, size: 28, bold: true, color: "1C2434", font: "sans", valign: "middle" },
+          { type: "text", x: SLIDE_W - MARGIN - 3.2, y: 0.45, w: 3.2, h: 0.65, text: `${L.name} · ${range}`, size: 13, color: "64748B", font: "sans", align: "right", valign: "middle" },
+          ...fitted.shapes,
+        ];
+        if (onSlide) shapes.push({ type: "text", x: MARGIN, y: fitted.bottom + 0.15, w: SLIDE_W - MARGIN * 2, h: Math.max(0.3, bottom - fitted.bottom + (SLIDE_H - MARGIN - (key.length ? 0.4 : 0) - bottom) - 0.15), text: noteText, size: 16, color: "334155", font: "serif" });
+        if (key.length) shapes.push(...keyShapes(key, SLIDE_H - MARGIN - 0.3));
+        slides.push({ label: base + of, shapes, speakerNotes: o.notes === "speaker" ? notes.join("\n\n") : "", scale: fitted.scale });
+      });
     });
     if (L.note.length) {
       slides.push({

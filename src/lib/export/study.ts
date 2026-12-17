@@ -42,7 +42,7 @@ export const DEFAULT_STUDY_EXPORT_OPTIONS: Omit<StudyExportOptions, "layerIds"> 
 type Hex = string;
 
 export type WordBox = { id: number; hebrew: string; gloss: string; fill?: Hex; border?: Hex; text: Hex; verse?: number };
-export type ViewLine = { ref: string; words: WordBox[] };
+export type ViewLine = { ref: string; from: RefPoint; to: RefPoint; words: WordBox[] };
 export type ViewStrophe = { title: string; note: string[]; fill?: Hex; border?: Hex; range: string; from: RefPoint; to: RefPoint; lines: ViewLine[] };
 export type ViewStanza = { title: string; strophes: ViewStrophe[] };
 export type KeyEntry = { key: string; kind: ColourKind; hex: Hex; label: string };
@@ -226,7 +226,7 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
               to: last,
               lines: own.map((l) => {
                 const p = refOf.get(l)!;
-                return { ref: formatRange(p.start, p.end, "sbl"), words: l.words.map(box) };
+                return { ref: formatRange(p.start, p.end, "sbl"), from: p.start, to: p.end, words: l.words.map(box) };
               }),
             };
           });

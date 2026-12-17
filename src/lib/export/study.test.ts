@@ -157,13 +157,35 @@ describe("slides", () => {
     expect(stanza[1].shapes.some((s) => s.type === "text" && s.text === "Main reading · 1:1a–2")).toBe(true);
   });
 
-  it("shrinks a long strophe to fit", () => {
+  it("carries a long strophe on over several slides at a readable size, its boxes around its words", () => {
     const v = view();
     const s = v.layers[0].stanzas[0].strophes[0];
-    s.lines = Array.from({ length: 10 }, () => s.lines[1]);
-    const slide = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "P" })[1];
-    const bottom = Math.max(...slide.shapes.map((sh) => sh.y + sh.h));
-    expect(bottom).toBeLessThanOrEqual(7.5 - 0.6 + 0.01);
+    s.lines = Array.from({ length: 12 }, () => s.lines[1]);
+    const slides = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "P" });
+    const parts = slides.filter((x) => x.label.startsWith("Strophe 1"));
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts[0].label).toBe(`Strophe 1: What he refuses (1 of ${parts.length})`);
+    expect(parts[0].speakerNotes).toBe("Walk, stand, sit.");
+    expect(parts[1].speakerNotes).toBe("");
+    expect(parts.reduce((n, p) => n + p.shapes.filter((x) => x.type === "word").length, 0)).toBe(12 * 3);
+    parts.forEach((p) => {
+      expect(p.scale).toBeGreaterThanOrEqual(0.69);
+      const box = p.shapes.find((x) => x.type === "box")!;
+      p.shapes.filter((x) => x.type === "word").forEach((w) => {
+        expect(w.y).toBeGreaterThanOrEqual(box.y);
+        expect(w.y + w.h).toBeLessThanOrEqual(box.y + box.h);
+      });
+      expect(Math.max(...p.shapes.map((sh) => sh.y + sh.h))).toBeLessThanOrEqual(7.5 - 0.6 + 0.01);
+    });
+  });
+
+  it("puts as many strophes on a stanza slide as fit, then goes on", () => {
+    const v = view();
+    const z = v.layers[0].stanzas[0];
+    z.strophes = [z.strophes[0], { ...z.strophes[0], title: "Strophe 3" }, { ...z.strophes[0], title: "Strophe 4" }, z.strophes[1]];
+    const slides = buildSlides(v, { per: "stanza", notes: "speaker", show: "both", title: "P" }).filter((x) => x.label.startsWith("Stanza"));
+    expect(slides.length).toBeGreaterThan(1);
+    slides.forEach((p) => expect(p.scale).toBeGreaterThanOrEqual(0.69));
   });
 
   it("writes a PowerPoint file with speaker notes", async () => {

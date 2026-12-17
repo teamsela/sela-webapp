@@ -156,6 +156,8 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus }:
   } else {
     const small = slides.filter((s) => s.scale !== undefined && s.scale < 0.55);
     if (small.length) checks.push({ ok: false, text: `${small.map((s) => s.label).join(", ")}: long, so the words are shrunk to fit` });
+    const continued = new Set(slides.filter((s) => / \(\d+ of \d+\)$/.test(s.label)).map((s) => s.label.replace(/ \(\d+ of \d+\)$/, "")));
+    if (continued.size) checks.push({ ok: true, text: `Long ${continued.size === 1 ? "strophe goes" : "strophes go"} on over more than one slide, so the words stay readable` });
     checks.push({ ok: true, text: "Hebrew is editable text on every slide" });
     checks.push({ ok: false, text: "PowerPoint shows the Hebrew in SBL Hebrew if it is installed, otherwise in a substitute font" });
   }
