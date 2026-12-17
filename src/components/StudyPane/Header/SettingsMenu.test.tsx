@@ -53,6 +53,8 @@ const pickVocalization = async (label: string) => {
 describe("SettingsMenu vocalization", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    // These tests are about the menu itself: the one-time manual announcement is already seen.
+    window.localStorage.setItem("sela.helpManualAnnounced", "seen");
     update.mockReset();
     update.mockImplementation(async ({ unsafeMetadata }) => {
       currentUser = makeUser(unsafeMetadata);
@@ -106,3 +108,54 @@ describe("SettingsMenu vocalization", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 });
+
+describe("SettingsMenu: the one-time manual announcement", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    update.mockReset();
+    update.mockImplementation(async ({ unsafeMetadata }) => {
+      currentUser = makeUser(unsafeMetadata);
+      return currentUser;
+    });
+    currentUser = makeUser({});
+  });
+
+  it("dims the page, opens the menu and points at Help & tutorial", async () => {
+    renderApp();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "New: the Sela Manual" }, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(screen.getByTestId("manual-announcement-dim")).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /Help & tutorial/ })).toHaveTextContent("New");
+  });
+
+  it("Got it closes it and remembers it on the account and in this browser", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await screen.findByRole("dialog", { name: "New: the Sela Manual" }, { timeout: 3000 });
+    await user.click(screen.getByRole("button", { name: "Got it" }));
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("manual-announcement-dim")).not.toBeInTheDocument();
+    expect(window.localStorage.getItem("sela.helpManualAnnounced")).toBeTruthy();
+    expect(update).toHaveBeenCalledWith({
+      unsafeMetadata: expect.objectContaining({ helpManualAnnounced: expect.any(String) }),
+    });
+  });
+
+  it("Open the manual opens it", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await screen.findByRole("dialog", { name: "New: the Sela Manual" }, { timeout: 3000 });
+    await user.click(screen.getByRole("button", { name: "Open the manual" }));
+    expect(screen.getByRole("dialog", { name: "Sela Manual" })).toBeInTheDocument();
+    expect(window.localStorage.getItem("sela.helpManualAnnounced")).toBeTruthy();
+  });
+
+  it("is not shown again once seen", async () => {
+    currentUser = makeUser({ helpManualAnnounced: "2026-12-17T00:00:00.000Z" });
+    renderApp();
+    await new Promise((r) => setTimeout(r, 1500));
+    expect(screen.queryByRole("dialog", { name: "New: the Sela Manual" })).not.toBeInTheDocument();
+  });
+});
+
