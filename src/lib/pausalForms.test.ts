@@ -280,9 +280,9 @@ describe("selectPausalTokens on real verses", () => {
     expect(markedWords(tokens, "Ps 79:3 Revia", new Map())).toEqual(["יְֽרוּשָׁלִָ֗ם"]);
   });
 
-  it("keeps every candidate for an undecided tie (Ps 78:57 Munach)", () => {
+  it("Ps 78:57 Munach — marks וַיִּסֹּ֣גוּ, not the construct כְּקֶ֣שֶׁת", () => {
     const tokens = verseTokens(78, 57, "וַיִּסֹּ֣גוּ וַֽ֭יִּבְגְּדוּ כַּאֲבוֹתָ֑ם נֶ֝הְפְּכ֗וּ כְּקֶ֣שֶׁת רְמִיָּֽה׃");
-    expect(markedWords(tokens, "Ps 78:57 Munach", new Map())).toEqual(["וַיִּסֹּ֣גוּ", "כְּקֶ֣שֶׁת"]);
+    expect(markedWords(tokens, "Ps 78:57 Munach", new Map())).toEqual(["וַיִּסֹּ֣גוּ"]);
   });
 });
 

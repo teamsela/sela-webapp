@@ -238,13 +238,15 @@ export function masoreticVerses(tokens: PausalToken[], offsets: Map<number, numb
  * or silluq (pause). Comments give the evidence. The table is a superset: entries
  * for ties the accent scanner does not produce are inert.
  *
- * Not listed, so every candidate stays marked: Ps 78:57 Munach (וַיִּסֹּגוּ leans
- * pausal on too few examples), and Ps 52:5, 73:8 (their Munach is read as part of
- * a two-word disjunctive, so nothing is matched anyway).
+ * Not listed: Ps 52:5, 73:8 (their Munach is read as part of a two-word
+ * disjunctive, so nothing is matched anyway).
  *
- * One manual entry, marked below: Ps 76:8 Revia*. Its pausal feature is the
- * STRESS of אַ֗תָּה (retracted to the first syllable; Revell's "*" category is
- * defined as exactly this form), which a vowel comparison cannot see.
+ * Two manual entries, marked below (both confirmed in review):
+ * - Ps 76:8 Revia*: the pausal feature of אַ֗תָּה is its STRESS (retracted to the
+ *   first syllable; Revell's "*" category is defined as exactly this form),
+ *   which a vowel comparison cannot see.
+ * - Ps 78:57 Munach: the script leans to וַיִּסֹּגוּ on too few examples (5 < 10),
+ *   and the other candidate, כְּקֶשֶׁת, is a construct that never occurs in pause.
  *
  * If a listed word is not found (a text variant), every candidate is marked.
  * Applied AFTER the disjunctive rule (see `selectPausalTokens`); if a listed word
@@ -267,6 +269,7 @@ export const PAUSAL_WORD_CHOICE: Readonly<Record<string, readonly string[]>> = {
   "68:13:munach": ["ידדון"], // full vowel before -וּ (paradigm); not מַלְכֵי (never in pause)
   "68:19:revia": ["שבי"], // שֶּׁבִי 3/3 pause vs 0/2 context
   "76:8:revia": ["אתה"], // MANUAL: stressed patah, Revell's "*" (see above); not לְפָנֶיךָ
+  "78:57:munach": ["ויסגו"], // MANUAL: leans pausal (5/5 pause vs 9/58 context); כְּקֶשֶׁת is construct, never in pause
   "79:1:revia": ["בנחלתך"], // בְּנַחֲלָתֶךָ 6/6 pause vs 0/3 context; not מִזְמוֹר
   "79:3:revia": ["ירושלם"], // qamets under ל: 133/281 pause vs 0/14 context; not כַּמַּיִם
   "86:11:revia": ["דרכך"], // ־ֶךָ ending 16/129 pause vs 0/37 context
