@@ -121,17 +121,22 @@ export const MANUAL: ManualPart[] = [
     id: "box-display",
     title: "Box Display",
     intro:
-      "The passage in the middle of the screen: words in boxes, boxes in lines, lines in strophes (white boxes), strophes in stanzas (grey boxes).",
+      "One box = one Hebrew word. The passage in the middle of the screen: words in boxes, boxes in lines, lines in strophes (white boxes), strophes in stanzas (grey boxes).",
     sections: [
       {
         id: "layout",
         title: "The passage",
         intro: [
-          "Word box: one Hebrew word and its English gloss, in Hebrew word order.",
+          "One box = one Hebrew word. Each word box holds one Hebrew word and its English gloss, in Hebrew word order.",
           "Line: one row of boxes (a poetic line).",
           "Strophe: a white box of lines that belong together.",
           "Stanza: a grey box of strophes.",
           "A new study is one strophe in one stanza. Divide it with the toolbar's Line, Strophe and Stanza buttons.",
+        ],
+        significance: [
+          "One box = one Hebrew word, so you see the Hebrew as it really is, even when you read the English. A gloss of several English words, such as \"and he will be\", is still one Hebrew word ([[he:וְהָיָה]], Ps 1:3), so the box count is the true word count.",
+          "Hebrew poetry is terse: parallel lines are often balanced word for word. Counting boxes lets you compare line lengths and match each word with its partner in the next line.",
+          "The boxes nest the way the poem is built: words into lines, lines into strophes (thought units), strophes into stanzas (larger movements). Shaping these boxes is how you map the poem's structure.",
         ],
         topics: [
           {
