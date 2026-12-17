@@ -591,7 +591,7 @@ Find words that share a Hebrew root. Repeated roots often mark a theme or frame 
 
 **Good to know:**
 
-- Tip: double-click any word in the passage to select its root.
+- Tip: double-click any word in the passage to select its root. Double-click again to deselect.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
 ### Motif: Categories

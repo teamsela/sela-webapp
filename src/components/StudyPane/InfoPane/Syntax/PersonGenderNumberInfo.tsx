@@ -35,12 +35,9 @@ const PersonGenderNumberInfo = () => {
           <InfoTitle id={titleId}>Person, Gender, Number</InfoTitle>
           <h4 className={INFO_HEADING}>Overview</h4>
           <p className={`mt-2 ${INFO_BODY}`}>
-            This tool highlights every word carrying grammatical person (verb conjugation, imperative,
-            pronominal suffix, or independent pronoun) to surface person and number shifts,
-            a structural device in Hebrew poetry that often marks strophe and stanza boundaries.
-            Common patterns include address shifting between speaker and community
-            (&quot;I will praise&quot; to &quot;let us praise&quot;), and address to YHWH shifting
-            from direct (&quot;you&quot;) to descriptive (&quot;he&quot;), a classic hymnic pivot.
+            Colors every verb, pronoun and pronoun suffix by who it refers to. Shifts often mark a
+            new strophe or stanza: &quot;I will praise&quot; becoming &quot;let us praise&quot;, or
+            YHWH addressed as &quot;you&quot; and then described as &quot;he&quot;.
           </p>
           <ManualHowTo sectionId="pgn" />
           <h4 className={INFO_HEADING}>Legend</h4>
@@ -56,20 +53,8 @@ const PersonGenderNumberInfo = () => {
           </div>
           <h4 className={INFO_HEADING}>Notes</h4>
           <ul className={`mt-2 list-disc space-y-1.5 pl-5 ${INFO_NOTE}`}>
-            <li>
-              Imperatives are included under 2nd person, since commands always address
-              &quot;you&quot; (e.g., Imp-ms appears under 2ms).
-            </li>
-            <li>
-              3cp (3rd person common plural, used in perfect verbs) is grouped with 3mp
-              and may include feminine subjects.
-            </li>
-            <li>
-              When a verb or imperative also carries a pronominal object suffix
-              (e.g., &quot;he will bless us,&quot; &quot;praise him&quot;), the smart highlighter
-              colors the word by subject only, to reflect who is acting rather than
-              who is receiving the action.
-            </li>
+            <li>Commands are listed under 2nd person (Imp-ms appears under 2ms).</li>
+            <li>3cp (perfect verbs) is grouped with 3mp, so it may include feminine subjects.</li>
           </ul>
         </div>
       </dialog>

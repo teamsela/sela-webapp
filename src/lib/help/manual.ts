@@ -786,7 +786,10 @@ export const MANUAL: ManualPart[] = [
               "Click a chip to select its words, or Smart Highlight to color every root.",
             ],
             result: "Each root's words light up together.",
-            details: ["Tip: double-click any word in the passage to select its root.", SMART_HIGHLIGHT_REPLACES],
+            details: [
+              "Tip: double-click any word in the passage to select its root. Double-click again to deselect.",
+              SMART_HIGHLIGHT_REPLACES,
+            ],
             keywords: ["root", "repetition", "inclusio", "keyword", "lexeme"],
           },
         ],

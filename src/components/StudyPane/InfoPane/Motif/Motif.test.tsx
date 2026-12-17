@@ -17,8 +17,9 @@ describe("Motif tool: Repeated Roots", () => {
     render(<Motif />);
     fireEvent.click(screen.getByLabelText("About repeated roots"));
     const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveTextContent("Double-Click a Word");
-    expect(dialog).toHaveTextContent("Root Chips");
+    expect(dialog).toHaveTextContent("How to use");
+    expect(dialog).toHaveTextContent("double-click any word");
+    expect(dialog).toHaveTextContent("Reading a chip");
     expect(dialog).toHaveTextContent("Smart Highlight");
     expect(dialog).toHaveTextContent("Proper names of people and places are left out");
     expect(screen.getByText("root chips")).toBeInTheDocument(); // section stayed open

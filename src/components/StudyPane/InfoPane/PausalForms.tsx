@@ -57,13 +57,8 @@ const PausalInfoModal = ({ onClose }: { onClose: () => void }) =>
 
         <InfoTitle id={PAUSAL_INFO_TITLE_ID}>Pausal Forms</InfoTitle>
         <p className={`mt-4 ${INFO_BODY}`}>
-          A <em>pausal form</em> is a word whose vowels or stress shift because it falls at a major
-          prosodic break in the verse. In the Masoretic system those breaks are marked by specific
-          cantillation accents, so a pausal form is located by the accent it carries.
-        </p>
-        <p className={`mt-4 ${INFO_BODY}`}>
-          The catalogue covers <strong>Psalms</strong> only, so the tool is enabled when a Psalms
-          study is open.
+          A <em>pausal form</em> is a word whose vowels or stress change because it falls at a major
+          break in the verse. The list covers <strong>Psalms</strong> only.
         </p>
 
         <ManualHowTo sectionId="pausal" />

@@ -204,14 +204,14 @@ const AccentsInfoModal = ({ onClose }: { onClose: () => void }) =>
 
         <InfoTitle id={ACCENT_INFO_TITLE_ID}>Accent Levels (Poetic System)</InfoTitle>
         <p className={`mt-4 ${INFO_BODY}`}>
-          These are the accent marks used in the poetic books: Psalms, Job, Proverbs. Use this
-          tool to highlight words in the passage by their accent function and rank.
+          The accent marks of the poetic books (Psalms, Job, Proverbs), ranked by how strongly
+          they divide the verse.
         </p>
 
         <ManualHowTo sectionId="accents" />
 
         <h4 className={INFO_HEADING}>
-          Disjunctive Accents
+          Disjunctive accents (they divide)
         </h4>
         <div className={`mt-1 space-y-1 ${INFO_BODY}`}>
           {ACCENT_INFO_DISJUNCTIVE_LEVELS.map((row) => (
@@ -221,13 +221,8 @@ const AccentsInfoModal = ({ onClose }: { onClose: () => void }) =>
           ))}
         </div>
 
-        <p className={`mt-4 ${INFO_NOTE} italic`}>
-          <span className="font-semibold not-italic">Note:</span> When using the smart highlighter, if a disjunctive accent is split over 2 words, the
-          first word will be given a border color instead of fill color
-        </p>
-
         <h4 className={INFO_HEADING}>
-          Conjunctives Accents
+          Conjunctive accents (they join)
         </h4>
         <p className={`mt-1 ${INFO_BODY}`}>
           {ACCENT_INFO_CONJUNCTIVES}

@@ -35,11 +35,9 @@ const VerbConjugationsInfo = () => {
           <InfoTitle id={titleId}>Verb Conjugations</InfoTitle>
           <h4 className={INFO_HEADING}>Overview</h4>
           <p className={`mt-2 ${INFO_BODY}`}>
-            This tool colors each verb by its conjugation to surface the text&apos;s movement in
-            time and mood. Look for chains of one form (a run of imperfects describing what God
-            continually does) and for shifts between forms, such as description turning into a
-            call to praise (imperfect to imperative), which often mark strophe and stanza
-            boundaries.
+            Colors each verb by its form. Look for runs of one form (imperfects describing what God
+            keeps doing) and for shifts, such as description turning into a call to praise
+            (imperfect to imperative).
           </p>
           <ManualHowTo sectionId="verb-conjugations" />
           <h4 className={INFO_HEADING}>Legend</h4>
@@ -59,11 +57,10 @@ const VerbConjugationsInfo = () => {
           <h4 className={INFO_HEADING}>Notes</h4>
           <ul className={`mt-2 list-disc space-y-1.5 pl-5 ${INFO_NOTE}`}>
             <li>
-              Jussive is left out of Smart Highlight by default. The jussive tag marks a shortened
-              form that only some verbs have, not the meaning, so many tagged words are statements
-              within an imperfect chain (e.g., &quot;he causes his wind to blow,&quot; Psalm 147:18)
-              and stay with the imperfects. To color jussives with the commands and wishes, select
-              Imperative, Cohortative, and Jussive, then press Smart Highlight.
+              Jussive is left out of Smart Highlight by default. The tag marks a short spelling, not
+              a wish, so many &quot;jussives&quot; are plain statements (&quot;he causes his wind to
+              blow,&quot; Psalm 147:18). To include them, select Imperative, Cohortative and
+              Jussive, then click Smart Highlight.
             </li>
             <li>Cohortatives are counted under Cohortative only, not under Imperfect.</li>
           </ul>
