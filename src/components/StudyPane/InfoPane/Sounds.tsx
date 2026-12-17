@@ -1454,24 +1454,14 @@ const Sounds = () => {
         />
 
         <div className="mx-4 border-b border-stroke dark:border-strokedark">
-          <button
-            className={sectionButtonClassName}
-            onClick={() => toggleSection("wordplays")}
-          >
-            <AccordionToggleIcon isOpen={openSection === "wordplays"} />
-            <span className={sectionLabelClassName(openSection === "wordplays")}>
-              Wordplays
+          {/* Not built yet: a "Soon" chip, like Export study in the profile menu. */}
+          <div className={`${sectionButtonClassName} cursor-default`} aria-disabled="true">
+            <AccordionToggleIcon isOpen={false} />
+            <span className="text-body dark:text-bodydark">Wordplays</span>
+            <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
+              Soon
             </span>
-          </button>
-          {openSection === "wordplays" && (
-            <div className="px-4 pb-6">
-              <div className="rounded-sm border border-dashed border-stroke bg-white p-4 dark:border-strokedark dark:bg-boxdark">
-                <p className="text-sm leading-6 text-black dark:text-white">
-                  Wordplay-related audio tools will appear here.
-                </p>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
 
         <div className="px-8 py-5 text-sm leading-6 text-slate-600">
