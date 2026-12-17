@@ -151,14 +151,17 @@ export const MANUAL: ManualPart[] = [
             id: "collapse",
             title: "How do I collapse a strophe or stanza?",
             icon: "collapse",
-            steps: ["Click {{collapse}} at the top corner of the strophe or stanza.", "Click it again to expand."],
-            result: "It shrinks to a thin bar. Nothing is deleted.",
+            steps: [
+              "Click {{collapse}} at the top corner of the strophe (for a stanza, the sideways arrow at its top).",
+              "Click it again to expand.",
+            ],
+            result: "It folds up to save space; a collapsed strophe still shows its notes title. Nothing is deleted.",
             keywords: ["hide", "fold", "chevron", "expand"],
           },
           {
             id: "stanza-title",
             title: "How do I title a stanza?",
-            steps: ["Click \"Add title\" at the top of the grey box.", "Type, then click outside to save."],
+            steps: ["Click \"Add title\" at the top of the grey box.", "Type, then press Enter (or click outside) to save. Esc cancels."],
             result: "The title shows at the top of the stanza. Click it to edit.",
             details: ["Merging stanzas keeps both titles, joined with \" | \"."],
             keywords: ["heading", "name stanza"],
@@ -169,13 +172,13 @@ export const MANUAL: ManualPart[] = [
             icon: "notes",
             steps: [
               "Click {{notes}} at the top corner of the strophe.",
-              "Type a heading in the top field, and notes below. They save as you type.",
+              "Type a title on the first line, and your notes beneath it. They save as you type.",
               "Click {{notes}} again to close.",
             ],
-            result: "The heading shows on the strophe as its label.",
+            result: "The first line becomes the strophe's title, shown on the strophe (even when it is collapsed).",
             details: [
               "Each layer has its own strophe notes.",
-              "Merging strophes combines their notes and joins the headings with \" | \".",
+              "Merging strophes combines their notes and joins the titles with \" | \".",
             ],
             keywords: ["comment", "heading", "label", "annotation"],
           },
@@ -791,7 +794,7 @@ export const MANUAL: ManualPart[] = [
       {
         id: "categories",
         title: "Motif: Categories",
-        intro: ["Group words by meaning (body parts, animals, emotions...) to spot themes in different words."],
+        intro: ["Group words by theme, such as \"Battle and War\", \"River and Sea\" or \"Save and Rescue\", to spot a motif carried by different words."],
         topics: [
           {
             id: "categories-use",

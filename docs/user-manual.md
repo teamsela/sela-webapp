@@ -54,15 +54,15 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 
 #### How do I collapse a strophe or stanza?
 
-1. Click `Collapse` at the top corner of the strophe or stanza.
+1. Click `Collapse` at the top corner of the strophe (for a stanza, the sideways arrow at its top).
 2. Click it again to expand.
 
-**You'll see:** It shrinks to a thin bar. Nothing is deleted.
+**You'll see:** It folds up to save space; a collapsed strophe still shows its notes title. Nothing is deleted.
 
 #### How do I title a stanza?
 
 1. Click "Add title" at the top of the grey box.
-2. Type, then click outside to save.
+2. Type, then press Enter (or click outside) to save. Esc cancels.
 
 **You'll see:** The title shows at the top of the stanza. Click it to edit.
 
@@ -73,15 +73,15 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 #### How do I add notes to a strophe?
 
 1. Click `Notes` at the top corner of the strophe.
-2. Type a heading in the top field, and notes below. They save as you type.
+2. Type a title on the first line, and your notes beneath it. They save as you type.
 3. Click `Notes` again to close.
 
-**You'll see:** The heading shows on the strophe as its label.
+**You'll see:** The first line becomes the strophe's title, shown on the strophe (even when it is collapsed).
 
 **Good to know:**
 
 - Each layer has its own strophe notes.
-- Merging strophes combines their notes and joins the headings with " | ".
+- Merging strophes combines their notes and joins the titles with " | ".
 
 #### How do I read a verse in the ESV?
 
@@ -596,7 +596,7 @@ Find words that share a Hebrew root. Repeated roots often mark a theme or frame 
 
 ### Motif: Categories
 
-Group words by meaning (body parts, animals, emotions...) to spot themes in different words.
+Group words by theme, such as "Battle and War", "River and Sea" or "Save and Rescue", to spot a motif carried by different words.
 
 #### How do I find words of one category?
 
