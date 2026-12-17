@@ -22,6 +22,25 @@ export const MANUAL_ANNOUNCEMENT_PREVIEW_EVENT = "sela:preview-manual-announceme
 /** How long after the study opens before the menu opens (lets the page settle). */
 export const ANNOUNCE_DELAY_MS = 1200;
 
+/** Set once the user has opened the manual: the menu's "New" chip then goes away. */
+export const MANUAL_OPENED_STORAGE_KEY = "sela.helpManualOpened";
+
+export const hasOpenedManual = () => {
+  try {
+    return window.localStorage.getItem(MANUAL_OPENED_STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+};
+
+export const markManualOpened = () => {
+  try {
+    window.localStorage.setItem(MANUAL_OPENED_STORAGE_KEY, new Date().toISOString());
+  } catch {
+    // Storage blocked: the chip just stays.
+  }
+};
+
 export function shouldAnnounceManual({
   metadata,
   seenHere,

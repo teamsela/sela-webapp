@@ -99,11 +99,22 @@ describe("SettingsMenu vocalization", () => {
     expect(screen.getByTestId("word").textContent).toBe("רעי");
   });
 
+  it("Sela Manual shows a New chip until the manual is first opened", async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.click(screen.getByRole("button", { name: "Account and settings" }));
+    expect(screen.getByRole("menuitem", { name: /Sela Manual/ })).toHaveTextContent("New");
+    await user.click(screen.getByRole("menuitem", { name: /Sela Manual/ }));
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Account and settings" }));
+    expect(screen.getByRole("menuitem", { name: /Sela Manual/ })).not.toHaveTextContent("New");
+  });
+
   it("Sela Manual opens the manual", async () => {
     const user = userEvent.setup();
     renderApp();
     await user.click(screen.getByRole("button", { name: "Account and settings" }));
-    await user.click(screen.getByRole("menuitem", { name: "Sela Manual" }));
+    await user.click(screen.getByRole("menuitem", { name: /Sela Manual/ }));
     expect(screen.getByRole("dialog", { name: "Sela Manual" })).toBeInTheDocument();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });

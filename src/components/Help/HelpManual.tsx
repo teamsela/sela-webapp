@@ -1,5 +1,6 @@
 "use client";
 
+import { markManualOpened } from "./manualAnnouncement";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -232,6 +233,9 @@ export const HelpManualHost = () => {
   );
 };
 
-export const openHelpManual = (sectionId?: string) => eventBus.emit("openHelpManual", { sectionId });
+export const openHelpManual = (sectionId?: string) => {
+  markManualOpened();
+  eventBus.emit("openHelpManual", { sectionId });
+};
 
 export default HelpManual;
