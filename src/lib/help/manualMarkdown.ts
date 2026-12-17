@@ -55,6 +55,11 @@ export const manualToMarkdown = (): string => {
       if (s.intro?.length) {
         s.intro.forEach((p) => out.push(text(p), ""));
       }
+      if (s.significance?.length) {
+        out.push("#### Why it matters", "");
+        s.significance.forEach((x) => out.push(`- ${text(x)}`));
+        out.push("");
+      }
       s.topics.forEach((t) => {
         out.push(`#### ${t.title}`, "");
         if (t.summary) out.push(text(t.summary), "");
@@ -70,11 +75,6 @@ export const manualToMarkdown = (): string => {
         }
         if (t.needs) out.push(`**Works when:** ${text(t.needs)}`, "");
       });
-      if (s.significance?.length) {
-        out.push("#### Why it matters", "");
-        s.significance.forEach((x) => out.push(`- ${text(x)}`));
-        out.push("");
-      }
       s.reference?.forEach((r) => {
         out.push(`#### ${r.heading}`, "");
         r.items.forEach((x) => out.push(`- ${text(x)}`));

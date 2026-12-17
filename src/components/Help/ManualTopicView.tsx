@@ -101,7 +101,7 @@ const Bullets = ({ items }: { items: string[] }) => (
 
 /**
  * A whole tool, laid out the same in the manual and in its ⓘ pop-up:
- * what it is, How to use, Why it matters, reference lists, source.
+ * what it is, Why it matters, How to use, reference lists, source.
  */
 export const ManualSectionView = ({
   section,
@@ -122,6 +122,13 @@ export const ManualSectionView = ({
       </div>
     )}
 
+    {section.significance && section.significance.length > 0 && (
+      <section className="rounded-lg border-l-4 border-primary bg-primary/5 px-4 py-3">
+        <h4 className={BLOCK_HEADING}>Why it matters</h4>
+        <Bullets items={section.significance} />
+      </section>
+    )}
+
     {section.topics.length > 0 && (
       <section>
         <h4 className={BLOCK_HEADING}>How to use</h4>
@@ -134,13 +141,6 @@ export const ManualSectionView = ({
             />
           ))}
         </div>
-      </section>
-    )}
-
-    {section.significance && section.significance.length > 0 && (
-      <section className="rounded-lg border-l-4 border-primary bg-primary/5 px-4 py-3">
-        <h4 className={BLOCK_HEADING}>Why it matters</h4>
-        <Bullets items={section.significance} />
       </section>
     )}
 

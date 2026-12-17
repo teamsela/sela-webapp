@@ -214,6 +214,14 @@ Mark what you notice: a repeated word, a speaker, a parallel idea. Colors belong
 
 Change how the boxes look, line up parallel words, and edit a gloss.
 
+#### Why it matters
+
+- Word boxes keep the Hebrew's shape visible even when you work mainly in English: one box per Hebrew word, in Hebrew word order.
+- Count words at a glance and compare the length of parallel lines.
+- Match ideas and find word pairs: see which word in one line answers which word in the next ("heavens" // "earth").
+- Spot ellipsis (gapping): a word deliberately left out of the second line because the first line supplies it, often the verb. Indent the second line so the gap shows.
+- With uniform boxes and indents, line up concepts between lines so parallel terms sit one above the other.
+
 #### How do I show or hide the boxes?
 
 1. Click `Boxes` to switch boxes off or on.
@@ -258,19 +266,16 @@ Change how the boxes look, line up parallel words, and edit a gloss.
 
 **Works when:** One word selected, in the English view (A).
 
-#### Why it matters
-
-- Word boxes keep the Hebrew's shape visible even when you work mainly in English: one box per Hebrew word, in Hebrew word order.
-- Count words at a glance and compare the length of parallel lines.
-- Match ideas and find word pairs: see which word in one line answers which word in the next ("heavens" // "earth").
-- Spot ellipsis (gapping): a word deliberately left out of the second line because the first line supplies it, often the verb. Indent the second line so the gap shows.
-- With uniform boxes and indents, line up concepts between lines so parallel terms sit one above the other.
-
 ### Line
 
 A line is one row of boxes: a single poetic line. Two or three parallel lines form a bicolon or tricolon.
 
 Line buttons split and join lines inside a strophe. Which words move depends on the word you click.
+
+#### Why it matters
+
+- The line (colon) is the basic unit of Hebrew poetry. Everything else is built from it.
+- How you divide the lines decides what you see: which lines pair as a bicolon or tricolon, how they run parallel, and how their lengths balance. Change a line break and the analysis of the cola changes with it.
 
 #### How do I create a new line?
 
@@ -313,16 +318,16 @@ Line buttons split and join lines inside a strophe. Which words move depends on 
 
 **Works when:** A word not on the last line of its strophe.
 
-#### Why it matters
-
-- The line (colon) is the basic unit of Hebrew poetry. Everything else is built from it.
-- How you divide the lines decides what you see: which lines pair as a bicolon or tricolon, how they run parallel, and how their lengths balance. Change a line break and the analysis of the cola changes with it.
-
 ### Strophe
 
 A strophe is a group of lines with one thought, often a bicolon or tricolon or a few of them. It ends where the grammar, image, speaker or purpose changes.
 
 Each strophe is a white box with `Select` select, `Notes` notes and `Collapse` collapse at its top corner. A new study starts as one strophe.
+
+#### Why it matters
+
+- Strophes gather lines into thought units: each one holds a single idea or movement.
+- Zooming out from lines to strophes helps you synthesize the passage: you can follow the major flow of ideas and see how one thought connects to the next.
 
 #### How do I create a new strophe?
 
@@ -365,11 +370,6 @@ Each strophe is a white box with `Select` select, `Notes` notes and `Collapse` c
 
 **Works when:** A strophe (or a word in it) that isn't last in its stanza.
 
-#### Why it matters
-
-- Strophes gather lines into thought units: each one holds a single idea or movement.
-- Zooming out from lines to strophes helps you synthesize the passage: you can follow the major flow of ideas and see how one thought connects to the next.
-
 ### Stanza
 
 A stanza is a larger section of one or more strophes, marked by a bigger shift in theme, image or speaker. It shows as a grey box.
@@ -377,6 +377,11 @@ A stanza is a larger section of one or more strophes, marked by a bigger shift i
 Stanza buttons move whole strophes, so first make at least two strophes.
 
 In the A and א views stanzas sit side by side; in Aא they stack.
+
+#### Why it matters
+
+- A stanza is a larger collection of related ideas: a group of strophes that belong together.
+- Together, lines, strophes and stanzas lay out the passage's thought units from smallest to largest, so you can trace its argument as a whole and compare one section with another.
 
 #### How do I create a new stanza?
 
@@ -418,11 +423,6 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 - The selected strophe and those after it move; earlier strophes stay as their own stanza.
 
 **Works when:** A strophe not in the last stanza.
-
-#### Why it matters
-
-- A stanza is a larger collection of related ideas: a group of strophes that belong together.
-- Together, lines, strophes and stanzas lay out the passage's thought units from smallest to largest, so you can trace its argument as a whole and compare one section with another.
 
 ### Reader View, Notes and Language
 
@@ -496,6 +496,11 @@ PGN Hebrew Affixes, Hebrew Sound Distribution and Hebrew Letters Distribution co
 
 A layer is a separate copy of your work on the passage: its own colors, divisions, indents and notes. Use one per question and switch freely.
 
+#### Why it matters
+
+- Keep separate questions apart: one layer for repeated roots, one for verbs, one for a different strophe division.
+- Switching between layers lets you compare two readings of the same passage side by side in time.
+
 #### How do I create a layer?
 
 1. Open the Layer tab.
@@ -537,14 +542,15 @@ A layer is a separate copy of your work on the passage: its own colors, division
 
 - The last layer can't be deleted.
 
-#### Why it matters
-
-- Keep separate questions apart: one layer for repeated roots, one for verbs, one for a different strophe division.
-- Switching between layers lets you compare two readings of the same passage side by side in time.
-
 ### Structure: Accents in Poetry
 
 Accent marks show how each verse divides. The poetic books rank them from the strongest break (Level 1) to the weakest (Level 4); conjunctive accents join words.
+
+#### Why it matters
+
+- A disjunctive accent tells you to pause after its word, as if there were a comma. Reading the pauses shows how the Masoretes grouped each verse into clauses and phrases.
+- Level 1 and Level 2 are the major disjunctives: the biggest pauses in the verse. They usually fall where parallel lines meet, so they are a strong guide for your line breaks.
+- Where your line break and the accents disagree, look again: one of you is seeing something the other is not.
 
 #### How do I see where a verse divides?
 
@@ -561,12 +567,6 @@ Accent marks show how each verse divides. The poetic books rank them from the st
 
 **Works when:** A study in Psalms, Job or Proverbs.
 
-#### Why it matters
-
-- A disjunctive accent tells you to pause after its word, as if there were a comma. Reading the pauses shows how the Masoretes grouped each verse into clauses and phrases.
-- Level 1 and Level 2 are the major disjunctives: the biggest pauses in the verse. They usually fall where parallel lines meet, so they are a strong guide for your line breaks.
-- Where your line break and the accents disagree, look again: one of you is seeing something the other is not.
-
 #### Disjunctive accents (they divide)
 
 - Level 1, strongest: Silluq (ends the verse)
@@ -582,6 +582,11 @@ Accent marks show how each verse divides. The poetic books rank them from the st
 
 A pausal form is a word whose vowels or stress change because it falls at a major break in the verse. The list covers Psalms only.
 
+#### Why it matters
+
+- Pausal forms are a second witness to the verse's breaks, written into the vowels themselves.
+- They usually end a verse or its main half. A pausal form in the middle of one of your lines hints that the line may divide there.
+
 #### How do I find pausal forms?
 
 1. Open a study in Psalms.
@@ -596,16 +601,17 @@ A pausal form is a word whose vowels or stress change because it falls at a majo
 
 **Works when:** A study in Psalms.
 
-#### Why it matters
-
-- Pausal forms are a second witness to the verse's breaks, written into the vowels themselves.
-- They usually end a verse or its main half. A pausal form in the middle of one of your lines hints that the line may divide there.
-
 *Source: E. J. Revell, [“A List of Pausal Forms in the TeNaK”](http://www.pericope.net/Assets/pericope_texts/Pausal_Forms_Revell/PausalTNK.pdf) (Pericope), accompanying E. J. Revell, The Pausal System: Divisions in the Hebrew Biblical Text as Marked by Voweling and Stress Position, ed. R. de Hoop and P. Sanders, Pericope 10 (Sheffield Phoenix Press, 2015).*
 
 ### Structure: Word and Line Counter
 
 Count words and lines to compare the balance of parallel lines.
+
+#### Why it matters
+
+- Hebrew poetic lines are short, usually two to four stressed words, and parallel lines tend to match in length.
+- A line clearly shorter or longer than its partner often marks the end of a strophe. Laments often pair a long line with a short one (3 + 2, the qinah rhythm).
+- Prosodic Units is closer to how a line sounds, because words joined by a maqqef share one stress.
 
 #### How do I count what I select?
 
@@ -629,15 +635,15 @@ Count words and lines to compare the balance of parallel lines.
 
 - Word Count counts boxes. Prosodic Units counts beats: words joined by a maqqef (Hebrew hyphen) count once.
 
-#### Why it matters
-
-- Hebrew poetic lines are short, usually two to four stressed words, and parallel lines tend to match in length.
-- A line clearly shorter or longer than its partner often marks the end of a strophe. Laments often pair a long line with a short one (3 + 2, the qinah rhythm).
-- Prosodic Units is closer to how a line sounds, because words joined by a maqqef share one stress.
-
 ### Motif: Repeated Roots
 
 Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹשָׁב "seat".
+
+#### Why it matters
+
+- Repeated roots often show the poem's structure. The same root at the beginning and end of a strophe or stanza marks its edges (an inclusio): Psalm 8 opens and closes with "how majestic is your name in all the earth".
+- They can also form the framework of a chiasm, where roots repeat in mirror order (A B C … C' B' A') around a center.
+- They highlight the important ideas and link the two places they appear, inviting you to compare them. Ask what changed between the first use and the second: that's where rich insights are found.
 
 #### How do I find repeated roots?
 
@@ -651,12 +657,6 @@ Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹ
 
 - Tip: double-click any word in the passage to select its root. Double-click again to deselect.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
-
-#### Why it matters
-
-- Repeated roots often show the poem's structure. The same root at the beginning and end of a strophe or stanza marks its edges (an inclusio): Psalm 8 opens and closes with "how majestic is your name in all the earth".
-- They can also form the framework of a chiasm, where roots repeat in mirror order (A B C … C' B' A') around a center.
-- They highlight the important ideas and link the two places they appear, inviting you to compare them. Ask what changed between the first use and the second: that's where rich insights are found.
 
 #### Reading a root label
 
@@ -677,6 +677,11 @@ Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹ
 
 Group words by theme, such as "Battle and War", "River and Sea" or "Save and Rescue", to spot a motif carried by different words.
 
+#### Why it matters
+
+- A theme is often carried by different words. Categories gather them, so a motif shows up even when no single word repeats.
+- Parallel lines often pair words from one category: "he founded it on the seas, and established it on the rivers" (Psalm 24:2).
+
 #### How do I find words of one category?
 
 1. Open Motif > Categories.
@@ -690,14 +695,14 @@ Group words by theme, such as "Battle and War", "River and Sea" or "Save and Res
 - Only categories with two or more different words are listed.
 - There's no Smart Highlight here: color each category yourself.
 
-#### Why it matters
-
-- A theme is often carried by different words. Categories gather them, so a motif shows up even when no single word repeats.
-- Parallel lines often pair words from one category: "he founded it on the seas, and established it on the rivers" (Psalm 24:2).
-
 ### Syntax: Parts of Speech
 
 Label each word as verb, noun, preposition and so on, to see how lines are built.
+
+#### Why it matters
+
+- Parallel lines often repeat their grammar as well as their meaning. Coloring the parts of speech shows the pattern, and shows when the second line reverses it (A B // B A, a chiasm).
+- A line with no verb states something as simply true. "The LORD is my shepherd" (Psalm 23:1) has no verb in Hebrew.
 
 #### How do I color by part of speech?
 
@@ -711,14 +716,14 @@ Label each word as verb, noun, preposition and so on, to see how lines are built
 - To highlight only some labels, click them first, then click Smart Highlight.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
-#### Why it matters
-
-- Parallel lines often repeat their grammar as well as their meaning. Coloring the parts of speech shows the pattern, and shows when the second line reverses it (A B // B A, a chiasm).
-- A line with no verb states something as simply true. "The LORD is my shepherd" (Psalm 23:1) has no verb in Hebrew.
-
 ### Syntax: Verb Conjugations
 
 Colors each verb by its form: perfect, imperfect, imperative and so on.
+
+#### Why it matters
+
+- Look for runs of one form, such as a chain of imperfects looking ahead to what God will do.
+- Look for shifts between forms, such as description turning into a call to praise (imperfect to imperative). A shift often marks a new strophe or stanza.
 
 #### How do I color verbs by form?
 
@@ -730,11 +735,6 @@ Colors each verb by its form: perfect, imperfect, imperative and so on.
 **Good to know:**
 
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
-
-#### Why it matters
-
-- Look for runs of one form, such as a chain of imperfects looking ahead to what God will do.
-- Look for shifts between forms, such as description turning into a call to praise (imperfect to imperative). A shift often marks a new strophe or stanza.
 
 #### Legend
 
@@ -759,6 +759,11 @@ Colors each verb by its form: perfect, imperfect, imperative and so on.
 
 Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). The stem shows the kind of action.
 
+#### Why it matters
+
+- The stem changes what a root means: קדשׁ is "be holy" in the Qal but "make holy" in the Piel.
+- Causative stems show who makes things happen. In Psalm 23:2, "he makes me lie down" (יַרְבִּיצֵנִי) is a Hifil: the LORD causes the rest.
+
 #### How do I color verbs by stem?
 
 1. Open Syntax > Verbal Stems.
@@ -770,11 +775,6 @@ Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). T
 
 - To highlight only some labels, click them first, then click Smart Highlight.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
-
-#### Why it matters
-
-- The stem changes what a root means: קדשׁ is "be holy" in the Qal but "make holy" in the Piel.
-- Causative stems show who makes things happen. In Psalm 23:2, "he makes me lie down" (יַרְבִּיצֵנִי) is a Hifil: the LORD causes the rest.
 
 #### Legend
 
@@ -790,6 +790,12 @@ Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). T
 
 Colors every verb, pronoun and pronoun suffix by who it refers to, in both the English and the Hebrew. A code like 3ms means 3rd person, masculine, singular ("he").
 
+#### Why it matters
+
+- It supports participant tracking, a basic step in exegesis: following each person in the text (the speaker, God, the enemies, the people) from verse to verse, so you always know who is doing what to whom. Hebrew often names a person once and then refers to them only by a verb ending or a suffix, which English hides; the colors keep each participant in view.
+- Shifts in who speaks and who is addressed often mark a new strophe or stanza.
+- Watch for the speaker becoming the community ("I will praise" to "let us praise"), and for God addressed as "you" and then described as "he", a classic turn in hymns.
+
 #### How do I see who is speaking to whom?
 
 1. Open Syntax > Person, Gender, Number.
@@ -801,12 +807,6 @@ Colors every verb, pronoun and pronoun suffix by who it refers to, in both the E
 
 - A verb with an object ("he will bless us") is colored by its subject.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
-
-#### Why it matters
-
-- It supports participant tracking, a basic step in exegesis: following each person in the text (the speaker, God, the enemies, the people) from verse to verse, so you always know who is doing what to whom. Hebrew often names a person once and then refers to them only by a verb ending or a suffix, which English hides; the colors keep each participant in view.
-- Shifts in who speaks and who is addressed often mark a new strophe or stanza.
-- Watch for the speaker becoming the community ("I will praise" to "let us praise"), and for God addressed as "you" and then described as "he", a classic turn in hymns.
 
 #### Legend
 
@@ -825,6 +825,10 @@ Colors every verb, pronoun and pronoun suffix by who it refers to, in both the E
 
 Colors only the letters that mark person, gender and number, inside each Hebrew word.
 
+#### Why it matters
+
+- One Hebrew word can name two people. In יַרְבִּיצֵנִי "he makes me lie down" (Psalm 23:2), י marks "he" (3ms) and נִי marks "me" (1cs). Highlight both labels to see both in one word.
+
 #### How do I highlight affix letters?
 
 1. Switch to the Aא or א view.
@@ -839,10 +843,6 @@ Colors only the letters that mark person, gender and number, inside each Hebrew 
 - Its colors are preset: the toolbar can't change them. Labels you highlight later are added to those already showing.
 
 **Works when:** Hebrew text on screen.
-
-#### Why it matters
-
-- One Hebrew word can name two people. In יַרְבִּיצֵנִי "he makes me lie down" (Psalm 23:2), י marks "he" (3ms) and נִי marks "me" (1cs). Highlight both labels to see both in one word.
 
 #### Where the letters are
 
@@ -866,6 +866,10 @@ Colors only the letters that mark person, gender and number, inside each Hebrew 
 
 Hear the Hebrew to catch rhythm and sound play.
 
+#### Why it matters
+
+- Hebrew poetry was written to be heard. Listening brings out rhythm, rhyme and sound play that are easy to miss on the page.
+
 #### How do I hear the Hebrew?
 
 1. Select words or a strophe.
@@ -877,13 +881,14 @@ Hear the Hebrew to catch rhythm and sound play.
 
 **Works when:** Words or a strophe selected.
 
-#### Why it matters
-
-- Hebrew poetry was written to be heard. Listening brings out rhythm, rhyme and sound play that are easy to miss on the page.
-
 ### Sounds: Hebrew Sound Distribution
 
 Groups letters by how they sound: כ and ק both make a "k" sound.
+
+#### Why it matters
+
+- Poets link words that sound alike even when they're spelled differently: קוֹל "voice" and כֹּל "all" in Psalm 29:9.
+- Sound echoes bind lines together and draw the ear to key words.
 
 #### How do I find sound patterns?
 
@@ -900,14 +905,13 @@ Groups letters by how they sound: כ and ק both make a "k" sound.
 
 **Works when:** Hebrew or transliteration on screen.
 
-#### Why it matters
-
-- Poets link words that sound alike even when they're spelled differently: קוֹל "voice" and כֹּל "all" in Psalm 29:9.
-- Sound echoes bind lines together and draw the ear to key words.
-
 ### Sounds: Hebrew Letters Distribution
 
 Groups letters by how they're written: ב is one letter whether it sounds "b" or "v".
+
+#### Why it matters
+
+- Some wordplay is seen rather than heard: קֶבֶר "grave" and בֹּקֶר "morning" share letters in a different order (Psalm 88:12, 14 in Hebrew; 88:11, 13 in English).
 
 #### How do I find letter patterns?
 
@@ -923,7 +927,3 @@ Groups letters by how they're written: ב is one letter whether it sounds "b" or
 - Its colors are preset: the toolbar can't change them. Labels you highlight later are added to those already showing.
 
 **Works when:** Hebrew text on screen.
-
-#### Why it matters
-
-- Some wordplay is seen rather than heard: קֶבֶר "grave" and בֹּקֶר "morning" share letters in a different order (Psalm 88:12, 14 in Hebrew; 88:11, 13 in English).

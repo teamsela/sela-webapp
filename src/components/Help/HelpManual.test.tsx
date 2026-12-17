@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { HelpManual } from "./HelpManual";
@@ -96,6 +96,47 @@ describe("HelpManual", () => {
     render(<HelpManual open onClose={() => { closed = true; }} />);
     await user.keyboard("{Escape}");
     expect(closed).toBe(true);
+  });
+});
+
+describe("HelpManual minimized", () => {
+  it("shrinks to a small, non-blocking window with the current page, and expands back", async () => {
+    const user = userEvent.setup();
+    render(<HelpManual open initialSectionId="line" onClose={() => {}} />);
+    await user.click(screen.getByRole("button", { name: "Minimize manual" }));
+
+    const mini = screen.getByRole("dialog", { name: "Line" });
+    expect(mini).toHaveAttribute("aria-modal", "false");
+    expect(mini).toHaveAttribute("data-minimized");
+    // Just the page: no contents list or search box.
+    expect(screen.queryByRole("navigation", { name: "Manual contents" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
+    expect(within(mini).getByText("How do I create a new line?")).toBeInTheDocument();
+
+    // Escape belongs to the study while minimized.
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Line" })).toBeInTheDocument();
+
+    await user.click(within(mini).getByRole("button", { name: "Expand manual" }));
+    expect(screen.getByRole("navigation", { name: "Manual contents" })).toBeInTheDocument();
+  });
+
+  it("moves when its title bar is dragged", async () => {
+    render(<HelpManual open initialSectionId="line" onClose={() => {}} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Minimize manual" }));
+    const mini = screen.getByRole("dialog", { name: "Line" });
+    const bar = within(mini).getByTitle("Drag to move");
+    // jsdom has no PointerEvent, so send mouse events under the pointer names.
+    const send = (target: EventTarget, type: string, x: number, y: number) =>
+      act(() => {
+        target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }));
+      });
+    send(bar, "pointerdown", 100, 100);
+    send(window, "pointermove", 160, 220);
+    send(window, "pointerup", 160, 220);
+    // jsdom lays nothing out (the window starts at 0,0), so it moves by the drag: +60, +120.
+    expect(mini.style.left).toBe("60px");
+    expect(mini.style.top).toBe("120px");
   });
 });
 
