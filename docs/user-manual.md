@@ -732,7 +732,7 @@ Colors each verb by its form: perfect, imperfect, imperative and so on.
 #### Legend
 
 - Perfect (qatal): action viewed as complete. Loosely corresponds to the English past tense ("he made"); with verbs of state it is often present ("I know").
-- Imperfect (yiqtol): action viewed as incomplete. Loosely corresponds to the future ("he will gather"), or to what may, could or should happen, called its modal use ("may he gather").
+- Imperfect (yiqtol): action viewed as incomplete. Loosely corresponds to the future ("he will gather"). It can also describe repeated or customary action ("he would go up year by year"), or what may, could or should happen, called its modal use ("may he gather").
 - Consecutive imperfect (wayyiqtol): joined by וַ, it carries a narrative forward in the past ("and he said"). Colored like the Perfect.
 - Consecutive perfect (weqatal): joined by וְ, it continues a sequence in the future or in instructions ("and you shall love"). Colored like the Imperfect.
 - Participle: a verbal adjective, often for ongoing action ("the one who builds").
