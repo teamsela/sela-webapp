@@ -76,6 +76,8 @@ export const FormatContext = createContext({
   ctxStudyNotes: "",
   ctxSetStudyNotes: (args: string) => {},
   ctxStudyBook: "" as string,
+  /** The passage's words as loaded (for laying out other layers, e.g. in exports). */
+  ctxBibleData: [] as WordProps[],
   ctxPassageProps: {} as PassageProps,
   ctxSetPassageProps: (arg: PassageProps) => {},
   ctxScaleValue: DEFAULT_SCALE_VALUE,
@@ -554,6 +556,7 @@ const StudyPane = ({
     ctxStudyNotes: studyNotes,
     ctxSetStudyNotes: setStudyNotes,
     ctxStudyBook: passageData.study.book,
+    ctxBibleData: passageData.bibleData,
     ctxPassageProps: passageProps,
     ctxSetPassageProps: setPassageProps,
     ctxScaleValue: scaleValue,

@@ -69,6 +69,13 @@ export type StudyMetadata = {
     layerWordMaps?: Record<string, WordMap>;
     activeLayerId?: number;
     personGenderNumberHighlights?: Record<string, PersonGenderNumberCode[]>;
+    /**
+      Names for the colours a study uses, shown in the key of print and slide
+      exports. Keyed by layer id, or "highlights" for Smart Highlight colours;
+      within that by colour key ("fill|#E3E6F7", "sborder|#3C50E0", see
+      lib/export/study).
+    */
+    colorLabels?: Record<string, Record<string, string>>;
 }
 
 export interface StudyProps {

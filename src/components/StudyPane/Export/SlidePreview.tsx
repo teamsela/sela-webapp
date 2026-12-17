@@ -1,0 +1,124 @@
+import type { CSSProperties } from "react";
+
+import { SLIDE_H, type Shape, type SlideSpec } from "@/lib/export/slides";
+
+/*
+  A slide drawn from the same layout as the PowerPoint file, scaled to the
+  preview's width (positions as percentages, type sizes in container units).
+*/
+
+const FONT = {
+  hebrew: "'Sela SBL Hebrew', 'SBL Hebrew', 'Times New Roman', serif",
+  serif: "'Times New Roman', Georgia, serif",
+  sans: "Arial, Helvetica, sans-serif",
+};
+
+/** Points as a share of the slide's width, in container query units. */
+const pt = (size: number, slideW: number) => `${((size / 72 / slideW) * 100).toFixed(3)}cqw`;
+
+const place = (s: Shape, slideW: number): CSSProperties => ({
+  position: "absolute",
+  left: `${(s.x / slideW) * 100}%`,
+  top: `${(s.y / SLIDE_H) * 100}%`,
+  width: `${(s.w / slideW) * 100}%`,
+  height: `${(s.h / SLIDE_H) * 100}%`,
+});
+
+const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
+  if (s.type === "box")
+    return (
+      <div
+        style={{
+          ...place(s, slideW),
+          background: s.fill ? `#${s.fill}` : "transparent",
+          border: s.line ? `${pt(s.lineW ?? 1, slideW)} solid #${s.line}` : undefined,
+          borderRadius: s.radius ? `${(s.radius / slideW) * 100}cqw` : undefined,
+          boxSizing: "border-box",
+        }}
+      />
+    );
+  if (s.type === "text")
+    return (
+      <div
+        dir={s.rtl ? "rtl" : undefined}
+        lang={s.font === "hebrew" ? "he" : undefined}
+        style={{
+          ...place(s, slideW),
+          fontFamily: FONT[s.font], fontSize: pt(s.size, slideW), color: `#${s.color}`,
+          fontWeight: s.bold ? 700 : 400, fontStyle: s.italic ? "italic" : undefined,
+          display: "flex", flexDirection: "column", overflow: "hidden", whiteSpace: "pre-line", lineHeight: 1.2,
+          justifyContent: s.valign === "middle" ? "center" : s.valign === "bottom" ? "flex-end" : "flex-start",
+          textAlign: s.align ?? (s.rtl ? "right" : "left"),
+        }}
+      >
+        {s.text}
+      </div>
+    );
+  return (
+    <div
+      style={{
+        ...place(s, slideW),
+        background: s.fill ? `#${s.fill}` : "#FFFFFF",
+        border: s.line ? `${pt(s.lineW, slideW)} solid #${s.line}` : undefined,
+        borderRadius: `${(0.06 / slideW) * 100}cqw`,
+        boxSizing: "border-box", color: `#${s.color}`,
+        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", lineHeight: 1.2,
+      }}
+    >
+      {s.verse !== undefined && (
+        <span style={{ position: "absolute", right: "4%", top: "-28%", fontFamily: FONT.sans, fontSize: pt(Math.max(7, s.glossSize * 0.7), slideW), color: "#64748B" }}>{s.verse}</span>
+      )}
+      {s.hebrew !== undefined && (
+        <span lang="he" dir="rtl" style={{ fontFamily: FONT.hebrew, fontSize: pt(s.hebSize, slideW), whiteSpace: "nowrap" }}>{s.hebrew}</span>
+      )}
+      {s.gloss !== undefined && <span style={{ fontFamily: FONT.serif, fontSize: pt(s.glossSize, slideW), whiteSpace: "nowrap" }}>{s.gloss}</span>}
+    </div>
+  );
+};
+
+const SlidePreview = ({ slides, index, onPick, width }: { slides: SlideSpec[]; index: number; onPick: (i: number) => void; width: number }) => {
+  const slide = slides[index];
+  if (!slide) return <p className="p-4 text-sm text-[#64748B]">Choose a layer to see the slides.</p>;
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between text-xs text-[#64748B]">
+        <span>
+          Slide {index + 1} of {slides.length} · 16:9
+        </span>
+        <div className="flex gap-1.5">
+          <button type="button" aria-label="Previous slide" disabled={index === 0} onClick={() => onPick(index - 1)} className="h-8 w-9 rounded-md border border-stroke bg-white text-sm disabled:opacity-40">‹</button>
+          <button type="button" aria-label="Next slide" disabled={index >= slides.length - 1} onClick={() => onPick(index + 1)} className="h-8 w-9 rounded-md border border-stroke bg-white text-sm disabled:opacity-40">›</button>
+        </div>
+      </div>
+      <div style={{ containerType: "inline-size" }} className="w-full">
+        <div className="relative w-full overflow-hidden bg-white shadow-card" style={{ aspectRatio: `${width} / ${SLIDE_H}` }}>
+          {slide.shapes.map((s, i) => (
+            <ShapeView key={i} s={s} slideW={width} />
+          ))}
+        </div>
+      </div>
+      {slide.speakerNotes && (
+        <div className="rounded-md border border-stroke bg-white p-3 text-sm leading-snug text-[#334155]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">Speaker notes</span>
+          <p className="mt-1 whitespace-pre-line">{slide.speakerNotes}</p>
+        </div>
+      )}
+      <div className="flex gap-2 overflow-x-auto pb-1">
+        {slides.map((s, i) => (
+          <button
+            key={i}
+            type="button"
+            onClick={() => onPick(i)}
+            aria-current={i === index ? "true" : undefined}
+            className={`flex h-16 w-32 shrink-0 flex-col items-start gap-0.5 rounded-md bg-white p-2 text-left ${i === index ? "border-2 border-primary" : "border border-stroke"}`}
+          >
+            <span className="text-[10px] text-[#64748B]">{i + 1}</span>
+            <span className="line-clamp-2 text-[11px] font-semibold leading-tight text-black">{s.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default SlidePreview;

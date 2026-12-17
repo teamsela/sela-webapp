@@ -322,6 +322,7 @@ function Harness({
     ctxSetCurrentSpokenWordIds: noop,
     ctxAccentBorderWordIds: [],
     ctxSetAccentBorderWordIds: noop,
+    ctxBibleData: [],
   };
 
   useLayoutEffect(() => onContext(context));

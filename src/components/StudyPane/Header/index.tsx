@@ -86,7 +86,7 @@ const Header = ({
 
               {/* Settings (Hebrew font, export, account) — replaces the Clerk avatar */}
               <SettingsMenu onExport={() => setExportOpen(true)} />
-              {exportOpen && <ExportDialog onClose={() => setExportOpen(false)} />}
+              {exportOpen && <ExportDialog study={study} onClose={() => setExportOpen(false)} />}
           </div>
         </div>
       </div>

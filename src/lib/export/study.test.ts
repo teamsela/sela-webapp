@@ -1,0 +1,181 @@
+import { describe, expect, it } from "vitest";
+import type { ColorData, LayerDef, StudyMetadata, WordProps } from "@/lib/data";
+import { buildStudyView, DEFAULT_STUDY_EXPORT_OPTIONS, noteParagraphs, type StudyExportOptions } from "./study";
+import { studyToPrintHtml } from "./print";
+import { buildSlides, slidesToPptx } from "./slides";
+
+// Ps 1:1a–1b and 1:2a, one word per gloss; a new line at each `true`.
+const words: [string, string, number, boolean][] = [
+  ["אַשְׁרֵי־", "Blessed [is]", 1, true], ["הָאִישׁ", "the man", 1, false],
+  ["אֲשֶׁר", "who", 1, true], ["לֹא", "not", 1, false], ["הָלַךְ", "does walk", 1, false],
+  ["כִּי", "For", 2, true], ["אִם", "but", 2, false], ["בְּתוֹרַת", "in the law of", 2, false],
+];
+const bible = (): WordProps[] =>
+  words.map(([wlcWord, gloss, verse, newLine], i) => ({ wordId: 100 + i, chapter: 1, verse, wlcWord, gloss, newLine, strongNumber: 0, ETCBCgloss: undefined, metadata: {} }) as unknown as WordProps);
+
+const layers: LayerDef[] = [
+  { id: 0, name: "Main reading", fill: "#3C50E0", border: "", text: "" },
+  { id: 1, name: "Chiastic reading", fill: "#7048E8", border: "", text: "" },
+];
+
+const metadata = (): StudyMetadata => ({
+  words: {
+    100: { stanzaMd: { title: "The two ways" } },
+    102: { color: { fill: "#E3E6F7" } },
+    104: { color: { border: "#C2185B", text: "#B42318" } },
+    105: { stropheDiv: true, stropheMd: { color: { fill: "#EEF4FF", border: "#3C50E0" } } },
+  },
+  layerWordMaps: { "1": { 102: { stropheDiv: true }, 106: { color: { fill: "#D0EBFF" } } } },
+  activeLayerId: 0,
+  colorLabels: { "0": { "fill|#E3E6F7": "Places", "sborder|#3C50E0": "The way chosen" }, highlights: { "syntax:fill|#F8BBD0": "Verbs" } },
+});
+
+const notes = JSON.stringify({
+  main: "",
+  layerNotes: { "0": { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Two ways side by side." }] }] } },
+  layerStrophes: { "0": [
+    { title: "What he refuses", text: { type: "doc", content: [
+      { type: "paragraph", content: [{ type: "text", text: "What he refuses" }] },
+      { type: "paragraph", content: [{ type: "text", text: "Walk, stand, sit." }] }] }, firstWordId: 100, lastWordId: 104 },
+  ] },
+});
+
+const view = (opts: Partial<StudyExportOptions> = {}, highlights = new Map<number, ColorData>()) =>
+  buildStudyView({
+    bibleData: bible(), metadata: metadata(), notes, layers, activeLayerId: 0, highlights,
+    book: "psalms", passage: "Ps 1:1–2", vocalization: "full",
+    options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, layerIds: [0], ...opts },
+  });
+
+describe("study view", () => {
+  it("lays out each chosen layer by its own divisions", () => {
+    const v = view({ layerIds: [0, 1] });
+    expect(v.layers.map((l) => l.name)).toEqual(["Main reading", "Chiastic reading"]);
+    expect(v.layers[0].stanzas[0].strophes.map((s) => s.lines.length)).toEqual([2, 1]);
+    expect(v.layers[1].stanzas[0].strophes.map((s) => s.lines.length)).toEqual([1, 2]);
+  });
+
+  it("does not touch the words the passage on screen uses", () => {
+    const data = bible();
+    buildStudyView({ bibleData: data, metadata: metadata(), notes, layers, activeLayerId: 0, highlights: new Map(), book: "psalms", passage: "", vocalization: "full",
+      options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, layerIds: [1] } });
+    expect(data[2].metadata).toEqual({});
+  });
+
+  it("carries titles, notes, colours and verse numbers", () => {
+    const L = view().layers[0];
+    expect(L.stanzas[0].title).toBe("Stanza 1: The two ways");
+    const [s1, s2] = L.stanzas[0].strophes;
+    expect(s1.title).toBe("Strophe 1: What he refuses");
+    expect(s1.note).toEqual(["Walk, stand, sit."]);
+    expect(s2).toMatchObject({ title: "Strophe 2", fill: "#EEF4FF", border: "#3C50E0", range: "1:2" });
+    const w = s1.lines[1].words;
+    expect(w[0].fill).toBe("#E3E6F7");
+    expect(w[2]).toMatchObject({ border: "#C2185B", text: "#B42318" });
+    expect(s1.lines[0].words[0].verse).toBe(1);
+    expect(s2.lines[0].words[0].verse).toBe(2);
+    expect(L.note).toEqual(["Two ways side by side."]);
+  });
+
+  it("puts Smart Highlights over the layer's colours, as on screen", () => {
+    const v = view({}, new Map([[102, { fill: "#F8BBD0", source: "syntax" } as ColorData]]));
+    expect(v.layers[0].stanzas[0].strophes[0].lines[1].words[0].fill).toBe("#F8BBD0");
+    expect(v.colours).toContainEqual(expect.objectContaining({ scope: "highlights", key: "syntax:fill|#F8BBD0" }));
+    expect(v.layers[0].key.map((k) => k.label)).toContain("Verbs");
+  });
+
+  it("lists the colours in use, and keys only the named ones", () => {
+    const v = view();
+    expect(v.colours.map((c) => `${c.scope}/${c.key}`)).toEqual(
+      expect.arrayContaining(["0/fill|#E3E6F7", "0/border|#C2185B", "0/text|#B42318", "0/sfill|#EEF4FF", "0/sborder|#3C50E0"])
+    );
+    expect(v.layers[0].key.map((k) => k.label)).toEqual(["Places", "The way chosen"]);
+    expect(view({ colourKey: false }).layers[0].key).toEqual([]);
+  });
+
+  it("leaves out what is switched off", () => {
+    const L = view({ titles: false, colours: false, stropheNotes: false, layerNotes: false }).layers[0];
+    const s1 = L.stanzas[0].strophes[0];
+    expect(s1.title).toBe("");
+    expect(s1.note).toEqual([]);
+    expect(s1.lines[1].words[0].fill).toBeUndefined();
+    expect(L.note).toEqual([]);
+  });
+
+  it("reads notes with lists as paragraphs", () => {
+    expect(noteParagraphs({ type: "doc", content: [{ type: "bulletList", content: [{ type: "listItem", content: [{ type: "paragraph", content: [{ type: "text", text: "one" }] }] }] }] })).toEqual(["• one"]);
+    expect(noteParagraphs("plain text")).toEqual(["plain text"]);
+  });
+});
+
+describe("print page", () => {
+  it("is a printable page with the boxes, key, notes and credit", () => {
+    const html = studyToPrintHtml(view(), { paper: "a4", sideBySide: false, notesAt: "margin", show: "both", title: "Psalm 1" });
+    expect(html).toContain("@page{size:A4 portrait");
+    expect(html).toContain('lang="he" dir="rtl">אֲשֶׁר</span>');
+    expect(html).toContain("background:#E3E6F7");
+    expect(html).toContain("Walk, stand, sit.");
+    expect(html).toContain("<b>Key</b>");
+    expect(html).toContain("Discovery Bible");
+    expect(html).not.toContain("<script");
+  });
+
+  it("goes landscape for layers side by side, and escapes text", () => {
+    const v = view({ layerIds: [0, 1] });
+    v.layers[0].name = "A <b>";
+    const html = studyToPrintHtml(v, { paper: "letter", sideBySide: true, notesAt: "margin", show: "hebrew", title: "T" });
+    expect(html).toContain("letter landscape");
+    expect(html).toContain("A &lt;b&gt;");
+    expect(html).not.toContain("Discovery Bible");
+  });
+});
+
+describe("slides", () => {
+  it("makes a title slide, a slide per strophe and a notes slide", () => {
+    const slides = buildSlides(view(), { per: "strophe", notes: "speaker", show: "both", title: "Psalm 1" });
+    expect(slides.map((s) => s.label)).toEqual(["Title", "Strophe 1: What he refuses", "Strophe 2", "Main reading: notes"]);
+    expect(slides[1].speakerNotes).toBe("Walk, stand, sit.");
+    const words = slides[1].shapes.filter((s) => s.type === "word");
+    expect(words).toHaveLength(5);
+    // right to left: the line's first word is furthest right
+    const line2 = words.slice(2);
+    expect(line2[0].x).toBeGreaterThan(line2[1].x);
+    // everything stays on the slide
+    slides.forEach((s) => s.shapes.forEach((sh) => {
+      expect(sh.x).toBeGreaterThanOrEqual(0);
+      expect(sh.x + sh.w).toBeLessThanOrEqual(13.34);
+      expect(sh.y + sh.h).toBeLessThanOrEqual(7.5);
+    }));
+  });
+
+  it("puts notes on the slide when asked, and one slide per stanza", () => {
+    const onSlide = buildSlides(view(), { per: "strophe", notes: "slide", show: "both", title: "P" })[1];
+    expect(onSlide.speakerNotes).toBe("");
+    expect(onSlide.shapes.some((s) => s.type === "text" && s.text === "Walk, stand, sit.")).toBe(true);
+    const stanza = buildSlides(view(), { per: "stanza", notes: "speaker", show: "both", title: "P" });
+    expect(stanza.map((s) => s.label)).toEqual(["Title", "Stanza 1: The two ways", "Main reading: notes"]);
+    expect(stanza[1].shapes.some((s) => s.type === "text" && s.text === "Main reading · 1:1a–2")).toBe(true);
+  });
+
+  it("shrinks a long strophe to fit", () => {
+    const v = view();
+    const s = v.layers[0].stanzas[0].strophes[0];
+    s.lines = Array.from({ length: 10 }, () => s.lines[1]);
+    const slide = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "P" })[1];
+    const bottom = Math.max(...slide.shapes.map((sh) => sh.y + sh.h));
+    expect(bottom).toBeLessThanOrEqual(7.5 - 0.6 + 0.01);
+  });
+
+  it("writes a PowerPoint file with speaker notes", async () => {
+    const slides = buildSlides(view(), { per: "strophe", notes: "speaker", show: "both", title: "Psalm 1" });
+    const buf = (await slidesToPptx(slides, "Psalm 1", "nodebuffer")) as Buffer;
+    const JSZip = (await import("jszip")).default;
+    const zip = await JSZip.loadAsync(buf);
+    const names = Object.keys(zip.files);
+    expect(names.filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))).toHaveLength(4);
+    expect(names.some((n) => /notesSlide/.test(n))).toBe(true);
+    const slide2 = await zip.file("ppt/slides/slide2.xml")!.async("string");
+    expect(slide2).toContain("אֲשֶׁר");
+    expect(slide2).toContain('rtl="1"');
+  });
+});

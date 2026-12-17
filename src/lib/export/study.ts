@@ -1,0 +1,261 @@
+import type { ColorData, LayerDef, PassageProps, StudyMetadata, WordProps } from "@/lib/data";
+import type { StropheNote, StudyNotes } from "@/lib/types";
+import { toRichDoc, type RichNode } from "@/lib/richText";
+import { applyVocalization, type Vocalization } from "@/lib/vocalization";
+import { CLEAR_SWATCH, DEFAULT_TEXT_COLOR, hasBorderColor } from "@/lib/colors";
+import { mergeData } from "@/lib/utils";
+import { bookAbbreviation, formatRange, letterLines, type RefPoint } from "./references";
+
+/*
+  The study as it looks in Sela, for the print/PDF and slide exports: for
+  each chosen layer, its stanzas, strophes and lines of word boxes, with the
+  colours the passage shows (Smart Highlights over the layer's own colours),
+  titles, strophe notes and the layer's note. Also the list of colours in use,
+  so the user can name them for a key.
+*/
+
+export type Shown = "both" | "hebrew" | "gloss";
+
+export type StudyExportOptions = {
+  layerIds: number[];
+  titles: boolean;
+  colours: boolean;
+  highlights: boolean;
+  stropheNotes: boolean;
+  layerNotes: boolean;
+  /** A key naming the colours used (only colours that have a name). */
+  colourKey: boolean;
+  show: Shown;
+};
+
+export const DEFAULT_STUDY_EXPORT_OPTIONS: Omit<StudyExportOptions, "layerIds"> = {
+  titles: true,
+  colours: true,
+  highlights: true,
+  stropheNotes: true,
+  layerNotes: true,
+  colourKey: true,
+  show: "both",
+};
+
+/** A colour as "#RRGGBB" (upper case). */
+type Hex = string;
+
+export type WordBox = { id: number; hebrew: string; gloss: string; fill?: Hex; border?: Hex; text: Hex; verse?: number };
+export type ViewLine = { ref: string; words: WordBox[] };
+export type ViewStrophe = { title: string; note: string[]; fill?: Hex; border?: Hex; range: string; from: RefPoint; to: RefPoint; lines: ViewLine[] };
+export type ViewStanza = { title: string; strophes: ViewStrophe[] };
+export type KeyEntry = { key: string; kind: ColourKind; hex: Hex; label: string };
+export type ViewLayer = { id: number; name: string; swatch: Hex; note: string[]; stanzas: ViewStanza[]; key: KeyEntry[] };
+
+/** What a colour colours: a word's background, outline or text, or a strophe's background or outline. */
+export type ColourKind = "fill" | "border" | "text" | "sfill" | "sborder";
+export const COLOUR_KIND_NAMES: Record<ColourKind, string> = {
+  fill: "Background",
+  border: "Outline",
+  text: "Text",
+  sfill: "Strophe background",
+  sborder: "Strophe outline",
+};
+
+/** A colour in use, to be named: where its name is stored, and what it colours. */
+export type ColourInUse = { scope: string; key: string; kind: ColourKind; hex: Hex; source: "layer" | "highlight" };
+
+export type StudyView = { book: string; passage: string; layers: ViewLayer[]; colours: ColourInUse[] };
+
+export type StudyViewInput = {
+  bibleData: WordProps[];
+  metadata: StudyMetadata;
+  notes: string;
+  layers: LayerDef[];
+  activeLayerId: number;
+  /** Smart Highlight colours by word id, as the passage shows them. */
+  highlights: Map<number, ColorData>;
+  book: string;
+  passage: string;
+  vocalization: Vocalization;
+  options: StudyExportOptions;
+};
+
+const hex = (c: string | undefined | null): Hex | undefined => {
+  if (!c || c === CLEAR_SWATCH) return undefined;
+  const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(c.trim());
+  if (!m) return undefined;
+  const h = m[1].length === 3 ? m[1].replace(/./g, (d) => d + d) : m[1];
+  return "#" + h.toUpperCase();
+};
+
+/** A note's paragraphs as plain text. */
+export const noteParagraphs = (value: unknown): string[] => {
+  const doc = toRichDoc(value);
+  const text = (n: RichNode): string =>
+    n.type === "text" ? n.text ?? "" : n.type === "hardBreak" ? "\n" : (n.content ?? []).map(text).join("");
+  const out: string[] = [];
+  const walk = (nodes: RichNode[] | undefined, bullet = "") => {
+    (nodes ?? []).forEach((n) => {
+      if (n.type === "bulletList" || n.type === "orderedList") {
+        (n.content ?? []).forEach((li, i) => walk(li.content, n.type === "orderedList" ? `${i + 1}. ` : "• "));
+      } else {
+        const t = text(n).trim();
+        if (t) out.push(bullet + t);
+      }
+    });
+  };
+  walk(doc.content);
+  return out;
+};
+
+const parseNotes = (notes: string): Partial<StudyNotes> => {
+  try {
+    return (JSON.parse(notes) as Partial<StudyNotes>) ?? {};
+  } catch {
+    return {};
+  }
+};
+
+/** A strophe's note for a layer: its title (the first line) and the rest. */
+const stropheNote = (parsed: Partial<StudyNotes>, layerId: number, stropheId: number): { title: string; body: string[] } => {
+  const note: StropheNote | undefined =
+    parsed.layerStrophes?.[String(layerId)]?.[stropheId] ??
+    (layerId === 0 && Array.isArray(parsed.strophes) ? parsed.strophes[stropheId] : undefined);
+  if (!note) return { title: "", body: [] };
+  const title = typeof note.title === "string" ? note.title.trim() : "";
+  const paras = noteParagraphs(note.text);
+  return { title, body: paras.length && paras[0] === title ? paras.slice(1) : paras };
+};
+
+/** The key a colour's name is stored under. */
+export const colourKey = (kind: ColourKind, h: Hex, source: "layer" | "highlight", highlightSource?: string) =>
+  `${source === "highlight" ? `${highlightSource ?? "highlight"}:` : ""}${kind}|${h}`;
+
+/** The passage as one layer divides it (and colours it). */
+export const passageForLayer = (bibleData: WordProps[], metadata: StudyMetadata, layerId: number, activeLayerId: number): PassageProps => {
+  const words = layerId === activeLayerId ? metadata.words : metadata.layerWordMaps?.[String(layerId)] ?? {};
+  // mergeData writes onto the words it is given, so lay out copies: the
+  // passage on screen keeps its own.
+  return mergeData(bibleData.map((w) => ({ ...w })), { ...metadata, words: words ?? {} });
+};
+
+export const buildStudyView = (input: StudyViewInput): StudyView => {
+  const { bibleData, metadata, layers, activeLayerId, highlights, options } = input;
+  const parsed = parseNotes(input.notes);
+  const labels = metadata.colorLabels ?? {};
+  const colours: ColourInUse[] = [];
+  const seen = new Set<string>();
+  const inUse = (scope: string, kind: ColourKind, h: Hex, source: "layer" | "highlight", hlSource?: string) => {
+    const key = colourKey(kind, h, source, hlSource);
+    const id = `${scope}/${key}`;
+    if (!seen.has(id)) {
+      seen.add(id);
+      colours.push({ scope, key, kind, hex: h, source });
+    }
+    return { scope, key };
+  };
+
+  const view: ViewLayer[] = options.layerIds
+    .map((id) => layers.find((l) => l.id === id))
+    .filter((l): l is LayerDef => !!l)
+    .map((layer) => {
+      const scope = String(layer.id);
+      const passage = passageForLayer(bibleData, metadata, layer.id, activeLayerId);
+      const used: { scope: string; key: string; kind: ColourKind; hex: Hex }[] = [];
+      const note = (k: { scope: string; key: string }, kind: ColourKind, h: Hex) => used.push({ ...k, kind, hex: h });
+
+      const lines = passage.stanzaProps.flatMap((z) => z.strophes.flatMap((s) => s.lines)).filter((l) => l.words.length);
+      const points = letterLines(lines.map((l) => ({
+        first: { chapter: l.words[0].chapter, verse: l.words[0].verse },
+        last: { chapter: l.words[l.words.length - 1].chapter, verse: l.words[l.words.length - 1].verse },
+      })));
+      const refOf = new Map(lines.map((l, i) => [l, points[i]]));
+
+      const box = (w: WordProps): WordBox => {
+        const hl = options.highlights ? highlights.get(w.wordId) : undefined;
+        const own = options.colours ? w.metadata?.color : undefined;
+        const pick = (k: "fill" | "border" | "text") => {
+          const fromHl = hl && hl[k] !== undefined ? hex(hl[k]) : undefined;
+          if (fromHl !== undefined || (hl && hl[k] !== undefined)) return { h: fromHl, hl: true };
+          return { h: hex(own?.[k]), hl: false };
+        };
+        const f = pick("fill"), b = pick("border"), t = pick("text");
+        const fill = f.h && f.h !== "#FFFFFF" ? f.h : undefined;
+        const border = b.h && hasBorderColor(b.h) ? b.h : undefined;
+        const text = t.h ?? DEFAULT_TEXT_COLOR.toUpperCase();
+        const record = (kind: ColourKind, h: Hex | undefined, fromHl: boolean) => {
+          if (!h || (kind === "text" && h === DEFAULT_TEXT_COLOR.toUpperCase())) return;
+          const where = fromHl ? inUse("highlights", kind, h, "highlight", hl?.source) : inUse(scope, kind, h, "layer");
+          note(where, kind, h);
+        };
+        record("fill", fill, f.hl);
+        record("border", border, b.hl);
+        record("text", t.h, t.hl);
+        const newVerse = w.showVerseNum ? w.verse : undefined;
+        return {
+          id: w.wordId,
+          hebrew: applyVocalization(w.wlcWord || w.wordInformation?.hebrew || "", input.vocalization).trim(),
+          gloss: (w.metadata?.glossOverride ?? w.gloss ?? "").trim(),
+          ...(fill ? { fill } : {}),
+          ...(border ? { border } : {}),
+          text,
+          ...(newVerse !== undefined ? { verse: newVerse } : {}),
+        };
+      };
+
+      let stropheNo = 0;
+      const stanzas: ViewStanza[] = passage.stanzaProps.map((z, zi) => {
+        const strophes = z.strophes
+          .filter((s) => s.lines.some((l) => l.words.length))
+          .map((s) => {
+            stropheNo++;
+            const own = s.lines.filter((l) => l.words.length);
+            const first = refOf.get(own[0])!.start, last = refOf.get(own[own.length - 1])!.end;
+            const range = formatRange(first, last, "sbl");
+            const n = stropheNote(parsed, layer.id, s.stropheId);
+            const sFill = options.colours ? hex(s.metadata?.color?.fill) : undefined;
+            const sBorder = options.colours ? hex(s.metadata?.color?.border) : undefined;
+            const fill = sFill && sFill !== "#FFFFFF" ? sFill : undefined;
+            const border = sBorder && hasBorderColor(sBorder) ? sBorder : undefined;
+            if (fill) note(inUse(scope, "sfill", fill, "layer"), "sfill", fill);
+            if (border) note(inUse(scope, "sborder", border, "layer"), "sborder", border);
+            return {
+              title: options.titles ? (n.title ? `Strophe ${stropheNo}: ${n.title}` : `Strophe ${stropheNo}`) : "",
+              note: options.stropheNotes ? n.body : [],
+              ...(fill ? { fill } : {}),
+              ...(border ? { border } : {}),
+              range,
+              from: first,
+              to: last,
+              lines: own.map((l) => {
+                const p = refOf.get(l)!;
+                return { ref: formatRange(p.start, p.end, "sbl"), words: l.words.map(box) };
+              }),
+            };
+          });
+        const title = (z.metadata?.title ?? "").trim();
+        return { title: options.titles ? (title ? `Stanza ${zi + 1}: ${title}` : "") : "", strophes };
+      });
+
+      const layerNote = options.layerNotes ? noteParagraphs(parsed.layerNotes?.[scope] ?? (layer.id === 0 ? parsed.main : undefined)) : [];
+      const key: KeyEntry[] = [];
+      if (options.colourKey) {
+        const done = new Set<string>();
+        used.forEach((u) => {
+          const label = (labels[u.scope]?.[u.key] ?? "").trim();
+          const id = `${u.scope}/${u.key}`;
+          if (label && !done.has(id)) {
+            done.add(id);
+            key.push({ key: id, kind: u.kind, hex: u.hex, label });
+          }
+        });
+      }
+      return { id: layer.id, name: layer.name, swatch: hex(layer.fill) ?? "#3C50E0", note: layerNote, stanzas: stanzas.filter((z) => z.strophes.length), key };
+    });
+
+  return { book: input.book, passage: input.passage, layers: view, colours };
+};
+
+/** "Psalm 1:1–2" / "Ps 1:1–2" for headers. */
+export const passageTitle = (book: string, passage: string) => `${bookAbbreviation(book, "sbl")} ${passage}`;
+
+/** Colours in use with their current names, grouped for the naming panel. */
+export const namedColours = (view: StudyView, metadata: StudyMetadata) =>
+  view.colours.map((c) => ({ ...c, label: metadata.colorLabels?.[c.scope]?.[c.key] ?? "" }));
