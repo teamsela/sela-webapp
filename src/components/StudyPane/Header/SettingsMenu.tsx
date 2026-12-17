@@ -7,7 +7,7 @@ import { useUserPreferences } from "@/components/Settings/UserPreferencesProvide
 import { HEBREW_FONT_OPTIONS } from "@/lib/hebrewFont";
 import { VOCALIZATION_OPTIONS } from "@/lib/vocalization";
 import { HelpManualHost, openHelpManual } from "@/components/Help/HelpManual";
-import { hasOpenedManual, useManualAnnouncement } from "@/components/Help/manualAnnouncement";
+import { isManualBadgeNew, useManualAnnouncement } from "@/components/Help/manualAnnouncement";
 import { LuBookOpen } from "react-icons/lu";
 
 const PersonIcon = () => (
@@ -117,12 +117,6 @@ const SettingsMenu = () => {
     setOpen(true);
     setFlyout(null);
   }, [announcing]);
-
-  // A blue "New" chip beside Sela Manual until the user first opens it.
-  const [manualIsNew, setManualIsNew] = useState(false);
-  useEffect(() => {
-    if (open) setManualIsNew(!hasOpenedManual());
-  }, [open]);
 
   const close = () => {
     setOpen(false);
@@ -268,8 +262,9 @@ const SettingsMenu = () => {
             >
               <LuBookOpen size={16} aria-hidden="true" className={announcing ? "" : "text-[#64748B]"} />
               <span className="flex-1">Sela Manual</span>
-              {(announcing || manualIsNew) && (
-                <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
+              {/* Shown until MANUAL_NEW_BADGE_UNTIL, then it goes away by itself. */}
+              {(announcing || isManualBadgeNew()) && (
+              <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
               )}
             </button>
 

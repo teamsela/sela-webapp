@@ -19,27 +19,16 @@ export const MANUAL_ANNOUNCED_STORAGE_KEY = "sela.helpManualAnnounced";
 /** Dispatch on window to show the announcement again (remembers nothing). */
 export const MANUAL_ANNOUNCEMENT_PREVIEW_EVENT = "sela:preview-manual-announcement";
 
+/**
+ * The "New" badge beside Sela Manual in the profile menu shows for everyone
+ * until this date (about three months after launch), then goes away by itself.
+ */
+export const MANUAL_NEW_BADGE_UNTIL = new Date("2027-03-17T00:00:00");
+
+export const isManualBadgeNew = (now: Date = new Date()) => now < MANUAL_NEW_BADGE_UNTIL;
+
 /** How long after the study opens before the menu opens (lets the page settle). */
 export const ANNOUNCE_DELAY_MS = 1200;
-
-/** Set once the user has opened the manual: the menu's "New" chip then goes away. */
-export const MANUAL_OPENED_STORAGE_KEY = "sela.helpManualOpened";
-
-export const hasOpenedManual = () => {
-  try {
-    return window.localStorage.getItem(MANUAL_OPENED_STORAGE_KEY) !== null;
-  } catch {
-    return false;
-  }
-};
-
-export const markManualOpened = () => {
-  try {
-    window.localStorage.setItem(MANUAL_OPENED_STORAGE_KEY, new Date().toISOString());
-  } catch {
-    // Storage blocked: the chip just stays.
-  }
-};
 
 export function shouldAnnounceManual({
   metadata,

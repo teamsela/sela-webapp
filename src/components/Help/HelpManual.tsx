@@ -1,6 +1,5 @@
 "use client";
 
-import { markManualOpened } from "./manualAnnouncement";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -381,7 +380,6 @@ export const HelpManualHost = () => {
 
 /** Opens the full manual (profile menu), optionally at one section. */
 export const openHelpManual = (sectionId?: string) => {
-  markManualOpened();
   eventBus.emit("openHelpManual", { sectionId });
 };
 

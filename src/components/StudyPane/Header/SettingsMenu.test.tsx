@@ -23,6 +23,7 @@ vi.mock("@clerk/nextjs", () => ({
 }));
 
 import SettingsMenu from "./SettingsMenu";
+import { isManualBadgeNew } from "@/components/Help/manualAnnouncement";
 import { UserPreferencesProvider, useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 import { applyVocalization } from "@/lib/vocalization";
 
@@ -99,7 +100,9 @@ describe("SettingsMenu vocalization", () => {
     expect(screen.getByTestId("word").textContent).toBe("רעי");
   });
 
-  it("Sela Manual shows a New chip until the manual is first opened", async () => {
+  it("Sela Manual shows a New badge, even after the manual is opened, until the end date", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-15T12:00:00"));
     const user = userEvent.setup();
     renderApp();
     await user.click(screen.getByRole("button", { name: "Account and settings" }));
@@ -107,7 +110,13 @@ describe("SettingsMenu vocalization", () => {
     await user.click(screen.getByRole("menuitem", { name: /Sela Manual/ }));
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Account and settings" }));
-    expect(screen.getByRole("menuitem", { name: /Sela Manual/ })).not.toHaveTextContent("New");
+    expect(screen.getByRole("menuitem", { name: /Sela Manual/ })).toHaveTextContent("New");
+    vi.useRealTimers();
+  });
+
+  it("the New badge goes away by itself after its end date", () => {
+    expect(isManualBadgeNew(new Date("2027-03-16T23:59:00"))).toBe(true);
+    expect(isManualBadgeNew(new Date("2027-03-17T00:00:00"))).toBe(false);
   });
 
   it("Sela Manual opens the manual", async () => {
