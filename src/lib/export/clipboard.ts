@@ -41,18 +41,15 @@ export const modelToHtml = (model: ExportModel): string => {
   const gloss = model.options.gloss;
   const cols = gloss ? 3 : 2;
   const borders = model.options.wordBorders;
-  const journal = model.options.look === "journal";
-  // Journal: black text, no shading, rules under the header and above later stanzas, top and bottom of the table.
-  const CELL = journal ? "padding:3pt 5pt;vertical-align:top;" : "border:1px solid #999;padding:3pt 5pt;vertical-align:top;";
-  const HEAD = journal ? "border-bottom:1px solid #000;text-align:left;" : "background:#F2F2F2;text-align:left;";
-  const MUTED = journal ? "" : "color:#444;";
-  const [label, ...rest] = model.caption.split(". ");
+  // Black text, no shading, rules under the header and above later stanzas, top and bottom of the table.
+  const CELL = "padding:3pt 5pt;vertical-align:top;";
+  const HEAD = "border-bottom:1px solid #000;text-align:left;";
   const rows: string[] = [
     `<tr><th style="${CELL}${HEAD}">Ref.</th><th style="${CELL}${HEAD}">Hebrew</th>${gloss ? `<th style="${CELL}${HEAD}">Gloss</th>` : ""}</tr>`,
   ];
   model.stanzas.forEach((stanza, zi) => {
     if (stanza.heading) {
-      const band = journal ? (zi > 0 ? "border-top:1px solid #000;" : "") : "background:#E8EDF3;";
+      const band = zi > 0 ? "border-top:1px solid #000;" : "";
       rows.push(`<tr><td colspan="${cols}" style="${CELL}${band}font-weight:bold;">${esc(stanza.heading)}</td></tr>`);
     }
     stanza.strophes.forEach((strophe) => {
@@ -68,10 +65,10 @@ export const modelToHtml = (model: ExportModel): string => {
         );
       };
       if (strophe.heading)
-        rows.push(`<tr><td colspan="${cols}" style="${CELL}${journal ? "" : "background:#F7F7F7;"}font-style:italic;${box(-1, 0, 1)}">${esc(strophe.heading)}</td></tr>`);
+        rows.push(`<tr><td colspan="${cols}" style="${CELL}font-style:italic;${box(-1, 0, 1)}">${esc(strophe.heading)}</td></tr>`);
       strophe.lines.forEach((line, li) => {
         rows.push(
-          `<tr><td style="${CELL}font-size:9pt;white-space:nowrap;${MUTED}${box(li, 0, cols)}">${esc(line.ref)}</td>` +
+          `<tr><td style="${CELL}font-size:9pt;white-space:nowrap;${box(li, 0, cols)}">${esc(line.ref)}</td>` +
             `<td dir="rtl" lang="he" style="${CELL}${HEBREW}${box(li, 1, cols)}">${htmlParts(line.hebrew, borders)}</td>` +
             (gloss ? `<td style="${CELL}font-size:10pt;${box(li, 2, cols)}">${htmlParts(line.gloss, borders)}</td>` : "") +
             `</tr>`
@@ -79,13 +76,11 @@ export const modelToHtml = (model: ExportModel): string => {
       });
     });
   });
-  const table = journal
-    ? "border-collapse:collapse;border-top:1.5px solid #000;border-bottom:1.5px solid #000;"
-    : "border-collapse:collapse;";
+  const table = "border-collapse:collapse;border-top:1.5px solid #000;border-bottom:1.5px solid #000;";
   return (
-    `<p style="font-size:10pt;">${journal ? esc(model.caption) : `<b>${esc(label)}.</b> ${esc(rest.join(". "))}`}</p>` +
+    `<p style="font-size:10pt;">${esc(model.caption)}</p>` +
     `<table style="${table}width:100%;font-family:'Times New Roman',serif;">${rows.join("")}</table>` +
-    model.notes.map((n) => `<p style="font-size:9pt;${journal ? "" : "color:#555;"}">${esc(n)}</p>`).join("")
+    model.notes.map((n) => `<p style="font-size:9pt;">${esc(n)}</p>`).join("")
   );
 };
 

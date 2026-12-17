@@ -13,12 +13,6 @@ import { RefPoint, RefStyle, bookAbbreviation, formatRange, formatVerses, letter
 
 export type ExportOptions = {
   style: RefStyle;
-  /**
-    How the table looks. "journal": plain, for a publisher to restyle (black
-    text, no shading, horizontal rules only). "handout": shaded headings,
-    ruled cells, and the study's colours if chosen.
-  */
-  look: "journal" | "handout";
   /** A "Made with Sela." line under the table. */
   credit: boolean;
   /** Vowel points on the Hebrew (cantillation is always left out). */
@@ -37,7 +31,6 @@ export type ExportOptions = {
 
 export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   style: "sbl",
-  look: "journal",
   credit: false,
   pointed: false,
   gloss: true,
@@ -174,8 +167,7 @@ const partsOf = (
 
 export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordColor, options }: ExportInput): ExportModel => {
   const { style } = options;
-  // Colours belong to the handout look; a journal table is plain.
-  const colours = options.look === "handout" ? options.colours : "off";
+  const { colours } = options;
   const colorOfWord = (w: WordProps) =>
     colours === "all" ? exportColor(wordColor ? wordColor(w.wordId) : w.metadata?.color) : undefined;
   let colouredWords = 0;
@@ -238,7 +230,7 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   if (options.gloss) {
     checks.push({ ok: false, text: "Discovery Bible glosses: credit line added; reuse in publications is still to be confirmed with HELPS Ministries" });
   }
-  if (options.look === "journal") {
+  if (colours === "off") {
     checks.push({ ok: true, text: "Plain table (black text, no shading, horizontal rules only), ready for the publisher's house style" });
   }
   if (colours !== "off") {

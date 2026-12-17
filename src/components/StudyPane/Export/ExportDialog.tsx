@@ -53,12 +53,6 @@ const Preview = ({ model }: { model: ExportModel }) => (
   <div className="text-black" dangerouslySetInnerHTML={{ __html: modelToHtml(model) }} />
 );
 
-/** The style choices: a journal's reference style and plain table, or a styled handout. */
-type Preset = "sbl" | "sage" | "handout";
-const presetOf = (o: ExportOptions): Preset => (o.look === "handout" ? "handout" : o.style);
-const applyPreset = (o: ExportOptions, p: Preset): ExportOptions =>
-  p === "handout" ? { ...o, look: "handout", style: "sbl", credit: true } : { ...o, look: "journal", style: p, credit: false };
-
 /** A file name from the passage reference: "Ps 1-1-6 structure.docx". */
 export const exportFileName = (passageRef: string) =>
   `${passageRef.replace(/[:.]/g, "-").replace(/[–]/g, "-").replace(/[^\w\- ]+/g, "").replace(/\s+/g, " ").trim() || "Sela export"} structure.docx`;
@@ -126,7 +120,7 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
         <div className="flex items-center justify-between border-b border-stroke px-5 py-3.5">
           <div>
             <h2 id="export-title" className="text-base font-semibold text-black">Export as a table</h2>
-            <p className="text-xs text-[#64748B]">For a paper or handout: a real table you can paste into Word or Google Docs.</p>
+            <p className="text-xs text-[#64748B]">For a paper or book: a real table you can paste into Word or Google Docs.</p>
           </div>
           <button type="button" aria-label="Close" onClick={onClose} className="rounded p-1 text-[#64748B] hover:bg-gray-2 hover:text-black">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -137,16 +131,9 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
           <div className="flex w-full shrink-0 flex-col gap-4 border-b border-stroke p-5 md:w-[280px] md:overflow-y-auto md:border-b-0 md:border-r">
             <div className="flex flex-col gap-1.5">
               <span className={labelClass}>Style</span>
-              <Segmented
-                label="Style"
-                value={presetOf(options)}
-                onChange={(v) => setOptions((o) => applyPreset(o, v))}
-                options={[{ value: "sbl", label: "SBL" }, { value: "sage", label: "Sage" }, { value: "handout", label: "Handout" }]}
-              />
+              <Segmented label="Style" value={options.style} onChange={(v) => set("style", v)} options={[{ value: "sbl", label: "SBL" }, { value: "sage", label: "Sage" }]} />
               <span className="text-xs text-[#64748B]">
-                {options.look === "handout"
-                  ? "Shaded headings and ruled cells, with your colours if you like. References as Ps 1:1."
-                  : `A plain table for a journal or book to restyle. References as ${options.style === "sage" ? "Ps. 1.1 (JSOT)" : "Ps 1:1 (JBL, CBQ, BBR…)"}.`}
+                {`A plain table for a journal or book to restyle. References as ${options.style === "sage" ? "Ps. 1.1 (JSOT)" : "Ps 1:1 (JBL, CBQ, BBR…)"}.`}
               </span>
             </div>
             <div className="flex flex-col">
@@ -157,18 +144,16 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
               <span className={labelClass}>Gloss</span>
               <Toggle label="English gloss column" hint="Discovery Bible, with your edits. A credit line is added." checked={options.gloss} onChange={(v) => set("gloss", v)} />
             </div>
-            {options.look === "handout" && (
-              <div className="flex flex-col gap-1.5">
-                <span className={labelClass}>Colours</span>
-                <Segmented label="Colours" value={options.colours} onChange={(v) => set("colours", v)} options={[{ value: "off", label: "Off" }, { value: "strophes", label: "Strophes" }, { value: "all", label: "+ Words" }]} />
-                {options.colours === "all" && (
-                  <div className="flex flex-col gap-1">
-                    <span className="text-xs text-[#64748B]">Word borders as</span>
-                    <Segmented label="Word borders" value={options.wordBorders} onChange={(v) => set("wordBorders", v)} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }]} />
-                  </div>
-                )}
-              </div>
-            )}
+            <div className="flex flex-col gap-1.5">
+              <span className={labelClass}>Colours</span>
+              <Segmented label="Colours" value={options.colours} onChange={(v) => set("colours", v)} options={[{ value: "off", label: "Off" }, { value: "strophes", label: "Strophes" }, { value: "all", label: "+ Words" }]} />
+              {options.colours === "all" && (
+                <div className="flex flex-col gap-1">
+                  <span className="text-xs text-[#64748B]">Word borders as</span>
+                  <Segmented label="Word borders" value={options.wordBorders} onChange={(v) => set("wordBorders", v)} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }]} />
+                </div>
+              )}
+            </div>
             <div className="flex flex-col">
               <span className={labelClass}>Headings</span>
               <Toggle label="Stanza titles" checked={options.stanzaTitles} onChange={(v) => set("stanzaTitles", v)} />
@@ -181,7 +166,7 @@ const ExportDialog = ({ onClose }: { onClose: () => void }) => {
             </div>
             <div className="flex flex-col">
               <span className={labelClass}>Notes</span>
-              <Toggle label="“Made with Sela.” under the table" hint={options.look === "journal" ? "Usually left out of a submission" : undefined} checked={options.credit} onChange={(v) => set("credit", v)} />
+              <Toggle label="“Made with Sela.” under the table" hint="Usually left out of a submission" checked={options.credit} onChange={(v) => set("credit", v)} />
             </div>
             {layerName && (
               <p className="text-xs text-[#64748B]">
