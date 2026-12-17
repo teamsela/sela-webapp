@@ -210,6 +210,8 @@ const EDGE = 8;
 const POINTER_GAP = 14;
 // How long the pointer rests in a gap before its buttons show, in ms.
 export const SHOW_DELAY = 450;
+/** A mouse or trackpad, as any of the device's inputs. */
+export const HOVER_QUERY = "(any-hover: hover) and (any-pointer: fine)";
 // How long the buttons stay after the pointer leaves the gap, so there is time
 // to reach them, in ms.
 const HIDE_DELAY = 400;
@@ -250,10 +252,12 @@ export const StructureGapLayer = ({
   const shownRef = useRef(false);
   shownRef.current = found !== null;
 
-  // A mouse or trackpad only.
+  // Whenever a mouse or trackpad is there, even if it isn't the main input
+  // (laptops with touch screens, tablets with a trackpad report a "coarse"
+  // main pointer). Touch alone keeps the toolbar.
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
-    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const query = window.matchMedia(HOVER_QUERY);
     const update = () => setCanHover(query.matches);
     update();
     query.addEventListener?.("change", update);
@@ -315,7 +319,15 @@ export const StructureGapLayer = ({
         }
       });
     };
-    const onLeave = () => clearSoon();
+    // Off the passage (onto the footer, the toolbar, out of the window): a gap
+    // still waiting out its pause is dropped too, so it doesn't appear later
+    // under a pointer that has gone elsewhere.
+    const onLeave = () => {
+      pending.current = null;
+      window.clearTimeout(showTimer.current);
+      showTimer.current = undefined;
+      clearSoon();
+    };
     el.addEventListener("mousemove", onMove);
     el.addEventListener("mouseleave", onLeave);
     return () => {

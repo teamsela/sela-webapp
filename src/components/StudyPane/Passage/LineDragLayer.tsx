@@ -14,6 +14,7 @@ import {
   MovableSelection,
   movedWordIds,
 } from "@/lib/structureGaps";
+import { HOVER_QUERY } from "./StructureGapLayer";
 
 /*
   Dragging selected words to another line (desktop).
@@ -229,7 +230,7 @@ export const LineDragLayer = ({
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
-    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const query = window.matchMedia(HOVER_QUERY);
     const update = () => setCanHover(query.matches);
     update();
     query.addEventListener?.("change", update);
