@@ -277,7 +277,30 @@ export const slidesToPptx = async (slides: SlideSpec[], title: string, output: "
     });
     if (spec.speakerNotes) slide.addNotes(spec.speakerNotes);
   });
-  return pptx.write({ outputType: output }) as Promise<Blob | Buffer>;
+  return uniqueShapeIds((await pptx.write({ outputType: "arraybuffer" })) as ArrayBuffer, output);
+};
+
+/**
+  Gives every shape in the deck an id and name of its own. The file format
+  only asks for ids unique within a slide, and the slides library numbers
+  each slide from 1, but some viewers (iOS's preview among them) mix up
+  shapes that share an id across slides and draw one slide's boxes on
+  another.
+*/
+export const uniqueShapeIds = async (file: ArrayBuffer | Uint8Array, output: "blob" | "nodebuffer" = "blob") => {
+  const { default: JSZip } = await import("jszip");
+  const zip = await JSZip.loadAsync(file);
+  await Promise.all(
+    Object.keys(zip.files)
+      .map((path) => [path, /^ppt\/slides\/slide(\d+)\.xml$/.exec(path)] as const)
+      .filter((x): x is readonly [string, RegExpExecArray] => !!x[1])
+      .map(async ([path, m]) => {
+        const n = Number(m[1]);
+        const xml = await zip.file(path)!.async("string");
+        zip.file(path, xml.replace(/<p:cNvPr id="(\d+)" name="([^"]*)"/g, (_, id: string, name: string) => `<p:cNvPr id="${n * 1000 + Number(id)}" name="Slide ${n} ${name}"`));
+      })
+  );
+  return zip.generateAsync({ type: output, mimeType: PPTX_MIME, compression: "DEFLATE" }) as Promise<Blob | Buffer>;
 };
 
 export const PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation";

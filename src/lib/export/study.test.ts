@@ -199,5 +199,10 @@ describe("slides", () => {
     const slide2 = await zip.file("ppt/slides/slide2.xml")!.async("string");
     expect(slide2).toContain("אֲשֶׁר");
     expect(slide2).toContain('rtl="1"');
+    // every shape's id is unique across the deck, not only within its slide
+    const ids: string[] = [];
+    for (const n of names.filter((x) => /^ppt\/slides\/slide\d+\.xml$/.test(x)))
+      ids.push(...[...(await zip.file(n)!.async("string")).matchAll(/<p:cNvPr id="(\d+)"/g)].map((m) => m[1]));
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
