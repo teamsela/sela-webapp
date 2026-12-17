@@ -540,8 +540,8 @@ Accent marks show how each verse divides. The poetic books rank them from the st
 
 #### Why it matters
 
-- The accents record how the Masoretes read each verse: where it divides, and how strongly.
-- Level 1 and Level 2 breaks usually fall where parallel lines meet, so they are a strong guide for your line breaks.
+- A disjunctive accent tells you to pause after its word, as if there were a comma. Reading the pauses shows how the Masoretes grouped each verse into clauses and phrases.
+- Level 1 and Level 2 are the major disjunctives: the biggest pauses in the verse. They usually fall where parallel lines meet, so they are a strong guide for your line breaks.
 - Where your line break and the accents disagree, look again: one of you is seeing something the other is not.
 
 #### Disjunctive accents (they divide)
