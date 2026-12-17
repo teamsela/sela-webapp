@@ -266,14 +266,23 @@ describe("selectPausalTokens on real verses", () => {
     ]);
   });
 
-  it("keeps every candidate for entries with no word choice", () => {
-    // Ps 47:10 Revia: both נֶאֱסָ֗פוּ and אֶ֗רֶץ are pausal (no PAUSAL_WORD_CHOICE entry).
+  it("Ps 47:9 (Masoretic 47:10 Revia) — marks נֶאֱסָ֗פוּ only; אֶ֗רֶץ has contextual vowels", () => {
     const tokens = verseTokens(
       47,
       9,
       "נְדִ֘יבֵ֤י עַמִּ֨ים׀ נֶאֱסָ֗פוּ עַם֮ אֱלֹהֵ֪י אַבְרָ֫הָ֥ם כִּ֣י לֵֽ֭אלֹהִים מָֽגִנֵּי־ אֶ֗רֶץ מְאֹ֣ד נַעֲלָֽה׃",
     );
-    expect(markedWords(tokens, "Ps 47:10 Revia", new Map([[47, 1]]))).toEqual(["נֶאֱסָ֗פוּ", "אֶ֗רֶץ"]);
+    expect(markedWords(tokens, "Ps 47:10 Revia", new Map([[47, 1]]))).toEqual(["נֶאֱסָ֗פוּ"]);
+  });
+
+  it("Ps 79:3 Revia — marks יְֽרוּשָׁלִָ֗ם (qamets under lamed), not כַּמַּ֗יִם", () => {
+    const tokens = verseTokens(79, 3, "שָׁפְכ֬וּ דָמָ֨ם׀ כַּמַּ֗יִם סְֽבִ֘יב֤וֹת יְֽרוּשָׁלִָ֗ם וְאֵ֣ין קוֹבֵֽר׃");
+    expect(markedWords(tokens, "Ps 79:3 Revia", new Map())).toEqual(["יְֽרוּשָׁלִָ֗ם"]);
+  });
+
+  it("keeps every candidate for an undecided tie (Ps 78:57 Munach)", () => {
+    const tokens = verseTokens(78, 57, "וַיִּסֹּ֣גוּ וַֽ֭יִּבְגְּדוּ כַּאֲבוֹתָ֑ם נֶ֝הְפְּכ֗וּ כְּקֶ֣שֶׁת רְמִיָּֽה׃");
+    expect(markedWords(tokens, "Ps 78:57 Munach", new Map())).toEqual(["וַיִּסֹּ֣גוּ", "כְּקֶ֣שֶׁת"]);
   });
 });
 
