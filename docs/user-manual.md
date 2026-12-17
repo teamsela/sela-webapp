@@ -514,6 +514,11 @@ A layer is a separate copy of your work on the passage: its own colors, division
 
 - The last layer can't be deleted.
 
+#### Why it matters
+
+- Keep separate questions apart: one layer for repeated roots, one for verbs, one for a different strophe division.
+- Switching between layers lets you compare two readings of the same passage side by side in time.
+
 ### Structure: Accents in Poetry
 
 Accent marks show how each verse divides. The poetic books rank them from the strongest break (Level 1) to the weakest (Level 4); conjunctive accents join words.
@@ -533,9 +538,26 @@ Accent marks show how each verse divides. The poetic books rank them from the st
 
 **Works when:** A study in Psalms, Job or Proverbs.
 
+#### Why it matters
+
+- The accents record how the Masoretes read each verse: where it divides, and how strongly.
+- Level 1 and Level 2 breaks usually fall where parallel lines meet, so they are a strong guide for your line breaks.
+- Where your line break and the accents disagree, look again: one of you is seeing something the other is not.
+
+#### Disjunctive accents (they divide)
+
+- Level 1, strongest: Silluq (ends the verse)
+- Level 2: Etnachta, Ole Veyored, Revi'i Mugrash, Geresh, Shalshelet Gedolah
+- Level 3: Revi'i, Dechi, Sinnor
+- Level 4, weakest: Azla Legarmeh, Mahpakh Legarmeh, Pazer
+
+#### Conjunctive accents (they join)
+
+- Azla, Mahpakh, Munach, Mer'kha, Tarcha, Ole, Illuy, Galgal, Shalshelet, Sinnorit, Sinnorit Mahpakh, Paseq
+
 ### Structure: Pausal Forms
 
-A pausal form is a word whose vowels or stress change at a major pause, confirming a strong break.
+A pausal form is a word whose vowels or stress change because it falls at a major break in the verse. The list covers Psalms only.
 
 #### How do I find pausal forms?
 
@@ -550,6 +572,13 @@ A pausal form is a word whose vowels or stress change at a major pause, confirmi
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
 **Works when:** A study in Psalms.
+
+#### Why it matters
+
+- Pausal forms are a second witness to the verse's breaks, written into the vowels themselves.
+- They usually end a verse or its main half. A pausal form in the middle of one of your lines hints that the line may divide there.
+
+*Source: E. J. Revell, [“A List of Pausal Forms in the TeNaK”](http://www.pericope.net/Assets/pericope_texts/Pausal_Forms_Revell/PausalTNK.pdf) (Pericope), accompanying E. J. Revell, The Pausal System: Divisions in the Hebrew Biblical Text as Marked by Voweling and Stress Position, ed. R. de Hoop and P. Sanders, Pericope 10 (Sheffield Phoenix Press, 2015).*
 
 ### Structure: Word and Line Counter
 
@@ -577,9 +606,15 @@ Count words and lines to compare the balance of parallel lines.
 
 - Word Count counts boxes. Prosodic Units counts beats: words joined by a maqqef (Hebrew hyphen) count once.
 
+#### Why it matters
+
+- Hebrew poetic lines are short, usually two to four stressed words, and parallel lines tend to match in length.
+- A line clearly shorter or longer than its partner often marks the end of a strophe. Laments often pair a long line with a short one (3 + 2, the qinah rhythm).
+- Prosodic Units is closer to how a line sounds, because words joined by a maqqef share one stress.
+
 ### Motif: Repeated Roots
 
-Find words that share a Hebrew root. Repeated roots often mark a theme or frame a passage.
+Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹשָׁב "seat".
 
 #### How do I find repeated roots?
 
@@ -593,6 +628,27 @@ Find words that share a Hebrew root. Repeated roots often mark a theme or frame 
 
 - Tip: double-click any word in the passage to select its root. Double-click again to deselect.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
+
+#### Why it matters
+
+- Repetition is one of the main ways a Hebrew poem holds together. A root that keeps returning is often the passage's keyword.
+- The same words at the start and end of a section frame it (an inclusio): Psalm 8 opens and closes with "how majestic is your name in all the earth".
+- A root shared by the end of one strophe and the start of the next shows how the poem moves on.
+
+#### Reading a chip
+
+- The chip shows the root's letters (ישׁב) and how many times it appears.
+- The English label is the meaning the passage uses most: "month" for חֹדֶשׁ, "new" for חָדָשׁ.
+- When two chips look alike, vowels or a short note tell them apart: אַל "not" and אֶל "to"; "gather (assemble)" and "gather (glean)".
+
+#### What counts as the same root
+
+- Words that only look alike stay apart: דָּבָר "word" and דֶּבֶר "plague".
+- Small words such as כִּי and אֵת only match themselves.
+- Proper names of people and places are left out. God's names are the exception: יהוה with יָהּ, and אֱלֹהִים with אֵל.
+- A word written as two (אַל־תַּשְׁחֵת) counts once.
+
+*Source: Root data from the [Open Scriptures Hebrew Lexicon](https://github.com/openscriptures/HebrewLexicon) (Brown-Driver-Briggs index and Strong's Hebrew Dictionary) and the [Open Scriptures Hebrew Bible](https://hb.openscriptures.org) morphology, CC BY 4.0, with groupings adapted by BiblePoetry.*
 
 ### Motif: Categories
 
@@ -611,6 +667,11 @@ Group words by theme, such as "Battle and War", "River and Sea" or "Save and Res
 - Only categories with two or more different words are listed.
 - There's no Smart Highlight here: color each category yourself.
 
+#### Why it matters
+
+- A theme is often carried by different words. Categories gather them, so a motif shows up even when no single word repeats.
+- Parallel lines often pair words from one category: "he founded it on the seas, and established it on the rivers" (Psalm 24:2).
+
 ### Syntax: Parts of Speech
 
 Label each word as verb, noun, preposition and so on, to see how lines are built.
@@ -627,9 +688,14 @@ Label each word as verb, noun, preposition and so on, to see how lines are built
 - To highlight only some chips, click them first, then click Smart Highlight.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
+#### Why it matters
+
+- Parallel lines often repeat their grammar as well as their meaning. Coloring the parts of speech shows the pattern, and shows when the second line reverses it (A B // B A, a chiasm).
+- A line with no verb states something as simply true. "The LORD is my shepherd" (Psalm 23:1) has no verb in Hebrew.
+
 ### Syntax: Verb Conjugations
 
-Color verbs by form to follow time and mood. A shift in form often marks a new strophe or stanza.
+Colors each verb by its form: perfect, imperfect, imperative and so on.
 
 #### How do I color verbs by form?
 
@@ -643,9 +709,27 @@ Color verbs by form to follow time and mood. A shift in form often marks a new s
 - Jussive is left out of Smart Highlight unless you select it first.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
+#### Why it matters
+
+- Look for runs of one form, such as imperfects describing what God keeps doing.
+- Look for shifts between forms, such as description turning into a call to praise (imperfect to imperative). A shift often marks a new strophe or stanza.
+
+#### Legend
+
+- Perfect: completed action ("he made").
+- Imperfect: ongoing, habitual or future action ("he gathers").
+- Consecutive imperfect and consecutive perfect: forms joined by ו that carry a sequence. They share the Perfect and Imperfect colors.
+- Participle and infinitive: verbal adjectives and nouns ("the one who builds").
+- Imperative, cohortative, jussive: commands and wishes ("praise!", "let me sing", "let him reign"), all in yellow.
+
+#### Notes
+
+- Jussive is left out of Smart Highlight by default. The tag marks a short spelling, not a wish, so many "jussives" are plain statements ("he causes his wind to blow", Psalm 147:18). To include them, select Imperative, Cohortative and Jussive, then click Smart Highlight.
+- Cohortatives are counted under Cohortative only, not under Imperfect.
+
 ### Syntax: Verbal Stems
 
-Color verbs by stem: Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael. The stem shows the kind of action (simple, passive, intensive, causative...).
+Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). The stem shows the kind of action.
 
 #### How do I color verbs by stem?
 
@@ -659,9 +743,24 @@ Color verbs by stem: Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael. The stem sh
 - To highlight only some chips, click them first, then click Smart Highlight.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
+#### Why it matters
+
+- The stem changes what a root means: קדשׁ is "be holy" in the Qal but "make holy" in the Piel.
+- Causative stems show who makes things happen. In Psalm 23:2, "he makes me lie down" (יַרְבִּיצֵנִי) is a Hifil: the LORD causes the rest.
+
+#### Legend
+
+- Qal: simple action ("he kept").
+- Niphal: passive or reflexive of the Qal ("it was kept").
+- Piel: intensive, or bringing about a state ("he made holy").
+- Pual: passive of the Piel.
+- Hifil: causative ("he made me lie down").
+- Hofal: passive of the Hifil.
+- Hitpael: reflexive or reciprocal ("he made himself holy").
+
 ### Syntax: Person, Gender, Number
 
-Follow who speaks and who is addressed. A code like 3ms means 3rd person, masculine, singular ("he"). Shifts between I, you and he often mark breaks.
+Colors every verb, pronoun and pronoun suffix by who it refers to. A code like 3ms means 3rd person, masculine, singular ("he").
 
 #### How do I see who is speaking to whom?
 
@@ -675,9 +774,27 @@ Follow who speaks and who is addressed. A code like 3ms means 3rd person, mascul
 - A verb with an object ("he will bless us") is colored by its subject.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
+#### Why it matters
+
+- Shifts in who speaks and who is addressed often mark a new strophe or stanza.
+- Watch for the speaker becoming the community ("I will praise" to "let us praise"), and for God addressed as "you" and then described as "he", a classic turn in hymns.
+
+#### Legend
+
+- Each code is Person, Gender, Number.
+- Person: 1st (speaker), 2nd (addressee), 3rd (other).
+- Gender: m (masculine), f (feminine), c (common, unmarked for gender).
+- Number: s (singular), p (plural).
+- Example: 2ms is 2nd person, masculine, singular: "you", addressing one man.
+
+#### Notes
+
+- Commands are listed under 2nd person (Imp-ms appears under 2ms).
+- 3cp (perfect verbs) is grouped with 3mp, so it may include feminine subjects.
+
 ### Syntax: PGN Hebrew Affixes
 
-Color just the letters that mark person, gender and number inside each Hebrew word.
+Colors only the letters that mark person, gender and number, inside each Hebrew word.
 
 #### How do I highlight affix letters?
 
@@ -690,8 +807,31 @@ Color just the letters that mark person, gender and number inside each Hebrew wo
 **Good to know:**
 
 - A letter tool: it leaves your colors alone, isn't saved with the study, and turns off the other letter tools.
+- Its colors are preset: the toolbar can't change them. Chips you highlight later are added to those already showing.
 
 **Works when:** Hebrew text on screen.
+
+#### Why it matters
+
+- One Hebrew word can name two people. In יַרְבִּיצֵנִי "he makes me lie down" (Psalm 23:2), י marks "he" (3ms) and נִי marks "me" (1cs). Highlight both chips to see both in one word.
+
+#### Where the letters are
+
+- A verb's prefix and ending: תִּשְׁמְרוּ "you will keep".
+- A pronoun suffix: שְׁמוֹ "his name".
+- An independent pronoun: אֲנִי "I".
+
+#### Legend
+
+- Codes read Person, Gender, Number, as in the Person, Gender, Number tool.
+- Solid color: the affix letters themselves.
+- Framed: a form with no affix letter (3ms perfect קָטַל, imperative ms שְׁמַע). The bare root is outlined as one unit (בָּא, לֵךְ).
+
+#### Notes
+
+- Shows in Hebrew and transliteration only. To follow people in the English, use Person, Gender, Number, which colors whole word boxes.
+- Imperatives count as 2nd person. 3cp (the perfect's ־וּ, "they") has its own chip here.
+- Letters are found from each word's morphology (Open Scriptures Hebrew Bible) and checked against its spelling. Forms that can't be matched are left plain. Counts are words with highlighted letters.
 
 ### Sounds: Read Aloud
 
@@ -708,9 +848,13 @@ Hear the Hebrew to catch rhythm and sound play.
 
 **Works when:** Words or a strophe selected.
 
+#### Why it matters
+
+- Hebrew poetry was written to be heard. Listening brings out rhythm, rhyme and sound play that are easy to miss on the page.
+
 ### Sounds: Hebrew Sound Distribution
 
-Groups letters by sound (כ and ק are both "k") to find echoes between words spelled differently.
+Groups letters by how they sound: כ and ק both make a "k" sound.
 
 #### How do I find sound patterns?
 
@@ -723,12 +867,18 @@ Groups letters by sound (כ and ק are both "k") to find echoes between words sp
 **Good to know:**
 
 - A letter tool: it leaves your colors alone, isn't saved with the study, and turns off the other letter tools.
+- Its colors are preset: the toolbar can't change them. Chips you highlight later are added to those already showing.
 
 **Works when:** Hebrew or transliteration on screen.
 
+#### Why it matters
+
+- Poets link words that sound alike even when they're spelled differently: קוֹל "voice" and כֹּל "all" in Psalm 29:9.
+- Sound echoes bind lines together and draw the ear to key words.
+
 ### Sounds: Hebrew Letters Distribution
 
-Groups by spelling, not sound (ב can be "b" or "v"), to find visual letter play.
+Groups letters by how they're written: ב is one letter whether it sounds "b" or "v".
 
 #### How do I find letter patterns?
 
@@ -741,5 +891,10 @@ Groups by spelling, not sound (ב can be "b" or "v"), to find visual letter play
 **Good to know:**
 
 - A letter tool: it leaves your colors alone, isn't saved with the study, and turns off the other letter tools.
+- Its colors are preset: the toolbar can't change them. Chips you highlight later are added to those already showing.
 
 **Works when:** Hebrew text on screen.
+
+#### Why it matters
+
+- Some wordplay is seen rather than heard: קֶבֶר "grave" and בֹּקֶר "morning" share letters in a different order (Psalm 88:12, 14 in Hebrew; 88:11, 13 in English).

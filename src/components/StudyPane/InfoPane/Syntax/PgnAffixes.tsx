@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useId, useMemo, useRef } from "react";
-import { IconX } from "@tabler/icons-react";
+import { ManualInfoButton } from "@/components/Help/ManualInfoDialog";
 
 import { WordProps } from "@/lib/data";
 import { countPgnAffixWords, PGN_AFFIX_CHIPS, PgnAffixCode } from "@/lib/pgnAffixes";
@@ -7,90 +7,16 @@ import { LanguageMode } from "@/lib/types";
 
 import { FormatContext } from "../..";
 import AccordionToggleIcon from "../common/AccordionToggleIcon";
-import InfoButton from "../common/InfoButton";
-import { INFO_BODY, INFO_HEADING, INFO_NOTE, InfoTitle } from "../common/infoModalStyles";
 import SyntaxLabel from "./SyntaxLabel";
-import { PRESET_HIGHLIGHT_HINT, PRESET_HIGHLIGHT_HOW_TO } from "../common/presetHighlightCopy";
+import { PRESET_HIGHLIGHT_HINT } from "../common/presetHighlightCopy";
 
 export const PGN_AFFIXES_TITLE = "PGN Hebrew Affixes";
 export const PGN_AFFIXES_VISIBILITY_NOTE =
   "Highlights from this tool are only visible in the Hebrew text and transliteration, not in the default English display.";
 
-const PgnAffixesInfo = () => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  return (
-    <>
-      <InfoButton label="About PGN Hebrew Affixes" onClick={() => dialogRef.current?.showModal()} />
-      <dialog
-        ref={dialogRef}
-        aria-labelledby={titleId}
-        className="ClickBlock max-h-[85vh] w-[calc(100%_-_2rem)] max-w-xl rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-black/60 dark:bg-gray-900"
-        onClick={(event) => {
-          if (event.target === event.currentTarget) dialogRef.current?.close();
-        }}
-      >
-        <div className="relative p-6">
-          <button
-            type="button"
-            autoFocus
-            onClick={() => dialogRef.current?.close()}
-            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200 hover:text-gray-900 focus-visible:outline-primary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-            aria-label="Close"
-          >
-            <IconX size={18} stroke={2} />
-          </button>
-          <InfoTitle id={titleId}>{PGN_AFFIXES_TITLE}</InfoTitle>
-          <h4 className={INFO_HEADING}>Overview</h4>
-          <p className={`mt-2 ${INFO_BODY}`}>
-            Hebrew marks person, gender and number with letters attached to the word: a verb&apos;s
-            prefix and ending (<span lang="he">תִּשְׁמְרוּ</span>, &quot;you will keep&quot;), a
-            pronominal suffix (<span lang="he">שְׁמוֹ</span>, &quot;his name&quot;), or an
-            independent pronoun (<span lang="he">אֲנִי</span>). This tool colors just those letters,
-            inside the word box. A verb can carry both its subject and its object, as in{" "}
-            <span lang="he">יַרְבִּיצֵנִי</span>, &quot;he makes me lie down&quot;: the{" "}
-            <span lang="he">י</span> is 3ms (he) and the <span lang="he">נִי</span> is 1cs (me).
-            Highlight both chips to see both participants in one word.
-          </p>
-          <h4 className={INFO_HEADING}>How to use</h4>
-          <p className={`mt-2 ${INFO_BODY}`}>{PRESET_HIGHLIGHT_HOW_TO}</p>
-          <h4 className={INFO_HEADING}>Legend</h4>
-          <div className={`mt-2 space-y-1 ${INFO_BODY}`}>
-            <p>Each code is Person, Gender, Number.</p>
-            <p>Person: 1st (speaker), 2nd (addressee), 3rd (other)</p>
-            <p>Gender: m (masculine), f (feminine), c (common)</p>
-            <p>Number: s (singular), p (plural)</p>
-            <p>
-              Solid color: the affix letters themselves. Framed: a form with no affix letter
-              (3ms perfect <span lang="he">קָטַל</span>, imperative ms{" "}
-              <span lang="he">שְׁמַע</span>): no ending, so the bare root is outlined as one unit,
-              as many letters as the word keeps (<span lang="he">בָּא</span>, <span lang="he">לֵךְ</span>).
-            </p>
-          </div>
-          <h4 className={INFO_HEADING}>Notes</h4>
-          <ul className={`mt-2 list-disc space-y-1.5 pl-5 ${INFO_NOTE}`}>
-            <li>{PGN_AFFIXES_VISIBILITY_NOTE}</li>
-            <li>
-              The Person, Gender, Number tool above colors whole word boxes, so it also works in
-              English; use it to follow participants in the English display.
-            </li>
-            <li>
-              Imperatives are counted as 2nd person. 3cp (the perfect&apos;s{" "}
-              <span lang="he">־וּ</span>, &quot;they&quot;) has its own chip here.
-            </li>
-            <li>
-              Letters are found from the word&apos;s morphology (Open Scriptures Hebrew Bible) and
-              checked against its spelling; forms that cannot be matched are left unhighlighted.
-              Counts are the number of words with highlighted letters.
-            </li>
-            <li>These highlights stay in the browser and are not saved with the study.</li>
-          </ul>
-        </div>
-      </dialog>
-    </>
-  );
-};
+const PgnAffixesInfo = () => (
+  <ManualInfoButton sectionId="pgn-affixes" label="About PGN Hebrew Affixes" title={PGN_AFFIXES_TITLE} />
+);
 
 type Props = {
   words: WordProps[];

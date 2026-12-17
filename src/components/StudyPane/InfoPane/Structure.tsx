@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
-import { IconX } from "@tabler/icons-react";
 import { MdInfoOutline } from "react-icons/md";
 
 import { DEFAULT_BORDER_COLOR } from "@/lib/colors";
@@ -16,7 +14,7 @@ import AccordionToggleIcon from "./common/AccordionToggleIcon";
 import PausalForms from "./PausalForms";
 import { HighlightGroup, useHighlightManager } from "./useHighlightManager";
 import { usePanelSection } from "./common/usePanelSection";
-import { ManualHowTo, ManualInfoButton } from "@/components/Help/ManualInfoDialog";
+import { ManualInfoButton, ManualInfoDialog } from "@/components/Help/ManualInfoDialog";
 
 const STRUCTURE_HIGHLIGHT_ID = "accents-in-poetry";
 
@@ -24,7 +22,6 @@ const STRUCTURE_HIGHLIGHT_ID = "accents-in-poetry";
 const POETIC_BOOKS = new Set(["psalms", "proverbs", "job"]);
 
 import { CATEGORY_PALETTE, CategoryKey } from "@/lib/smartHighlightPalettes";
-import { INFO_BODY, INFO_HEADING, INFO_NOTE, InfoTitle } from "./common/infoModalStyles";
 
 const DISJUNCTIVE_ROWS: { key: CategoryKey; label: string; level: AccentLevel }[] = [
   { key: "level-1", label: "Level 1", level: 1 },
@@ -164,73 +161,6 @@ const AccentCategoryButton = ({
     </button>
   );
 };
-
-// Static reference copy for the "Accents in Poetry" info popup.
-const ACCENT_INFO_TITLE_ID = "accents-in-poetry-info-title";
-
-const ACCENT_INFO_DISJUNCTIVE_LEVELS: { level: string; accents: string }[] = [
-  { level: "Level 1", accents: "Silluq" },
-  { level: "Level 2", accents: "Etnachta, Ole Veyored, Revi'i Mugrash, Geresh, Shalshelet G" },
-  { level: "Level 3", accents: "Revi'i, Dechi, Sinnor" },
-  { level: "Level 4", accents: "Azla Legarmeh, Mahpakh Legarmeh, Pazer" },
-];
-
-const ACCENT_INFO_CONJUNCTIVES =
-  "Azla, Mahpakh, Munach, Mer'kha, Tarcha, Ole, Illuy, Galgal, Shalshelet, Sinnorit, Sinnorit Mahpakh, Paseq";
-
-// Reference popup describing the poetic accent system and how Smart Highlight
-// colors words. Opened from the info icon in the "Accents in Poetry" header and
-// rendered through a portal so it overlays the whole study view.
-const AccentsInfoModal = ({ onClose }: { onClose: () => void }) =>
-  createPortal(
-    <div
-      className="ClickBlock fixed inset-0 z-99999 flex items-center justify-center bg-black/60 px-4 py-8"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={ACCENT_INFO_TITLE_ID}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="relative max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-          aria-label="Close"
-        >
-          <IconX size={18} stroke={2} />
-        </button>
-
-        <InfoTitle id={ACCENT_INFO_TITLE_ID}>Accent Levels (Poetic System)</InfoTitle>
-        <p className={`mt-4 ${INFO_BODY}`}>
-          The accent marks of the poetic books (Psalms, Job, Proverbs), ranked by how strongly
-          they divide the verse.
-        </p>
-
-        <ManualHowTo sectionId="accents" />
-
-        <h4 className={INFO_HEADING}>
-          Disjunctive accents (they divide)
-        </h4>
-        <div className={`mt-1 space-y-1 ${INFO_BODY}`}>
-          {ACCENT_INFO_DISJUNCTIVE_LEVELS.map((row) => (
-            <p key={row.level}>
-              {row.level}: {row.accents}
-            </p>
-          ))}
-        </div>
-
-        <h4 className={INFO_HEADING}>
-          Conjunctive accents (they join)
-        </h4>
-        <p className={`mt-1 ${INFO_BODY}`}>
-          {ACCENT_INFO_CONJUNCTIVES}
-        </p>
-      </div>
-    </div>,
-    document.body,
-  );
 
 const Structure = () => {
   const {
@@ -577,7 +507,9 @@ const Structure = () => {
             </span>
           </button>
 
-          {isMounted && showInfo && <AccentsInfoModal onClose={closeInfo} />}
+          {isMounted && showInfo && (
+            <ManualInfoDialog sectionId="accents" title="Accents in Poetry" titleId="accents-in-poetry-info-title" onClose={closeInfo} />
+          )}
 
           {isOpen && (
             <div className="space-y-4 p-4">

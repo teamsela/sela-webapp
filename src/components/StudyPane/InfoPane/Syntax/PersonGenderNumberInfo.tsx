@@ -1,65 +1,8 @@
-import { useId, useRef } from "react";
-import { ManualHowTo } from "@/components/Help/ManualInfoDialog";
-import { IconX } from "@tabler/icons-react";
-import InfoButton from "../common/InfoButton";
-import { INFO_BODY, INFO_HEADING, INFO_NOTE, InfoTitle } from "../common/infoModalStyles";
+import { ManualInfoButton } from "@/components/Help/ManualInfoDialog";
 
-const PersonGenderNumberInfo = () => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  return (
-    <>
-      <InfoButton
-        label="About Person, Gender, Number"
-        onClick={() => dialogRef.current?.showModal()}
-      />
-      <dialog
-        ref={dialogRef}
-        aria-labelledby={titleId}
-        className="ClickBlock max-h-[85vh] w-[calc(100%_-_2rem)] max-w-xl rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-black/60 dark:bg-gray-900"
-        onClick={(event) => {
-          if (event.target === event.currentTarget) dialogRef.current?.close();
-        }}
-      >
-        <div className="relative p-6">
-          <button
-            type="button"
-            autoFocus
-            onClick={() => dialogRef.current?.close()}
-            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200 hover:text-gray-900 focus-visible:outline-primary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-            aria-label="Close"
-          >
-            <IconX size={18} stroke={2} />
-          </button>
-          <InfoTitle id={titleId}>Person, Gender, Number</InfoTitle>
-          <h4 className={INFO_HEADING}>Overview</h4>
-          <p className={`mt-2 ${INFO_BODY}`}>
-            Colors every verb, pronoun and pronoun suffix by who it refers to. Shifts often mark a
-            new strophe or stanza: &quot;I will praise&quot; becoming &quot;let us praise&quot;, or
-            YHWH addressed as &quot;you&quot; and then described as &quot;he&quot;.
-          </p>
-          <ManualHowTo sectionId="pgn" />
-          <h4 className={INFO_HEADING}>Legend</h4>
-          <div className={`mt-2 space-y-1 ${INFO_BODY}`}>
-            <p>Each code is Person, Gender, Number.</p>
-            <p>Person: 1st (speaker), 2nd (addressee), 3rd (other)</p>
-            <p>Gender: m (masculine), f (feminine), c (common, unmarked for gender)</p>
-            <p>Number: s (singular), p (plural)</p>
-            <p>
-              For example, 2ms means 2nd person, masculine, singular:
-              &quot;you,&quot; addressing one person.
-            </p>
-          </div>
-          <h4 className={INFO_HEADING}>Notes</h4>
-          <ul className={`mt-2 list-disc space-y-1.5 pl-5 ${INFO_NOTE}`}>
-            <li>Commands are listed under 2nd person (Imp-ms appears under 2ms).</li>
-            <li>3cp (perfect verbs) is grouped with 3mp, so it may include feminine subjects.</li>
-          </ul>
-        </div>
-      </dialog>
-    </>
-  );
-};
+// The ⓘ pop-up for Person, Gender, Number: the manual's section for it.
+const PersonGenderNumberInfo = () => (
+  <ManualInfoButton sectionId="pgn" label="About Person, Gender, Number" title="Person, Gender, Number" />
+);
 
 export default PersonGenderNumberInfo;

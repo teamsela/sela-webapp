@@ -8,8 +8,17 @@
     details rules that are easy to miss ("hidden logic"), only when needed
   Keep it short and plain, and use the button names the tooltips show.
 
-  Write {{icon}} inside any text to draw that toolbar icon inline, e.g.
-  "Click {{line-new}} New line". The keys are the ManualIcon values below.
+  A section (one tool) can also have:
+    significance  "Why it matters": what the tool reveals in Hebrew poetry
+    reference     legends and rules to look things up (each with a heading)
+    source        where the data comes from
+  The ⓘ pop-up for a tool shows its whole section, so the pop-up and the
+  manual always say the same thing.
+
+  Inline markup, in any text:
+    {{line-new}}        a toolbar icon (the keys are the ManualIcon values below)
+    [[he:יָשַׁב]]          Hebrew, set right-to-left
+    [label](https://…)  a link
 */
 
 /** Icons the manual can draw (in a topic title, or inline as {{key}}). */
@@ -67,12 +76,24 @@ export type ManualTopic = {
   keywords?: string[];
 };
 
+export type ManualReference = {
+  heading: string;
+  /** Shown as a bulleted list. */
+  items: string[];
+};
+
 export type ManualSection = {
   id: string;
   title: string;
   /** Short orientation shown above the topics: what the thing is. */
   intro?: string[];
   topics: ManualTopic[];
+  /** "Why it matters": what the tool helps a reader see in the text. */
+  significance?: string[];
+  /** Legends and rules to look up, under their own headings. */
+  reference?: ManualReference[];
+  /** Where the data comes from (may contain [label](url) links). */
+  source?: string;
 };
 
 export type ManualPart = {
@@ -91,6 +112,8 @@ const CHIPS_THEN_HIGHLIGHT =
   "To highlight only some chips, click them first, then click Smart Highlight.";
 const LETTER_TOOL =
   "A letter tool: it leaves your colors alone, isn't saved with the study, and turns off the other letter tools.";
+const PRESET_COLORS =
+  "Its colors are preset: the toolbar can't change them. Chips you highlight later are added to those already showing.";
 
 export const MANUAL: ManualPart[] = [
   /* ───────────────────────────── 1. BOX DISPLAY ───────────────────────────── */
@@ -656,6 +679,10 @@ export const MANUAL: ManualPart[] = [
         intro: [
           "A layer is a separate copy of your work on the passage: its own colors, divisions, indents and notes. Use one per question and switch freely.",
         ],
+        significance: [
+          "Keep separate questions apart: one layer for repeated roots, one for verbs, one for a different strophe division.",
+          "Switching between layers lets you compare two readings of the same passage side by side in time.",
+        ],
         topics: [
           {
             id: "layer-new",
@@ -708,6 +735,28 @@ export const MANUAL: ManualPart[] = [
         intro: [
           "Accent marks show how each verse divides. The poetic books rank them from the strongest break (Level 1) to the weakest (Level 4); conjunctive accents join words.",
         ],
+        significance: [
+          "The accents record how the Masoretes read each verse: where it divides, and how strongly.",
+          "Level 1 and Level 2 breaks usually fall where parallel lines meet, so they are a strong guide for your line breaks.",
+          "Where your line break and the accents disagree, look again: one of you is seeing something the other is not.",
+        ],
+        reference: [
+          {
+            heading: "Disjunctive accents (they divide)",
+            items: [
+              "Level 1, strongest: Silluq (ends the verse)",
+              "Level 2: Etnachta, Ole Veyored, Revi'i Mugrash, Geresh, Shalshelet Gedolah",
+              "Level 3: Revi'i, Dechi, Sinnor",
+              "Level 4, weakest: Azla Legarmeh, Mahpakh Legarmeh, Pazer",
+            ],
+          },
+          {
+            heading: "Conjunctive accents (they join)",
+            items: [
+              "Azla, Mahpakh, Munach, Mer'kha, Tarcha, Ole, Illuy, Galgal, Shalshelet, Sinnorit, Sinnorit Mahpakh, Paseq",
+            ],
+          },
+        ],
         topics: [
           {
             id: "accents-use",
@@ -730,7 +779,15 @@ export const MANUAL: ManualPart[] = [
       {
         id: "pausal",
         title: "Structure: Pausal Forms",
-        intro: ["A pausal form is a word whose vowels or stress change at a major pause, confirming a strong break."],
+        intro: [
+          "A pausal form is a word whose vowels or stress change because it falls at a major break in the verse. The list covers Psalms only.",
+        ],
+        significance: [
+          "Pausal forms are a second witness to the verse's breaks, written into the vowels themselves.",
+          "They usually end a verse or its main half. A pausal form in the middle of one of your lines hints that the line may divide there.",
+        ],
+        source:
+          "E. J. Revell, [“A List of Pausal Forms in the TeNaK”](http://www.pericope.net/Assets/pericope_texts/Pausal_Forms_Revell/PausalTNK.pdf) (Pericope), accompanying E. J. Revell, The Pausal System: Divisions in the Hebrew Biblical Text as Marked by Voweling and Stress Position, ed. R. de Hoop and P. Sanders, Pericope 10 (Sheffield Phoenix Press, 2015).",
         topics: [
           {
             id: "pausal-use",
@@ -751,6 +808,11 @@ export const MANUAL: ManualPart[] = [
         id: "counter",
         title: "Structure: Word and Line Counter",
         intro: ["Count words and lines to compare the balance of parallel lines."],
+        significance: [
+          "Hebrew poetic lines are short, usually two to four stressed words, and parallel lines tend to match in length.",
+          "A line clearly shorter or longer than its partner often marks the end of a strophe. Laments often pair a long line with a short one (3 + 2, the qinah rhythm).",
+          "Prosodic Units is closer to how a line sounds, because words joined by a maqqef share one stress.",
+        ],
         topics: [
           {
             id: "counter-selected",
@@ -775,7 +837,35 @@ export const MANUAL: ManualPart[] = [
       {
         id: "repeated-roots",
         title: "Motif: Repeated Roots",
-        intro: ["Find words that share a Hebrew root. Repeated roots often mark a theme or frame a passage."],
+        intro: [
+          "Finds words built on the same Hebrew root, such as [[he:יָשַׁב]] \"sit\" and [[he:מוֹשָׁב]] \"seat\".",
+        ],
+        significance: [
+          "Repetition is one of the main ways a Hebrew poem holds together. A root that keeps returning is often the passage's keyword.",
+          "The same words at the start and end of a section frame it (an inclusio): Psalm 8 opens and closes with \"how majestic is your name in all the earth\".",
+          "A root shared by the end of one strophe and the start of the next shows how the poem moves on.",
+        ],
+        reference: [
+          {
+            heading: "Reading a chip",
+            items: [
+              "The chip shows the root's letters ([[he:ישׁב]]) and how many times it appears.",
+              "The English label is the meaning the passage uses most: \"month\" for [[he:חֹדֶשׁ]], \"new\" for [[he:חָדָשׁ]].",
+              "When two chips look alike, vowels or a short note tell them apart: [[he:אַל]] \"not\" and [[he:אֶל]] \"to\"; \"gather (assemble)\" and \"gather (glean)\".",
+            ],
+          },
+          {
+            heading: "What counts as the same root",
+            items: [
+              "Words that only look alike stay apart: [[he:דָּבָר]] \"word\" and [[he:דֶּבֶר]] \"plague\".",
+              "Small words such as [[he:כִּי]] and [[he:אֵת]] only match themselves.",
+              "Proper names of people and places are left out. God's names are the exception: [[he:יהוה]] with [[he:יָהּ]], and [[he:אֱלֹהִים]] with [[he:אֵל]].",
+              "A word written as two ([[he:אַל־תַּשְׁחֵת]]) counts once.",
+            ],
+          },
+        ],
+        source:
+          "Root data from the [Open Scriptures Hebrew Lexicon](https://github.com/openscriptures/HebrewLexicon) (Brown-Driver-Briggs index and Strong's Hebrew Dictionary) and the [Open Scriptures Hebrew Bible](https://hb.openscriptures.org) morphology, CC BY 4.0, with groupings adapted by BiblePoetry.",
         topics: [
           {
             id: "roots-use",
@@ -798,6 +888,10 @@ export const MANUAL: ManualPart[] = [
         id: "categories",
         title: "Motif: Categories",
         intro: ["Group words by theme, such as \"Battle and War\", \"River and Sea\" or \"Save and Rescue\", to spot a motif carried by different words."],
+        significance: [
+          "A theme is often carried by different words. Categories gather them, so a motif shows up even when no single word repeats.",
+          "Parallel lines often pair words from one category: \"he founded it on the seas, and established it on the rivers\" (Psalm 24:2).",
+        ],
         topics: [
           {
             id: "categories-use",
@@ -820,6 +914,10 @@ export const MANUAL: ManualPart[] = [
         id: "parts-of-speech",
         title: "Syntax: Parts of Speech",
         intro: ["Label each word as verb, noun, preposition and so on, to see how lines are built."],
+        significance: [
+          "Parallel lines often repeat their grammar as well as their meaning. Coloring the parts of speech shows the pattern, and shows when the second line reverses it (A B // B A, a chiasm).",
+          "A line with no verb states something as simply true. \"The LORD is my shepherd\" (Psalm 23:1) has no verb in Hebrew.",
+        ],
         topics: [
           {
             id: "pos-use",
@@ -837,7 +935,32 @@ export const MANUAL: ManualPart[] = [
       {
         id: "verb-conjugations",
         title: "Syntax: Verb Conjugations",
-        intro: ["Color verbs by form to follow time and mood. A shift in form often marks a new strophe or stanza."],
+        intro: [
+          "Colors each verb by its form: perfect, imperfect, imperative and so on.",
+        ],
+        significance: [
+          "Look for runs of one form, such as imperfects describing what God keeps doing.",
+          "Look for shifts between forms, such as description turning into a call to praise (imperfect to imperative). A shift often marks a new strophe or stanza.",
+        ],
+        reference: [
+          {
+            heading: "Legend",
+            items: [
+              "Perfect: completed action (\"he made\").",
+              "Imperfect: ongoing, habitual or future action (\"he gathers\").",
+              "Consecutive imperfect and consecutive perfect: forms joined by [[he:ו]] that carry a sequence. They share the Perfect and Imperfect colors.",
+              "Participle and infinitive: verbal adjectives and nouns (\"the one who builds\").",
+              "Imperative, cohortative, jussive: commands and wishes (\"praise!\", \"let me sing\", \"let him reign\"), all in yellow.",
+            ],
+          },
+          {
+            heading: "Notes",
+            items: [
+              "Jussive is left out of Smart Highlight by default. The tag marks a short spelling, not a wish, so many \"jussives\" are plain statements (\"he causes his wind to blow\", Psalm 147:18). To include them, select Imperative, Cohortative and Jussive, then click Smart Highlight.",
+              "Cohortatives are counted under Cohortative only, not under Imperfect.",
+            ],
+          },
+        ],
         topics: [
           {
             id: "conj-use",
@@ -858,7 +981,27 @@ export const MANUAL: ManualPart[] = [
       {
         id: "verbal-stems",
         title: "Syntax: Verbal Stems",
-        intro: ["Color verbs by stem: Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael. The stem shows the kind of action (simple, passive, intensive, causative...)."],
+        intro: [
+          "Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). The stem shows the kind of action.",
+        ],
+        significance: [
+          "The stem changes what a root means: [[he:קדשׁ]] is \"be holy\" in the Qal but \"make holy\" in the Piel.",
+          "Causative stems show who makes things happen. In Psalm 23:2, \"he makes me lie down\" ([[he:יַרְבִּיצֵנִי]]) is a Hifil: the LORD causes the rest.",
+        ],
+        reference: [
+          {
+            heading: "Legend",
+            items: [
+              "Qal: simple action (\"he kept\").",
+              "Niphal: passive or reflexive of the Qal (\"it was kept\").",
+              "Piel: intensive, or bringing about a state (\"he made holy\").",
+              "Pual: passive of the Piel.",
+              "Hifil: causative (\"he made me lie down\").",
+              "Hofal: passive of the Hifil.",
+              "Hitpael: reflexive or reciprocal (\"he made himself holy\").",
+            ],
+          },
+        ],
         topics: [
           {
             id: "stems-use",
@@ -877,7 +1020,30 @@ export const MANUAL: ManualPart[] = [
         id: "pgn",
         title: "Syntax: Person, Gender, Number",
         intro: [
-          "Follow who speaks and who is addressed. A code like 3ms means 3rd person, masculine, singular (\"he\"). Shifts between I, you and he often mark breaks.",
+          "Colors every verb, pronoun and pronoun suffix by who it refers to. A code like 3ms means 3rd person, masculine, singular (\"he\").",
+        ],
+        significance: [
+          "Shifts in who speaks and who is addressed often mark a new strophe or stanza.",
+          "Watch for the speaker becoming the community (\"I will praise\" to \"let us praise\"), and for God addressed as \"you\" and then described as \"he\", a classic turn in hymns.",
+        ],
+        reference: [
+          {
+            heading: "Legend",
+            items: [
+              "Each code is Person, Gender, Number.",
+              "Person: 1st (speaker), 2nd (addressee), 3rd (other).",
+              "Gender: m (masculine), f (feminine), c (common, unmarked for gender).",
+              "Number: s (singular), p (plural).",
+              "Example: 2ms is 2nd person, masculine, singular: \"you\", addressing one man.",
+            ],
+          },
+          {
+            heading: "Notes",
+            items: [
+              "Commands are listed under 2nd person (Imp-ms appears under 2ms).",
+              "3cp (perfect verbs) is grouped with 3mp, so it may include feminine subjects.",
+            ],
+          },
         ],
         topics: [
           {
@@ -899,7 +1065,38 @@ export const MANUAL: ManualPart[] = [
       {
         id: "pgn-affixes",
         title: "Syntax: PGN Hebrew Affixes",
-        intro: ["Color just the letters that mark person, gender and number inside each Hebrew word."],
+        intro: [
+          "Colors only the letters that mark person, gender and number, inside each Hebrew word.",
+        ],
+        significance: [
+          "One Hebrew word can name two people. In [[he:יַרְבִּיצֵנִי]] \"he makes me lie down\" (Psalm 23:2), [[he:י]] marks \"he\" (3ms) and [[he:נִי]] marks \"me\" (1cs). Highlight both chips to see both in one word.",
+        ],
+        reference: [
+          {
+            heading: "Where the letters are",
+            items: [
+              "A verb's prefix and ending: [[he:תִּשְׁמְרוּ]] \"you will keep\".",
+              "A pronoun suffix: [[he:שְׁמוֹ]] \"his name\".",
+              "An independent pronoun: [[he:אֲנִי]] \"I\".",
+            ],
+          },
+          {
+            heading: "Legend",
+            items: [
+              "Codes read Person, Gender, Number, as in the Person, Gender, Number tool.",
+              "Solid color: the affix letters themselves.",
+              "Framed: a form with no affix letter (3ms perfect [[he:קָטַל]], imperative ms [[he:שְׁמַע]]). The bare root is outlined as one unit ([[he:בָּא]], [[he:לֵךְ]]).",
+            ],
+          },
+          {
+            heading: "Notes",
+            items: [
+              "Shows in Hebrew and transliteration only. To follow people in the English, use Person, Gender, Number, which colors whole word boxes.",
+              "Imperatives count as 2nd person. 3cp (the perfect's [[he:־וּ]], \"they\") has its own chip here.",
+              "Letters are found from each word's morphology (Open Scriptures Hebrew Bible) and checked against its spelling. Forms that can't be matched are left plain. Counts are words with highlighted letters.",
+            ],
+          },
+        ],
         topics: [
           {
             id: "affixes-use",
@@ -910,7 +1107,7 @@ export const MANUAL: ManualPart[] = [
               "Click chips, then Smart Highlight (no chips = all). Clear Highlight removes them.",
             ],
             result: "The affix letters are colored inside the words.",
-            details: [LETTER_TOOL],
+            details: [LETTER_TOOL, PRESET_COLORS],
             needs: "Hebrew text on screen.",
             keywords: ["affix", "suffix", "prefix", "ending", "letters"],
           },
@@ -920,6 +1117,9 @@ export const MANUAL: ManualPart[] = [
         id: "read-aloud",
         title: "Sounds: Read Aloud",
         intro: ["Hear the Hebrew to catch rhythm and sound play."],
+        significance: [
+          "Hebrew poetry was written to be heard. Listening brings out rhythm, rhyme and sound play that are easy to miss on the page.",
+        ],
         topics: [
           {
             id: "read-aloud-use",
@@ -939,7 +1139,13 @@ export const MANUAL: ManualPart[] = [
       {
         id: "sound-distribution",
         title: "Sounds: Hebrew Sound Distribution",
-        intro: ["Groups letters by sound (כ and ק are both \"k\") to find echoes between words spelled differently."],
+        intro: [
+          "Groups letters by how they sound: כ and ק both make a \"k\" sound.",
+        ],
+        significance: [
+          "Poets link words that sound alike even when they're spelled differently: [[he:קוֹל]] \"voice\" and [[he:כֹּל]] \"all\" in Psalm 29:9.",
+          "Sound echoes bind lines together and draw the ear to key words.",
+        ],
         topics: [
           {
             id: "sound-use",
@@ -950,7 +1156,7 @@ export const MANUAL: ManualPart[] = [
               "Click chips, then Smart Highlight (no chips = all). Clear Highlight removes them.",
             ],
             result: "Letters with the chosen sounds are colored, so repeats stand out.",
-            details: [LETTER_TOOL],
+            details: [LETTER_TOOL, PRESET_COLORS],
             needs: "Hebrew or transliteration on screen.",
             keywords: ["alliteration", "assonance", "sound play", "rhyme", "phonetic"],
           },
@@ -959,7 +1165,12 @@ export const MANUAL: ManualPart[] = [
       {
         id: "letter-distribution",
         title: "Sounds: Hebrew Letters Distribution",
-        intro: ["Groups by spelling, not sound (ב can be \"b\" or \"v\"), to find visual letter play."],
+        intro: [
+          "Groups letters by how they're written: ב is one letter whether it sounds \"b\" or \"v\".",
+        ],
+        significance: [
+          "Some wordplay is seen rather than heard: [[he:קֶבֶר]] \"grave\" and [[he:בֹּקֶר]] \"morning\" share letters in a different order (Psalm 88:12, 14 in Hebrew; 88:11, 13 in English).",
+        ],
         topics: [
           {
             id: "letters-use",
@@ -970,7 +1181,7 @@ export const MANUAL: ManualPart[] = [
               "Click chips, then Smart Highlight (no chips = all). Clear Highlight removes them.",
             ],
             result: "The chosen letters are colored inside the Hebrew words.",
-            details: [LETTER_TOOL],
+            details: [LETTER_TOOL, PRESET_COLORS],
             needs: "Hebrew text on screen.",
             keywords: ["letters", "spelling", "anagram", "wordplay"],
           },
@@ -982,25 +1193,45 @@ export const MANUAL: ManualPart[] = [
 
 /* ───────────────────────────── lookups and search ───────────────────────────── */
 
-const ICON_TOKEN = /\{\{([a-z-]+)\}\}/g;
+const INLINE_TOKEN = /\{\{([a-z-]+)\}\}|\[\[he:([^\]]+)\]\]|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
 
-/** Split text into plain strings and icon keys, for inline icons. */
-export const splitIconTokens = (text: string): (string | { icon: ManualIcon })[] => {
-  const out: (string | { icon: ManualIcon })[] = [];
+export type ManualInline = string | { icon: ManualIcon } | { he: string } | { link: string; label: string };
+
+/** Split text into plain strings, icons, Hebrew and links (see the markup note at the top). */
+export const splitIconTokens = (text: string): ManualInline[] => {
+  const out: ManualInline[] = [];
   let last = 0;
-  for (const m of text.matchAll(ICON_TOKEN)) {
-    const key = m[1] as ManualIcon;
-    if (!(MANUAL_ICONS as readonly string[]).includes(key)) continue;
+  for (const m of text.matchAll(INLINE_TOKEN)) {
+    let part: ManualInline;
+    if (m[1] !== undefined) {
+      if (!(MANUAL_ICONS as readonly string[]).includes(m[1])) continue;
+      part = { icon: m[1] as ManualIcon };
+    } else if (m[2] !== undefined) {
+      part = { he: m[2] };
+    } else {
+      part = { link: m[4], label: m[3] };
+    }
     if (m.index! > last) out.push(text.slice(last, m.index));
-    out.push({ icon: key });
+    out.push(part);
     last = m.index! + m[0].length;
   }
   if (last < text.length) out.push(text.slice(last));
   return out;
 };
 
-/** The text without its icon tokens (for search and plain-text export). */
-export const stripIconTokens = (text: string) => text.replace(ICON_TOKEN, "").replace(/\s{2,}/g, " ").trim();
+/** Plain text: icons dropped, Hebrew and link labels kept (for search). */
+export const stripIconTokens = (text: string) =>
+  text
+    .replace(INLINE_TOKEN, (_m, _icon, he?: string, label?: string) => he ?? label ?? "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+/** All the section-level text (significance, reference, source), for search. */
+const sectionExtras = (section: ManualSection) => [
+  ...(section.significance ?? []),
+  ...(section.reference ?? []).flatMap((r) => [r.heading, ...r.items]),
+  section.source ?? "",
+];
 
 export type ManualSectionRef = { part: ManualPart; section: ManualSection };
 export type ManualTopicRef = ManualSectionRef & { topic: ManualTopic };
@@ -1029,6 +1260,7 @@ const topicText = (part: ManualPart, section: ManualSection, topic: ManualTopic)
       part.title,
       section.title,
       ...(section.intro ?? []),
+      ...sectionExtras(section),
       topic.title,
       topic.button ?? "",
       topic.summary ?? "",

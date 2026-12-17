@@ -3,16 +3,24 @@ import React from "react";
 import { splitIconTokens, type ManualSection, type ManualTopic } from "@/lib/help/manual";
 import ManualIcon from "./ManualIcon";
 
-/** Text with its {{icon}} tokens drawn as small button icons. */
+/** Text with its inline markup drawn: icons, Hebrew (right-to-left) and links. */
 export const ManualText = ({ text }: { text: string }) => (
   <>
-    {splitIconTokens(text).map((part, i) =>
-      typeof part === "string" ? (
-        <React.Fragment key={i}>{part}</React.Fragment>
-      ) : (
-        <ManualIcon key={i} name={part.icon} boxed />
-      ),
-    )}
+    {splitIconTokens(text).map((part, i) => {
+      if (typeof part === "string") return <React.Fragment key={i}>{part}</React.Fragment>;
+      if ("icon" in part) return <ManualIcon key={i} name={part.icon} boxed />;
+      if ("he" in part)
+        return (
+          <span key={i} dir="rtl" lang="he" className="font-medium text-black dark:text-white">
+            {part.he}
+          </span>
+        );
+      return (
+        <a key={i} href={part.link} target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
+          {part.label}
+        </a>
+      );
+    })}
   </>
 );
 
@@ -26,10 +34,10 @@ export const ManualTopicView = ({ topic, id }: { topic: ManualTopic; id?: string
     data-manual-topic={topic.id}
     className="rounded-lg border border-stroke p-4 dark:border-strokedark"
   >
-    <h4 className="flex items-center gap-2 text-base font-semibold text-black dark:text-white">
+    <h5 className="flex items-center gap-2 text-base font-semibold text-black dark:text-white">
       {topic.icon && <ManualIcon name={topic.icon} />}
       <span>{topic.title}</span>
-    </h4>
+    </h5>
 
     {topic.summary && (
       <p className={`mt-2 ${BODY}`}>
@@ -78,7 +86,22 @@ export const ManualTopicView = ({ topic, id }: { topic: ManualTopic; id?: string
   </article>
 );
 
-/** A whole section: its short intro, then each topic. */
+const BLOCK_HEADING = "text-base font-semibold text-primary";
+
+const Bullets = ({ items }: { items: string[] }) => (
+  <ul className={`mt-1.5 list-disc space-y-1 pl-5 ${BODY}`}>
+    {items.map((item) => (
+      <li key={item}>
+        <ManualText text={item} />
+      </li>
+    ))}
+  </ul>
+);
+
+/**
+ * A whole tool, laid out the same in the manual and in its ⓘ pop-up:
+ * what it is, How to use, Why it matters, reference lists, source.
+ */
 export const ManualSectionView = ({
   section,
   topicIdPrefix,
@@ -87,7 +110,7 @@ export const ManualSectionView = ({
   /** Prefix for each topic's element id (so the manual can scroll to it). */
   topicIdPrefix?: string;
 }) => (
-  <div className="space-y-3">
+  <div className="space-y-5" data-manual-section={section.id}>
     {section.intro && section.intro.length > 0 && (
       <div className={`space-y-1.5 rounded-lg bg-gray-2 p-4 dark:bg-meta-4 ${BODY}`}>
         {section.intro.map((p) => (
@@ -97,12 +120,41 @@ export const ManualSectionView = ({
         ))}
       </div>
     )}
-    {section.topics.map((topic) => (
-      <ManualTopicView
-        key={topic.id}
-        topic={topic}
-        id={topicIdPrefix ? `${topicIdPrefix}${topic.id}` : undefined}
-      />
+
+    {section.topics.length > 0 && (
+      <section>
+        <h4 className={BLOCK_HEADING}>How to use</h4>
+        <div className="mt-2 space-y-3">
+          {section.topics.map((topic) => (
+            <ManualTopicView
+              key={topic.id}
+              topic={topic}
+              id={topicIdPrefix ? `${topicIdPrefix}${topic.id}` : undefined}
+            />
+          ))}
+        </div>
+      </section>
+    )}
+
+    {section.significance && section.significance.length > 0 && (
+      <section className="rounded-lg border-l-4 border-primary bg-primary/5 px-4 py-3">
+        <h4 className={BLOCK_HEADING}>Why it matters</h4>
+        <Bullets items={section.significance} />
+      </section>
+    )}
+
+    {section.reference?.map((ref) => (
+      <section key={ref.heading}>
+        <h4 className={BLOCK_HEADING}>{ref.heading}</h4>
+        <Bullets items={ref.items} />
+      </section>
     ))}
+
+    {section.source && (
+      <p className="border-t border-stroke pt-3 text-xs leading-relaxed text-body dark:border-strokedark dark:text-bodydark">
+        <span className="font-semibold text-black dark:text-white">Source: </span>
+        <ManualText text={section.source} />
+      </p>
+    )}
   </div>
 );

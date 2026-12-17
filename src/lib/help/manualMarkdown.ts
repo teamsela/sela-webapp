@@ -34,7 +34,7 @@ const ICON_NAME: Record<ManualIcon, string> = {
 };
 
 const text = (t: string) =>
-  t.replace(/\{\{([a-z-]+)\}\}(\s+)?/g, (_m, key: ManualIcon, space?: string) => `\`${ICON_NAME[key] ?? key}\`${space ?? ""}`)
+  t.replace(/\[\[he:([^\]]+)\]\]/g, "$1").replace(/\{\{([a-z-]+)\}\}(\s+)?/g, (_m, key: ManualIcon, space?: string) => `\`${ICON_NAME[key] ?? key}\`${space ?? ""}`)
     // "Click `New line` New line." reads twice: drop the repeated name.
     .replace(/`([^`]+)` \1/g, "`$1`");
 
@@ -70,6 +70,17 @@ export const manualToMarkdown = (): string => {
         }
         if (t.needs) out.push(`**Works when:** ${text(t.needs)}`, "");
       });
+      if (s.significance?.length) {
+        out.push("#### Why it matters", "");
+        s.significance.forEach((x) => out.push(`- ${text(x)}`));
+        out.push("");
+      }
+      s.reference?.forEach((r) => {
+        out.push(`#### ${r.heading}`, "");
+        r.items.forEach((x) => out.push(`- ${text(x)}`));
+        out.push("");
+      });
+      if (s.source) out.push(`*Source: ${text(s.source)}*`, "");
     });
   });
   return out.join("\n");

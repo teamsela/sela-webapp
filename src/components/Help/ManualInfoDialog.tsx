@@ -111,20 +111,3 @@ export const ManualInfoButton = ({
     </>
   );
 };
-
-/**
- * The "How to use" block for the pop-ups that keep their own reference
- * content (legends, sources): the manual's steps for that tool.
- */
-export const ManualHowTo = ({ sectionId }: { sectionId: string }) => {
-  const ref = findSection(sectionId);
-  if (!ref) return null;
-  return (
-    <div className="mt-4">
-      <h4 className="text-base font-semibold text-primary">How to use</h4>
-      <div className="mt-2">
-        <ManualSectionView section={{ ...ref.section, intro: undefined }} />
-      </div>
-    </div>
-  );
-};

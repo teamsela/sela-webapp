@@ -1261,7 +1261,7 @@ describe("Person, Gender, Number acceptance", () => {
     expect(saveMetadata).not.toHaveBeenCalled();
     expect(historySpy).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "About Person, Gender, Number" }));
-    expect(screen.getByRole("dialog", { name: "Person, Gender, Number" })).toHaveAttribute("open");
+    expect(screen.getByRole("dialog", { name: "Person, Gender, Number" })).toBeInTheDocument();
   });
 
   it("Verb Conjugations has an info dialog explaining the Jussive opt-in", async () => {
@@ -1270,14 +1270,14 @@ describe("Person, Gender, Number acceptance", () => {
     expect(screen.getByRole("button", { name: "Verb Conjugations" }).nextElementSibling).toBe(info);
     await user.click(info);
     const dialog = screen.getByRole("dialog", { name: "Verb Conjugations" });
-    for (const heading of ["Overview", "Legend", "Notes"]) {
+    for (const heading of ["How to use", "Why it matters", "Legend", "Notes"]) {
       expect(within(dialog).getByRole("heading", { name: heading })).toBeVisible();
     }
     expect(dialog).toHaveTextContent("Jussive is left out of Smart Highlight by default.");
     expect(screen.queryByRole("button", { name: "About Parts of Speech" })).not.toBeInTheDocument();
   });
 
-  it("opens/closes a native dialog containing the full Overview, Legend and Notes", async () => {
+  it("opens/closes the manual pop-up: How to use, Why it matters, Legend and Notes", async () => {
     const { user } = renderHarness();
     const info = screen.getByRole("button", { name: "About Person, Gender, Number" });
     expect(info).toHaveAttribute("aria-haspopup", "dialog");
@@ -1293,38 +1293,27 @@ describe("Person, Gender, Number acceptance", () => {
     await user.click(info);
     expect(heading).toHaveAttribute("aria-expanded", "false");
     const dialog = screen.getByRole("dialog", { name: "Person, Gender, Number" });
-    expect(dialog.tagName).toBe("DIALOG");
-    expect(dialog).toHaveAttribute("open");
-    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(1);
-    for (const heading of ["Overview", "Legend", "Notes"]) {
-      expect(within(dialog).getByRole("heading", { name: heading })).toBeVisible();
+    for (const name of ["How to use", "Why it matters", "Legend", "Notes"]) {
+      expect(within(dialog).getByRole("heading", { name })).toBeVisible();
     }
-    expect(dialog).toHaveTextContent(
-      'Colors every verb, pronoun and pronoun suffix by who it refers to. Shifts often mark a new strophe or stanza: "I will praise" becoming "let us praise", or YHWH addressed as "you" and then described as "he".',
-    );
+    expect(dialog).toHaveTextContent("Shifts in who speaks and who is addressed often mark a new strophe or stanza.");
     expect(dialog).toHaveTextContent("Each code is Person, Gender, Number.");
-    expect(dialog).toHaveTextContent("Person: 1st (speaker), 2nd (addressee), 3rd (other)");
-    expect(dialog).toHaveTextContent("Gender: m (masculine), f (feminine), c (common, unmarked for gender)");
-    expect(dialog).toHaveTextContent("Number: s (singular), p (plural)");
-    expect(dialog).toHaveTextContent('For example, 2ms means 2nd person, masculine, singular: "you," addressing one person.');
-    // The manual's "How to use" steps come first (including the subject-only rule); the Notes list keeps two notes.
-    expect(within(dialog).getByRole("heading", { name: "How to use" })).toBeVisible();
+    expect(dialog).toHaveTextContent("Person: 1st (speaker), 2nd (addressee), 3rd (other).");
+    expect(dialog).toHaveTextContent("Gender: m (masculine), f (feminine), c (common, unmarked for gender).");
+    expect(dialog).toHaveTextContent("Number: s (singular), p (plural).");
     const notesList = within(dialog).getByRole("heading", { name: "Notes" }).nextElementSibling as HTMLElement;
     expect(within(notesList).getAllByRole("listitem")).toHaveLength(2);
     expect(dialog).toHaveTextContent("Commands are listed under 2nd person (Imp-ms appears under 2ms).");
-    expect(dialog).toHaveTextContent("3cp (perfect verbs) is grouped with 3mp, so it may include feminine subjects.");
     expect(dialog).toHaveTextContent('A verb with an object ("he will bless us") is colored by its subject.');
-    await user.click(within(dialog).getByRole("heading", { name: "Overview" }));
-    expect(dialog).toHaveAttribute("open");
-    expect(HTMLDialogElement.prototype.close).not.toHaveBeenCalled();
+    // Clicking inside keeps it open; the X closes it.
+    await user.click(within(dialog).getByRole("heading", { name: "Legend" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Close" }));
-    expect(dialog).not.toHaveAttribute("open");
-    expect(HTMLDialogElement.prototype.close).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // So does clicking the dimmed backdrop.
     await user.click(info);
-    fireEvent.click(dialog);
-    expect(dialog).not.toHaveAttribute("open");
-    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(2);
-    expect(HTMLDialogElement.prototype.close).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole("dialog"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(saveMetadata).not.toHaveBeenCalled();
   });
 });
