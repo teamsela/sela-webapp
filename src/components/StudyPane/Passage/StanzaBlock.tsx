@@ -21,7 +21,7 @@ export const StanzaBlock = ({
   showCounterLabel?: boolean,
 }) => {
 
-  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxStropheNoteBtnOn, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCounterMode } = useContext(FormatContext);
+  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCounterMode } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext);
   const [expanded, setExpanded] = useState(stanzaProps.metadata?.expanded ?? true);
   const [isEditingTitle, setIsEditingTitle] = useState(false);
@@ -36,7 +36,7 @@ export const StanzaBlock = ({
     []
   );
 
-  const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel || ctxStropheNoteBtnOn;
+  const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel;
   const shouldStretchReadmeStanza = ctxReadmeBtnOn && ctxLanguageMode != LanguageMode.Parallel;
   const isParallelMode = ctxLanguageMode == LanguageMode.Parallel;
   const stanzaHorizontalPaddingClass = isParallelMode

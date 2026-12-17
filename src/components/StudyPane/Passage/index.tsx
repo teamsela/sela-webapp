@@ -48,7 +48,7 @@ const Passage = ({
     ctxSetStudyMetadata, ctxSelectedWords, ctxSetSelectedWords, ctxSetNumSelectedWords,
     ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxStructureUpdateType, ctxSetStructureUpdateType, ctxAddToHistory, 
-    ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxStropheNoteBtnOn, ctxReadmeBtnOn,
+    ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxReadmeBtnOn,
     ctxNonEnglishDisplayMode, ctxActiveLayerId,
   } = useContext(FormatContext);
 
@@ -124,7 +124,7 @@ const Passage = ({
       observer.disconnect();
     };
     // Recompute from scratch when anything that changes natural width changes.
-  }, [isParallel, hasAnyStropheTitle, hebColNode, glossColNode, ctxPassageProps, ctxStropheNoteBtnOn, ctxReadmeBtnOn, nonEnglishDisplayMode]);
+  }, [isParallel, hasAnyStropheTitle, hebColNode, glossColNode, ctxPassageProps, ctxReadmeBtnOn, nonEnglishDisplayMode]);
 
   // Per-strophe measured title height, reported by the language StropheBlock and
   // consumed by the counter column so it reserves matching vertical space instead
@@ -682,25 +682,25 @@ const Passage = ({
       {/* displayMode: this new class is here in case we need to redefine how 'fit' in zoom in/out feature works for parallel display mode */}
       {/* selaPassage is causing selection box shifting bug */}
       <div
-        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxReadmeBtnOn ? 'w-full min-w-0' : (ctxStropheNoteBtnOn || ctxLanguageMode == LanguageMode.Parallel) ? 'w-fit max-w-full' : 'w-[100%]'}`}
+        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxReadmeBtnOn ? 'w-full min-w-0' : ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}
         id='selaPassage'
       >
         { ctxLanguageMode == LanguageMode.English && 
-          <div className={`flex flex-row mx-auto ${ctxReadmeBtnOn ? 'w-full min-w-0' : ctxStropheNoteBtnOn ? 'w-fit min-w-full' : 'w-[100%]'}`}>
+          <div className={`flex flex-row mx-auto ${ctxReadmeBtnOn ? 'w-full min-w-0' : 'w-[100%]'}`}>
             <PassageBlock displayMode="gloss"/>
           </div>
         }
         { ctxLanguageMode == LanguageMode.Parallel &&
           // px-1 pairs with the columns' px-1 so the outer edges keep the same 8px
           // as the (now un-doubled) 8px gaps between columns.
-          <div className={`flex flex-row mx-auto px-1 ${(ctxStropheNoteBtnOn || ctxLanguageMode == LanguageMode.Parallel) ? 'w-fit max-w-full' : 'w-[100%]'}`}>
+          <div className={`flex flex-row mx-auto px-1 ${ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}>
             <PassageBlock displayMode={nonEnglishDisplayMode} columnRef={setHebColNode} sharedMinWidth={sharedColWidth}/>
             <PassageBlock displayMode="counter"/>
             <PassageBlock displayMode="gloss" columnRef={setGlossColNode} sharedMinWidth={sharedColWidth}/>
           </div>
         }
         { ctxLanguageMode == LanguageMode.Hebrew && 
-          <div className={`flex flex-row mx-auto ${ctxReadmeBtnOn ? 'w-full min-w-0' : ctxStropheNoteBtnOn ? 'w-fit min-w-full' : 'w-[100%]'}`}>
+          <div className={`flex flex-row mx-auto ${ctxReadmeBtnOn ? 'w-full min-w-0' : 'w-[100%]'}`}>
           <PassageBlock displayMode={nonEnglishDisplayMode}/>
           </div>
         }

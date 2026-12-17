@@ -36,7 +36,6 @@ export type TourSnapshot = {
   anyGlossEdit: boolean;
   boxStyle: BoxDisplayStyle | undefined;
   anyIndent: boolean;
-  notesOn: boolean;
   anyNoteTitle: boolean;
   anyStanzaTitle: boolean;
   /** A stanza title is being edited (its text box is open), and what is typed in it so far. */
@@ -69,8 +68,8 @@ export type TourSnapshot = {
   indentedWordIds: number[];
   /** Strophes whose note (in the active layer) has a title. */
   titledNoteStropheIds: number[];
-  /** Strophes whose own note is open in place of their words (the pencil icon). */
-  openNoteStropheIds: number[];
+  /** Strophes whose heading text box is open (being added or edited). */
+  editingHeadingStropheIds: number[];
   /** Syntax tab sections that are expanded, by id (e.g. "verb-conjugations"). */
   openSyntaxSections: string[];
   /** The Smart Highlight that is on, per tool (e.g. syntax: "verb-conjugations"). */
@@ -437,7 +436,6 @@ export type TourSources = {
   selectedWords: WordProps[] | undefined;
   studyMetadata: StudyMetadata | undefined;
   boxStyle: BoxDisplayStyle | undefined;
-  notesOn: boolean;
   studyNotes: string | undefined;
   layers: LayerDef[] | undefined;
   activeLayerId: number;
@@ -447,8 +445,8 @@ export type TourSources = {
   /** Read from the page: whether an ESV popover / Word Information is open. */
   esvOpen: boolean;
   wordInfoOpen: boolean;
-  /** Read from the page: open strophe notes and expanded Syntax sections. */
-  openNoteStropheIds?: number[];
+  /** Read from the page: open strophe heading boxes and expanded Syntax sections. */
+  editingHeadingStropheIds?: number[];
   openSyntaxSections?: string[];
   activeHighlights?: Record<string, string | null>;
   /** Read from the page: an open stanza title box, and its text. */
@@ -484,7 +482,6 @@ export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
     anyGlossEdit: words.some((w) => !!w?.glossOverride?.trim()),
     boxStyle: src.boxStyle,
     anyIndent: words.some((w) => (w?.indent ?? 0) > 0),
-    notesOn: src.notesOn,
     anyNoteTitle: anyNoteTitleIn(src.studyNotes),
     anyStanzaTitle: stanzas.some((st) => !!st.metadata?.title?.trim()),
     editingStanzaTitle: src.stanzaTitleDraft != null,
@@ -525,7 +522,7 @@ export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
     indentedWordIds: lines.flatMap((l) => l.words).map((w) => w.wordId)
       .filter((id) => (src.studyMetadata?.words?.[id]?.indent ?? 0) > 0),
     titledNoteStropheIds: titledNoteIndexes(src.studyNotes, src.activeLayerId),
-    openNoteStropheIds: src.openNoteStropheIds ?? [],
+    editingHeadingStropheIds: src.editingHeadingStropheIds ?? [],
     openSyntaxSections: src.openSyntaxSections ?? [],
     activeHighlights: src.activeHighlights ?? {},
   };

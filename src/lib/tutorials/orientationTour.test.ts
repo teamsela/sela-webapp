@@ -50,7 +50,6 @@ const sources = (over: Partial<TourSources> = {}): TourSources => ({
   selectedWords: [],
   studyMetadata: { words: {} },
   boxStyle: BoxDisplayStyle.box,
-  notesOn: false,
   studyNotes: "",
   layers: [{ id: 0 } as any],
   activeLayerId: 0,
@@ -122,8 +121,8 @@ describe("Psalm 1 orientation tour", () => {
       (s) => `${resolveBody(s, snap())} ${resolveAction(s, snap()) ?? ""} ${stepChecks(s).map((c) => resolveLabel(c, snap())).join(" ")}`
     );
     expect(texts.join(" ")).not.toMatch(/press enter/i);
-    // The stanza heading and the new layer's name.
-    expect(texts.filter((b) => b.includes("[ENTER]"))).toHaveLength(2);
+    // The strophe heading, the stanza heading and the new layer's name.
+    expect(texts.filter((b) => b.includes("[ENTER]"))).toHaveLength(3);
   });
 
   it("says what to do in each task's checklist, with no separate call to action repeating it", () => {
@@ -134,7 +133,7 @@ describe("Psalm 1 orientation tour", () => {
 
   it("names the controls in checklist items, so they are drawn with their icons", () => {
     expect(labels("stanza-new")[0]).toContain("strophe selector");
-    expect(labels("strophe-heading")[0]).toContain("the note button");
+    expect(labels("strophe-heading")[0]).toContain("the heading button");
     expect(labels("not-color")[1]).toContain("Fill color");
     expect(labels("way-color")[2]).toMatch(/Fill color, Border color or Font color/);
     expect(labels("verb-conjugations")[2]).toBe("Click Smart Highlight");
@@ -259,19 +258,17 @@ describe("Psalm 1 orientation tour", () => {
     expect(resolveResult(step("stanza-new"), stanzas)).toBe('[data-stanza-block="0"], [data-stanza-block="1"]');
   });
 
-  it("opens a strophe note, takes a heading, and closes it, in one task", () => {
+  it("opens a strophe heading box, takes a heading on Enter, in one task", () => {
     const start = snap();
     expect(resolveTarget(step("strophe-heading"), start)).toBe(
-      '[data-tour="strophe-note-open"][data-strophe-id="0"], [data-strophe-block="0"] [data-tour="strophe-note"]',
+      '[data-tour="strophe-heading-btn"][data-strophe-id="0"], [data-strophe-block="0"] [data-tour="strophe-heading"]',
     );
-    const opened = snap({ openNoteStropheIds: [0] });
+    const opened = snap({ editingHeadingStropheIds: [0] });
     const notes = JSON.stringify({ strophes: [{ title: "The righteous" }] });
-    const titled = snap({ openNoteStropheIds: [0], studyNotes: notes });
-    const closed = snap({ studyNotes: notes });
-    expect(run("strophe-heading", [start, opened])).toEqual([true, false, false]);
-    // Typing ticks the heading at once: no Enter needed.
-    expect(run("strophe-heading", [start, opened, titled])).toEqual([true, true, false]);
-    expect(run("strophe-heading", [start, opened, titled, closed])).toEqual([true, true, true]);
+    const saved = snap({ studyNotes: notes });
+    expect(run("strophe-heading", [start, opened])).toEqual([true, false]);
+    // Enter saves the heading and closes the box.
+    expect(run("strophe-heading", [start, opened, saved])).toEqual([true, true]);
     expect(step("strophe-heading").placement).toBe("over");
   });
 

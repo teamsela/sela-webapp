@@ -225,17 +225,10 @@ function toInt(v: unknown, fallback = -1): number {
  */
 function sanitizeStropheNote(entry: unknown) {
   const e = (entry ?? {}) as Record<string, unknown>;
-  const text =
-    e.text && typeof e.text === "object"
-      ? sanitizeRichDoc(e.text)
-      : capString(e.text);
-  const title =
-    typeof text === "object"
-      ? capString(firstLineText(text)).replace(/[\r\n]+/g, " ")
-      : capString(e.title).replace(/[\r\n]+/g, " ");
+  // Strophe notes are now headings only: keep the heading, drop the body.
   return {
-    title,
-    text,
+    title: capString(stropheHeadingOf(e)),
+    text: "",
     firstWordId: toInt(e.firstWordId),
     lastWordId: toInt(e.lastWordId),
   };
@@ -306,4 +299,68 @@ export function sanitizeStudyNotes(raw: string): string {
   }
 
   return JSON.stringify(result);
+}
+
+// ---------------------------------------------------------------------------
+// Strophe notes -> strophe headings
+// ---------------------------------------------------------------------------
+
+/**
+ * The heading of a (possibly old) strophe note entry: what the passage
+ * already showed above the strophe. That is the first line of a rich-text
+ * note, else the stored title.
+ */
+export function stropheHeadingOf(entry: unknown): string {
+  const e = (entry ?? {}) as Record<string, unknown>;
+  const title = typeof e.title === "string" ? e.title : "";
+  // A rich-text note's heading was always its first line (the server stored
+  // the title that way), so that wins over whatever title came with it.
+  const firstLine = e.text && typeof e.text === "object" ? firstLineText(e.text as RichDoc) : "";
+  return (firstLine.trim() ? firstLine : title).replace(/[\r\n]+/g, " ").trim();
+}
+
+/**
+ * Strophe notes became strophe headings: every strophe entry (root
+ * `strophes`, each `layerStrophes` list, and any `layers[].strophes`) keeps
+ * its heading and loses its note body. Returns the input unchanged when
+ * there is nothing to change (or it isn't valid notes JSON).
+ */
+export function migrateStropheNotesToHeadings(notes: string | undefined | null): string {
+  if (!notes) return notes ?? "";
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = JSON.parse(notes);
+  } catch {
+    return notes;
+  }
+  if (!parsed || typeof parsed !== "object") return notes;
+
+  let changed = false;
+  const migrateList = (arr: unknown): unknown =>
+    Array.isArray(arr)
+      ? arr.map((entry) => {
+          if (!entry || typeof entry !== "object") return entry;
+          const e = entry as Record<string, unknown>;
+          const title = stropheHeadingOf(e);
+          if (e.title === title && e.text === "") return entry;
+          changed = true;
+          return { ...e, title, text: "" };
+        })
+      : arr;
+
+  const next: Record<string, unknown> = { ...parsed };
+  if (Array.isArray(parsed.strophes)) next.strophes = migrateList(parsed.strophes);
+  if (parsed.layerStrophes && typeof parsed.layerStrophes === "object") {
+    next.layerStrophes = Object.fromEntries(
+      Object.entries(parsed.layerStrophes as Record<string, unknown>).map(([k, v]) => [k, migrateList(v)]),
+    );
+  }
+  if (Array.isArray(parsed.layers)) {
+    next.layers = parsed.layers.map((layer) =>
+      layer && typeof layer === "object" && Array.isArray((layer as Record<string, unknown>).strophes)
+        ? { ...(layer as Record<string, unknown>), strophes: migrateList((layer as Record<string, unknown>).strophes) }
+        : layer,
+    );
+  }
+  return changed ? JSON.stringify(next) : notes;
 }

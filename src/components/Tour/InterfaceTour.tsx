@@ -138,7 +138,6 @@ const InterfaceTour = ({
       selectedWords: c.ctxSelectedWords,
       studyMetadata: c.ctxStudyMetadata,
       boxStyle: c.ctxBoxDisplayConfig?.style,
-      notesOn: !!c.ctxStropheNoteBtnOn,
       studyNotes: c.ctxStudyNotes,
       layers: c.ctxLayers,
       activeLayerId: c.ctxActiveLayerId,
@@ -148,11 +147,9 @@ const InterfaceTour = ({
       esvOpen: !!document.querySelector('[data-tour="esv-popover"][data-open="true"]'),
       wordInfoOpen:
         document.querySelector('[data-tour="word-info"]')?.getAttribute("aria-expanded") === "true",
-      // Notes shown on screen (with the notes button on, every strophe's note is
-      // rendered and the closed ones hidden with display: none).
-      openNoteStropheIds: Array.from(document.querySelectorAll('[data-tour="strophe-note"]')).flatMap((el) => {
-        if (el.getClientRects().length === 0) return [];
-        const id = el.closest("[data-strophe-block]")?.getAttribute("data-strophe-block");
+      // Strophe heading text boxes open on screen.
+      editingHeadingStropheIds: Array.from(document.querySelectorAll('textarea[data-tour="strophe-heading"]')).flatMap((el) => {
+        const id = el.getAttribute("data-strophe-id");
         return id == null ? [] : [Number(id)];
       }),
       openSyntaxSections: Array.from(
@@ -251,8 +248,8 @@ const InterfaceTour = ({
       checkpointsRef.current = checkpoints;
       if (index !== current) {
         tidyFor(steps, index, practiceRef.current);
-        // A note left open (task 5) hides its strophe's words, and its
-        // button is out of reach on other steps: every step starts with them closed.
+        // A strophe heading box left open (task 5) is out of reach on other
+        // steps: every step starts with them closed.
         practiceRef.current.closeNotes();
       }
       // A step gone to (even the same one, by Restart) takes a new start.

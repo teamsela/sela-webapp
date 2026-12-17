@@ -26,7 +26,7 @@ export const PassageBlock = ({
   sharedMinWidth?: number | null;
 }) => {
 
-  const { ctxPassageProps, ctxLanguageMode, ctxStropheNoteBtnOn, ctxReadmeBtnOn, ctxInTextCounterOn } = useContext(FormatContext);
+  const { ctxPassageProps, ctxLanguageMode, ctxReadmeBtnOn, ctxInTextCounterOn } = useContext(FormatContext);
 
   const [isNarrow, setIsNarrow] = useState(false);
   const isHebrew = displayMode === "hebrew";
@@ -54,21 +54,16 @@ export const PassageBlock = ({
   }
 
   const isParallel = ctxLanguageMode == LanguageMode.Parallel;
-  const shouldStackStanzas = ctxStropheNoteBtnOn || isParallel || ctxReadmeBtnOn;
-  const allowPassageGrowth = ctxStropheNoteBtnOn && !ctxReadmeBtnOn;
-  const stackedWidthClass = allowPassageGrowth
-    ? 'w-fit min-w-full max-w-none'
-    : isParallel
-      ? 'w-fit max-w-none'
-      : 'w-[100%] max-w-[100%]';
+  const shouldStackStanzas = isParallel || ctxReadmeBtnOn;
+  const stackedWidthClass = isParallel ? 'w-fit max-w-none' : 'w-[100%] max-w-[100%]';
   const stanzaLayoutClass = shouldStackStanzas
     ? `flex-col ${stackedWidthClass} gap-2`
     : `flex-row max-w-[600px]`;
   const passageWidthClass = ctxReadmeBtnOn && !isParallel
     ? `w-full min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
     : isNonEnglish
-    ? `hbFont ${allowPassageGrowth ? 'w-fit min-w-full max-w-none' : isParallel ? 'w-fit max-w-none shrink-0' : shouldStackStanzas ? 'w-[100%]' : 'w-[70%]'}`
-    : allowPassageGrowth ? 'w-fit min-w-full max-w-none' : isParallel ? 'w-fit max-w-none shrink-0' : 'w-[100%]';
+    ? `hbFont ${isParallel ? 'w-fit max-w-none shrink-0' : shouldStackStanzas ? 'w-[100%]' : 'w-[70%]'}`
+    : isParallel ? 'w-fit max-w-none shrink-0' : 'w-[100%]';
 
   // The counter column auto-sizes (w-fit via passageWidthClass) to its widest
   // content — the one-line "Words" / "Units" label — so there is no dead space
@@ -85,7 +80,7 @@ export const PassageBlock = ({
   // The parallel-mode counter column (CounterStanzaBlock) also uses this index
   // so the single visible pill lands on the first expanded stanza — otherwise a
   // collapsed first stanza would hide the label entirely.
-  const stanzasStacked = !isParallel && (ctxStropheNoteBtnOn || ctxReadmeBtnOn);
+  const stanzasStacked = !isParallel && ctxReadmeBtnOn;
   const firstExpandedStanzaIdx = ctxPassageProps.stanzaProps.findIndex(
     (stanza) => (stanza.metadata?.expanded ?? true) !== false
   );

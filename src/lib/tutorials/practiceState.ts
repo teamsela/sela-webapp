@@ -11,7 +11,6 @@ import type { InfoPaneActionType } from "@/lib/types";
 export type PracticeState = {
   metadata: StudyMetadata;
   notes: string;
-  notesOn: boolean;
   infoPaneAction: InfoPaneActionType;
   /** Which side-panel accordion sections were open (Verb Conjugations...). */
   openSections?: Record<string, string | number | boolean | null>;

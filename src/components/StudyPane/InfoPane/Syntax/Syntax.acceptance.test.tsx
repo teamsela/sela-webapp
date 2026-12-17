@@ -314,8 +314,6 @@ function Harness({
     ctxSetNoteMerge: noop,
     ctxActiveNotesPane: null,
     ctxSetActiveNotesPane: noop,
-    ctxStropheNoteBtnOn: false,
-    ctxSetStropheNoteBtnOn: noop,
     ctxReadmeBtnOn: false,
     ctxSetReadmeBtnOn: noop,
     ctxLayers: [{ id: 0, name: "Default", fill: "#D9D9D9", border: "transparent", text: "#000000" }],

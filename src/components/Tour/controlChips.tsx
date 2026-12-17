@@ -4,7 +4,6 @@ import {
   LuIndentDecrease,
   LuIndentIncrease,
   LuInfo,
-  LuNotebookPen,
   LuPaintBucket,
   LuTextCursorInput,
   LuTextSelect,
@@ -13,6 +12,7 @@ import {
 import {
   BorderColorIcon,
   FontColorIcon,
+  StropheHeadingIcon,
   StructureIcon,
   UniformWidthIcon,
   WordBoxesIcon,
@@ -82,8 +82,7 @@ const RULES: Rule[] = [
   { re: /Add indent/g, render: (m) => <Chip icon={<LuIndentIncrease size={ICON} />} label={m} /> },
   { re: /Remove indent/g, render: (m) => <Chip icon={<LuIndentDecrease size={ICON} />} label={m} /> },
   { re: /Edit English gloss/g, render: (m) => <Chip icon={<LuTextCursorInput size={ICON} />} label={m} /> },
-  { re: /the notes button/g, render: () => <>the <Chip icon={<LuNotebookPen size={ICON} />} label="Notes" /> button</> },
-  { re: /(this|the) pencil|the note button/g, render: (m) => <>{m.startsWith("this") ? "this " : "the "}<Chip icon={<LuNotebookPen size={ICON} />} label="Note" /> button</> },
+  { re: /the heading button/g, render: () => <>the <Chip icon={<StropheHeadingIcon size={ICON} />} label="Heading" /> button</> },
   { re: /Word Information/g, render: (m) => <Chip icon={<LuInfo size={ICON} />} label={m} className={`${chip} rounded-full border-primary/40 bg-white text-body`} /> },
   // Only where it's the button to press ("Click Smart Highlight", "(now Clear Highlight)").
   { re: /(?<=\b(?:Click|click|now) )Smart Highlight\b/g, render: (m) => <Chip label={m} className={`${chip} rounded-full border-primary bg-primary text-white`} /> },

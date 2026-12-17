@@ -82,8 +82,8 @@ const times = (n: number) =>
   n === 1 ? "once" : n === 2 ? "twice" : `${["three", "four", "five", "six", "seven", "eight", "nine", "ten"][n - 3] ?? n} times`;
 /** The "way" chip as it reads: the Hebrew word when the passage is in Hebrew. */
 const wayChip = (s: TourSnapshot) => (s.languageMode === LanguageMode.Hebrew ? "“דרך”" : "“way”");
-const noteOpen = (s: TourSnapshot, stropheId: number | undefined) =>
-  stropheId !== undefined && s.openNoteStropheIds.includes(stropheId);
+const headingOpen = (s: TourSnapshot, stropheId: number | undefined) =>
+  stropheId !== undefined && s.editingHeadingStropheIds.includes(stropheId);
 
 export const ORIENTATION_TOUR_ID = "orientation-ps1-v2";
 
@@ -232,8 +232,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     result: (s) => s.stanzas.map((st) => stanzaBlock(st)).filter(Boolean).join(", ") || undefined,
   },
   {
-    // Opening the note, typing in it and closing it are one task, so the note
-    // can be typed in as soon as it opens.
+    // Opening the heading box, typing in it and pressing Enter are one task.
     id: "strophe-heading",
     reviewLabel: "Give a strophe a heading",
     doneText: "Your heading now labels the strophe, so the shape of the psalm can be read at a glance.",
@@ -242,21 +241,20 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     target: (_s, start) => {
       const sp = firstStrophe(start);
       return sp
-        ? `[data-tour="strophe-note-open"][data-strophe-id="${sp.stropheId}"], [data-strophe-block="${sp.stropheId}"] [data-tour="strophe-note"]`
+        ? `[data-tour="strophe-heading-btn"][data-strophe-id="${sp.stropheId}"], [data-strophe-block="${sp.stropheId}"] [data-tour="strophe-heading"]`
         : undefined;
     },
     title: "You can give strophes headings",
-    body: "The first line of a strophe’s note is its heading. Once the note is closed, the heading shows above the strophe.",
+    body: "Click the heading button and a text box opens above the strophe’s words. Type the heading and press [ENTER]. To change a heading later, click it.",
     checks: [
-      { label: "Open strophe 1’s note: click the note button", isDone: (s, start) => noteOpen(s, firstStrophe(start)?.stropheId) || s.titledNoteStropheIds.length > 0 },
-      { label: "Type a heading, for example “The righteous”", isDone: (s) => s.titledNoteStropheIds.length > 0 },
+      { label: "Click the heading button on strophe 1", isDone: (s, start) => headingOpen(s, firstStrophe(start)?.stropheId) || s.titledNoteStropheIds.length > 0 },
       {
-        label: "Close the note: click the note button again",
-        isDone: (s, start) => s.titledNoteStropheIds.length > 0 && !noteOpen(s, firstStrophe(start)?.stropheId),
+        label: "Type a heading, for example “The righteous”, and press [ENTER]",
+        isDone: (s, start) => s.titledNoteStropheIds.length > 0 && !headingOpen(s, firstStrophe(start)?.stropheId),
       },
     ],
     result: (_s, start) => stropheBlock(firstStrophe(start)),
-    // Over the second stanza, so the bubble stays put as the note opens.
+    // Over the second stanza, so the bubble stays put as the box opens.
     placement: "over",
     bubbleOver: (_s, start) => stanzaBlock(start.stanzas[1]),
   },
