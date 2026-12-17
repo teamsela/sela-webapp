@@ -161,7 +161,7 @@ export const HelpManual = ({
     return createPortal(
       <div
         ref={miniRef}
-        className="ClickBlock fixed z-[100000] flex max-h-[60vh] w-[380px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-xl border border-stroke bg-white shadow-2xl dark:border-strokedark dark:bg-boxdark"
+        className="ClickBlock fixed z-[100000] flex max-h-[60vh] w-[380px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-xl border-2 border-t-[6px] border-primary bg-white shadow-2xl ring-4 ring-primary/15 dark:bg-boxdark"
         style={{ left: at.x, top: at.y }}
         role="dialog"
         aria-modal="false"
@@ -170,7 +170,7 @@ export const HelpManual = ({
         data-minimized
       >
         <div
-          className="flex cursor-move touch-none select-none items-center gap-2 border-b border-stroke bg-gray-2 px-3 py-2 dark:border-strokedark dark:bg-meta-4"
+          className="flex cursor-move touch-none select-none items-center gap-2 border-b border-stroke bg-primary/5 px-3 py-2 dark:border-strokedark dark:bg-meta-4"
           title="Drag to move"
           onPointerDown={(e) => {
             if ((e.target as HTMLElement).closest("button")) return;
@@ -203,7 +203,7 @@ export const HelpManual = ({
             <LuX size={16} />
           </button>
         </div>
-        <p className="border-b border-stroke bg-primary/5 px-4 py-1.5 text-xs text-body dark:border-strokedark">
+        <p className="border-b border-stroke bg-white px-4 py-1.5 text-xs text-body dark:bg-boxdark dark:border-strokedark">
           You can work in your study now. Drag this bar to move the window.
         </p>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">{page}</div>
