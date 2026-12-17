@@ -51,7 +51,7 @@ const Swatch = ({ c }: { c: Pick<ColourInUse, "kind" | "hex"> }) =>
   ) : c.kind === "border" || c.kind === "sborder" ? (
     <span aria-hidden="true" className="h-4 w-7 shrink-0 rounded-sm bg-white" style={{ border: `2px solid ${c.hex}` }} />
   ) : (
-    <span aria-hidden="true" className="h-4 w-7 shrink-0 rounded-sm border border-[#94A3B8]" style={{ background: c.hex }} />
+    <span aria-hidden="true" className="h-4 w-7 shrink-0 rounded-sm border border-bodydark2" style={{ background: c.hex }} />
   );
 
 const StudyExportPanel = ({ study, output, state, setState, status, setStatus }: {
@@ -190,9 +190,9 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus }:
       <div className="flex flex-col">
         <span className={labelClass}>Layers</span>
         {ctxLayers.map((l) => (
-          <label key={l.id} className="flex cursor-pointer items-center gap-2.5 py-1.5 text-sm text-black">
+          <label key={l.id} className="flex cursor-pointer items-center gap-2.5 py-1.5 text-sm font-medium text-black dark:text-white">
             <input type="checkbox" className="h-4 w-4 accent-primary" checked={layerIds.includes(l.id)} onChange={() => toggleLayer(l.id)} />
-            <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm" style={{ background: l.fill }} />
+            <span aria-hidden="true" className="h-3 w-3 rounded-full" style={{ background: l.fill }} />
             <span>{l.name}</span>
           </label>
         ))}
@@ -216,7 +216,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus }:
             <>
               {groups.map((g) => (
                 <div key={g.scope} className="flex flex-col gap-1.5">
-                  {groups.length > 1 && <span className="pt-1 text-xs font-semibold text-[#334155]">{g.name}</span>}
+                  {groups.length > 1 && <span className="pt-1 text-xs font-semibold text-black dark:text-white">{g.name}</span>}
                   {g.colours.map((c) => (
                     <div key={c.key} className="flex items-center gap-2">
                       <Swatch c={c} />
@@ -229,14 +229,14 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus }:
                         onChange={(e) => setDrafts((d) => ({ ...d, [`${c.scope}/${c.key}`]: e.target.value }))}
                         onBlur={() => saveName(c)}
                         onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                        className="h-8 min-w-0 flex-1 rounded-md border border-stroke px-2 text-xs text-black outline-none focus:border-primary"
+                        className="h-9 min-w-0 flex-1 rounded border border-stroke bg-transparent px-3 text-sm text-black outline-none transition focus:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white"
                       />
                     </div>
                   ))}
                 </div>
               ))}
-              {!groups.length && <span className="text-xs text-[#64748B]">No colours in the chosen layers yet.</span>}
-              <span className="text-xs leading-snug text-[#64748B]">
+              {!groups.length && <span className="text-xs text-body dark:text-bodydark">No colours in the chosen layers yet.</span>}
+              <span className="text-xs leading-snug text-body dark:text-bodydark">
                 {ctxInViewMode ? "Only the study's owner can name colours." : "Names are saved with the study, so every export uses them. Unnamed colours stay out of the key."}
               </span>
             </>

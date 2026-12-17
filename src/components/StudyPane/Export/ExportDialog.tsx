@@ -47,30 +47,33 @@ const ExportDialog = ({ study: studyData, onClose }: { study: StudyData; onClose
 
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/40 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="export-title" className="flex max-h-[90vh] w-full max-w-[1080px] flex-col overflow-hidden rounded-[10px] border border-stroke bg-white shadow-card">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stroke px-5 py-3.5">
+    <div className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/60 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-labelledby="export-title" className="flex max-h-[90vh] w-full max-w-[1080px] flex-col overflow-hidden rounded-lg bg-white shadow-card dark:bg-boxdark">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stroke px-6 py-4 dark:border-strokedark">
           <div className="min-w-0">
-            <h2 id="export-title" className="text-base font-semibold text-black">Export</h2>
-            <p className="text-xs text-[#64748B]">{current.hint}</p>
+            <h2 id="export-title" className="text-xl font-bold text-black dark:text-white">Export study</h2>
+            <span aria-hidden="true" className="mb-1.5 mt-1 block h-1 w-12 rounded bg-primary" />
+            <p className="text-sm text-body dark:text-bodydark">{current.hint}</p>
           </div>
           <div className="flex items-center gap-3">
-            <div role="tablist" aria-label="Output" className="flex rounded-md border border-stroke bg-gray-2 p-0.5">
-              {OUTPUTS.map((o) => (
+            <div role="tablist" aria-label="Output" className="flex overflow-hidden rounded-full border border-primary dark:border-strokedark">
+              {OUTPUTS.map((o, i) => (
                 <button
                   key={o.id}
                   type="button"
                   role="tab"
                   aria-selected={output === o.id}
                   onClick={() => setOutput(o.id)}
-                  className={`whitespace-nowrap rounded px-3 py-1.5 text-xs font-semibold transition-colors ${output === o.id ? "bg-white text-black shadow-sm" : "text-[#64748B] hover:text-black"}`}
+                  className={`whitespace-nowrap px-4 py-[6px] text-sm font-medium transition-colors ${i > 0 ? "border-l border-primary dark:border-strokedark" : ""} ${
+                    output === o.id ? "bg-primary text-white" : "text-black hover:bg-primary hover:text-white dark:text-white"
+                  }`}
                 >
                   {o.label}
                 </button>
               ))}
             </div>
-            <button type="button" aria-label="Close" onClick={onClose} className="rounded p-1 text-[#64748B] hover:bg-gray-2 hover:text-black">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            <button type="button" aria-label="Close" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-2 text-body transition hover:bg-stroke hover:text-black dark:bg-meta-4 dark:text-bodydark dark:hover:text-white">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>
         </div>

@@ -78,16 +78,16 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
 
 const SlidePreview = ({ slides, index, onPick, width }: { slides: SlideSpec[]; index: number; onPick: (i: number) => void; width: number }) => {
   const slide = slides[index];
-  if (!slide) return <p className="p-4 text-sm text-[#64748B]">Choose a layer to see the slides.</p>;
+  if (!slide) return <p className="p-4 text-sm text-body dark:text-bodydark">Choose a layer to see the slides.</p>;
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between text-xs text-[#64748B]">
+      <div className="flex items-center justify-between text-xs text-body dark:text-bodydark">
         <span>
           Slide {index + 1} of {slides.length} · 16:9
         </span>
         <div className="flex gap-1.5">
-          <button type="button" aria-label="Previous slide" disabled={index === 0} onClick={() => onPick(index - 1)} className="h-8 w-9 rounded-md border border-stroke bg-white text-sm disabled:opacity-40">‹</button>
-          <button type="button" aria-label="Next slide" disabled={index >= slides.length - 1} onClick={() => onPick(index + 1)} className="h-8 w-9 rounded-md border border-stroke bg-white text-sm disabled:opacity-40">›</button>
+          <button type="button" aria-label="Previous slide" disabled={index === 0} onClick={() => onPick(index - 1)} className="h-8 w-9 rounded-full border border-primary bg-white text-sm text-primary transition hover:bg-primary hover:text-white disabled:border-stroke disabled:text-body disabled:opacity-60 disabled:hover:bg-white dark:bg-boxdark">‹</button>
+          <button type="button" aria-label="Next slide" disabled={index >= slides.length - 1} onClick={() => onPick(index + 1)} className="h-8 w-9 rounded-full border border-primary bg-white text-sm text-primary transition hover:bg-primary hover:text-white disabled:border-stroke disabled:text-body disabled:opacity-60 disabled:hover:bg-white dark:bg-boxdark">›</button>
         </div>
       </div>
       <div style={{ containerType: "inline-size" }} className="w-full">
@@ -98,8 +98,8 @@ const SlidePreview = ({ slides, index, onPick, width }: { slides: SlideSpec[]; i
         </div>
       </div>
       {slide.speakerNotes && (
-        <div className="rounded-md border border-stroke bg-white p-3 text-sm leading-snug text-[#334155]">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">Speaker notes</span>
+        <div className="rounded-sm border border-stroke bg-white p-4 text-sm leading-snug text-black shadow-default dark:border-strokedark dark:bg-boxdark dark:text-white">
+          <span className="text-xs font-semibold uppercase tracking-wider text-body dark:text-bodydark">Speaker notes</span>
           <p className="mt-1 whitespace-pre-line">{slide.speakerNotes}</p>
         </div>
       )}
@@ -110,10 +110,10 @@ const SlidePreview = ({ slides, index, onPick, width }: { slides: SlideSpec[]; i
             type="button"
             onClick={() => onPick(i)}
             aria-current={i === index ? "true" : undefined}
-            className={`flex h-16 w-32 shrink-0 flex-col items-start gap-0.5 rounded-md bg-white p-2 text-left ${i === index ? "border-2 border-primary" : "border border-stroke"}`}
+            className={`flex h-16 w-32 shrink-0 flex-col items-start gap-0.5 rounded-sm bg-white p-2 text-left transition dark:bg-boxdark ${i === index ? "border-2 border-primary" : "border border-stroke hover:border-primary dark:border-strokedark"}`}
           >
-            <span className="text-[10px] text-[#64748B]">{i + 1}</span>
-            <span className="line-clamp-2 text-[11px] font-semibold leading-tight text-black">{s.label}</span>
+            <span className="text-[10px] text-body dark:text-bodydark">{i + 1}</span>
+            <span className="line-clamp-2 text-xs font-medium leading-tight text-black dark:text-white">{s.label}</span>
           </button>
         ))}
       </div>

@@ -18,7 +18,7 @@ const PrintPreview = ({ html, pageWidthIn }: { html: string; pageWidthIn: number
   const frameW = Math.round(pageWidthIn * 96 + 48); // the page plus its grey surround
   const scale = size.w ? Math.min(1, size.w / frameW) : 1;
   return (
-    <div ref={box} className="relative h-full min-h-[480px] w-full overflow-hidden rounded border border-stroke bg-[#E2E8F0]">
+    <div ref={box} className="relative h-full min-h-[480px] w-full overflow-hidden rounded border border-stroke bg-stroke dark:bg-strokedark">
       <iframe
         title="Print preview"
         srcDoc={html}

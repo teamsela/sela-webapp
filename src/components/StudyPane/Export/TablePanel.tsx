@@ -69,7 +69,7 @@ const TablePanel = ({ options, setOptions, setStatus, status }: {
       <div className="flex flex-col gap-1.5">
         <span className={labelClass}>Style</span>
         <Segmented label="Style" value={options.style} onChange={(v) => set("style", v)} options={[{ value: "sbl", label: "SBL" }, { value: "sage", label: "Sage" }]} />
-        <span className="text-xs text-[#64748B]">
+        <span className="text-xs text-body dark:text-bodydark">
           {`A plain table for a journal or book to restyle. References as ${options.style === "sage" ? "Ps. 1.1 (JSOT)" : "Ps 1:1 (JBL, CBQ, BBR…)"}.`}
         </span>
       </div>
@@ -86,7 +86,7 @@ const TablePanel = ({ options, setOptions, setStatus, status }: {
         <Segmented label="Colours" value={options.colours} onChange={(v) => set("colours", v)} options={[{ value: "off", label: "Off" }, { value: "strophes", label: "Strophes" }, { value: "all", label: "+ Words" }]} />
         {options.colours === "all" && (
           <div className="flex flex-col gap-1">
-            <span className="text-xs text-[#64748B]">Word borders as</span>
+            <span className="text-xs text-body dark:text-bodydark">Word borders as</span>
             <Segmented label="Word borders" value={options.wordBorders} onChange={(v) => set("wordBorders", v)} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }]} />
           </div>
         )}
@@ -106,7 +106,7 @@ const TablePanel = ({ options, setOptions, setStatus, status }: {
         <Toggle label="“Made with Sela.” under the table" hint="Usually left out of a submission" checked={options.credit} onChange={(v) => set("credit", v)} />
       </div>
       {layerName && (
-        <p className="text-xs text-[#64748B]">
+        <p className="text-xs text-body dark:text-bodydark">
           Exporting the <b className="text-black">{layerName}</b> layer. Switch layers to export another.
         </p>
       )}
@@ -114,7 +114,7 @@ const TablePanel = ({ options, setOptions, setStatus, status }: {
         </>
       }
       preview={
-        <div className="mx-auto max-w-[640px] overflow-x-auto rounded border border-stroke bg-white p-4 sm:p-6">
+        <div className="mx-auto max-w-[680px] overflow-x-auto rounded-sm border border-stroke bg-white p-4 shadow-default sm:p-8">
           <Preview model={model} />
         </div>
       }
