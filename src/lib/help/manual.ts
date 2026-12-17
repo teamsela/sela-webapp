@@ -1,5 +1,5 @@
 /*
-  The Sela user manual: one source for the Help & tutorial manual (profile
+  The Sela user manual: one source for the Sela Manual manual (profile
   menu) and for the ⓘ pop-ups beside the toolbar groups and Smart Tools.
 
   Write every topic as the answer to "How do I...?":

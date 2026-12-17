@@ -45,7 +45,7 @@ export const manualToMarkdown = (): string => {
     "",
     "<!-- Generated from src/lib/help/manual.ts. Edit that file, then run: npx vitest run src/lib/help -u -->",
     "",
-    "The same text appears in the app under profile menu › Help & tutorial, and in the ⓘ pop-ups. Names in `code` are buttons; the app shows their icons.",
+    "The same text appears in the app under profile menu › Sela Manual, and in the ⓘ pop-ups. Names in `code` are buttons; the app shows their icons.",
     "",
   ];
   MANUAL.forEach((part, i) => {

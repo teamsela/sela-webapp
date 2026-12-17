@@ -6,7 +6,7 @@ import { useUser } from "@clerk/nextjs";
 /*
   "New: the Sela Manual" — shown once to every signed-in user, the first time
   they open a study after the manual shipped: the page dims, the profile menu
-  opens, and a callout points at Help & tutorial.
+  opens, and a callout points at Sela Manual.
 
   Seen is remembered on the account (Clerk unsafeMetadata, so it follows the
   user to other devices) and in this browser (in case saving fails), like the

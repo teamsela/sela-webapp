@@ -13,7 +13,7 @@ const FIRST_SECTION = MANUAL[0].sections[0].id;
 
 /**
  * The Sela manual: every tool, in the order Box Display, Toolbar, Smart
- * Tools, with a search box. Opened from the profile menu (Help & tutorial)
+ * Tools, with a search box. Opened from the profile menu (Sela Manual)
  * and from the "Open the full manual" link in the ⓘ pop-ups.
  */
 export const HelpManual = ({

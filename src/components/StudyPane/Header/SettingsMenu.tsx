@@ -110,7 +110,7 @@ const SettingsMenu = () => {
   const { openUserProfile, signOut } = useClerk();
   const { hebrewFont, setHebrewFont, vocalization, setVocalization } = useUserPreferences();
 
-  // Once per user: dim the page, open this menu and point at Help & tutorial.
+  // Once per user: dim the page, open this menu and point at Sela Manual.
   const { announcing, dismiss: dismissAnnouncement } = useManualAnnouncement();
   useEffect(() => {
     if (!announcing) return;
@@ -260,7 +260,8 @@ const SettingsMenu = () => {
               }}
               className={`${rowClass} ${announcing ? "bg-primary/10 font-semibold text-primary ring-2 ring-inset ring-primary" : ""}`}
             >
-              <span className="flex-1">Help &amp; tutorial</span>
+              <LuBookOpen size={16} aria-hidden="true" className={announcing ? "" : "text-[#64748B]"} />
+              <span className="flex-1">Sela Manual</span>
               {announcing && (
                 <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
               )}
@@ -272,7 +273,7 @@ const SettingsMenu = () => {
                 aria-labelledby="manual-announcement-title"
                 className="absolute right-[calc(100%+18px)] top-1/2 w-[300px] -translate-y-1/2 rounded-xl bg-white p-4 text-left shadow-2xl"
               >
-                {/* Arrow pointing at Help & tutorial */}
+                {/* Arrow pointing at Sela Manual */}
                 <span className="absolute -right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 bg-white" aria-hidden="true" />
                 <div className="flex items-center gap-2 text-primary">
                   <LuBookOpen size={20} aria-hidden="true" />
@@ -281,9 +282,8 @@ const SettingsMenu = () => {
                   </h3>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-body">
-                  Step-by-step help for every tool, with search. Open it here any time from{" "}
-                  <span className="font-semibold text-black">Help &amp; tutorial</span>. The ⓘ buttons in the
-                  toolbar and Smart Tools open the matching page.
+                  Step-by-step help for every tool, with search. Open it here any time from this menu. The
+                  ⓘ buttons in the toolbar and Smart Tools open the matching page.
                 </p>
                 <div className="mt-3 flex justify-end gap-2">
                   <button

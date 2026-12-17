@@ -99,11 +99,11 @@ describe("SettingsMenu vocalization", () => {
     expect(screen.getByTestId("word").textContent).toBe("רעי");
   });
 
-  it("Help & tutorial opens the manual", async () => {
+  it("Sela Manual opens the manual", async () => {
     const user = userEvent.setup();
     renderApp();
     await user.click(screen.getByRole("button", { name: "Account and settings" }));
-    await user.click(screen.getByRole("menuitem", { name: "Help & tutorial" }));
+    await user.click(screen.getByRole("menuitem", { name: "Sela Manual" }));
     expect(screen.getByRole("dialog", { name: "Sela Manual" })).toBeInTheDocument();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
@@ -120,13 +120,13 @@ describe("SettingsMenu: the one-time manual announcement", () => {
     currentUser = makeUser({});
   });
 
-  it("dims the page, opens the menu and points at Help & tutorial", async () => {
+  it("dims the page, opens the menu and points at Sela Manual", async () => {
     renderApp();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(await screen.findByRole("dialog", { name: "New: the Sela Manual" }, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.getByRole("menu")).toBeInTheDocument();
     expect(screen.getByTestId("manual-announcement-dim")).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: /Help & tutorial/ })).toHaveTextContent("New");
+    expect(screen.getByRole("menuitem", { name: /Sela Manual/ })).toHaveTextContent("New");
   });
 
   it("Got it closes it and remembers it on the account and in this browser", async () => {
