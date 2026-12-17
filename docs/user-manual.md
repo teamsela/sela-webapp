@@ -459,26 +459,26 @@ The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at
 
 ### How Smart Tools Work
 
-Most tools list chips: a label and a count, such as "Verb 24".
+Each tool lists labels: small buttons with a name and a count, such as "Verb 24" (24 verbs in the passage). Clicking a label selects those words.
 
-#### How do I use a chip?
+#### How do I use a label?
 
-1. Click a chip. Its words are selected in the passage.
+1. Click a label. Its words are selected in the passage.
 2. Color them with `Fill color` `Border color` `Font color` in the toolbar.
-3. Click the chip again to deselect.
+3. Click the label again to deselect.
 
-**You'll see:** Once all its words share a color, the chip shows that color, so the panel works as your legend.
+**You'll see:** Once all its words share a color, the label shows that color, so the panel works as your legend.
 
 #### How do I color everything at once?
 
 1. Click Smart Highlight at the bottom of a section.
 2. Click Clear Highlight to remove it.
 
-**You'll see:** Every chip's words get the tool's preset color.
+**You'll see:** Every label's words get the tool's preset color.
 
 **Good to know:**
 
-- To highlight only some chips, click them first, then click Smart Highlight.
+- To highlight only some labels, click them first, then click Smart Highlight.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 - Only one Smart Highlight shows at a time. Turning one on clears the last one.
 
@@ -550,7 +550,7 @@ Accent marks show how each verse divides. The poetic books rank them from the st
 
 1. Open a study in Psalms, Job or Proverbs.
 2. Open Structure > Accents in Poetry.
-3. Click a level chip to select its words, or click Smart Highlight to color all levels.
+3. Click a level label (such as "Level 2") to select its words, or click Smart Highlight to color all levels.
 
 **You'll see:** Level 1 ends the verse; Level 2 marks its main division, often a line break.
 
@@ -642,8 +642,8 @@ Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹ
 #### How do I find repeated roots?
 
 1. Open Motif > Repeated Roots.
-2. Hover over a chip to see the word and its meaning.
-3. Click a chip to select its words, or Smart Highlight to color every root.
+2. Hover over a label to see the word and its meaning.
+3. Click a label to select its words, or Smart Highlight to color every root.
 
 **You'll see:** Each root's words light up together.
 
@@ -658,11 +658,11 @@ Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹ
 - They can also form the framework of a chiasm, where roots repeat in mirror order (A B C … C' B' A') around a center.
 - They highlight the important ideas and link the two places they appear, inviting you to compare them. Ask what changed between the first use and the second: that's where rich insights are found.
 
-#### Reading a chip
+#### Reading a root label
 
-- The chip shows the root's letters (ישׁב) and how many times it appears.
+- The label shows the root's letters (ישׁב) and how many times it appears.
 - The English label is the meaning the passage uses most: "month" for חֹדֶשׁ, "new" for חָדָשׁ.
-- When two chips look alike, vowels or a short note tell them apart: אַל "not" and אֶל "to"; "gather (assemble)" and "gather (glean)".
+- When two labels look alike, vowels or a short note tell them apart: אַל "not" and אֶל "to"; "gather (assemble)" and "gather (glean)".
 
 #### What counts as the same root
 
@@ -680,7 +680,7 @@ Group words by theme, such as "Battle and War", "River and Sea" or "Save and Res
 #### How do I find words of one category?
 
 1. Open Motif > Categories.
-2. Click a chip to select its words.
+2. Click a label to select its words.
 3. Color them with the toolbar.
 
 **You'll see:** The count shows how many words fall in that category.
@@ -702,13 +702,13 @@ Label each word as verb, noun, preposition and so on, to see how lines are built
 #### How do I color by part of speech?
 
 1. Open Syntax > Parts of Speech.
-2. Click a chip to select those words, or Smart Highlight to color all.
+2. Click a label to select those words, or Smart Highlight to color all.
 
 **You'll see:** Matching patterns, like verb + noun in both lines of a bicolon, stand out.
 
 **Good to know:**
 
-- To highlight only some chips, click them first, then click Smart Highlight.
+- To highlight only some labels, click them first, then click Smart Highlight.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
 #### Why it matters
@@ -723,7 +723,7 @@ Colors each verb by its form: perfect, imperfect, imperative and so on.
 #### How do I color verbs by form?
 
 1. Open Syntax > Verb Conjugations.
-2. Click a chip to select those verbs, or Smart Highlight to color all.
+2. Click a label to select those verbs, or Smart Highlight to color all.
 
 **You'll see:** A color change down the passage shows a shift, e.g. from describing to commanding.
 
@@ -762,13 +762,13 @@ Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). T
 #### How do I color verbs by stem?
 
 1. Open Syntax > Verbal Stems.
-2. Click a chip to select those verbs, or Smart Highlight to color all.
+2. Click a label to select those verbs, or Smart Highlight to color all.
 
 **You'll see:** Repeated or contrasting stems stand out.
 
 **Good to know:**
 
-- To highlight only some chips, click them first, then click Smart Highlight.
+- To highlight only some labels, click them first, then click Smart Highlight.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
 #### Why it matters
@@ -793,7 +793,7 @@ Colors every verb, pronoun and pronoun suffix by who it refers to, in both the E
 #### How do I see who is speaking to whom?
 
 1. Open Syntax > Person, Gender, Number.
-2. Click a chip to select those words, or Smart Highlight to color all.
+2. Click a label to select those words, or Smart Highlight to color all.
 
 **You'll see:** Whole words are colored by person, in English and Hebrew.
 
@@ -829,20 +829,20 @@ Colors only the letters that mark person, gender and number, inside each Hebrew 
 
 1. Switch to the Aא or א view.
 2. Open Syntax > PGN Hebrew Affixes.
-3. Click chips, then Smart Highlight (no chips = all). Clear Highlight removes them.
+3. Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.
 
 **You'll see:** The affix letters are colored inside the words.
 
 **Good to know:**
 
 - A letter tool: it leaves your colors alone, isn't saved with the study, and turns off the other letter tools.
-- Its colors are preset: the toolbar can't change them. Chips you highlight later are added to those already showing.
+- Its colors are preset: the toolbar can't change them. Labels you highlight later are added to those already showing.
 
 **Works when:** Hebrew text on screen.
 
 #### Why it matters
 
-- One Hebrew word can name two people. In יַרְבִּיצֵנִי "he makes me lie down" (Psalm 23:2), י marks "he" (3ms) and נִי marks "me" (1cs). Highlight both chips to see both in one word.
+- One Hebrew word can name two people. In יַרְבִּיצֵנִי "he makes me lie down" (Psalm 23:2), י marks "he" (3ms) and נִי marks "me" (1cs). Highlight both labels to see both in one word.
 
 #### Where the letters are
 
@@ -859,7 +859,7 @@ Colors only the letters that mark person, gender and number, inside each Hebrew 
 #### Notes
 
 - Shows in Hebrew and transliteration only. To follow people in the English, use Person, Gender, Number, which colors whole word boxes.
-- Imperatives count as 2nd person. 3cp (the perfect's ־וּ, "they") has its own chip here.
+- Imperatives count as 2nd person. 3cp (the perfect's ־וּ, "they") has its own label here.
 - Letters are found from each word's morphology (Open Scriptures Hebrew Bible) and checked against its spelling. Forms that can't be matched are left plain. Counts are words with highlighted letters.
 
 ### Sounds: Read Aloud
@@ -889,14 +889,14 @@ Groups letters by how they sound: כ and ק both make a "k" sound.
 
 1. Switch to a Hebrew or transliteration view.
 2. Open Sounds > Hebrew Sound Distribution.
-3. Click chips, then Smart Highlight (no chips = all). Clear Highlight removes them.
+3. Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.
 
 **You'll see:** Letters with the chosen sounds are colored, so repeats stand out.
 
 **Good to know:**
 
 - A letter tool: it leaves your colors alone, isn't saved with the study, and turns off the other letter tools.
-- Its colors are preset: the toolbar can't change them. Chips you highlight later are added to those already showing.
+- Its colors are preset: the toolbar can't change them. Labels you highlight later are added to those already showing.
 
 **Works when:** Hebrew or transliteration on screen.
 
@@ -913,14 +913,14 @@ Groups letters by how they're written: ב is one letter whether it sounds "b" or
 
 1. Switch to the Aא or א view.
 2. Open Sounds > Hebrew Letters Distribution.
-3. Click chips, then Smart Highlight (no chips = all). Clear Highlight removes them.
+3. Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.
 
 **You'll see:** The chosen letters are colored inside the Hebrew words.
 
 **Good to know:**
 
 - A letter tool: it leaves your colors alone, isn't saved with the study, and turns off the other letter tools.
-- Its colors are preset: the toolbar can't change them. Chips you highlight later are added to those already showing.
+- Its colors are preset: the toolbar can't change them. Labels you highlight later are added to those already showing.
 
 **Works when:** Hebrew text on screen.
 

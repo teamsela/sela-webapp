@@ -109,11 +109,11 @@ const SMART_HIGHLIGHT_REPLACES =
 const ONE_HIGHLIGHT_AT_A_TIME =
   "Only one Smart Highlight shows at a time. Turning one on clears the last one.";
 const CHIPS_THEN_HIGHLIGHT =
-  "To highlight only some chips, click them first, then click Smart Highlight.";
+  "To highlight only some labels, click them first, then click Smart Highlight.";
 const LETTER_TOOL =
   "A letter tool: it leaves your colors alone, isn't saved with the study, and turns off the other letter tools.";
 const PRESET_COLORS =
-  "Its colors are preset: the toolbar can't change them. Chips you highlight later are added to those already showing.";
+  "Its colors are preset: the toolbar can't change them. Labels you highlight later are added to those already showing.";
 
 export const MANUAL: ManualPart[] = [
   /* ───────────────────────────── 1. BOX DISPLAY ───────────────────────────── */
@@ -654,17 +654,17 @@ export const MANUAL: ManualPart[] = [
       {
         id: "how-smart-tools-work",
         title: "How Smart Tools Work",
-        intro: ["Most tools list chips: a label and a count, such as \"Verb 24\"."],
+        intro: ["Each tool lists labels: small buttons with a name and a count, such as \"Verb 24\" (24 verbs in the passage). Clicking a label selects those words."],
         topics: [
           {
             id: "chips",
-            title: "How do I use a chip?",
+            title: "How do I use a label?",
             steps: [
-              "Click a chip. Its words are selected in the passage.",
+              "Click a label. Its words are selected in the passage.",
               "Color them with {{fill}} {{border}} {{font}} in the toolbar.",
-              "Click the chip again to deselect.",
+              "Click the label again to deselect.",
             ],
-            result: "Once all its words share a color, the chip shows that color, so the panel works as your legend.",
+            result: "Once all its words share a color, the label shows that color, so the panel works as your legend.",
             keywords: ["chip", "label", "count", "select"],
           },
           {
@@ -674,7 +674,7 @@ export const MANUAL: ManualPart[] = [
               "Click Smart Highlight at the bottom of a section.",
               "Click Clear Highlight to remove it.",
             ],
-            result: "Every chip's words get the tool's preset color.",
+            result: "Every label's words get the tool's preset color.",
             details: [CHIPS_THEN_HIGHLIGHT, SMART_HIGHLIGHT_REPLACES, ONE_HIGHLIGHT_AT_A_TIME],
             keywords: ["auto color", "preset", "clear highlight"],
           },
@@ -783,7 +783,7 @@ export const MANUAL: ManualPart[] = [
             steps: [
               "Open a study in Psalms, Job or Proverbs.",
               "Open Structure > Accents in Poetry.",
-              "Click a level chip to select its words, or click Smart Highlight to color all levels.",
+              "Click a level label (such as \"Level 2\") to select its words, or click Smart Highlight to color all levels.",
             ],
             result: "Level 1 ends the verse; Level 2 marks its main division, often a line break.",
             details: [
@@ -866,11 +866,11 @@ export const MANUAL: ManualPart[] = [
         ],
         reference: [
           {
-            heading: "Reading a chip",
+            heading: "Reading a root label",
             items: [
-              "The chip shows the root's letters ([[he:ישׁב]]) and how many times it appears.",
+              "The label shows the root's letters ([[he:ישׁב]]) and how many times it appears.",
               "The English label is the meaning the passage uses most: \"month\" for [[he:חֹדֶשׁ]], \"new\" for [[he:חָדָשׁ]].",
-              "When two chips look alike, vowels or a short note tell them apart: [[he:אַל]] \"not\" and [[he:אֶל]] \"to\"; \"gather (assemble)\" and \"gather (glean)\".",
+              "When two labels look alike, vowels or a short note tell them apart: [[he:אַל]] \"not\" and [[he:אֶל]] \"to\"; \"gather (assemble)\" and \"gather (glean)\".",
             ],
           },
           {
@@ -891,8 +891,8 @@ export const MANUAL: ManualPart[] = [
             title: "How do I find repeated roots?",
             steps: [
               "Open Motif > Repeated Roots.",
-              "Hover over a chip to see the word and its meaning.",
-              "Click a chip to select its words, or Smart Highlight to color every root.",
+              "Hover over a label to see the word and its meaning.",
+              "Click a label to select its words, or Smart Highlight to color every root.",
             ],
             result: "Each root's words light up together.",
             details: [
@@ -917,7 +917,7 @@ export const MANUAL: ManualPart[] = [
             title: "How do I find words of one category?",
             steps: [
               "Open Motif > Categories.",
-              "Click a chip to select its words.",
+              "Click a label to select its words.",
               "Color them with the toolbar.",
             ],
             result: "The count shows how many words fall in that category.",
@@ -943,7 +943,7 @@ export const MANUAL: ManualPart[] = [
             title: "How do I color by part of speech?",
             steps: [
               "Open Syntax > Parts of Speech.",
-              "Click a chip to select those words, or Smart Highlight to color all.",
+              "Click a label to select those words, or Smart Highlight to color all.",
             ],
             result: "Matching patterns, like verb + noun in both lines of a bicolon, stand out.",
             details: [CHIPS_THEN_HIGHLIGHT, SMART_HIGHLIGHT_REPLACES],
@@ -992,7 +992,7 @@ export const MANUAL: ManualPart[] = [
             title: "How do I color verbs by form?",
             steps: [
               "Open Syntax > Verb Conjugations.",
-              "Click a chip to select those verbs, or Smart Highlight to color all.",
+              "Click a label to select those verbs, or Smart Highlight to color all.",
             ],
             result: "A color change down the passage shows a shift, e.g. from describing to commanding.",
             details: [
@@ -1032,7 +1032,7 @@ export const MANUAL: ManualPart[] = [
             title: "How do I color verbs by stem?",
             steps: [
               "Open Syntax > Verbal Stems.",
-              "Click a chip to select those verbs, or Smart Highlight to color all.",
+              "Click a label to select those verbs, or Smart Highlight to color all.",
             ],
             result: "Repeated or contrasting stems stand out.",
             details: [CHIPS_THEN_HIGHLIGHT, SMART_HIGHLIGHT_REPLACES],
@@ -1076,7 +1076,7 @@ export const MANUAL: ManualPart[] = [
             title: "How do I see who is speaking to whom?",
             steps: [
               "Open Syntax > Person, Gender, Number.",
-              "Click a chip to select those words, or Smart Highlight to color all.",
+              "Click a label to select those words, or Smart Highlight to color all.",
             ],
             result: "Whole words are colored by person, in English and Hebrew.",
             details: [
@@ -1094,7 +1094,7 @@ export const MANUAL: ManualPart[] = [
           "Colors only the letters that mark person, gender and number, inside each Hebrew word.",
         ],
         significance: [
-          "One Hebrew word can name two people. In [[he:יַרְבִּיצֵנִי]] \"he makes me lie down\" (Psalm 23:2), [[he:י]] marks \"he\" (3ms) and [[he:נִי]] marks \"me\" (1cs). Highlight both chips to see both in one word.",
+          "One Hebrew word can name two people. In [[he:יַרְבִּיצֵנִי]] \"he makes me lie down\" (Psalm 23:2), [[he:י]] marks \"he\" (3ms) and [[he:נִי]] marks \"me\" (1cs). Highlight both labels to see both in one word.",
         ],
         reference: [
           {
@@ -1117,7 +1117,7 @@ export const MANUAL: ManualPart[] = [
             heading: "Notes",
             items: [
               "Shows in Hebrew and transliteration only. To follow people in the English, use Person, Gender, Number, which colors whole word boxes.",
-              "Imperatives count as 2nd person. 3cp (the perfect's [[he:־וּ]], \"they\") has its own chip here.",
+              "Imperatives count as 2nd person. 3cp (the perfect's [[he:־וּ]], \"they\") has its own label here.",
               "Letters are found from each word's morphology (Open Scriptures Hebrew Bible) and checked against its spelling. Forms that can't be matched are left plain. Counts are words with highlighted letters.",
             ],
           },
@@ -1129,7 +1129,7 @@ export const MANUAL: ManualPart[] = [
             steps: [
               "Switch to the Aא or א view.",
               "Open Syntax > PGN Hebrew Affixes.",
-              "Click chips, then Smart Highlight (no chips = all). Clear Highlight removes them.",
+              "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
             ],
             result: "The affix letters are colored inside the words.",
             details: [LETTER_TOOL, PRESET_COLORS],
@@ -1178,7 +1178,7 @@ export const MANUAL: ManualPart[] = [
             steps: [
               "Switch to a Hebrew or transliteration view.",
               "Open Sounds > Hebrew Sound Distribution.",
-              "Click chips, then Smart Highlight (no chips = all). Clear Highlight removes them.",
+              "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
             ],
             result: "Letters with the chosen sounds are colored, so repeats stand out.",
             details: [LETTER_TOOL, PRESET_COLORS],
@@ -1203,7 +1203,7 @@ export const MANUAL: ManualPart[] = [
             steps: [
               "Switch to the Aא or א view.",
               "Open Sounds > Hebrew Letters Distribution.",
-              "Click chips, then Smart Highlight (no chips = all). Clear Highlight removes them.",
+              "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
             ],
             result: "The chosen letters are colored inside the Hebrew words.",
             details: [LETTER_TOOL, PRESET_COLORS],

@@ -19,7 +19,7 @@ describe("Motif tool: Repeated Roots", () => {
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveTextContent("How to use");
     expect(dialog).toHaveTextContent("double-click any word");
-    expect(dialog).toHaveTextContent("Reading a chip");
+    expect(dialog).toHaveTextContent("Reading a root label");
     expect(dialog).toHaveTextContent("Smart Highlight");
     expect(dialog).toHaveTextContent("Proper names of people and places are left out");
     expect(screen.getByText("root chips")).toBeInTheDocument(); // section stayed open
