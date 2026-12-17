@@ -21,8 +21,12 @@ import type { AccentOccurrence } from "@/lib/poeticAccents";
 /** Catalogue keyed by `"chapter:verse"` (Masoretic) → set of detector accent ids. */
 export type PausalCatalogue = Map<string, Set<string>>;
 
-/** Minimal token shape: only the verse coordinates are read. */
-export type PausalToken = { chapter: number; verse: number };
+/**
+ * Minimal token shape. The verse coordinates are always read; the pointed Hebrew
+ * (`wlcWord`, as on `WordProps`) is optional and enables the superscription split
+ * and word-level disambiguation below. Without it those steps are skipped.
+ */
+export type PausalToken = { chapter: number; verse: number; wlcWord?: string };
 
 /** Per-pattern occurrence lists, as produced by `scanAccents` (`ScanResult.spans`). */
 export type AccentSpans = Record<string, AccentOccurrence[]>;
@@ -164,13 +168,94 @@ export function computePsalmOffsets(
   return offsetOf;
 }
 
+const SOF_PASUQ = "\u05C3";
+
+/** Consonants only (letters U+05D0–U+05EA, final forms included). */
+export const consonantalSkeleton = (hebrew: string): string => hebrew.replace(/[^\u05D0-\u05EA]/g, "");
+
+/**
+ * Masoretic verse of every token, given the per-psalm offsets.
+ *
+ * The app text (English numbering) merges a psalm's superscription into verse 1,
+ * whereas the Masoretic text counts it as verse 1 (or verses 1–2 for an offset of
+ * 2). So for a shifted chapter, the words of English verse 1 up to and including
+ * the `offset`-th sof pasuq are the superscription and belong to Masoretic verses
+ * 1…offset; only the words after it are Masoretic verse `1 + offset`. Every other
+ * verse is simply `verse + offset`.
+ *
+ * The split needs the pointed text. If English verse 1 does not contain `offset`
+ * sof pasuqs before its last word (no text, or a text that does not mark the
+ * superscription), the whole verse falls back to `1 + offset`.
+ */
+export function masoreticVerses(tokens: PausalToken[], offsets: Map<number, number>): number[] {
+  const result = tokens.map((token) => token.verse + (offsets.get(token.chapter) ?? 0));
+
+  // Indices of English verse 1, per shifted chapter, in reading order.
+  const verseOne = new Map<number, number[]>();
+  tokens.forEach((token, index) => {
+    if (token.verse === 1 && offsets.get(token.chapter)) {
+      let list = verseOne.get(token.chapter);
+      if (!list) {
+        verseOne.set(token.chapter, (list = []));
+      }
+      list.push(index);
+    }
+  });
+
+  for (const [chapter, indices] of verseOne) {
+    const offset = offsets.get(chapter)!;
+    const ends = indices
+      .slice(0, -1)
+      .filter((index) => (tokens[index].wlcWord ?? "").includes(SOF_PASUQ));
+    if (ends.length < offset) {
+      continue; // superscription not identifiable → keep `1 + offset`
+    }
+    let segment = 0;
+    for (const index of indices) {
+      result[index] = 1 + Math.min(segment, offset);
+      if (segment < offset && index === ends[segment]) {
+        segment += 1;
+      }
+    }
+  }
+  return result;
+}
+
+/**
+ * Word-level disambiguation for the catalogue entries whose accent occurs on more
+ * than one word of the verse (Revell names a verse and an accent, not a word).
+ *
+ * Key: `"chapter:verse:accentId"` (Masoretic numbering) → consonantal skeleton(s)
+ * of the word(s) that are pausal. Only occurrences of that accent on a listed word
+ * are marked. Each choice rests on the vowels: the chosen word has a pausal shape
+ * that differs from its contextual one, the other candidate does not.
+ *
+ * Entries the pointing does not decide (Ps 78:57 Munach; Ps 79:3, 116:19, 135:21
+ * Revia) and Ps 47:10 Revia (both נֶאֱסָפוּ and אָרֶץ are pausal) are deliberately
+ * absent, so every candidate stays marked. If a listed word is not found (a text
+ * variant), every candidate is marked as well.
+ */
+export const PAUSAL_WORD_CHOICE: Readonly<Record<string, readonly string[]>> = {
+  "4:3:munach": ["תאהבון"], // תֶּאֱהָבוּן (contextual תֶּאֶהֱבוּן), not כְבוֹדִי
+  "44:4:revia": ["ארץ"], // אָרֶץ (contextual אֶרֶץ), not פָּנֶיךָ
+  "51:6:revia": ["בדברך"], // בְּדָבְרֶךָ (contextual בְּדָבְרְךָ), not בְּעֵינֶיךָ
+  "68:13:munach": ["ידדון"], // יִדֹּדוּן (paragogic-nun imperfect), not מַלְכֵי
+  "76:8:revia": ["אתה"], // אַתָּה with stressed patah (Revell's "*"), not לְפָנֶיךָ
+  "79:1:revia": ["בנחלתך"], // בְּנַחֲלָתֶךָ (contextual בְּנַחֲלָתְךָ), not מִזְמוֹר
+  "119:48:revia": ["אהבתי"], // אָהָבְתִּי (contextual אָהַבְתִּי), not כַפַּי
+};
+
 /**
  * Token indices (into `tokens`) of every word that carries a mark of a catalogued
- * pausal accent for its offset-corrected verse (spec §5), plus the offsets used.
+ * pausal accent for its Masoretic verse (spec §5), plus the offsets used.
  *
  * Selection keys off the claimed marks of each accent occurrence, so both words
  * of a cross-word compound (e.g. an Ole VeYored spanning two words) light up,
  * while a maqqef "leaner" carrying no mark of its own does not.
+ *
+ * A psalm's superscription is matched against its own Masoretic verse(s), not the
+ * verse it is merged into (see `masoreticVerses`). Where the accent occurs on
+ * several words of the verse, `PAUSAL_WORD_CHOICE` narrows the match.
  */
 export function selectPausalTokens(
   tokens: PausalToken[],
@@ -178,19 +263,47 @@ export function selectPausalTokens(
   catalogue: PausalCatalogue,
   offsets: Map<number, number> = computePsalmOffsets(tokens, spans, catalogue),
 ): { indices: number[]; offsets: Map<number, number> } {
-  const selected = new Set<number>();
+  const verses = masoreticVerses(tokens, offsets);
+
+  // Matching occurrences grouped by "chapter:masoreticVerse:accentId".
+  const groups = new Map<string, AccentOccurrence[]>();
   for (const [id, occurrences] of Object.entries(spans)) {
     for (const occ of occurrences) {
-      const token = occurrenceToken(tokens, occ);
+      if (!occ.claims || !occ.claims.length) {
+        continue;
+      }
+      const first = occ.claims[0].t;
+      const token = tokens[first];
       if (!token) {
         continue;
       }
-      const offset = offsets.get(token.chapter) ?? 0;
-      const accents = catalogue.get(`${token.chapter}:${token.verse + offset}`);
-      if (accents && accents.has(id)) {
-        occ.claims.forEach((claim) => selected.add(claim.t));
+      const verse = verses[first];
+      const accents = catalogue.get(`${token.chapter}:${verse}`);
+      if (!accents || !accents.has(id)) {
+        continue;
+      }
+      const key = `${token.chapter}:${verse}:${id}`;
+      let list = groups.get(key);
+      if (!list) {
+        groups.set(key, (list = []));
+      }
+      list.push(occ);
+    }
+  }
+
+  const selected = new Set<number>();
+  for (const [key, occurrences] of groups) {
+    let chosen = occurrences;
+    const words = PAUSAL_WORD_CHOICE[key];
+    if (words && occurrences.length > 1) {
+      const narrowed = occurrences.filter((occ) =>
+        occ.claims.some((claim) => words.includes(consonantalSkeleton(tokens[claim.t].wlcWord ?? ""))),
+      );
+      if (narrowed.length) {
+        chosen = narrowed;
       }
     }
+    chosen.forEach((occ) => occ.claims.forEach((claim) => selected.add(claim.t)));
   }
   return { indices: Array.from(selected).sort((a, b) => a - b), offsets };
 }

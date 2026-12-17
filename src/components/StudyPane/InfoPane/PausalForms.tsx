@@ -64,6 +64,12 @@ const PausalInfoModal = ({ onClose }: { onClose: () => void }) =>
           The catalogue covers <strong>Psalms</strong> only, so the tool is enabled when a Psalms
           study is open.
         </p>
+        <p className={`mt-4 ${INFO_BODY}`}>
+          The catalogue names a verse and an accent, not a word. A psalm&rsquo;s title is matched
+          against its own Masoretic verse. Where the accent falls on more than one word and the
+          vowels show which one is pausal, only that word is highlighted; where they do not, every
+          candidate is.
+        </p>
 
         <p className={`mt-5 border-t border-gray-200 pt-3 dark:border-gray-700 ${INFO_NOTE}`}>
           Source: E. J. Revell,{" "}

@@ -1,10 +1,14 @@
 import { describe, it, expect } from "vitest";
 
+import { scanAccents } from "@/lib/poeticAccents";
 import type { AccentOccurrence } from "@/lib/poeticAccents";
 import {
   AccentSpans,
+  PAUSAL_WORD_CHOICE,
   PausalToken,
   computePsalmOffsets,
+  consonantalSkeleton,
+  masoreticVerses,
   parsePausalCatalogue,
   selectPausalTokens,
 } from "@/lib/pausalForms";
@@ -178,6 +182,109 @@ describe("selectPausalTokens", () => {
 });
 
 // ════════════════════════════════════════════════════════════════════════════
+// Real verses (pointed text as stored in heb_bible, English verse numbering),
+// scanned with the real accent detector.
+
+// Tokens for one app verse from its space-separated pointed words.
+const verseTokens = (chapter: number, verse: number, text: string): PausalToken[] =>
+  text.split(" ").map((wlcWord) => ({ chapter, verse, wlcWord }));
+
+// The pointed words selectPausalTokens marks, run over the real scanner.
+const markedWords = (tokens: PausalToken[], catalogue: string, offsets: Map<number, number>) => {
+  const scan = scanAccents(tokens.map((token) => ({ ...token, hebrew: token.wlcWord ?? "" })));
+  const { indices } = selectPausalTokens(tokens, scan.spans, parsePausalCatalogue(catalogue), offsets);
+  return indices.map((index) => tokens[index].wlcWord);
+};
+
+// Psalm 3, English verse 1 = superscription (Masoretic 3:1) + Masoretic 3:2.
+const PS_3_1 = verseTokens(
+  3,
+  1,
+  "מִזְמ֥וֹר לְדָוִ֑ד בְּ֝בָרְח֗וֹ מִפְּנֵ֤י׀ אַבְשָׁל֬וֹם בְּנֽוֹ׃ יְ֭הוָה מָֽה־ רַבּ֣וּ צָרָ֑י רַ֝בִּ֗ים קָמִ֥ים עָלָֽי׃",
+);
+// Psalm 4, English verse 2 = Masoretic 4:3. Munach on כְבוֹדִ֣י and תֶּאֱהָב֣וּן.
+const PS_4_2 = verseTokens(
+  4,
+  2,
+  "בְּנֵ֥י אִ֡ישׁ עַד־ מֶ֬ה כְבוֹדִ֣י לִ֭כְלִמָּה תֶּאֱהָב֣וּן רִ֑יק תְּבַקְשׁ֖וּ כָזָ֣ב סֶֽלָה׃",
+);
+// Psalm 2:4 (unshifted).
+const PS_2_4 = verseTokens(2, 4, "יוֹשֵׁ֣ב בַּשָּׁמַ֣יִם יִשְׂחָ֑ק אֲ֝דֹנָ֗י יִלְעַג־ לָֽמוֹ׃");
+
+describe("masoreticVerses — superscription split (bug: superscription words marked)", () => {
+  it("assigns the words up to the first sof pasuq of English v1 to Masoretic v1", () => {
+    const verses = masoreticVerses(PS_3_1, new Map([[3, 1]]));
+    expect(verses.slice(0, 6)).toEqual([1, 1, 1, 1, 1, 1]); // מִזְמ֥וֹר … בְּנֽוֹ׃
+    expect(verses.slice(6)).toEqual([2, 2, 2, 2, 2, 2, 2]); // יְ֭הוָה … עָלָֽי׃
+  });
+
+  it("splits a two-verse superscription (offset 2) at the first two sof pasuqs", () => {
+    const tokens = verseTokens(51, 1, "א ב׃ ג ד׃ ה ו׃").concat(verseTokens(51, 2, "ז׃"));
+    expect(masoreticVerses(tokens, new Map([[51, 2]]))).toEqual([1, 1, 2, 2, 3, 3, 4]);
+  });
+
+  it("falls back to verse + offset when English v1 has no internal sof pasuq or no text", () => {
+    const noSplit = verseTokens(5, 1, "א ב ג׃");
+    expect(masoreticVerses(noSplit, new Map([[5, 1]]))).toEqual([2, 2, 2]);
+    const noText: PausalToken[] = [{ chapter: 5, verse: 1 }, { chapter: 5, verse: 1 }];
+    expect(masoreticVerses(noText, new Map([[5, 1]]))).toEqual([2, 2]);
+  });
+
+  it("leaves unshifted chapters and other verses untouched", () => {
+    expect(masoreticVerses(PS_2_4, new Map())).toEqual(PS_2_4.map(() => 4));
+    expect(masoreticVerses(PS_4_2, new Map([[4, 1]]))).toEqual(PS_4_2.map(() => 3));
+  });
+});
+
+describe("selectPausalTokens on real verses", () => {
+  it("Ps 3:1 — marks צָרָ֑י and עָלָֽי׃ but not the superscription's לְדָוִ֑ד / בְּנֽוֹ׃", () => {
+    const marked = markedWords(PS_3_1, "Ps 3:2 Etnachta\nPs 3:2 Sof Pasuq", new Map([[3, 1]]));
+    expect(marked).toEqual(["צָרָ֑י", "עָלָֽי׃"]);
+  });
+
+  it("Ps 3:1 — superscription words still match entries for Masoretic 3:1", () => {
+    const marked = markedWords(PS_3_1, "Ps 3:1 Etnachta", new Map([[3, 1]]));
+    expect(marked).toEqual(["לְדָוִ֑ד"]);
+  });
+
+  it("Ps 4:2 (Masoretic 4:3 Munach?) — marks only תֶּאֱהָב֣וּן, not כְבוֹדִ֣י", () => {
+    expect(markedWords(PS_4_2, "Ps 4:3 Munach?", new Map([[4, 1]]))).toEqual(["תֶּאֱהָב֣וּן"]);
+  });
+
+  it("Ps 2:4 — still marks only יִשְׂחָ֑ק (Etnachta)", () => {
+    expect(markedWords(PS_2_4, "Ps 2:4 Etnachta", new Map())).toEqual(["יִשְׂחָ֑ק"]);
+  });
+
+  it("keeps every candidate when the chosen word is absent (text variant)", () => {
+    const variant = PS_4_2.map((token) =>
+      token.wlcWord === "תֶּאֱהָב֣וּן" ? { ...token, wlcWord: "תֹּאהֲב֣וּ" } : token,
+    );
+    expect(markedWords(variant, "Ps 4:3 Munach?", new Map([[4, 1]]))).toEqual([
+      "כְבוֹדִ֣י",
+      "תֹּאהֲב֣וּ",
+    ]);
+  });
+
+  it("keeps every candidate for entries with no word choice", () => {
+    // Ps 47:10 Revia: both נֶאֱסָ֗פוּ and אֶ֗רֶץ are pausal (no PAUSAL_WORD_CHOICE entry).
+    const tokens = verseTokens(
+      47,
+      9,
+      "נְדִ֘יבֵ֤י עַמִּ֨ים׀ נֶאֱסָ֗פוּ עַם֮ אֱלֹהֵ֪י אַבְרָ֫הָ֥ם כִּ֣י לֵֽ֭אלֹהִים מָֽגִנֵּי־ אֶ֗רֶץ מְאֹ֣ד נַעֲלָֽה׃",
+    );
+    expect(markedWords(tokens, "Ps 47:10 Revia", new Map([[47, 1]]))).toEqual(["נֶאֱסָ֗פוּ", "אֶ֗רֶץ"]);
+  });
+});
+
+describe("consonantalSkeleton", () => {
+  it("keeps letters only (final forms included)", () => {
+    expect(consonantalSkeleton("תֶּאֱהָב֣וּן")).toBe("תאהבון");
+    expect(consonantalSkeleton("עַד־")).toBe("עד");
+    expect(consonantalSkeleton("מִפְּנֵ֤י׀")).toBe("מפני");
+  });
+});
+
+// ════════════════════════════════════════════════════════════════════════════
 // Integration — the real shipped catalogue embedded in @/lib/pausalFormsData
 
 describe("PAUSAL_FORMS_RAW (shipped catalogue)", () => {
@@ -197,5 +304,12 @@ describe("PAUSAL_FORMS_RAW (shipped catalogue)", () => {
     expect(cat.get("1:3")).toEqual(new Set(["ole-veyored"]));
     expect(cat.get("5:12")?.has("pazer")).toBe(true);
     expect(cat.get("119:175")?.has("merkha")).toBe(true);
+  });
+
+  it("every PAUSAL_WORD_CHOICE key names a catalogued verse + accent", () => {
+    for (const key of Object.keys(PAUSAL_WORD_CHOICE)) {
+      const [chapter, verse, id] = key.split(":");
+      expect(cat.get(`${chapter}:${verse}`)?.has(id), key).toBe(true);
+    }
   });
 });
