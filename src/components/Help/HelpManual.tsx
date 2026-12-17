@@ -4,7 +4,7 @@ import { markManualOpened } from "./manualAnnouncement";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { LuBookOpen, LuGripVertical, LuMaximize2, LuMinimize2, LuSearch, LuX } from "react-icons/lu";
+import { LuBookOpen, LuGripVertical, LuMaximize2, LuPictureInPicture2, LuSearch, LuX } from "react-icons/lu";
 
 import { eventBus } from "@/lib/eventBus";
 import { MANUAL, findSection, searchManual } from "@/lib/help/manual";
@@ -187,11 +187,11 @@ export const HelpManual = ({
           <button
             type="button"
             onClick={() => setMinimized(false)}
-            aria-label="Expand manual"
-            title="Expand"
-            className="flex h-7 w-7 items-center justify-center rounded-full text-body transition hover:bg-white hover:text-black dark:hover:bg-boxdark dark:hover:text-white"
+            title="Back to the full manual, with contents and search"
+            className="flex shrink-0 items-center gap-1 rounded-full border border-stroke bg-white px-2.5 py-1 text-xs font-medium text-black transition hover:border-primary hover:text-primary dark:border-strokedark dark:bg-boxdark dark:text-white"
           >
-            <LuMaximize2 size={15} />
+            <LuMaximize2 size={13} aria-hidden="true" />
+            Full manual
           </button>
           <button
             type="button"
@@ -203,6 +203,9 @@ export const HelpManual = ({
             <LuX size={16} />
           </button>
         </div>
+        <p className="border-b border-stroke bg-primary/5 px-4 py-1.5 text-xs text-body dark:border-strokedark">
+          You can work in your study now. Drag this bar to move the window.
+        </p>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">{page}</div>
       </div>,
       document.body,
@@ -244,11 +247,11 @@ export const HelpManual = ({
           <button
             type="button"
             onClick={() => setMinimized(true)}
-            aria-label="Minimize manual"
-            title="Minimize: keep this page open in a small window while you work"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-2 text-body transition hover:text-black dark:bg-meta-4 dark:hover:text-white"
+            title="Shrink the manual to a small window you can move, so you can work on the passage while you read"
+            className="flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-opacity-90"
           >
-            <LuMinimize2 size={16} />
+            <LuPictureInPicture2 size={16} aria-hidden="true" />
+            Follow along in my study
           </button>
           <button
             type="button"

@@ -103,7 +103,7 @@ describe("HelpManual minimized", () => {
   it("shrinks to a small, non-blocking window with the current page, and expands back", async () => {
     const user = userEvent.setup();
     render(<HelpManual open initialSectionId="line" onClose={() => {}} />);
-    await user.click(screen.getByRole("button", { name: "Minimize manual" }));
+    await user.click(screen.getByRole("button", { name: /Follow along in my study/ }));
 
     const mini = screen.getByRole("dialog", { name: "Line" });
     expect(mini).toHaveAttribute("aria-modal", "false");
@@ -117,13 +117,13 @@ describe("HelpManual minimized", () => {
     await user.keyboard("{Escape}");
     expect(screen.getByRole("dialog", { name: "Line" })).toBeInTheDocument();
 
-    await user.click(within(mini).getByRole("button", { name: "Expand manual" }));
+    await user.click(within(mini).getByRole("button", { name: /Full manual/ }));
     expect(screen.getByRole("navigation", { name: "Manual contents" })).toBeInTheDocument();
   });
 
   it("moves when its title bar is dragged", async () => {
     render(<HelpManual open initialSectionId="line" onClose={() => {}} />);
-    await userEvent.setup().click(screen.getByRole("button", { name: "Minimize manual" }));
+    await userEvent.setup().click(screen.getByRole("button", { name: /Follow along in my study/ }));
     const mini = screen.getByRole("dialog", { name: "Line" });
     const bar = within(mini).getByTitle("Drag to move");
     // jsdom has no PointerEvent, so send mouse events under the pointer names.
