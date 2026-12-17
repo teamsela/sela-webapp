@@ -939,7 +939,7 @@ export const MANUAL: ManualPart[] = [
           "Colors each verb by its form: perfect, imperfect, imperative and so on.",
         ],
         significance: [
-          "Look for runs of one form, such as imperfects describing what God keeps doing.",
+          "Look for runs of one form, such as a chain of imperfects looking ahead to what God will do.",
           "Look for shifts between forms, such as description turning into a call to praise (imperfect to imperative). A shift often marks a new strophe or stanza.",
         ],
         reference: [
@@ -947,8 +947,8 @@ export const MANUAL: ManualPart[] = [
             heading: "Legend",
             items: [
               "Perfect: completed action (\"he made\").",
-              "Imperfect: ongoing, habitual or future action (\"he gathers\").",
-              "Consecutive imperfect and consecutive perfect: forms joined by [[he:ו]] that carry a sequence. They share the Perfect and Imperfect colors.",
+              "Imperfect: incomplete action, often future (\"he will gather\") or a wish for the future (\"may he gather\"). That second sense is called mood (modal use).",
+              "Consecutive imperfect and consecutive perfect: forms joined by [[he:ו]] that carry a sequence. The consecutive imperfect shares the Perfect color; the consecutive perfect shares the Imperfect color.",
               "Participle and infinitive: verbal adjectives and nouns (\"the one who builds\").",
               "Imperative, cohortative, jussive: commands and wishes (\"praise!\", \"let me sing\", \"let him reign\"), all in yellow.",
             ],
@@ -998,7 +998,7 @@ export const MANUAL: ManualPart[] = [
               "Pual: passive of the Piel.",
               "Hifil: causative (\"he made me lie down\").",
               "Hofal: passive of the Hifil.",
-              "Hitpael: reflexive or reciprocal (\"he made himself holy\").",
+              "Hitpael: reflexive, reciprocal or repeated action (\"he made himself holy\", \"he walked about\").",
             ],
           },
         ],
