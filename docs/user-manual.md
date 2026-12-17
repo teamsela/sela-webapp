@@ -716,16 +716,22 @@ Colors each verb by its form: perfect, imperfect, imperative and so on.
 
 #### Legend
 
-- Perfect: completed action ("he made").
-- Imperfect: incomplete action, often future ("he will gather") or a wish for the future ("may he gather"). That second sense is called mood (modal use).
-- Consecutive imperfect and consecutive perfect: forms joined by ו that carry a sequence. The consecutive imperfect shares the Perfect color; the consecutive perfect shares the Imperfect color.
-- Participle and infinitive: verbal adjectives and nouns ("the one who builds").
-- Imperative, cohortative, jussive: commands and wishes ("praise!", "let me sing", "let him reign"), all in yellow.
+- Perfect (qatal): action viewed as complete. Loosely corresponds to the English past tense ("he made"); with verbs of state it is often present ("I know").
+- Imperfect (yiqtol): action viewed as incomplete. Loosely corresponds to the future ("he will gather"), or to what may, could or should happen, called its modal use ("may he gather").
+- Consecutive imperfect (wayyiqtol): joined by וַ, it carries a narrative forward in the past ("and he said"). Colored like the Perfect.
+- Consecutive perfect (weqatal): joined by וְ, it continues a sequence in the future or in instructions ("and you shall love"). Colored like the Imperfect.
+- Participle: a verbal adjective, often for ongoing action ("the one who builds").
+- Infinitive: a verbal noun ("to build").
+- Imperative: a command to "you" ("praise!").
+- Cohortative: a first-person wish or resolve ("let me sing", "let us go").
+- Jussive: a third-person wish or command ("let him reign", "may he bless you").
+- Imperative, cohortative and jussive (the volitives) are all yellow.
 
 #### Notes
 
 - Jussive is left out of Smart Highlight by default. The tag marks a short spelling, not a wish, so many "jussives" are plain statements ("he causes his wind to blow", Psalm 147:18). To include them, select Imperative, Cohortative and Jussive, then click Smart Highlight.
 - Cohortatives are counted under Cohortative only, not under Imperfect.
+- Scholars still debate whether these forms mark time (tense), viewpoint (aspect) or both. Read the legend as a loose guide to translation, not a strict rule; context decides.
 
 ### Syntax: Verbal Stems
 
