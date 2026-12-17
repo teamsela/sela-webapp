@@ -161,7 +161,7 @@ export const HelpManual = ({
     return createPortal(
       <div
         ref={miniRef}
-        className="ClickBlock fixed z-[100000] flex max-h-[60vh] w-[380px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-xl border-2 border-t-[6px] border-primary bg-white shadow-2xl ring-4 ring-primary/15 dark:bg-boxdark"
+        className="ClickBlock fixed z-[100000] flex max-h-[60vh] w-[380px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-xl border border-t-[5px] border-stroke border-t-primary bg-white shadow-[0_2px_6px_rgba(15,23,42,0.22),0_12px_28px_rgba(15,23,42,0.18)] dark:border-strokedark dark:border-t-primary dark:bg-boxdark"
         style={{ left: at.x, top: at.y }}
         role="dialog"
         aria-modal="false"
