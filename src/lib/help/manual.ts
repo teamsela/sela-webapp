@@ -841,9 +841,9 @@ export const MANUAL: ManualPart[] = [
           "Finds words built on the same Hebrew root, such as [[he:יָשַׁב]] \"sit\" and [[he:מוֹשָׁב]] \"seat\".",
         ],
         significance: [
-          "Repetition is one of the main ways a Hebrew poem holds together. A root that keeps returning is often the passage's keyword.",
-          "The same words at the start and end of a section frame it (an inclusio): Psalm 8 opens and closes with \"how majestic is your name in all the earth\".",
-          "A root shared by the end of one strophe and the start of the next shows how the poem moves on.",
+          "Repeated roots often show the poem's structure. The same root at the beginning and end of a strophe or stanza marks its edges (an inclusio): Psalm 8 opens and closes with \"how majestic is your name in all the earth\".",
+          "They can also form the framework of a chiasm, where roots repeat in mirror order (A B C … C' B' A') around a center.",
+          "They highlight the important ideas and link the two places they appear, inviting you to compare them. Ask what changed between the first use and the second: that's where rich insights are found.",
         ],
         reference: [
           {
