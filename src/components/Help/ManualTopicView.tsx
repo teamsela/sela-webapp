@@ -11,9 +11,10 @@ export const ManualText = ({ text }: { text: string }) => (
       if ("icon" in part) return <ManualIcon key={i} name={part.icon} boxed />;
       if ("he" in part)
         return (
-          <span key={i} dir="rtl" lang="he" className="font-medium text-black dark:text-white">
+          // <bdi> keeps each Hebrew word in its own direction, so "(בָּא, לֵךְ)" stays in order.
+          <bdi key={i} dir="rtl" lang="he" className="text-[1.1em] font-medium text-black dark:text-white">
             {part.he}
-          </span>
+          </bdi>
         );
       return (
         <a key={i} href={part.link} target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">

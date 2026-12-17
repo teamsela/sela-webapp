@@ -686,7 +686,7 @@ export const MANUAL: ManualPart[] = [
             details: [
               "They use fixed colors and leave yours alone.",
               "Only one shows at a time, and it isn't saved with the study.",
-              "They show only in the Hebrew or transliteration.",
+              "They show only on Hebrew text: Sound Distribution and PGN Hebrew Affixes also in transliteration, Letters Distribution in Hebrew only.",
             ],
             keywords: ["letters", "affixes", "sounds", "preset colors"],
           },
@@ -996,7 +996,6 @@ export const MANUAL: ManualPart[] = [
             ],
             result: "A color change down the passage shows a shift, e.g. from describing to commanding.",
             details: [
-              "Jussive is left out of Smart Highlight unless you select it first.",
               SMART_HIGHLIGHT_REPLACES,
             ],
             keywords: ["perfect", "imperfect", "wayyiqtol", "weqatal", "imperative", "jussive", "cohortative", "participle", "infinitive", "tense"],

@@ -490,7 +490,7 @@ PGN Hebrew Affixes, Hebrew Sound Distribution and Hebrew Letters Distribution co
 
 - They use fixed colors and leave yours alone.
 - Only one shows at a time, and it isn't saved with the study.
-- They show only in the Hebrew or transliteration.
+- They show only on Hebrew text: Sound Distribution and PGN Hebrew Affixes also in transliteration, Letters Distribution in Hebrew only.
 
 ### Layer
 
@@ -729,7 +729,6 @@ Colors each verb by its form: perfect, imperfect, imperative and so on.
 
 **Good to know:**
 
-- Jussive is left out of Smart Highlight unless you select it first.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
 #### Why it matters

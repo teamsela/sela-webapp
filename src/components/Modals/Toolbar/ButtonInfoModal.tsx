@@ -44,7 +44,7 @@ const ButtonInfoModal = ({ section, activeSection, setActiveSection }: ButtonInf
       {open && (
         <ManualInfoDialog
           sectionId={MANUAL_SECTION[section]}
-          title={`${section}: how to use`}
+          title={section}
           titleId="toolbar-info-title"
           onClose={() => setActiveSection(null)}
         />
