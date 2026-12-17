@@ -78,95 +78,47 @@ export function parsePausalCatalogue(text: string): PausalCatalogue {
   return catalogue;
 }
 
-// Masoretic numbering counts a psalm's superscription as verse 1, so many
-// digital texts run 0–2 verses behind. The shift is per-psalm and not derivable
-// from superscription length, so we probe these candidate offsets and pick the
-// one that best matches the accents the detector actually found.
-const OFFSET_CANDIDATES = [0, 1, 2, 3] as const;
-
-/** The reading verse an occurrence resolves in (all its marks share one verse). */
-const occurrenceToken = (tokens: PausalToken[], occ: AccentOccurrence): PausalToken | undefined =>
-  occ.claims && occ.claims.length ? tokens[occ.claims[0].t] : undefined;
-
-/** Accents the detector found, unioned per app verse (`"chapter:verse"`). */
-const detectedAccentsByVerse = (
-  tokens: PausalToken[],
-  spans: AccentSpans,
-): Map<string, Set<string>> => {
-  const byVerse = new Map<string, Set<string>>();
-  for (const [id, occurrences] of Object.entries(spans)) {
-    for (const occ of occurrences) {
-      const token = occurrenceToken(tokens, occ);
-      if (!token) {
-        continue;
-      }
-      const key = `${token.chapter}:${token.verse}`;
-      let set = byVerse.get(key);
-      if (!set) {
-        byVerse.set(key, (set = new Set<string>()));
-      }
-      set.add(id);
-    }
-  }
-  return byVerse;
-};
+/**
+ * Masoretic − English verse offset per psalm, for the app text (`heb_bible`,
+ * English numbering). The Masoretic text counts a psalm's superscription as verse
+ * 1 (verses 1–2 for an offset of 2); `heb_bible` merges it into English verse 1.
+ *
+ * Fixed, not guessed: every value was checked against two independent sources,
+ * which agree for all 150 psalms: (1) the verse count of each psalm in
+ * `heb_bible` against the Masoretic verse count, and (2) the English (KJV) verse
+ * map in the Open Scriptures Hebrew Bible (OSHB). Psalms not listed have offset 0.
+ * (An earlier version inferred the offset from the accents and got 17 psalms
+ * wrong, e.g. Ps 78 as +1 and Ps 8 as 0.)
+ */
+export const PSALM_VERSE_OFFSETS: ReadonlyMap<number, number> = new Map<number, number>([
+  [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [12, 1], [13, 1], [18, 1], [19, 1],
+  [20, 1], [21, 1], [22, 1], [30, 1], [31, 1], [34, 1], [36, 1], [38, 1], [39, 1], [40, 1],
+  [41, 1], [42, 1], [44, 1], [45, 1], [46, 1], [47, 1], [48, 1], [49, 1], [53, 1], [55, 1],
+  [56, 1], [57, 1], [58, 1], [59, 1], [61, 1], [62, 1], [63, 1], [64, 1], [65, 1], [67, 1],
+  [68, 1], [69, 1], [70, 1], [75, 1], [76, 1], [77, 1], [80, 1], [81, 1], [83, 1], [84, 1],
+  [85, 1], [88, 1], [89, 1], [92, 1], [102, 1], [108, 1], [140, 1], [142, 1],
+  [51, 2], [52, 2], [54, 2], [60, 2],
+]);
 
 /**
- * Per-psalm verse-alignment offset detection (spec §6).
- *
- * For each chapter, choose the offset whose catalogue accents best match the
- * accents detected in the app text. Distinctive disjunctives (Revia, Pazer,
- * Dechi, Ole VeYored, Tsinnor) make the true offset win clearly; sparse verses
- * tie and fall back to offset 0 (correct for unshifted psalms). Ties keep the
- * SMALLER offset via the strict `>` comparison.
- *
- * Returns a map of `chapter → offset`; only non-zero offsets are recorded.
+ * English verses that do not follow their psalm's offset, `"chapter:verse"` →
+ * Masoretic verse. Ps 13: English 13:5 and 13:6 are the two halves of Masoretic
+ * 13:6, so English 13:6 keeps its number while 13:1–5 shift by one.
  */
-export function computePsalmOffsets(
-  tokens: PausalToken[],
-  spans: AccentSpans,
-  catalogue: PausalCatalogue,
-): Map<number, number> {
-  const offsetOf = new Map<number, number>();
-  const appAcc = detectedAccentsByVerse(tokens, spans);
+export const PSALM_VERSE_EXCEPTIONS: Readonly<Record<string, number>> = {
+  "13:6": 6,
+};
 
-  // Catalogue entries grouped by chapter as [verse, accentId] pairs.
-  const catByChapter = new Map<number, Array<[number, string]>>();
-  for (const [key, ids] of catalogue) {
-    const [chapter, verse] = key.split(":").map(Number);
-    let arr = catByChapter.get(chapter);
-    if (!arr) {
-      catByChapter.set(chapter, (arr = []));
-    }
-    ids.forEach((id) => arr!.push([verse, id]));
-  }
-
+/** Offsets (from PSALM_VERSE_OFFSETS) for the chapters present; zero offsets are omitted. */
+export function computePsalmOffsets(tokens: PausalToken[]): Map<number, number> {
+  const offsets = new Map<number, number>();
   for (const chapter of new Set(tokens.map((token) => token.chapter))) {
-    const entries = catByChapter.get(chapter);
-    if (!entries) {
-      continue;
-    }
-    let bestOffset = 0;
-    let bestHits = -1;
-    for (const offset of OFFSET_CANDIDATES) {
-      let hits = 0;
-      for (const [verse, id] of entries) {
-        const set = appAcc.get(`${chapter}:${verse - offset}`);
-        if (set && set.has(id)) {
-          hits += 1;
-        }
-      }
-      if (hits > bestHits) {
-        bestHits = hits;
-        bestOffset = offset;
-      }
-    }
-    if (bestOffset) {
-      offsetOf.set(chapter, bestOffset);
+    const offset = PSALM_VERSE_OFFSETS.get(chapter);
+    if (offset) {
+      offsets.set(chapter, offset);
     }
   }
-
-  return offsetOf;
+  return offsets;
 }
 
 const SOF_PASUQ = "\u05C3";
@@ -189,7 +141,12 @@ export const consonantalSkeleton = (hebrew: string): string => hebrew.replace(/[
  * superscription), the whole verse falls back to `1 + offset`.
  */
 export function masoreticVerses(tokens: PausalToken[], offsets: Map<number, number>): number[] {
-  const result = tokens.map((token) => token.verse + (offsets.get(token.chapter) ?? 0));
+  const result = tokens.map((token) => {
+    const exception = offsets.get(token.chapter)
+      ? PSALM_VERSE_EXCEPTIONS[`${token.chapter}:${token.verse}`]
+      : undefined;
+    return exception ?? token.verse + (offsets.get(token.chapter) ?? 0);
+  });
 
   // Indices of English verse 1, per shifted chapter, in reading order.
   const verseOne = new Map<number, number[]>();
@@ -321,7 +278,7 @@ export function selectPausalTokens(
   tokens: PausalToken[],
   spans: AccentSpans,
   catalogue: PausalCatalogue,
-  offsets: Map<number, number> = computePsalmOffsets(tokens, spans, catalogue),
+  offsets: Map<number, number> = computePsalmOffsets(tokens),
 ): { indices: number[]; offsets: Map<number, number> } {
   const verses = masoreticVerses(tokens, offsets);
 
