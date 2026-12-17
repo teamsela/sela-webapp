@@ -6,8 +6,6 @@ import { ManualInfoDialog } from "@/components/Help/ManualInfoDialog";
 const RepeatedRootsInfoModal = ({ onClose }: { onClose: () => void }) => (
   <ManualInfoDialog
     sectionId="repeated-roots"
-    title="Repeated Roots"
-    titleId="repeated-roots-info-title"
     onClose={onClose}
   />
 );

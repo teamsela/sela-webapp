@@ -1308,11 +1308,7 @@ describe("Person, Gender, Number acceptance", () => {
     // Clicking inside keeps it open; the X closes it.
     await user.click(within(dialog).getByRole("heading", { name: "Legend" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("button", { name: "Close" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    // So does clicking the dimmed backdrop.
-    await user.click(info);
-    fireEvent.click(screen.getByRole("dialog"));
+    await user.click(within(dialog).getByRole("button", { name: "Close manual" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(saveMetadata).not.toHaveBeenCalled();
   });

@@ -189,7 +189,7 @@ const PausalForms = ({ allWords, scan }: PausalFormsProps) => {
       </button>
 
       {isMounted && showInfo && (
-        <ManualInfoDialog sectionId="pausal" title="Pausal Forms" titleId="pausal-forms-info-title" onClose={closeInfo} />
+        <ManualInfoDialog sectionId="pausal" onClose={closeInfo} />
       )}
 
       {isOpen && (

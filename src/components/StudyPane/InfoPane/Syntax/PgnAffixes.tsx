@@ -15,7 +15,7 @@ export const PGN_AFFIXES_VISIBILITY_NOTE =
   "Highlights from this tool are only visible in the Hebrew text and transliteration, not in the default English display.";
 
 const PgnAffixesInfo = () => (
-  <ManualInfoButton sectionId="pgn-affixes" label="About PGN Hebrew Affixes" title={PGN_AFFIXES_TITLE} />
+  <ManualInfoButton sectionId="pgn-affixes" label="About PGN Hebrew Affixes" />
 );
 
 type Props = {

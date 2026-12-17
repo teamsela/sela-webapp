@@ -20,10 +20,10 @@ import { usePanelSection } from "../common/usePanelSection";
 import { ManualInfoButton } from "@/components/Help/ManualInfoDialog";
 
 const PartsOfSpeechInfo = () => (
-  <ManualInfoButton sectionId="parts-of-speech" label="About parts of speech" title="Parts of Speech" />
+  <ManualInfoButton sectionId="parts-of-speech" label="About parts of speech" />
 );
 const VerbalStemsInfo = () => (
-  <ManualInfoButton sectionId="verbal-stems" label="About verbal stems" title="Verbal Stems" />
+  <ManualInfoButton sectionId="verbal-stems" label="About verbal stems" />
 );
 
 export type MorphFeatures = {

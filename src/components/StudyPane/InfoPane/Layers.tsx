@@ -425,7 +425,7 @@ const Layers = () => {
       {/* Title row, clear of the panel's close button. */}
       <div className="mx-6.5 mt-4 flex items-center gap-2 pr-10 text-sm font-medium md:text-base">
         <span className="text-black dark:text-white">Layers</span>
-        <ManualInfoButton sectionId="layers" label="About layers" title="Layers" />
+        <ManualInfoButton sectionId="layers" label="About layers" />
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 p-6.5">

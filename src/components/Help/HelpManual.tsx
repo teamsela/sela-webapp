@@ -16,6 +16,9 @@ const FIRST_SECTION = MANUAL[0].sections[0].id;
 // backdrop, so the study stays clickable while they follow the steps.
 const MINI_WIDTH = 380;
 const MINI_MARGIN = 12;
+/** "Structure: Accents in Poetry" -> "Accents in Poetry", for the small window's title bar. */
+const shortTitle = (title: string) => title.slice(title.indexOf(": ") + 1).trim();
+
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), Math.max(min, max));
 
 /**
@@ -27,12 +30,15 @@ export const HelpManual = ({
   open,
   initialSectionId,
   openKey,
+  startMinimized = false,
   onClose,
 }: {
   open: boolean;
   initialSectionId?: string;
   /** Changes on every open request, so a repeat request still applies. */
   openKey?: number;
+  /** Open as the small window, centred (how the ⓘ pop-ups open). */
+  startMinimized?: boolean;
   onClose: () => void;
 }) => {
   const [mounted, setMounted] = useState(false);
@@ -53,15 +59,19 @@ export const HelpManual = ({
     if (!open) return;
     setSectionId(initialSectionId && findSection(initialSectionId) ? initialSectionId : FIRST_SECTION);
     setQuery("");
-    setMinimized(false);
-    window.setTimeout(() => searchRef.current?.focus(), 0);
-  }, [open, initialSectionId, openKey]);
+    setMinimized(startMinimized);
+    setPos(null);
+    window.setTimeout(() => (startMinimized ? miniRef.current : searchRef.current)?.focus(), 0);
+  }, [open, initialSectionId, openKey, startMinimized]);
 
-  // Escape closes the full manual. The minimized one stays: Escape belongs to the study then.
+  // Escape closes the full manual. The small window closes only while focus is in it:
+  // once the reader is working in the study, Escape belongs to the study.
   useEffect(() => {
-    if (!open || minimized) return;
+    if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      if (minimized && !miniRef.current?.contains(document.activeElement)) return;
+      onClose();
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -157,12 +167,18 @@ export const HelpManual = ({
   );
 
   if (minimized) {
-    const at = pos ?? { x: window.innerWidth - MINI_WIDTH - MINI_MARGIN * 2, y: 120 };
+    // Pop-ups start centred; minimizing the full manual parks it top right.
+    const place: React.CSSProperties = pos
+      ? { left: pos.x, top: pos.y }
+      : startMinimized
+        ? { left: "50%", top: "50%", transform: "translate(-50%, -50%)" }
+        : { left: window.innerWidth - MINI_WIDTH - MINI_MARGIN * 2, top: 120 };
     return createPortal(
       <div
         ref={miniRef}
-        className="ClickBlock fixed z-[100000] flex max-h-[60vh] w-[380px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-xl border border-t-[5px] border-stroke border-t-primary bg-white shadow-[0_2px_6px_rgba(15,23,42,0.22),0_12px_28px_rgba(15,23,42,0.18)] dark:border-strokedark dark:border-t-primary dark:bg-boxdark"
-        style={{ left: at.x, top: at.y }}
+        className="ClickBlock fixed z-[100000] flex max-h-[60vh] outline-none w-[380px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-xl border border-t-[5px] border-stroke border-t-primary bg-white shadow-[0_2px_6px_rgba(15,23,42,0.22),0_12px_28px_rgba(15,23,42,0.18)] dark:border-strokedark dark:border-t-primary dark:bg-boxdark"
+        style={place}
+        tabIndex={-1}
         role="dialog"
         aria-modal="false"
         aria-labelledby={titleId}
@@ -182,7 +198,7 @@ export const HelpManual = ({
           <LuGripVertical className="shrink-0 text-body" aria-hidden="true" />
           <LuBookOpen className="shrink-0 text-primary" aria-hidden="true" />
           <h2 id={titleId} className="min-w-0 flex-1 truncate text-sm font-semibold text-black dark:text-white">
-            {searching ? `Search: ${query.trim()}` : current.section.title}
+            {searching ? `Search: ${query.trim()}` : shortTitle(current.section.title)}
           </h2>
           <button
             type="button"

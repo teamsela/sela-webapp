@@ -85,7 +85,7 @@ const Motif = () => {
                 Categories
               </span>
             </button>
-            <ManualInfoButton sectionId="categories" label="About categories" title="Categories" />
+            <ManualInfoButton sectionId="categories" label="About categories" />
           </div>
           {openSection === MotifType.category && (
             <div className="p-4">

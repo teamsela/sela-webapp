@@ -393,7 +393,6 @@ type DistributionConfig = {
   sectionId: SoundsSectionId;
   title: string;
   infoAriaLabel: string;
-  modalTitleId: string;
   // Short visibility note shown at the top of the open panel (matches PGN Hebrew Affixes).
   panelNote?: string;
   englishOnly?: boolean;
@@ -457,8 +456,6 @@ const DistributionSection = ({
       {isMounted && showTooltip && (
         <ManualInfoDialog
           sectionId={config.sectionId}
-          title={config.title}
-          titleId={config.modalTitleId}
           onClose={closeTooltip}
         />
       )}
@@ -1315,7 +1312,6 @@ const Sounds = () => {
     sectionId: "sound-distribution",
     title: "Hebrew Sound Distribution",
     infoAriaLabel: "About sound distribution",
-    modalTitleId: "sound-dist-modal-title",
     panelNote: SOUND_PANEL_NOTE,
     englishOnly: ctxLanguageMode === LanguageMode.English,
     chips: soundChips,
@@ -1346,7 +1342,6 @@ const Sounds = () => {
     sectionId: "letter-distribution",
     title: "Hebrew Letters Distribution",
     infoAriaLabel: "About letter distribution",
-    modalTitleId: "letter-dist-modal-title",
     panelNote: LETTER_PANEL_NOTE,
     englishOnly: ctxLanguageMode === LanguageMode.English,
     chips: letterChips,
@@ -1389,7 +1384,7 @@ const Sounds = () => {
                 Read Aloud
               </span>
             </button>
-            <ManualInfoButton sectionId="read-aloud" label="About read aloud" title="Read Aloud" />
+            <ManualInfoButton sectionId="read-aloud" label="About read aloud" />
           </div>
           {openSection === "read-aloud" && (
             <div className="px-4 pb-6">

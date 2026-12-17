@@ -508,7 +508,7 @@ const Structure = () => {
           </button>
 
           {isMounted && showInfo && (
-            <ManualInfoDialog sectionId="accents" title="Accents in Poetry" titleId="accents-in-poetry-info-title" onClose={closeInfo} />
+            <ManualInfoDialog sectionId="accents" onClose={closeInfo} />
           )}
 
           {isOpen && (
@@ -576,7 +576,7 @@ const Structure = () => {
                 Word and Line Counter
               </span>
             </button>
-            <ManualInfoButton sectionId="counter" label="About the word and line counter" title="Word and Line Counter" />
+            <ManualInfoButton sectionId="counter" label="About the word and line counter" />
           </div>
 
           {isCounterOpen && (

@@ -1,6 +1,6 @@
 import React from "react";
-import { describe, it, expect } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { HelpManual } from "./HelpManual";
@@ -142,9 +142,30 @@ describe("HelpManual minimized", () => {
 
 describe("ManualInfoDialog", () => {
   it("shows a section's how-to steps", () => {
-    render(<ManualInfoDialog sectionId="strophe" titleId="t" onClose={() => {}} />);
+    render(<ManualInfoDialog sectionId="strophe" onClose={() => {}} />);
     const dialog = screen.getByRole("dialog", { name: "Strophe" });
     expect(within(dialog).getByRole("heading", { name: "How do I create a new strophe?" })).toBeInTheDocument();
-    expect(within(dialog).getByRole("button", { name: /Open the full manual/ })).toBeInTheDocument();
+    // It is the manual's small window, so it doesn't block the study and can expand in place.
+    expect(dialog).toHaveAttribute("aria-modal", "false");
+    expect(dialog).toHaveAttribute("data-minimized");
+    expect(dialog.style.transform).toBe("translate(-50%, -50%)");
+  });
+
+  it("expands into the full manual on the same section", async () => {
+    const user = userEvent.setup();
+    render(<ManualInfoDialog sectionId="accents" onClose={() => {}} />);
+    const dialog = screen.getByRole("dialog", { name: "Accents in Poetry" });
+    await user.click(within(dialog).getByRole("button", { name: /Full manual/ }));
+    expect(screen.getByRole("navigation", { name: "Manual contents" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Structure: Accents in Poetry" })).toBeInTheDocument();
+  });
+
+  it("closes on Escape while focus is in it", () => {
+    const onClose = vi.fn();
+    render(<ManualInfoDialog sectionId="strophe" onClose={onClose} />);
+    const dialog = screen.getByRole("dialog", { name: "Strophe" });
+    act(() => dialog.focus());
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).toHaveBeenCalled();
   });
 });

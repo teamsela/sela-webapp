@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./IdenticalWord", () => ({ default: () => <div>root chips</div> }));
@@ -24,13 +24,14 @@ describe("Motif tool: Repeated Roots", () => {
     expect(dialog).toHaveTextContent("Proper names of people and places are left out");
     expect(screen.getByText("root chips")).toBeInTheDocument(); // section stayed open
 
-    fireEvent.click(screen.getByLabelText("Close"));
+    fireEvent.click(screen.getByLabelText("Close manual"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("closes the info popup with Escape", () => {
     render(<Motif />);
     fireEvent.click(screen.getByLabelText("About repeated roots"));
+    act(() => screen.getByRole("dialog").focus());
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
