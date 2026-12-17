@@ -355,6 +355,13 @@ export const MANUAL: ManualPart[] = [
         id: "word-box",
         title: "Word Box",
         intro: ["Change how the boxes look, line up parallel words, and edit a gloss."],
+        significance: [
+          "Word boxes keep the Hebrew's shape visible even when you work mainly in English: one box per Hebrew word, in Hebrew word order.",
+          "Count words at a glance and compare the length of parallel lines.",
+          "Match ideas and find word pairs: see which word in one line answers which word in the next (\"heavens\" // \"earth\").",
+          "Spot ellipsis (gapping): a word deliberately left out of the second line because the first line supplies it, often the verb. Indent the second line so the gap shows.",
+          "With uniform boxes and indents, line up concepts between lines so parallel terms sit one above the other.",
+        ],
         topics: [
           {
             id: "boxes",
