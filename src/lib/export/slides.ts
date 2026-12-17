@@ -304,3 +304,49 @@ export const uniqueShapeIds = async (file: ArrayBuffer | Uint8Array, output: "bl
 };
 
 export const PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
+const CSS_FONT: Record<Font, string> = {
+  hebrew: "'Sela SBL Hebrew','SBL Hebrew','Times New Roman',serif",
+  serif: "'Times New Roman',Georgia,serif",
+  sans: "Arial,Helvetica,sans-serif",
+};
+
+const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const at = (s: Shape) => `position:absolute;left:${s.x}in;top:${s.y}in;width:${s.w}in;height:${s.h}in;`;
+
+const shapeHtml = (s: Shape): string => {
+  if (s.type === "box")
+    return `<div style="${at(s)}background:${s.fill ? `#${s.fill}` : "transparent"};${s.line ? `border:${s.lineW ?? 1}pt solid #${s.line};` : ""}${s.radius ? `border-radius:${s.radius}in;` : ""}"></div>`;
+  if (s.type === "text") {
+    const justify = s.valign === "middle" ? "center" : s.valign === "bottom" ? "flex-end" : "flex-start";
+    return `<div${s.rtl ? ' dir="rtl" lang="he"' : ""} style="${at(s)}display:flex;flex-direction:column;justify-content:${justify};overflow:hidden;white-space:pre-line;line-height:1.2;` +
+      `font-family:${CSS_FONT[s.font]};font-size:${s.size}pt;color:#${s.color};${s.bold ? "font-weight:700;" : ""}${s.italic ? "font-style:italic;" : ""}text-align:${s.align ?? (s.rtl ? "right" : "left")}">${escHtml(s.text)}</div>`;
+  }
+  return `<div style="${at(s)}background:${s.fill ? `#${s.fill}` : "#FFFFFF"};${s.line ? `border:${s.lineW}pt solid #${s.line};` : ""}border-radius:0.06in;color:#${s.color};` +
+    `display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2">` +
+    (s.verse !== undefined ? `<span style="position:absolute;right:0.03in;top:-0.13in;font:${Math.max(7, s.glossSize * 0.7)}pt Arial,sans-serif;color:#64748B">${s.verse}</span>` : "") +
+    (s.hebrew !== undefined ? `<span dir="rtl" lang="he" style="font-family:${CSS_FONT.hebrew};font-size:${s.hebSize}pt;white-space:nowrap">${escHtml(s.hebrew)}</span>` : "") +
+    (s.gloss !== undefined ? `<span style="font-family:${CSS_FONT.serif};font-size:${s.glossSize}pt;white-space:nowrap">${escHtml(s.gloss)}</span>` : "") +
+    `</div>`;
+};
+
+/**
+  The deck as a printable page, one slide a page at 13.333 × 7.5 in, for
+  "Save as PDF": a copy that looks the same in every viewer (the text can't
+  be edited as slides, and speaker notes are left out).
+*/
+export const slidesToHtml = (slides: SlideSpec[], title: string, hebrewFontUrl?: string): string => {
+  const font = hebrewFontUrl
+    ? `@font-face{font-family:'Sela SBL Hebrew';src:local('SBL Hebrew'),local('SBLHebrew'),local('SBL BibLit'),url('${hebrewFontUrl}') format('truetype');unicode-range:U+0590-05FF,U+FB1D-FB4F;}`
+    : "";
+  return (
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escHtml(title)}</title><style>${font}` +
+    `@page{size:${SLIDE_W}in ${SLIDE_H}in;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}` +
+    `.slide{position:relative;width:${SLIDE_W}in;height:${SLIDE_H}in;overflow:hidden;break-after:page;background:#fff}.slide:last-child{break-after:auto}` +
+    `@media screen{html{background:#E2E8F0}.slide{margin:16px auto;box-shadow:0 4px 16px rgba(15,23,42,.15)}}` +
+    `</style></head><body>` +
+    slides.map((s) => `<section class="slide">${s.shapes.map(shapeHtml).join("")}</section>`).join("") +
+    `</body></html>`
+  );
+};

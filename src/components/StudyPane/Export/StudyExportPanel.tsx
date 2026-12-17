@@ -6,8 +6,8 @@ import { useUserPreferences } from "@/components/Settings/UserPreferencesProvide
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { COLOUR_KIND_NAMES, DEFAULT_STUDY_EXPORT_OPTIONS, buildStudyView, type ColourInUse, type Shown, type StudyExportOptions } from "@/lib/export/study";
 import { printHtml, studyToPrintHtml } from "@/lib/export/print";
-import { PPTX_MIME, SLIDE_W, buildSlides, slidesToPptx } from "@/lib/export/slides";
-import { Checks, PanelLayout, Segmented, Toggle, downloadBlob, fileStem, labelClass, primaryButton } from "./controls";
+import { PPTX_MIME, SLIDE_W, buildSlides, slidesToHtml, slidesToPptx } from "@/lib/export/slides";
+import { Checks, PanelLayout, Segmented, Toggle, downloadBlob, fileStem, labelClass, primaryButton, secondaryButton } from "./controls";
 import SlidePreview from "./SlidePreview";
 import PrintPreview from "./PrintPreview";
 
@@ -159,12 +159,18 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus }:
     const continued = new Set(slides.filter((s) => / \(\d+ of \d+\)$/.test(s.label)).map((s) => s.label.replace(/ \(\d+ of \d+\)$/, "")));
     if (continued.size) checks.push({ ok: true, text: `Long ${continued.size === 1 ? "strophe goes" : "strophes go"} on over more than one slide, so the words stay readable` });
     checks.push({ ok: true, text: "Hebrew is editable text on every slide" });
+    checks.push({ ok: true, text: "“Slides as PDF” opens the print window: choose “Save as PDF” for a copy that looks the same in any viewer (without speaker notes)" });
     checks.push({ ok: false, text: "PowerPoint shows the Hebrew in SBL Hebrew if it is installed, otherwise in a substitute font" });
   }
 
   const print = async () => {
     setBusy(true);
     await printHtml(html);
+    setBusy(false);
+  };
+  const printSlides = async () => {
+    setBusy(true);
+    await printHtml(slidesToHtml(slides, title, `${window.location.origin}/fonts/SBL_BLit.ttf`));
     setBusy(false);
   };
   const downloadPptx = async () => {
@@ -290,9 +296,14 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus }:
             Print or save as PDF
           </button>
         ) : (
-          <button type="button" onClick={downloadPptx} disabled={busy || !view.layers.length} className={primaryButton}>
-            {busy ? "Making slides…" : "Download .pptx"}
-          </button>
+          <>
+            <button type="button" onClick={printSlides} disabled={busy || !view.layers.length} className={secondaryButton} title="One slide a page; looks the same in every viewer">
+              Slides as PDF
+            </button>
+            <button type="button" onClick={downloadPptx} disabled={busy || !view.layers.length} className={primaryButton}>
+              {busy ? "Making slides…" : "Download .pptx"}
+            </button>
+          </>
         )
       }
     />

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ColorData, LayerDef, StudyMetadata, WordProps } from "@/lib/data";
 import { buildStudyView, DEFAULT_STUDY_EXPORT_OPTIONS, noteParagraphs, type StudyExportOptions } from "./study";
 import { studyToPrintHtml } from "./print";
-import { buildSlides, slidesToPptx } from "./slides";
+import { buildSlides, slidesToHtml, slidesToPptx } from "./slides";
 
 // Ps 1:1a–1b and 1:2a, one word per gloss; a new line at each `true`.
 const words: [string, string, number, boolean][] = [
@@ -204,5 +204,15 @@ describe("slides", () => {
     for (const n of names.filter((x) => /^ppt\/slides\/slide\d+\.xml$/.test(x)))
       ids.push(...[...(await zip.file(n)!.async("string")).matchAll(/<p:cNvPr id="(\d+)"/g)].map((m) => m[1]));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("prints one slide a page for a PDF, positioned as in the deck", () => {
+    const slides = buildSlides(view(), { per: "strophe", notes: "speaker", show: "both", title: "Psalm 1" });
+    const html = slidesToHtml(slides, "Psalm 1 <x>");
+    expect(html).toContain("@page{size:13.333in 7.5in;margin:0}");
+    expect(html.match(/<section class="slide">/g)).toHaveLength(slides.length);
+    expect(html).toContain('dir="rtl" lang="he"');
+    expect(html).toContain("Psalm 1 &lt;x&gt;");
+    expect(html).not.toContain("Walk, stand, sit."); // speaker notes stay out
   });
 });
