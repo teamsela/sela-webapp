@@ -423,7 +423,7 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 
 #### How do I give a stanza a heading?
 
-1. Point to the space at the top of the stanza, just above its first strophe, and click "Add stanza title...".
+1. Point to the space at the top of the stanza, just above its first strophe, and click "Add stanza heading...".
 2. Type the heading, then press Enter (or click outside) to save. Esc cancels.
 
 **You'll see:** The heading shows at the top of the stanza, even when it is collapsed. Click it to edit.

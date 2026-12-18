@@ -153,7 +153,7 @@ export const StanzaBlock = ({
 
   // Title display helpers
   const hasTitle = Boolean(stanzaProps.metadata?.title);
-  const placeholderText = "Add stanza title...";
+  const placeholderText = "Add stanza heading...";
 
   const renderArrow = () => {
     if (shouldStackStanzas) {
@@ -241,7 +241,7 @@ export const StanzaBlock = ({
         data-tour="stanza-title"
         data-stanza-id={stanzaProps.stanzaId}
         className={`group flex w-full items-center rounded py-1 hover:bg-theme active:bg-transparent ${titleReservedSidePaddingClass}`}
-        title={hasTitle ? "Edit title" : "Add title"}
+        title={hasTitle ? "Edit heading" : "Add heading"}
       >
         <span
           className={`block w-full truncate text-base font-semibold ${!hasTitle ? 'italic opacity-0 transition-opacity group-hover:opacity-50' : ''} ${ctxIsHebrew ? 'text-right' : 'text-left'}`}

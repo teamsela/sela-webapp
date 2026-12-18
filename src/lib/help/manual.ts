@@ -606,7 +606,7 @@ export const MANUAL: ManualPart[] = [
             id: "stanza-heading",
             title: "How do I give a stanza a heading?",
             steps: [
-              "Point to the space at the top of the stanza, just above its first strophe, and click \"Add stanza title...\".",
+              "Point to the space at the top of the stanza, just above its first strophe, and click \"Add stanza heading...\".",
               "Type the heading, then press Enter (or click outside) to save. Esc cancels.",
             ],
             result: "The heading shows at the top of the stanza, even when it is collapsed. Click it to edit.",

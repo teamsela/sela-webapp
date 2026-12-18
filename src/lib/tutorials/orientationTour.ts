@@ -269,9 +269,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       return st ? `[data-tour="stanza-title"][data-stanza-id="${st.stanzaId}"]` : '[data-tour="stanza-title"]';
     },
     title: "You can give stanzas headings",
-    body: "Stanzas have headings too, in the space just above a stanza’s first strophe (it reads “Add stanza title…”).",
+    body: "Stanzas have headings too, in the space just above a stanza’s first strophe (it reads “Add stanza heading…”).",
     checks: [
-      { label: "Click “Add stanza title…” above stanza 1", isDone: (s) => s.editingStanzaTitle || s.anyStanzaTitle },
+      { label: "Click “Add stanza heading…” above stanza 1", isDone: (s) => s.editingStanzaTitle || s.anyStanzaTitle },
       { label: "Type a heading, for example “Stanza One”", isDone: (s) => !!s.stanzaTitleDraft.trim() || s.anyStanzaTitle },
       { label: "Press [ENTER]", isDone: (s) => s.anyStanzaTitle },
     ],
