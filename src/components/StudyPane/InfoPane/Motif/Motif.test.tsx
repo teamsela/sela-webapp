@@ -38,6 +38,7 @@ describe("Motif tool: Repeated Roots", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("dialog")).toHaveTextContent("match only the same name");
     expect(screen.getByRole("dialog")).toHaveTextContent("Grouped by meaning");
+    expect(screen.getByRole("dialog")).toHaveTextContent("a label should help you see a real repetition");
     fireEvent.click(toggle);
     expect(screen.queryByText(/match only the same name/)).not.toBeInTheDocument();
   });

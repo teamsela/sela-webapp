@@ -679,6 +679,8 @@ Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹ
 
 #### Additional notes
 
+- The goal: a label should help you see a real repetition in the passage, one a Hebrew reader would notice and that means something. A link that would only distract is left out, even when a dictionary makes it.
+- The core rules follow from that: group words by meaning, keep homonyms apart, and don't treat words spelled completely differently as one root.
 - Grouped by meaning: homonyms stay apart (דָּבָר "word", דֶּבֶר "plague"), and so do words whose meanings are unrelated, even when dictionaries trace them to one root.
 - One word, several spellings: other spellings of a word join it (קוֹבַע / כּוֹבַע "helmet"), as do forms of one root with a weak or doubled letter and the same meaning (חבה / חבא "hide", עול / עולל). Words spelled completely differently are not one root.
 - Aramaic: an Aramaic word joins the same Hebrew word (צְלֵם / צֶלֶם "image") and keeps its own English label. Aramaic synonyms from another root stay apart (בַּר / בֵּן "son").

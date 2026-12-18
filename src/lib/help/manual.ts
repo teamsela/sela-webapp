@@ -891,6 +891,8 @@ export const MANUAL: ManualPart[] = [
           },
         ],
         notes: [
+          "The goal: a label should help you see a real repetition in the passage, one a Hebrew reader would notice and that means something. A link that would only distract is left out, even when a dictionary makes it.",
+          "The core rules follow from that: group words by meaning, keep homonyms apart, and don't treat words spelled completely differently as one root.",
           "Grouped by meaning: homonyms stay apart ([[he:דָּבָר]] \"word\", [[he:דֶּבֶר]] \"plague\"), and so do words whose meanings are unrelated, even when dictionaries trace them to one root.",
           "One word, several spellings: other spellings of a word join it ([[he:קוֹבַע]] / [[he:כּוֹבַע]] \"helmet\"), as do forms of one root with a weak or doubled letter and the same meaning ([[he:חבה]] / [[he:חבא]] \"hide\", [[he:עול]] / [[he:עולל]]). Words spelled completely differently are not one root.",
           "Aramaic: an Aramaic word joins the same Hebrew word ([[he:צְלֵם]] / [[he:צֶלֶם]] \"image\") and keeps its own English label. Aramaic synonyms from another root stay apart ([[he:בַּר]] / [[he:בֵּן]] \"son\").",
