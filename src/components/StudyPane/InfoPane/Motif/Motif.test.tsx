@@ -58,6 +58,11 @@ describe("Motif tool: Semantic Domains", () => {
     expect(dialog).toHaveTextContent("Reading a domain label");
     expect(dialog).toHaveTextContent("There's no Smart Highlight here");
     expect(dialog).toHaveTextContent("Reinier de Blois");
-    expect(dialog).toHaveTextContent("Where the groups come from");
+    const notes = screen.getByRole("button", { name: "Additional notes" });
+    expect(notes).toHaveAttribute("aria-expanded", "false");
+    expect(dialog).not.toHaveTextContent("Most specific level only");
+    fireEvent.click(notes);
+    expect(notes).toHaveAttribute("aria-expanded", "true");
+    expect(dialog).toHaveTextContent("Most specific level only");
   });
 });

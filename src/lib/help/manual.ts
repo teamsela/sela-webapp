@@ -92,6 +92,8 @@ export type ManualSection = {
   significance?: string[];
   /** Legends and rules to look up, under their own headings. */
   reference?: ManualReference[];
+  /** Longer background, folded away under an "Additional notes" button. */
+  notes?: string[];
   /** Where the data comes from (may contain [label](url) links). */
   source?: string;
 };
@@ -912,12 +914,10 @@ export const MANUAL: ManualPart[] = [
         id: "semantic-domains",
         title: "Motif: Semantic Domains",
         intro: [
-          "Group the passage's nouns, verbs and adjectives by meaning, such as \"Tools\", \"Trees\" or \"Move\", using Reinier de Blois's Semantic Dictionary of Biblical Hebrew.",
-          "The groups are not synonyms paired by instinct. They come from published research: the Semantic Dictionary of Biblical Hebrew (SDBH), written by Reinier de Blois for the United Bible Societies over more than twenty years (2000–2023). The dictionary studies each Hebrew word in all its passages, separates its senses, and assigns each sense to a domain in one consistent classification of meaning. When two words share a label here, it is because the dictionary places those senses in the same domain.",
+          "Group the passage's nouns, verbs and adjectives by meaning, such as \"Tools\", \"Trees\" or \"Move\", using Reinier de Blois's Semantic Dictionary of Biblical Hebrew (SDBH).",
         ],
         significance: [
           "Poets build images from related words: [[he:מִשְׁעֶנֶת]] \"staff\" and [[he:שֵׁבֶט]] \"rod\" are both Tools in Psalm 23:4; [[he:עֵץ]] \"tree\" and [[he:עָלֶה]] \"leaf\" are both Trees in Psalm 1:3. Semantic Domains finds these clusters even when no word repeats.",
-          "Because the groups come from the dictionary, they are the same in every study and can be checked: hover over a label to see the domain's place in the classification and the dictionary's own description of it.",
           "Categories is different: a separate, hand-made list of themes.",
         ],
         reference: [
@@ -926,27 +926,18 @@ export const MANUAL: ManualPart[] = [
             items: [
               "The label shows the domain's name and how many words in the passage belong to it.",
               "Hover over a label to see where the domain sits in the dictionary (\"Objects › Natural World › Vegetation › Trees\"), what it covers, and the words it holds here.",
-              "Domains describe a kind of meaning, not a theme: \"Move\" holds go, lead and return. A shepherd and a pasture are in different domains (Professions and Landscapes), so a whole scene may span several labels.",
+              "A word's domain follows its meaning in this verse, so one word can appear under two labels.",
             ],
           },
-          {
-            heading: "Where the groups come from",
-            items: [
-              "Every use of a word in the Hebrew Bible is assigned to one of its senses by the dictionary, so a word's label follows what it means in this verse, not just how it is spelled.",
-              "The domains form one tree, from broad (\"Objects\", \"Events\") to specific (\"Tools\", \"Trees\"). Sela uses only the specific level, where groupings are most precise.",
-              "BiblePoetry's part is the matching: placing each of the dictionary's references on the right word of the text. A reference is used only when the word's Strong's number or letters confirm it; anything uncertain is left out.",
-              "The dictionary is still growing and covers about 90% of the Hebrew Bible's words so far.",
-            ],
-          },
-          {
-            heading: "What is included",
-            items: [
-              "Only nouns, verbs and adjectives. Prepositions, particles, pronouns and proper names are left out, because their domains (place, time, negation) would join unrelated words.",
-              "A word's domain follows its meaning in this verse: [[he:אַגְמוֹן]] is Plants when it means a reed, but Classes in the idiom \"palm branch and reed\" (everyone, Isaiah 9:14).",
-              "A word with two meanings at once can appear under two labels.",
-              "Words the dictionary doesn't have yet, such as [[he:עַל]], get no label.",
-            ],
-          },
+        ],
+        notes: [
+          "Research, not instinct: the dictionary studies each word in all its passages, separates its senses and puts each sense in one classification of meaning. Two words share a label only because the dictionary puts those senses in the same domain, so the groups are the same in every study and can be checked.",
+          "Most specific level only: the domains form one tree, from broad (\"Objects\", \"Events\") to specific (\"Tools\", \"Trees\"). Sela uses only the specific level, where groupings are most precise.",
+          "A kind of meaning, not a theme: \"Move\" holds go, lead and return, but a shepherd and a pasture are in different domains (Professions and Landscapes), so a whole scene may span several labels.",
+          "Meaning in this verse: [[he:אַגְמוֹן]] is Plants when it means a reed, but Classes in the idiom \"palm branch and reed\" (everyone, Isaiah 9:14).",
+          "Left out: prepositions, particles, pronouns and proper names, whose domains (place, time, negation) would join unrelated words.",
+          "Matching: BiblePoetry places each of the dictionary's references on its word in the text, and uses a reference only when the word's Strong's number or letters confirm it. Anything uncertain is left out.",
+          "Coverage: the dictionary is still growing and covers about 90% of the Hebrew Bible's words so far. Words it doesn't have yet, such as [[he:עַל]], get no label.",
         ],
         source:
           "Semantic domains from the [UBS Dictionary of Biblical Hebrew](https://github.com/ubsicap/ubs-open-license) by Reinier de Blois, adapted from the Semantic Dictionary of Biblical Hebrew © 2000–2023 United Bible Societies, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en), matched to the text by BiblePoetry.",
@@ -1316,10 +1307,11 @@ export const stripIconTokens = (text: string) =>
     .replace(/\s{2,}/g, " ")
     .trim();
 
-/** All the section-level text (significance, reference, source), for search. */
+/** All the section-level text (significance, reference, notes, source), for search. */
 const sectionExtras = (section: ManualSection) => [
   ...(section.significance ?? []),
   ...(section.reference ?? []).flatMap((r) => [r.heading, ...r.items]),
+  ...(section.notes ?? []),
   section.source ?? "",
 ];
 

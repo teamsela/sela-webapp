@@ -1,5 +1,8 @@
-import React from "react";
+"use client";
 
+import React, { useId, useState } from "react";
+
+import AccordionToggleIcon from "@/components/StudyPane/InfoPane/common/AccordionToggleIcon";
 import { splitIconTokens, type ManualSection, type ManualTopic } from "@/lib/help/manual";
 import ManualIcon from "./ManualIcon";
 
@@ -99,9 +102,34 @@ const Bullets = ({ items }: { items: string[] }) => (
   </ul>
 );
 
+/** Longer background, folded away so the section itself stays short. */
+const AdditionalNotes = ({ items }: { items: string[] }) => {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <section>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls={id}
+        className="flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+      >
+        <AccordionToggleIcon isOpen={open} className="h-2.5 w-3.5" />
+        Additional notes
+      </button>
+      {open && (
+        <div id={id} className="mt-2 rounded-lg bg-gray-2 px-4 py-2 dark:bg-meta-4">
+          <Bullets items={items} />
+        </div>
+      )}
+    </section>
+  );
+};
+
 /**
  * A whole tool, laid out the same in the manual and in its ⓘ pop-up:
- * what it is, Why it matters, How to use, reference lists, source.
+ * what it is, Why it matters, How to use, reference lists, additional notes, source.
  */
 export const ManualSectionView = ({
   section,
@@ -150,6 +178,8 @@ export const ManualSectionView = ({
         <Bullets items={ref.items} />
       </section>
     ))}
+
+    {section.notes && section.notes.length > 0 && <AdditionalNotes items={section.notes} />}
 
     {section.source && (
       <p className="border-t border-stroke pt-3 text-xs leading-relaxed text-body dark:border-strokedark dark:text-bodydark">
