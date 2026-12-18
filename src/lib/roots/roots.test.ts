@@ -274,6 +274,21 @@ describe("repeated-word grouping", () => {
     expect(nfc(w.hebrew)).toBe(nfc("אֵת · אִתּוֹ"));
   });
 
+  it("shows Aramaic chips by the same rule: bare letters, pointed only to tell chips apart", () => {
+    const niqqud = /[\u0591-\u05BD\u05BF\u05C4\u05C5\u05C7]/;
+    const image = groupLabel(wordGroupKey(word(50, 6755, "", "daniel", 3, 1))!, [word(50, 6755, "", "daniel", 3, 1)]);
+    expect(nfc(image.hebrew)).toBe(nfc("צלם")); // צְלֵם joins Hebrew צֶלֶם: its root letters
+    const floor = groupLabel(wordGroupKey(word(51, 147, "", "daniel", 2, 35))!, [word(51, 147, "", "daniel", 2, 35)]);
+    expect(floor.hebrew.normalize("NFD")).not.toMatch(niqqud); // אִדַּר, an Aramaic word of its own
+    const [doNot, to] = disambiguateGroupLabels([
+      groupLabel(wordGroupKey(word(52, 409))!, [word(52, 409)]), // Aramaic אַל 'do not'
+      groupLabel(wordGroupKey(word(53, 413))!, [word(53, 413)]), // אֶל 'to'
+    ]);
+    expect(nfc(doNot.hebrew)).toBe(nfc("אַל")); // same letters: pointed, like Hebrew chips
+    expect(nfc(to.hebrew)).toBe(nfc("אֶל"));
+    expect(nfc(disambiguateGroupLabels([image])[0].hebrew)).toBe(nfc("צלם"));
+  });
+
   it("falls back to Hebrew homonym numerals, never Roman ones", () => {
     const a = { hebrew: "שש", english: "six", word: "שֵׁשׁ" };
     const b = { hebrew: "שש", english: "fine linen", word: "שֵׁשׁ" };
