@@ -9,7 +9,6 @@ import React, {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { IconX } from "@tabler/icons-react";
 
 import { LanguageMode } from "@/lib/types";
 
@@ -23,9 +22,9 @@ import {
   LETTER_CHIPS,
   SOUND_CHIPS,
 } from "@/lib/hebrewHighlights";
-import { INFO_BODY, INFO_NOTE, InfoTitle } from "./common/infoModalStyles";
 import { usePanelSection } from "./common/usePanelSection";
-import { PRESET_HIGHLIGHT_HINT, PRESET_HIGHLIGHT_HOW_TO } from "./common/presetHighlightCopy";
+import { ManualInfoButton, ManualInfoDialog } from "@/components/Help/ManualInfoDialog";
+import { PRESET_HIGHLIGHT_HINT } from "./common/presetHighlightCopy";
 
 // All accordion sections rendered in the Sounds tab. "read-aloud" and
 // "wordplays" power the text-to-speech tools; "sound-distribution" and
@@ -336,54 +335,6 @@ const SoundsHighlightButton = ({
   </button>
 );
 
-// Tooltip modal shared by both distributions — identical markup, different copy.
-const DistributionInfoModal = ({
-  titleId,
-  title,
-  body,
-  note,
-  onClose,
-}: {
-  titleId: string;
-  title: string;
-  body: string;
-  note: string;
-  onClose: () => void;
-}) =>
-  createPortal(
-    <div
-      className="ClickBlock fixed inset-0 z-99999 flex items-center justify-center bg-black/60 px-4 py-8"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-          aria-label="Close"
-        >
-          <IconX size={18} stroke={2} />
-        </button>
-        <InfoTitle id={titleId}>{title}</InfoTitle>
-        <div className={`mt-4 space-y-3 ${INFO_BODY}`}>
-          <p>{body}</p>
-          <p>
-            <span className="font-semibold">How to use:</span> {PRESET_HIGHLIGHT_HOW_TO}
-          </p>
-          <p className={`${INFO_NOTE} italic`}>
-            <span className="font-semibold not-italic">Note:</span> {note}
-          </p>
-        </div>
-      </div>
-    </div>,
-    document.body,
-  );
-
 // Close the tooltip on Escape while it is open. Shared by both sections.
 const useEscapeToClose = (isOpen: boolean, close: () => void) => {
   useEffect(() => {
@@ -442,9 +393,6 @@ type DistributionConfig = {
   sectionId: SoundsSectionId;
   title: string;
   infoAriaLabel: string;
-  modalTitleId: string;
-  tooltipBody: string;
-  tooltipNote: string;
   // Short visibility note shown at the top of the open panel (matches PGN Hebrew Affixes).
   panelNote?: string;
   englishOnly?: boolean;
@@ -506,11 +454,8 @@ const DistributionSection = ({
       </div>
 
       {isMounted && showTooltip && (
-        <DistributionInfoModal
-          titleId={config.modalTitleId}
-          title={config.title}
-          body={config.tooltipBody}
-          note={config.tooltipNote}
+        <ManualInfoDialog
+          sectionId={config.sectionId}
           onClose={closeTooltip}
         />
       )}
@@ -567,15 +512,6 @@ const DistributionSection = ({
     </div>
   );
 };
-
-const SOUND_TOOLTIP_BODY =
-  "Some Hebrew letters can produce similar sounds. For example, the letters כ and ק can both produce the “k” sound. Hebrew poetry can create patterns between words that sound similar even if they are spelled differently, such as קוֹל (Kol) and כֹּל (Kol) in Psalm 29:9. This tool helps you detect sound patterns and sound echoes throughout a passage based on how words are heard, not how they are written.";
-const SOUND_TOOLTIP_NOTE =
-  "Highlights from this tool are only visible in the Hebrew text and English transliteration, not in the default English display.";
-const LETTER_TOOLTIP_BODY =
-  "Some Hebrew letters can produce different sounds. For example, the letter ב can produce a “b” or “v” sound. Hebrew poetry can also create patterns between words that are spelled similarly, even when they do not sound similar when read aloud, such as קֶבֶר (Qever) and בֹּקֶר (Boqer) in Psalm 88:12,14. This tool helps you detect visual literary patterns and letter echoes throughout a passage based on how words are written, not how they are heard.";
-const LETTER_TOOLTIP_NOTE =
-  "Highlights from this tool are only visible in the Hebrew text, not in the default English gloss or transliteration display.";
 
 const SOUND_PANEL_NOTE = `Hebrew and transliteration only. ${PRESET_HIGHLIGHT_HINT}`;
 const LETTER_PANEL_NOTE = `Hebrew text only. ${PRESET_HIGHLIGHT_HINT}`;
@@ -1376,9 +1312,6 @@ const Sounds = () => {
     sectionId: "sound-distribution",
     title: "Hebrew Sound Distribution",
     infoAriaLabel: "About sound distribution",
-    modalTitleId: "sound-dist-modal-title",
-    tooltipBody: SOUND_TOOLTIP_BODY,
-    tooltipNote: SOUND_TOOLTIP_NOTE,
     panelNote: SOUND_PANEL_NOTE,
     englishOnly: ctxLanguageMode === LanguageMode.English,
     chips: soundChips,
@@ -1409,9 +1342,6 @@ const Sounds = () => {
     sectionId: "letter-distribution",
     title: "Hebrew Letters Distribution",
     infoAriaLabel: "About letter distribution",
-    modalTitleId: "letter-dist-modal-title",
-    tooltipBody: LETTER_TOOLTIP_BODY,
-    tooltipNote: LETTER_TOOLTIP_NOTE,
     panelNote: LETTER_PANEL_NOTE,
     englishOnly: ctxLanguageMode === LanguageMode.English,
     chips: letterChips,
@@ -1442,15 +1372,20 @@ const Sounds = () => {
     <div className="flex h-full flex-col overflow-y-auto">
       <div className="accordion">
         <div className="mx-4 border-b border-stroke dark:border-strokedark">
-          <button
-            className={sectionButtonClassName}
-            onClick={() => toggleSection("read-aloud")}
-          >
-            <AccordionToggleIcon isOpen={openSection === "read-aloud"} />
-            <span className={sectionLabelClassName(openSection === "read-aloud")}>
-              Read Aloud
-            </span>
-          </button>
+          <div className="flex items-center gap-2 px-2 py-4">
+            <button
+              type="button"
+              className="ClickBlock flex min-w-0 items-center gap-2 text-left text-sm font-medium md:text-base"
+              onClick={() => toggleSection("read-aloud")}
+              aria-expanded={openSection === "read-aloud"}
+            >
+              <AccordionToggleIcon isOpen={openSection === "read-aloud"} />
+              <span className={sectionLabelClassName(openSection === "read-aloud")}>
+                Read Aloud
+              </span>
+            </button>
+            <ManualInfoButton sectionId="read-aloud" label="About read aloud" />
+          </div>
           {openSection === "read-aloud" && (
             <div className="px-4 pb-6">
               <div className="rounded-sm border border-stroke bg-white p-6 dark:border-strokedark dark:bg-boxdark">
@@ -1514,24 +1449,14 @@ const Sounds = () => {
         />
 
         <div className="mx-4 border-b border-stroke dark:border-strokedark">
-          <button
-            className={sectionButtonClassName}
-            onClick={() => toggleSection("wordplays")}
-          >
-            <AccordionToggleIcon isOpen={openSection === "wordplays"} />
-            <span className={sectionLabelClassName(openSection === "wordplays")}>
-              Wordplays
+          {/* Not built yet: a "Soon" chip, like Export study in the profile menu. */}
+          <div className={`${sectionButtonClassName} cursor-default`} aria-disabled="true">
+            <AccordionToggleIcon isOpen={false} />
+            <span className="text-body dark:text-bodydark">Wordplays</span>
+            <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
+              Soon
             </span>
-          </button>
-          {openSection === "wordplays" && (
-            <div className="px-4 pb-6">
-              <div className="rounded-sm border border-dashed border-stroke bg-white p-4 dark:border-strokedark dark:bg-boxdark">
-                <p className="text-sm leading-6 text-black dark:text-white">
-                  Wordplay-related audio tools will appear here.
-                </p>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
 
         <div className="px-8 py-5 text-sm leading-6 text-slate-600">

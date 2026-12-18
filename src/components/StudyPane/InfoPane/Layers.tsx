@@ -1,5 +1,6 @@
 'use client'
 import { isPracticeMode } from "@/lib/practiceMode";
+import { ManualInfoButton } from "@/components/Help/ManualInfoDialog";
 import React, { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LuTextSelect, LuChevronUp } from "react-icons/lu";
 import { IconTrash } from "@tabler/icons-react";
@@ -421,7 +422,13 @@ const Layers = () => {
   return (
     <div ref={paneRef} className="flex h-full flex-col">
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 mt-8 p-6.5">
+      {/* Title row, clear of the panel's close button. */}
+      <div className="mx-6.5 mt-4 flex items-center gap-2 pr-10 text-sm font-medium md:text-base">
+        <span className="text-black dark:text-white">Layers</span>
+        <ManualInfoButton sectionId="layers" label="About layers" />
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col gap-4 p-6.5">
         {ctxLayers.map((layer) => {
           const isSelected = layer.id === ctxActiveLayerId;
           const isDragOver = layer.id === dragOverLayerId;

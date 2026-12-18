@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
-import { IconX } from "@tabler/icons-react";
+import { ManualInfoDialog } from "@/components/Help/ManualInfoDialog";
 import { MdInfoOutline } from "react-icons/md";
 
 import { DEFAULT_BORDER_COLOR, chipBorderColor } from "@/lib/colors";
@@ -24,7 +23,6 @@ const PAUSAL_BOOK = "psalms";
 // Yellow fill applied to pausal words (drawn from the app swatch set); black text
 // keeps the pointed Hebrew readable. Change these to adjust the highlight color.
 import { PAUSAL_FILL, PAUSAL_TEXT } from "@/lib/smartHighlightPalettes";
-import { INFO_BODY, INFO_NOTE, InfoTitle } from "./common/infoModalStyles";
 
 // The catalogue is embedded (see @/lib/pausalFormsData); parse it once at load.
 const PAUSAL_CATALOGUE = parsePausalCatalogue(PAUSAL_FORMS_RAW);
@@ -252,7 +250,9 @@ const PausalForms = ({ allWords, scan }: PausalFormsProps) => {
         </span>
       </button>
 
-      {isMounted && showInfo && <PausalInfoModal onClose={closeInfo} />}
+      {isMounted && showInfo && (
+        <ManualInfoDialog sectionId="pausal" onClose={closeInfo} />
+      )}
 
       {isOpen && (
         <div className="space-y-4 p-4">

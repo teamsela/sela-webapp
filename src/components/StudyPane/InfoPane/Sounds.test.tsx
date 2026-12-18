@@ -22,7 +22,7 @@ vi.mock("..", async () => {
 import Sounds from "./Sounds";
 import { FormatContext } from "..";
 import { SOUND_CHIPS, LETTER_CHIP_GROUPS } from "@/lib/hebrewHighlights";
-import { PRESET_HIGHLIGHT_HINT, PRESET_HIGHLIGHT_HOW_TO } from "./common/presetHighlightCopy";
+import { PRESET_HIGHLIGHT_HINT } from "./common/presetHighlightCopy";
 
 // ---------------------------------------------------------------------------
 // Stateful harness: holds every ctx* value the Sounds component reads/writes so
@@ -320,7 +320,7 @@ describe("tooltip modal — open / content / close", () => {
     await user.click(info);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(header).toHaveAttribute("aria-expanded", "false");
-    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close manual" }));
 
     await user.click(header);
     expect(header).toHaveAttribute("aria-expanded", "true");
@@ -339,9 +339,9 @@ describe("tooltip modal — open / content / close", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Hebrew Sound Distribution")).toBeInTheDocument();
-    expect(within(dialog).getByText(/sound patterns and sound echoes/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Poets link words that sound alike/i)).toBeInTheDocument();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close manual" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -352,18 +352,19 @@ describe("tooltip modal — open / content / close", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Hebrew Letters Distribution")).toBeInTheDocument();
-    expect(within(dialog).getByText(/visual literary patterns and letter echoes/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Some wordplay is seen rather than heard/i)).toBeInTheDocument();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close manual" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("clicking the overlay backdrop closes the dialog (sound)", () => {
+  it("opens as a small window that leaves the study usable (no backdrop)", () => {
     renderHarness();
     fireEvent.click(screen.getByRole("button", { name: "About sound distribution" }));
     const dialog = screen.getByRole("dialog");
-    fireEvent.click(dialog); // target === currentTarget (the backdrop)
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(dialog).toHaveAttribute("aria-modal", "false");
+    fireEvent.click(dialog);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });
 
@@ -486,7 +487,10 @@ describe("preset-only instructions", () => {
     open();
     expect(screen.getByText((t) => t.endsWith(PRESET_HIGHLIGHT_HINT))).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: infoLabel }));
-    expect(within(screen.getByRole("dialog")).getByText(PRESET_HIGHLIGHT_HOW_TO)).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(/Its colors are preset/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: "How to use" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: "Why it matters" })).toBeInTheDocument();
   });
 
   it("viewing English only, the note gives way to the switch-language warning", () => {

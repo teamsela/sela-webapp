@@ -12,7 +12,7 @@ import { WordProps } from "@/lib/data";
 import { PGN_AFFIX_CHIPS } from "@/lib/pgnAffixes";
 import { LanguageMode } from "@/lib/types";
 import PgnAffixes from "./PgnAffixes";
-import { PRESET_HIGHLIGHT_HINT, PRESET_HIGHLIGHT_HOW_TO } from "../common/presetHighlightCopy";
+import { PRESET_HIGHLIGHT_HINT } from "../common/presetHighlightCopy";
 
 const word = (wordId: number, wlcWord: string, morphology: string) =>
   ({ wordId, wlcWord, morphology }) as unknown as WordProps;
@@ -120,6 +120,9 @@ describe("PGN Hebrew Affixes preset-only instructions", () => {
   it("shows the one-liner in the panel and the full how-to in the info pop-up", () => {
     render(<Harness />);
     expect(screen.getByText(`Hebrew and transliteration only. ${PRESET_HIGHLIGHT_HINT}`)).toBeTruthy();
-    expect(screen.getByText(PRESET_HIGHLIGHT_HOW_TO)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "About PGN Hebrew Affixes" }));
+    const dialog = screen.getByRole("dialog", { name: "PGN Hebrew Affixes" });
+    expect(within(dialog).getByText(/Its colors are preset/)).toBeTruthy();
+    expect(within(dialog).getByRole("heading", { name: "Legend" })).toBeTruthy();
   });
 });

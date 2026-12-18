@@ -7,6 +7,7 @@ import IdenticalWord from "./IdenticalWord";
 import RepeatedRootsInfoModal from "./RepeatedRootsInfoModal";
 import AccordionToggleIcon from "../common/AccordionToggleIcon";
 import { usePanelSection } from "../common/usePanelSection";
+import { ManualInfoButton } from "@/components/Help/ManualInfoDialog";
 
 const Motif = () => {
   const [openSection, setOpenSection] = usePanelSection<MotifType | null>("motif", MotifType.identical);
@@ -73,15 +74,19 @@ const Motif = () => {
 
         {/* Categories Accordion */}
         <div className="border-b border-stroke dark:border-strokedark mx-4">
-          <button
-            className="ClickBlock w-full text-left py-4 px-2 text-sm font-medium md:text-base flex items-center gap-2"
-            onClick={() => toggleSection(MotifType.category)}
-          >
-            <AccordionToggleIcon isOpen={openSection === MotifType.category} />
-            <span className={`${openSection === MotifType.category ? "text-primary" : "text-black dark:text-white"}`}>
-              Categories
-            </span>
-          </button>
+          <div className="flex items-center gap-2 py-4 px-2">
+            <button
+              className="ClickBlock text-left text-sm font-medium md:text-base flex min-w-0 items-center gap-2"
+              onClick={() => toggleSection(MotifType.category)}
+              aria-expanded={openSection === MotifType.category}
+            >
+              <AccordionToggleIcon isOpen={openSection === MotifType.category} />
+              <span className={`${openSection === MotifType.category ? "text-primary" : "text-black dark:text-white"}`}>
+                Categories
+              </span>
+            </button>
+            <ManualInfoButton sectionId="categories" label="About categories" />
+          </div>
           {openSection === MotifType.category && (
             <div className="p-4">
               <Category />
