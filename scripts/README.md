@@ -100,3 +100,9 @@ database and safe to re-run.
 node scripts/add-performance-indexes.js
 node scripts/add-performance-indexes.js --drop   # reverse
 ```
+
+## semantic-domains/
+
+Builds `data/semantic-domains/` (CSV tables of SDBH semantic domains, senses and
+their Bible occurrences) from the UBS open-licence Hebrew dictionary. See
+`scripts/semantic-domains/README.md`.
