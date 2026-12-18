@@ -52,12 +52,26 @@ const SemanticDomain = () => {
       .sort((a, b) => b[1].count - a[1].count);
   }, [ctxPassageProps]);
 
+  const note = (
+    <p className="mb-3 text-xs leading-relaxed text-body dark:text-bodydark">
+      From the <span className="font-medium">Semantic Dictionary of Biblical Hebrew</span> by Reinier de Blois (United Bible
+      Societies): a scholarly dictionary that classifies every use of a word by its meaning. Words share a label because the
+      dictionary puts those senses in the same domain, not because they sound alike or were paired by hand.
+    </p>
+  );
+
   if (groups.length === 0) {
-    return <p className="text-sm text-body">No two different words in this passage share a semantic domain.</p>;
+    return (
+      <div>
+        {note}
+        <p className="text-sm text-body">No two different words in this passage share a semantic domain.</p>
+      </div>
+    );
   }
 
   return (
     <div className="flex-col h-full">
+      {note}
       <div style={{ height: "80%" }} className="gap-4 pb-8 overflow-y-auto">
         <div className="flex flex-wrap">
           {groups.map(([code, value], index) => (

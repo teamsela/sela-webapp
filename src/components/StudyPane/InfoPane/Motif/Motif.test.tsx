@@ -39,10 +39,10 @@ describe("Motif tool: Repeated Roots", () => {
 });
 
 describe("Motif tool: Semantic Domains", () => {
-  it("lists Semantic Domains after Categories and opens it", () => {
+  it("lists Semantic Domains above Categories and opens it", () => {
     render(<Motif />);
     const headings = screen.getAllByText(/^(Repeated Roots|Categories|Semantic Domains)$/).map((el) => el.textContent);
-    expect(headings).toEqual(["Repeated Roots", "Categories", "Semantic Domains"]);
+    expect(headings).toEqual(["Repeated Roots", "Semantic Domains", "Categories"]);
     fireEvent.click(screen.getByText("Semantic Domains"));
     expect(screen.getByText("domain chips")).toBeInTheDocument();
   });
@@ -58,5 +58,6 @@ describe("Motif tool: Semantic Domains", () => {
     expect(dialog).toHaveTextContent("Reading a domain label");
     expect(dialog).toHaveTextContent("There's no Smart Highlight here");
     expect(dialog).toHaveTextContent("Reinier de Blois");
+    expect(dialog).toHaveTextContent("Where the groups come from");
   });
 });

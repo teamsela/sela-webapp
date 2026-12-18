@@ -49,6 +49,12 @@ describe("Semantic Domains labels", () => {
     expect(tip).toContain("In this passage: rod, staff");
   });
 
+  it("says where the groups come from", () => {
+    renderWith();
+    expect(screen.getByText(/classifies every use of a word by its meaning/)).toBeInTheDocument();
+    expect(screen.getByText(/Reinier de Blois/)).toBeInTheDocument();
+  });
+
   it("selects the domain's words when clicked", () => {
     const setSelected = renderWith();
     fireEvent.click(screen.getByText("Tools"));
