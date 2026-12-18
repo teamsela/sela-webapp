@@ -22,7 +22,7 @@ Identical Words panel. Output: `src/lib/roots/rootData.json` (loaded server-side
   Aramaic entries (דָּנִיֵּאל), its long and short spellings (יְהוֹנָתָן / יוֹנָתָן), written/read variants,
   and names spelled with the same letters (שְׁכֶם the city / שֶׁכֶם the man). Different names that
   English spells alike (חָם / הָם) stay apart. A name written as two words (בֵּית לֶחֶם) counts once.
-  Names' English labels follow STEP's TBESH spellings (Joshua, Absalom, not Strong's Jehoshua,
+  Names' English labels follow the spellings of STEPBible.org's TBESH lexicon (CC BY 4.0: Joshua, Absalom, not Strong's Jehoshua,
   Abishalom), reviewed so each still names what the text names (`decisions/word_labels.json`).
   God's names are the exception, as two groups: יהוה, יָהּ, יֱהוִה ("Yahweh"), and אֱלֹהִים, אֵל,
   אֱלוֹהַּ, Aramaic אֱלָהּ ("God", chip אלהים: BDB's bare letters אלה would read as אֵלֶּה "these").
