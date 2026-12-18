@@ -100,3 +100,19 @@ database and safe to re-run.
 node scripts/add-performance-indexes.js
 node scripts/add-performance-indexes.js --drop   # reverse
 ```
+
+## pausal/derive_word_choice.py
+
+Generates `PAUSAL_WORD_CHOICE` in `src/lib/pausalForms.ts`: for each entry of
+Revell's pausal-forms catalogue whose accent falls on more than one word of
+the verse, it picks the word whose vowels deviate from the normal (contextual)
+pointing of that form. "Normal" is measured over the whole Hebrew Bible
+(OSHB: WLC with lemma + morphology) by comparing words that carry a
+conjunctive accent with words that carry etnachta or silluq. It prints a
+validation against Revell's own list, the evidence for every candidate, and
+the table to paste. Downloads the 39 OSHB book files (about 28 MB) into
+`.cache/oshb` on first run (or the directory given as the first argument).
+
+```bash
+python3 scripts/pausal/derive_word_choice.py
+```

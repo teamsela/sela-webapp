@@ -805,6 +805,7 @@ export const MANUAL: ManualPart[] = [
         title: "Structure: Pausal Forms",
         intro: [
           "A pausal form is a word whose vowels or stress change because it falls at a major break in the verse. The list covers Psalms only.",
+          "The list names a verse and an accent, not a word. A psalm's title is matched against its own Masoretic verse. Where the accent falls on more than one word and the vowels show which one is pausal, only that word is highlighted; where they do not, every candidate is.",
         ],
         significance: [
           "Pausal forms are a second witness to the verse's breaks, written into the vowels themselves.",
