@@ -65,32 +65,6 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 
 **You'll see:** It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.
 
-#### How do I title a stanza?
-
-1. Click "Add title" at the top of the grey box.
-2. Type, then press Enter (or click outside) to save. Esc cancels.
-
-**You'll see:** The title shows at the top of the stanza. Click it to edit.
-
-**Good to know:**
-
-- Merging stanzas keeps both titles, joined with " | ".
-
-#### How do I give a strophe a heading?
-
-1. Click `Strophe heading` at the top corner of the strophe.
-2. A text box opens above the strophe's words. Type the heading.
-3. Press Enter (or click outside) to save. Esc cancels.
-
-**You'll see:** The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it.
-
-**Good to know:**
-
-- To remove a heading, click it, delete the text and press Enter.
-- Each layer has its own strophe headings.
-- Merging strophes joins their headings with " | ".
-- Strophe notes are now headings only: older studies kept each note's heading (its first line) and the rest of the note was removed. Write longer notes in the layer notes.
-
 #### How do I read a verse in the ESV?
 
 1. Click a verse number.
@@ -378,9 +352,24 @@ Each strophe is a white box with `Select` select, `Strophe heading` heading and 
 
 **Works when:** A strophe (or a word in it) that isn't last in its stanza.
 
+#### How do I give a strophe a heading?
+
+1. Click `Strophe heading` at the top corner of the strophe.
+2. A text box opens above the strophe's words. Type the heading.
+3. Press Enter (or click outside) to save. Esc cancels.
+
+**You'll see:** The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it.
+
+**Good to know:**
+
+- To remove a heading, click it, delete the text and press Enter.
+- Each layer has its own strophe headings.
+- Merging strophes joins their headings with " | ".
+- Strophe notes are now headings only: older studies kept each note's heading (its first line) and the rest of the note was removed. Write longer notes in the layer notes.
+
 ### Stanza
 
-A stanza is a larger section of one or more strophes, marked by a bigger shift in theme, image or speaker. It shows as a grey box.
+A stanza is a larger section of one or more strophes, marked by a bigger shift in theme, image or speaker. It shows as a grey box, with room for a heading at the top.
 
 Stanza buttons move whole strophes, so first make at least two strophes.
 
@@ -431,6 +420,19 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 - The selected strophe and those after it move; earlier strophes stay as their own stanza.
 
 **Works when:** A strophe not in the last stanza.
+
+#### How do I give a stanza a heading?
+
+1. Point to the space at the top of the stanza, just above its first strophe, and click "Add stanza title...".
+2. Type the heading, then press Enter (or click outside) to save. Esc cancels.
+
+**You'll see:** The heading shows at the top of the stanza, even when it is collapsed. Click it to edit.
+
+**Good to know:**
+
+- To remove a heading, click it, delete the text and press Enter.
+- Each layer has its own stanza headings.
+- Merging stanzas keeps both headings, joined with " | ".
 
 ### Reader View and Language
 
