@@ -34,6 +34,15 @@ describe("manual content", () => {
     tokens.forEach((t) => expect(MANUAL_ICONS).toContain(t));
   });
 
+  it("puts heading how-tos in the Strophe and Stanza pop-ups, not in Box Display", () => {
+    const ids = (sectionId: string) => findSection(sectionId)!.section.topics.map((t) => t.id);
+    expect(ids("strophe")).toContain("strophe-heading");
+    expect(ids("stanza")).toContain("stanza-heading");
+    const boxDisplay = MANUAL.find((p) => p.id === "box-display")!.sections.flatMap((s) => s.topics.map((t) => t.id));
+    expect(boxDisplay).not.toContain("strophe-heading");
+    expect(boxDisplay).not.toContain("stanza-heading");
+  });
+
   it("has every section a pop-up opens", () => {
     ["color", "word-box", "line", "strophe", "stanza", "counter", "categories", "parts-of-speech", "verbal-stems", "read-aloud", "layers", "accents", "pausal", "verb-conjugations", "pgn"].forEach((id) =>
       expect(findSection(id), id).toBeDefined(),
