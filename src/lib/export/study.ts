@@ -5,6 +5,9 @@ import { applyVocalization, type Vocalization } from "@/lib/vocalization";
 import { CLEAR_SWATCH, DEFAULT_TEXT_COLOR, hasBorderColor } from "@/lib/colors";
 import { mergeData } from "@/lib/utils";
 import { bookAbbreviation, formatRange, letterLines, type RefPoint } from "./references";
+import { COLOUR_KIND_NAMES, lettering, type ColourKind, type LetterStyle } from "./letters";
+
+export { COLOUR_KIND_NAMES, type ColourKind };
 
 /*
   The study as it looks in Sela, for the print/PDF and slide exports: for
@@ -23,9 +26,14 @@ export type StudyExportOptions = {
   highlights: boolean;
   stropheNotes: boolean;
   layerNotes: boolean;
-  /** A key naming the colours used (only colours that have a name). */
+  /** A key naming the colours used (only colours that have a name; with letters, every colour). */
   colourKey: boolean;
   show: Shown;
+  /** Colours drawn as they are, or replaced by letters (for black-and-white printing). */
+  marks: "colour" | "letters";
+  letterStyle: LetterStyle;
+  /** Strophes left out, by number (1, 2 …, counted through the layer), for each layer id. */
+  exclude?: Record<string, number[]>;
 };
 
 export const DEFAULT_STUDY_EXPORT_OPTIONS: Omit<StudyExportOptions, "layerIds"> = {
@@ -36,27 +44,23 @@ export const DEFAULT_STUDY_EXPORT_OPTIONS: Omit<StudyExportOptions, "layerIds"> 
   layerNotes: true,
   colourKey: true,
   show: "both",
+  marks: "colour",
+  letterStyle: "sup",
 };
 
 /** A colour as "#RRGGBB" (upper case). */
 type Hex = string;
 
-export type WordBox = { id: number; hebrew: string; gloss: string; fill?: Hex; border?: Hex; text: Hex; verse?: number };
+/** `letters`: the colours' letters, when colours are shown as letters (then the box has no colours). */
+export type WordBox = { id: number; hebrew: string; gloss: string; fill?: Hex; border?: Hex; text: Hex; verse?: number; letters?: string[] };
 export type ViewLine = { ref: string; from: RefPoint; to: RefPoint; words: WordBox[] };
-export type ViewStrophe = { title: string; note: string[]; fill?: Hex; border?: Hex; range: string; from: RefPoint; to: RefPoint; lines: ViewLine[] };
-export type ViewStanza = { title: string; strophes: ViewStrophe[] };
-export type KeyEntry = { key: string; kind: ColourKind; hex: Hex; label: string };
+/** `no`: the strophe's number in its layer, kept when others are left out. */
+export type ViewStrophe = { no: number; title: string; note: string[]; fill?: Hex; border?: Hex; letters?: string[]; range: string; from: RefPoint; to: RefPoint; lines: ViewLine[] };
+export type ViewStanza = { no: number; title: string; strophes: ViewStrophe[] };
+/** `letter`: set when colours are shown as letters. */
+export type KeyEntry = { key: string; kind: ColourKind; hex: Hex; label: string; letter?: string };
 export type ViewLayer = { id: number; name: string; swatch: Hex; note: string[]; stanzas: ViewStanza[]; key: KeyEntry[] };
 
-/** What a colour colours: a word's background, outline or text, or a strophe's background or outline. */
-export type ColourKind = "fill" | "border" | "text" | "sfill" | "sborder";
-export const COLOUR_KIND_NAMES: Record<ColourKind, string> = {
-  fill: "Background",
-  border: "Outline",
-  text: "Text",
-  sfill: "Strophe background",
-  sborder: "Strophe outline",
-};
 
 /** A colour in use, to be named: where its name is stored, and what it colours. */
 export type ColourInUse = { scope: string; key: string; kind: ColourKind; hex: Hex; source: "layer" | "highlight" };
@@ -83,6 +87,25 @@ const hex = (c: string | undefined | null): Hex | undefined => {
   if (!m) return undefined;
   const h = m[1].length === 3 ? m[1].replace(/./g, (d) => d + d) : m[1];
   return "#" + h.toUpperCase();
+};
+
+/**
+  A word's colours as the passage shows them: each of fill, border and text
+  from its Smart Highlight if the highlight sets it, else the word's own.
+  Only real colours: no white fill, no resting border, no default text.
+  `hl` marks a colour taken from the highlight.
+*/
+export const wordColours = (hl: ColorData | undefined, own: ColorData | undefined) => {
+  const pick = (k: "fill" | "border" | "text") => {
+    if (hl && hl[k] !== undefined) return { h: hex(hl[k]), hl: true };
+    return { h: hex(own?.[k]), hl: false };
+  };
+  const f = pick("fill"), b = pick("border"), t = pick("text");
+  return {
+    fill: f.h && f.h !== "#FFFFFF" ? { hex: f.h, hl: f.hl } : undefined,
+    border: b.h && hasBorderColor(b.h) ? { hex: b.h, hl: b.hl } : undefined,
+    text: t.h && t.h !== DEFAULT_TEXT_COLOR.toUpperCase() ? { hex: t.h, hl: t.hl } : undefined,
+  };
 };
 
 /** A note's paragraphs as plain text. */
@@ -140,6 +163,8 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
   const { bibleData, metadata, layers, activeLayerId, highlights, options } = input;
   const parsed = parseNotes(input.notes);
   const labels = metadata.colorLabels ?? {};
+  const letters = options.marks === "letters" ? lettering(labels) : null;
+  const usedBy = new Map<number, { scope: string; key: string; kind: ColourKind; hex: Hex }[]>();
   const colours: ColourInUse[] = [];
   const seen = new Set<string>();
   const inUse = (scope: string, kind: ColourKind, h: Hex, source: "layer" | "highlight", hlSource?: string) => {
@@ -159,7 +184,11 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
       const scope = String(layer.id);
       const passage = passageForLayer(bibleData, metadata, layer.id, activeLayerId);
       const used: { scope: string; key: string; kind: ColourKind; hex: Hex }[] = [];
-      const note = (k: { scope: string; key: string }, kind: ColourKind, h: Hex) => used.push({ ...k, kind, hex: h });
+      const note = (k: { scope: string; key: string }, kind: ColourKind, h: Hex) => {
+        used.push({ ...k, kind, hex: h });
+        return letters?.of({ ...k, kind, hex: h });
+      };
+      const excluded = new Set(options.exclude?.[scope] ?? []);
 
       const lines = passage.stanzaProps.flatMap((z) => z.strophes.flatMap((s) => s.lines)).filter((l) => l.words.length);
       const points = letterLines(lines.map((l) => ({
@@ -171,32 +200,31 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
       const box = (w: WordProps): WordBox => {
         const hl = options.highlights ? highlights.get(w.wordId) : undefined;
         const own = options.colours ? w.metadata?.color : undefined;
-        const pick = (k: "fill" | "border" | "text") => {
-          const fromHl = hl && hl[k] !== undefined ? hex(hl[k]) : undefined;
-          if (fromHl !== undefined || (hl && hl[k] !== undefined)) return { h: fromHl, hl: true };
-          return { h: hex(own?.[k]), hl: false };
+        const c = wordColours(hl, own);
+        const marked: string[] = [];
+        const record = (kind: ColourKind, m: { hex: Hex; hl: boolean } | undefined) => {
+          if (!m) return;
+          const where = m.hl ? inUse("highlights", kind, m.hex, "highlight", hl?.source) : inUse(scope, kind, m.hex, "layer");
+          const letter = note(where, kind, m.hex);
+          if (letter && !marked.includes(letter)) marked.push(letter);
         };
-        const f = pick("fill"), b = pick("border"), t = pick("text");
-        const fill = f.h && f.h !== "#FFFFFF" ? f.h : undefined;
-        const border = b.h && hasBorderColor(b.h) ? b.h : undefined;
-        const text = t.h ?? DEFAULT_TEXT_COLOR.toUpperCase();
-        const record = (kind: ColourKind, h: Hex | undefined, fromHl: boolean) => {
-          if (!h || (kind === "text" && h === DEFAULT_TEXT_COLOR.toUpperCase())) return;
-          const where = fromHl ? inUse("highlights", kind, h, "highlight", hl?.source) : inUse(scope, kind, h, "layer");
-          note(where, kind, h);
-        };
-        record("fill", fill, f.hl);
-        record("border", border, b.hl);
-        record("text", t.h, t.hl);
+        record("fill", c.fill);
+        record("border", c.border);
+        record("text", c.text);
         const newVerse = w.showVerseNum ? w.verse : undefined;
-        return {
+        const base = {
           id: w.wordId,
           hebrew: applyVocalization(w.wlcWord || w.wordInformation?.hebrew || "", input.vocalization).trim(),
           gloss: (w.metadata?.glossOverride ?? w.gloss ?? "").trim(),
-          ...(fill ? { fill } : {}),
-          ...(border ? { border } : {}),
-          text,
           ...(newVerse !== undefined ? { verse: newVerse } : {}),
+        };
+        // As letters: no colours on the box, only its letters.
+        if (letters) return { ...base, text: DEFAULT_TEXT_COLOR.toUpperCase(), ...(marked.length ? { letters: marked } : {}) };
+        return {
+          ...base,
+          ...(c.fill ? { fill: c.fill.hex } : {}),
+          ...(c.border ? { border: c.border.hex } : {}),
+          text: c.text?.hex ?? DEFAULT_TEXT_COLOR.toUpperCase(),
         };
       };
 
@@ -204,8 +232,9 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
       const stanzas: ViewStanza[] = passage.stanzaProps.map((z, zi) => {
         const strophes = z.strophes
           .filter((s) => s.lines.some((l) => l.words.length))
-          .map((s) => {
-            stropheNo++;
+          .map((s) => ({ s, no: ++stropheNo }))
+          .filter(({ no }) => !excluded.has(no))
+          .map(({ s, no }): ViewStrophe => {
             const own = s.lines.filter((l) => l.words.length);
             const first = refOf.get(own[0])!.start, last = refOf.get(own[own.length - 1])!.end;
             const range = formatRange(first, last, "sbl");
@@ -214,13 +243,15 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
             const sBorder = options.colours ? hex(s.metadata?.color?.border) : undefined;
             const fill = sFill && sFill !== "#FFFFFF" ? sFill : undefined;
             const border = sBorder && hasBorderColor(sBorder) ? sBorder : undefined;
-            if (fill) note(inUse(scope, "sfill", fill, "layer"), "sfill", fill);
-            if (border) note(inUse(scope, "sborder", border, "layer"), "sborder", border);
+            const sLetters = [
+              fill ? note(inUse(scope, "sfill", fill, "layer"), "sfill", fill) : undefined,
+              border ? note(inUse(scope, "sborder", border, "layer"), "sborder", border) : undefined,
+            ].filter((l): l is string => !!l);
             return {
-              title: options.titles ? (n.title ? `Strophe ${stropheNo}: ${n.title}` : `Strophe ${stropheNo}`) : "",
+              no,
+              title: options.titles ? (n.title ? `Strophe ${no}: ${n.title}` : `Strophe ${no}`) : "",
               note: options.stropheNotes ? n.body : [],
-              ...(fill ? { fill } : {}),
-              ...(border ? { border } : {}),
+              ...(letters ? (sLetters.length ? { letters: sLetters } : {}) : { ...(fill ? { fill } : {}), ...(border ? { border } : {}) }),
               range,
               from: first,
               to: last,
@@ -231,12 +262,14 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
             };
           });
         const title = (z.metadata?.title ?? "").trim();
-        return { title: options.titles ? (title ? `Stanza ${zi + 1}: ${title}` : "") : "", strophes };
+        return { no: zi + 1, title: options.titles ? (title ? `Stanza ${zi + 1}: ${title}` : "") : "", strophes };
       });
 
       const layerNote = options.layerNotes ? noteParagraphs(parsed.layerNotes?.[scope] ?? (layer.id === 0 ? parsed.main : undefined)) : [];
       const key: KeyEntry[] = [];
-      if (options.colourKey) {
+      // With letters the key is made once every layer has handed out its letters.
+      if (letters) usedBy.set(layer.id, used);
+      else if (options.colourKey) {
         const done = new Set<string>();
         used.forEach((u) => {
           const label = (labels[u.scope]?.[u.key] ?? "").trim();
@@ -249,6 +282,23 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
       }
       return { id: layer.id, name: layer.name, swatch: hex(layer.fill) ?? "#3C50E0", note: layerNote, stanzas: stanzas.filter((z) => z.strophes.length), key };
     });
+
+  if (letters) {
+    // Every colour a layer uses, by letter, named or not.
+    const named = new Map(letters.entries().map((e) => [`${e.scope}/${e.key}`, e]));
+    view.forEach((L) => {
+      const done = new Set<string>();
+      (usedBy.get(L.id) ?? []).forEach((u) => {
+        const id = `${u.scope}/${u.key}`;
+        const e = named.get(id);
+        if (e && !done.has(id)) {
+          done.add(id);
+          L.key.push({ key: id, kind: u.kind, hex: u.hex, label: e.label, letter: e.letter });
+        }
+      });
+      L.key.sort((a, b) => a.letter!.length - b.letter!.length || a.letter!.localeCompare(b.letter!));
+    });
+  }
 
   return { book: input.book, passage: input.passage, layers: view, colours };
 };

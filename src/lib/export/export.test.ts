@@ -284,3 +284,61 @@ describe("plain table", () => {
     expect(modelToHtml(build())).not.toContain("background:");
   });
 });
+
+describe("choosing strophes", () => {
+  it("leaves out strophes by number, keeping the others' numbers and narrowing the reference", () => {
+    const m = buildExportModel({
+      passage: passage(), book: "psalms", stropheTitle: () => "", exclude: [1],
+      options: { ...DEFAULT_EXPORT_OPTIONS },
+    });
+    expect(m.stanzas).toHaveLength(1);
+    expect(m.stanzas[0].heading).toBe("Stanza 2 (v. 3)");
+    expect(m.stanzas[0].strophes[0].heading).toMatch(/^Strophe 2/);
+    expect(m.caption).toContain("Ps 1:3");
+    expect(m.caption).not.toContain("1:1");
+  });
+});
+
+describe("colours as letters", () => {
+  const coloured = () => {
+    const p = passage();
+    const s = p.stanzaProps[0].strophes[0];
+    s.metadata = { color: { fill: "#FFEAEA" } };
+    const [w1, w2] = s.lines[0].words;
+    w1.metadata = { color: { fill: "#C5CAE9", text: "#1A237E" } };
+    w2.metadata = { color: { fill: "#C5CAE9" } };
+    return p;
+  };
+  const make = (options: Partial<ExportOptions> = {}) =>
+    buildExportModel({
+      passage: coloured(), book: "psalms", stropheTitle: () => "", labels: { "0": { "fill|#C5CAE9": "Places" } },
+      options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all", marks: "letters", ...options },
+    });
+
+  it("gives each colour a letter, in the order met, with no colours left", () => {
+    const m = make();
+    const strophe = m.stanzas[0].strophes[0];
+    expect(strophe.color).toBeUndefined();
+    expect(strophe.letters).toEqual(["a"]);
+    expect(strophe.lines[0].hebrew).toEqual([{ text: "אשרי", letters: ["b", "c"] }, { text: "האיש", letters: ["b"] }]);
+    expect(m.key.map((k) => [k.letter, k.label])).toEqual([["a", "strophe background colour"], ["b", "Places"], ["c", "text colour"]]);
+    expect(m.notes.join(" ")).toContain("a strophe background colour; b Places; c text colour");
+    expect(m.checks.some((c) => /2 letters have no colour name/.test(c.text))).toBe(true);
+  });
+
+  it("raises, lowers or brackets the letters in Word and on the clipboard", () => {
+    expect(documentXml(make())).toMatch(/<w:vertAlign w:val="superscript"\/><\/w:rPr><w:t xml:space="preserve">\u202ab,c\u202c/);
+    expect(documentXml(make({ letterStyle: "sub" }))).toContain('<w:vertAlign w:val="subscript"/>');
+    expect(documentXml(make({ letterStyle: "paren" }))).toContain("\u202a(b,c)\u202c");
+    const html = modelToHtml(make());
+    expect(html).toContain('<span dir="ltr" style="unicode-bidi:isolate;"><sup>b,c</sup></span>');
+    expect(html).not.toContain("background:#C5CAE9");
+    expect(modelToText(make())).toContain("אשרי(b,c) האיש(b)");
+  });
+
+  it("letters only the strophes when words are left out", () => {
+    const m = make({ colours: "strophes" });
+    expect(m.stanzas[0].strophes[0].letters).toEqual(["a"]);
+    expect(m.stanzas[0].strophes[0].lines[0].hebrew[0].letters).toBeUndefined();
+  });
+});

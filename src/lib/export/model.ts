@@ -2,6 +2,8 @@ import type { ColorData, PassageProps, WordProps } from "@/lib/data";
 import { CLEAR_SWATCH, hasBorderColor } from "@/lib/colors";
 import { applyVocalization } from "@/lib/vocalization";
 import { RefPoint, RefStyle, bookAbbreviation, formatRange, formatVerses, letterLines } from "./references";
+import { keyLine, lettering, type ColourKind, type LetterStyle, type Lettered } from "./letters";
+import { colourKey, wordColours } from "./study";
 
 /*
   What an export contains, independent of the file it becomes: the passage's
@@ -27,6 +29,9 @@ export type ExportOptions = {
   colours: "off" | "strophes" | "all";
   /** How a word's border colour shows: a box around the word (Word, LibreOffice, Pages) or an underline. */
   wordBorders: "box" | "underline";
+  /** Colours drawn as they are, or replaced by letters (for black-and-white printing). */
+  marks: "colour" | "letters";
+  letterStyle: LetterStyle;
 };
 
 export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
@@ -39,6 +44,8 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   untitledStanzas: "numbered",
   colours: "off",
   wordBorders: "box",
+  marks: "colour",
+  letterStyle: "sup",
 };
 
 /** A colour as six hex digits, upper case, no "#" (as Word writes them). */
@@ -52,10 +59,10 @@ export type ExportColor = { fill?: Hex; border?: Hex; text?: Hex };
   (shown raised); `glue` joins it to the run before with no space (after a
   maqaf); `color` is the word's own colours (one word per coloured run).
 */
-export type TextPart = { text: string; verse?: string; glue?: boolean; color?: ExportColor };
+export type TextPart = { text: string; verse?: string; glue?: boolean; color?: ExportColor; letters?: string[] };
 
 export type ExportLine = { ref: string; crossesVerse: boolean; hebrew: TextPart[]; gloss: TextPart[] };
-export type ExportStrophe = { heading: string; title: string; lines: ExportLine[]; color?: ExportColor };
+export type ExportStrophe = { heading: string; title: string; lines: ExportLine[]; color?: ExportColor; letters?: string[] };
 export type ExportStanza = { heading: string; strophes: ExportStrophe[] };
 export type Edges = { top?: boolean; left?: boolean; bottom?: boolean; right?: boolean };
 
@@ -86,6 +93,8 @@ export type ExportModel = {
   /** Lines under the table: sources and how to read it. */
   notes: string[];
   checks: ExportCheck[];
+  /** With colours as letters: each letter used and its name. */
+  key: Lettered[];
 };
 
 export type ExportInput = {
@@ -99,6 +108,14 @@ export type ExportInput = {
   /** A word's colours as the passage shows them (highlights first, then the word's own). */
   wordColor?: (wordId: number) => ColorData | undefined;
   options: ExportOptions;
+  /** For colours as letters: Smart Highlight colours by word id (as the passage shows them). */
+  highlights?: Map<number, ColorData>;
+  /** The layer's id, as a string: where its colour names are stored. */
+  scope?: string;
+  /** The study's colour names (metadata.colorLabels). */
+  labels?: Record<string, Record<string, string>>;
+  /** Strophes left out, by number (1, 2 …, counted through the passage). */
+  exclude?: number[];
 };
 
 export const GLOSS_CREDIT = "English glosses: Discovery Bible, ©2023 HELPS Ministries Inc. Used by permission.";
@@ -139,11 +156,13 @@ const glossOf = (w: WordProps) => (w.metadata?.glossOverride ?? w.gloss ?? "").t
   word keeps its own highlight and border. Hebrew words joined by maqaf take
   no space between them.
 */
+type Marks = { color?: ExportColor; letters?: string[] };
+
 const partsOf = (
   words: WordProps[],
   text: (w: WordProps) => string,
   hebrew: boolean,
-  color: (w: WordProps) => ExportColor | undefined
+  marksOf: (w: WordProps) => Marks
 ): TextPart[] => {
   const parts: TextPart[] = [];
   words.forEach((w, i) => {
@@ -151,25 +170,53 @@ const partsOf = (
     const prev = words[i - 1];
     const newVerse = prev && (prev.verse !== w.verse || prev.chapter !== w.chapter);
     const verse = newVerse ? (prev.chapter !== w.chapter ? `${w.chapter}:${w.verse}` : String(w.verse)) : undefined;
-    const c = color(w);
+    const { color: c, letters } = marksOf(w);
+    const marked = !!c || !!letters?.length;
     const last = parts[parts.length - 1];
-    if (last && !verse && !c && !last.color) {
+    if (last && !verse && !marked && !last.color && !last.letters) {
       if (!t) return;
       last.text += (hebrew && last.text.endsWith(MAQAF)) || !last.text ? t : ` ${t}`;
       return;
     }
     if (!t && !verse) return;
     const glue = !!last && hebrew && last.text.endsWith(MAQAF);
-    parts.push({ text: t, ...(verse ? { verse } : {}), ...(glue ? { glue } : {}), ...(c ? { color: c } : {}) });
+    parts.push({ text: t, ...(verse ? { verse } : {}), ...(glue ? { glue } : {}), ...(c ? { color: c } : {}), ...(letters?.length ? { letters } : {}) });
   });
   return parts.filter((p) => p.text || p.verse);
 };
 
-export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordColor, options }: ExportInput): ExportModel => {
+export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordColor, options, highlights, scope = "0", labels, exclude }: ExportInput): ExportModel => {
   const { style } = options;
   const { colours } = options;
-  const colorOfWord = (w: WordProps) =>
-    colours === "all" ? exportColor(wordColor ? wordColor(w.wordId) : w.metadata?.color) : undefined;
+  const asLetters = colours !== "off" && options.marks === "letters";
+  const letters = lettering(labels);
+  const mark = (kind: ColourKind, hex: string, fromHl: boolean, hlSource?: string) =>
+    letters.of({ scope: fromHl ? "highlights" : scope, key: colourKey(kind, hex, fromHl ? "highlight" : "layer", hlSource), kind, hex });
+  const lettersOfWord = (w: WordProps): string[] => {
+    const hl = highlights?.get(w.wordId);
+    const c = wordColours(hl, w.metadata?.color);
+    const out: string[] = [];
+    (["fill", "border", "text"] as const).forEach((k) => {
+      const m = c[k];
+      if (!m) return;
+      const l = mark(k, m.hex, m.hl, hl?.source);
+      if (!out.includes(l)) out.push(l);
+    });
+    return out;
+  };
+  const marksOfWord = (w: WordProps): Marks => {
+    if (colours !== "all") return {};
+    if (asLetters) return { letters: lettersOfWord(w) };
+    const color = exportColor(wordColor ? wordColor(w.wordId) ?? w.metadata?.color : w.metadata?.color);
+    return color ? { color } : {};
+  };
+  // The words' marks, worked out once per word in reading order (so letters go a, b, c down the page).
+  const marksCache = new Map<number, Marks>();
+  const marksOf = (w: WordProps) => {
+    if (!marksCache.has(w.wordId)) marksCache.set(w.wordId, marksOfWord(w));
+    return marksCache.get(w.wordId)!;
+  };
+  const excluded = new Set(exclude ?? []);
   let colouredWords = 0;
   const lines = passage.stanzaProps.flatMap((z) => z.strophes.flatMap((s) => s.lines)).filter((l) => l.words.length > 0);
   const points = letterLines(lines.map((l) => ({
@@ -179,8 +226,13 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   const pointsOf = new Map(lines.map((l, i) => [l, points[i]]));
 
   const abbr = bookAbbreviation(book, style);
-  const firstPoint = points[0]?.start;
-  const lastPoint = points[points.length - 1]?.end;
+  // The passage's reference: only the strophes exported.
+  let n = 0;
+  const kept = passage.stanzaProps.flatMap((z) =>
+    z.strophes.filter((s) => s.lines.some((l) => l.words.length > 0)).flatMap((s) => (excluded.has(++n) ? [] : s.lines.filter((l) => l.words.length > 0)))
+  );
+  const firstPoint = kept.length ? pointsOf.get(kept[0])?.start : points[0]?.start;
+  const lastPoint = kept.length ? pointsOf.get(kept[kept.length - 1])?.end : points[points.length - 1]?.end;
   const bare = (p: RefPoint): RefPoint => ({ ...p, letter: "" });
   const passageRef = firstPoint && lastPoint ? `${abbr} ${formatRange(bare(firstPoint), bare(lastPoint), style)}` : abbr;
 
@@ -192,11 +244,17 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   const stanzas: ExportStanza[] = passage.stanzaProps.map((stanza, zi) => {
     const strophes: ExportStrophe[] = stanza.strophes
       .filter((s) => s.lines.some((l) => l.words.length > 0))
-      .map((strophe) => {
-        stropheNumber++;
+      .map((strophe) => ({ strophe, no: ++stropheNumber }))
+      .filter(({ no }) => !excluded.has(no))
+      .map(({ strophe, no }) => {
         const title = stropheTitle(strophe.stropheId).trim();
         if (title.includes(" | ")) merged.push(title);
         const own = strophe.lines.filter((l) => l.words.length > 0);
+        // A strophe's own colours come before its words' (for the order of letters).
+        const sc = colours === "off" ? undefined : exportColor(strophe.metadata?.color);
+        const sLetters = asLetters && sc
+          ? [sc.fill ? mark("sfill", "#" + sc.fill, false) : "", sc.border ? mark("sborder", "#" + sc.border, false) : ""].filter(Boolean)
+          : [];
         const exportLines: ExportLine[] = own.map((l) => {
           const p = pointsOf.get(l)!;
           const crossesVerse = p.start.verse !== p.end.verse || p.start.chapter !== p.end.chapter;
@@ -204,45 +262,51 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
           return {
             ref: formatRange(p.start, p.end, style),
             crossesVerse,
-            hebrew: partsOf(l.words, (w) => hebrewOf(w, options.pointed), true, colorOfWord),
-            gloss: options.gloss ? partsOf(l.words, glossOf, false, colorOfWord) : [],
+            hebrew: partsOf(l.words, (w) => hebrewOf(w, options.pointed), true, marksOf),
+            gloss: options.gloss ? partsOf(l.words, glossOf, false, marksOf) : [],
           };
         });
         const range = formatVerses(pointsOf.get(own[0])!.start, pointsOf.get(own[own.length - 1])!.end, style);
-        const heading = options.stropheTitles ? `Strophe ${stropheNumber}${title ? `: ${title}` : ""} (${range})` : "";
-        const color = colours === "off" ? undefined : exportColor(strophe.metadata?.color);
-        colouredWords += own.reduce((n, l) => n + l.words.filter((w) => colorOfWord(w)).length, 0);
-        return { heading, title, lines: exportLines, ...(color ? { color } : {}) };
+        const heading = options.stropheTitles ? `Strophe ${no}${title ? `: ${title}` : ""} (${range})` : "";
+        colouredWords += own.reduce((k, l) => k + l.words.filter((w) => marksOf(w).color).length, 0);
+        return { heading, title, lines: exportLines, ...(sc && !asLetters ? { color: sc } : {}), ...(sLetters.length ? { letters: sLetters } : {}) };
       });
-    const all = stanza.strophes.flatMap((s) => s.lines).filter((l) => l.words.length > 0);
+    const all = strophes.length
+      ? stanza.strophes.flatMap((s) => s.lines).filter((l) => l.words.length > 0 && kept.includes(l))
+      : [];
     const title = (stanza.metadata?.title ?? "").trim();
     const named = title ? `Stanza ${zi + 1}: ${title}` : options.untitledStanzas === "numbered" ? `Stanza ${zi + 1}` : "";
     const range = all.length ? ` (${formatVerses(pointsOf.get(all[0])!.start, pointsOf.get(all[all.length - 1])!.end, style)})` : "";
     return { heading: options.stanzaTitles && named ? named + range : "", strophes };
-  });
+  }).filter((z) => z.strophes.length > 0);
 
   if (options.stropheTitles && merged.length) {
-    checks.push({ ok: false, text: `A strophe title looks merged (“${merged[0]}”): check it reads as you want` });
+    checks.push({ ok: false, text: `A strophe title looks merged: “${merged[0]}”` });
   }
   if (crossing) {
     checks.push({ ok: true, text: `${crossing} ${crossing === 1 ? "line crosses" : "lines cross"} a verse boundary: shown as a range, with a raised verse number` });
   }
   if (options.gloss) {
-    checks.push({ ok: false, text: "Discovery Bible glosses: credit line added; reuse in publications is still to be confirmed with HELPS Ministries" });
+    checks.push({ ok: false, text: "Publishing the glosses still needs HELPS Ministries’ permission (a credit line is added)" });
   }
   if (colours === "off") {
     checks.push({ ok: true, text: "Plain table (black text, no shading, horizontal rules only), ready for the publisher's house style" });
   }
-  if (colours !== "off") {
-    checks.push({ ok: false, text: "Colours: most journals print in black and white, so check the table still reads without them" });
+  const key = asLetters ? letters.entries() : [];
+  if (asLetters) {
+    const unnamed = key.filter((e) => !labels?.[e.scope]?.[e.key]?.trim()).length;
+    if (unnamed) checks.push({ ok: false, text: `${unnamed} ${unnamed === 1 ? "letter has" : "letters have"} no colour name` });
+  } else if (colours !== "off") {
+    checks.push({ ok: false, text: "Most journals print in black and white: try showing colours as letters" });
     if (colouredWords && options.wordBorders === "box") {
-      checks.push({ ok: false, text: "Word boxes show in Word, LibreOffice and Pages; Google Docs drops them (fills and text colours stay)" });
+      checks.push({ ok: false, text: "Google Docs drops word boxes (try underlines)" });
     }
   }
   checks.push({ ok: true, text: style === "sage" ? "References in Sage style (Ps. 1.1)" : "References in SBL style (Ps 1:1)" });
 
   const notes = [
     `Hebrew: Westminster Leningrad Codex, ${options.pointed ? "with vowel points" : "unpointed"}. Lines are lettered within each verse as divided here; a raised number marks where a verse begins mid-line.`,
+    ...(key.length ? [`Letters mark the study's colours: ${keyLine(key)}.`] : []),
     ...(options.gloss ? [GLOSS_CREDIT] : []),
     ...(options.credit ? ["Made with Sela."] : []),
   ];
@@ -254,5 +318,6 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
     stanzas,
     notes,
     checks,
+    key,
   };
 };

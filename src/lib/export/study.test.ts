@@ -240,3 +240,37 @@ describe("slides", () => {
     expect(html).not.toContain("Walk, stand, sit."); // speaker notes stay out
   });
 });
+
+describe("colours as letters", () => {
+  it("replaces colours with letters and keys every colour, named or not", () => {
+    const v = view({ marks: "letters" });
+    const L = v.layers[0];
+    const [s1, s2] = L.stanzas[0].strophes;
+    const ws = s1.lines.flatMap((l) => l.words);
+    expect(ws.every((w) => !w.fill && !w.border)).toBe(true);
+    expect(ws.find((w) => w.id === 102)!.letters).toEqual(["a"]);
+    expect(ws.find((w) => w.id === 104)!.letters).toEqual(["b", "c"]);
+    expect(s2.letters).toEqual(["d", "e"]);
+    expect(s2.fill).toBeUndefined();
+    expect(L.key.map((k) => `${k.letter} ${k.label}`)).toEqual(["a Places", "b outline colour", "c text colour", "d strophe background colour", "e The way chosen"]);
+  });
+
+  it("sets the letters in the print page and on the slides", () => {
+    const v = view({ marks: "letters" });
+    const html = studyToPrintHtml(v, { paper: "letter", sideBySide: false, notesAt: "margin", show: "both", title: "T", letterStyle: "sub" });
+    expect(html).toContain('<span class="lt sub" dir="ltr">b,c</span>');
+    expect(html).toContain('<b class="kl">a</b>Places');
+    const slides = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "T", letterStyle: "paren" });
+    const word = slides[1].shapes.find((s) => s.type === "word" && s.letters);
+    expect(word && word.type === "word" && word.letters).toBe("(a)");
+    expect(slides[2].shapes.some((s) => s.type === "text" && s.text === "(d,e)")).toBe(true);
+  });
+});
+
+describe("choosing strophes", () => {
+  it("leaves out strophes by number and keeps the others' numbers", () => {
+    const v = view({ exclude: { "0": [1] } });
+    const strophes = v.layers[0].stanzas.flatMap((z) => z.strophes);
+    expect(strophes.map((s) => [s.no, s.title])).toEqual([[2, "Strophe 2"]]);
+  });
+});

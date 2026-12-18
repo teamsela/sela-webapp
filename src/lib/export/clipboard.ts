@@ -1,4 +1,5 @@
 import { stropheOutline, type ExportColor, type ExportModel, type TextPart } from "./model";
+import { lettersText, type LetterStyle } from "./letters";
 
 /*
   The export model for the clipboard: an HTML table that Word, Google Docs
@@ -22,17 +23,28 @@ export const wordCss = (c: ExportColor | undefined, borders: "box" | "underline"
         .join(";")
     : "";
 
-const htmlParts = (parts: TextPart[], borders: "box" | "underline") =>
+/**
+  A word's colour letters: raised, lowered or in brackets, kept left to right
+  (and apart from the Hebrew around them) in a right-to-left cell.
+*/
+export const lettersHtml = (letters: string[] | undefined, style: LetterStyle) => {
+  if (!letters?.length) return "";
+  const t = esc(lettersText(letters, style));
+  const body = style === "sup" ? `<sup>${t}</sup>` : style === "sub" ? `<sub>${t}</sub>` : t;
+  return `<span dir="ltr" style="unicode-bidi:isolate;${style === "paren" ? "font-size:0.8em;" : ""}">${style === "paren" ? "\u00a0" : ""}${body}</span>`;
+};
+
+const htmlParts = (parts: TextPart[], borders: "box" | "underline", style: LetterStyle) =>
   parts
     .map((p, i) => {
       const css = wordCss(p.color, borders);
       const text = css ? `<span style="${css}">${esc(p.text)}</span>` : esc(p.text);
-      return `${i > 0 && !p.glue ? " " : ""}${p.verse ? `<sup>${esc(p.verse)}</sup>` : ""}${text}`;
+      return `${i > 0 && !p.glue ? " " : ""}${p.verse ? `<sup>${esc(p.verse)}</sup>` : ""}${text}${lettersHtml(p.letters, style)}`;
     })
     .join("");
 
 const textParts = (parts: TextPart[]) =>
-  parts.map((p, i) => `${i > 0 && !p.glue ? " " : ""}${p.verse ? `[${p.verse}] ` : ""}${p.text}`).join("");
+  parts.map((p, i) => `${i > 0 && !p.glue ? " " : ""}${p.verse ? `[${p.verse}] ` : ""}${p.text}${p.letters?.length ? `(${p.letters.join(",")})` : ""}`).join("");
 
 const HEBREW = `font-family:'SBL Hebrew','Sela SBL Hebrew','Times New Roman',serif;font-size:13pt;text-align:right;`;
 
@@ -41,6 +53,7 @@ export const modelToHtml = (model: ExportModel): string => {
   const gloss = model.options.gloss;
   const cols = gloss ? 3 : 2;
   const borders = model.options.wordBorders;
+  const ls = model.options.letterStyle;
   // Black text, no shading, rules under the header and above later stanzas, top and bottom of the table.
   const CELL = "padding:3pt 5pt;vertical-align:top;";
   const HEAD = "border-bottom:1px solid #000;text-align:left;";
@@ -65,12 +78,13 @@ export const modelToHtml = (model: ExportModel): string => {
         );
       };
       if (strophe.heading)
-        rows.push(`<tr><td colspan="${cols}" style="${CELL}font-style:italic;${box(-1, 0, 1)}">${esc(strophe.heading)}</td></tr>`);
+        rows.push(`<tr><td colspan="${cols}" style="${CELL}font-style:italic;${box(-1, 0, 1)}">${esc(strophe.heading)}${lettersHtml(strophe.letters, ls)}</td></tr>`);
       strophe.lines.forEach((line, li) => {
         rows.push(
-          `<tr><td style="${CELL}font-size:9pt;white-space:nowrap;${box(li, 0, cols)}">${esc(line.ref)}</td>` +
-            `<td dir="rtl" lang="he" style="${CELL}${HEBREW}${box(li, 1, cols)}">${htmlParts(line.hebrew, borders)}</td>` +
-            (gloss ? `<td style="${CELL}font-size:10pt;${box(li, 2, cols)}">${htmlParts(line.gloss, borders)}</td>` : "") +
+          // Without a heading row, a strophe's letters go by its first line's reference.
+          `<tr><td style="${CELL}font-size:9pt;white-space:nowrap;${box(li, 0, cols)}">${esc(line.ref)}${!strophe.heading && li === 0 ? lettersHtml(strophe.letters, ls) : ""}</td>` +
+            `<td dir="rtl" lang="he" style="${CELL}${HEBREW}${box(li, 1, cols)}">${htmlParts(line.hebrew, borders, ls)}</td>` +
+            (gloss ? `<td style="${CELL}font-size:10pt;${box(li, 2, cols)}">${htmlParts(line.gloss, borders, ls)}</td>` : "") +
             `</tr>`
         );
       });
@@ -90,7 +104,7 @@ export const modelToText = (model: ExportModel): string => {
   model.stanzas.forEach((stanza) => {
     if (stanza.heading) out.push(stanza.heading);
     stanza.strophes.forEach((strophe) => {
-      if (strophe.heading) out.push(strophe.heading);
+      if (strophe.heading || strophe.letters?.length) out.push(`${strophe.heading}${strophe.letters?.length ? ` (${strophe.letters.join(",")})` : ""}`.trim());
       strophe.lines.forEach((line) => {
         const cells = [line.ref, textParts(line.hebrew)];
         if (model.options.gloss) cells.push(textParts(line.gloss));

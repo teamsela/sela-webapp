@@ -1,17 +1,20 @@
-import { useContext, useMemo } from "react";
+import { useContext, useMemo, useState } from "react";
 
 import { FormatContext } from "../index";
 import { readStropheNoteTitle } from "@/lib/counter";
 import { buildExportModel, type ExportModel, type ExportOptions } from "@/lib/export/model";
+import { passageForLayer } from "@/lib/export/study";
 import { DOCX_MIME, modelToDocx } from "@/lib/export/docx";
 import { copyModel, modelToHtml } from "@/lib/export/clipboard";
-import { Checks, PanelLayout, Segmented, Toggle, downloadBlob, fileStem, labelClass, primaryButton, secondaryButton } from "./controls";
+import { Checks, LETTER_STYLES, PanelLayout, Section, Segmented, Toggle, downloadBlob, fileStem, primaryButton, secondaryButton } from "./controls";
+import LayerPicker, { type Exclude } from "./LayerPicker";
+import ColourNames, { withDrafts, type Drafts } from "./ColourNames";
 
 /*
-  The table for a paper: the active layer's stanzas, strophes and lines, with
-  references, Hebrew and (optionally) glosses. "Copy for Word" pastes as a
-  real table into Word, Google Docs or Pages; "Download .docx" gives a Word
-  file with named styles.
+  The table for a paper: one layer's stanzas, strophes and lines (all, or the
+  strophes chosen), with references, Hebrew and (optionally) glosses. "Copy
+  for Word" pastes as a real table into Word, Google Docs or Pages;
+  "Download .docx" gives a Word file with named styles.
 */
 
 /** The table as it will come out: the same HTML "Copy for Word" puts on the clipboard. */
@@ -23,28 +26,40 @@ const Preview = ({ model }: { model: ExportModel }) => (
 /** A file name from the passage reference: "Ps 1-1-6 structure.docx". */
 export const exportFileName = (passageRef: string) => `${fileStem(passageRef)} structure.docx`;
 
-const TablePanel = ({ options, setOptions, setStatus, status }: {
+const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, setLayerId, exclude, setExclude }: {
   options: ExportOptions;
   setOptions: (f: (o: ExportOptions) => ExportOptions) => void;
   setStatus: (s: string) => void;
   status: string;
+  /** null until the user picks: the layer open in Sela. */
+  layerId: number | null;
+  setLayerId: (id: number) => void;
+  exclude: Exclude;
+  setExclude: (f: (e: Exclude) => Exclude) => void;
 }) => {
-  const { ctxPassageProps, ctxStudyNotes, ctxActiveLayerId, ctxLayers, ctxStudyBook, ctxWordsColorMap, ctxStudyMetadata } = useContext(FormatContext);
+  const { ctxBibleData, ctxStudyNotes, ctxActiveLayerId, ctxLayers, ctxStudyBook, ctxWordsColorMap, ctxStudyMetadata } = useContext(FormatContext);
   const set = <K extends keyof ExportOptions>(k: K, v: ExportOptions[K]) => setOptions((o) => ({ ...o, [k]: v }));
-  const layerName = ctxLayers.length > 1 ? ctxLayers.find((l) => l.id === ctxActiveLayerId)?.name : undefined;
+  const layerId = chosen !== null && ctxLayers.some((l) => l.id === chosen) ? chosen : ctxActiveLayerId;
+  const layerName = ctxLayers.length > 1 ? ctxLayers.find((l) => l.id === layerId)?.name : undefined;
+  const [drafts, setDrafts] = useState<Drafts>({});
+  const labels = useMemo(() => withDrafts(ctxStudyMetadata, drafts).colorLabels, [ctxStudyMetadata, drafts]);
 
   const model = useMemo(
     () =>
       buildExportModel({
-        passage: ctxPassageProps,
+        passage: passageForLayer(ctxBibleData, ctxStudyMetadata, layerId, ctxActiveLayerId),
         book: ctxStudyBook,
         layerName,
-        stropheTitle: (id) => readStropheNoteTitle(ctxStudyNotes, ctxActiveLayerId, id),
-        // As the word blocks show them: highlights first, then the word's own colours.
-        wordColor: (id) => ctxWordsColorMap.get(id) ?? ctxStudyMetadata.words[id]?.color,
+        stropheTitle: (id) => readStropheNoteTitle(ctxStudyNotes, layerId, id),
+        // As the word blocks show them: highlights first, then the layer's own colours.
+        wordColor: (id) => ctxWordsColorMap.get(id),
+        highlights: ctxWordsColorMap,
+        scope: String(layerId),
+        labels,
+        exclude: exclude[String(layerId)],
         options,
       }),
-    [ctxPassageProps, ctxStudyBook, layerName, ctxStudyNotes, ctxActiveLayerId, ctxWordsColorMap, ctxStudyMetadata, options]
+    [ctxBibleData, ctxStudyMetadata, layerId, ctxActiveLayerId, ctxStudyBook, layerName, ctxStudyNotes, ctxWordsColorMap, labels, exclude, options]
   );
 
   const copy = async () => {
@@ -66,50 +81,41 @@ const TablePanel = ({ options, setOptions, setStatus, status }: {
       status={status}
       options={
         <>
-      <div className="flex flex-col gap-1.5">
-        <span className={labelClass}>Style</span>
-        <Segmented label="Style" value={options.style} onChange={(v) => set("style", v)} options={[{ value: "sbl", label: "SBL" }, { value: "sage", label: "Sage" }]} />
-        <span className="text-xs text-body dark:text-bodydark">
-          {`A plain table for a journal or book to restyle. References as ${options.style === "sage" ? "Ps. 1.1 (JSOT)" : "Ps 1:1 (JBL, CBQ, BBR…)"}.`}
-        </span>
-      </div>
-      <div className="flex flex-col">
-        <span className={labelClass}>Hebrew</span>
-        <Toggle label="Vowel points" hint="Most journals print Hebrew unpointed" checked={options.pointed} onChange={(v) => set("pointed", v)} />
-      </div>
-      <div className="flex flex-col">
-        <span className={labelClass}>Gloss</span>
-        <Toggle label="English gloss column" hint="Discovery Bible, with your edits. A credit line is added." checked={options.gloss} onChange={(v) => set("gloss", v)} />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <span className={labelClass}>Colours</span>
-        <Segmented label="Colours" value={options.colours} onChange={(v) => set("colours", v)} options={[{ value: "off", label: "Off" }, { value: "strophes", label: "Strophes" }, { value: "all", label: "+ Words" }]} />
-        {options.colours === "all" && (
-          <div className="flex flex-col gap-1">
-            <span className="text-xs text-body dark:text-bodydark">Word borders as</span>
-            <Segmented label="Word borders" value={options.wordBorders} onChange={(v) => set("wordBorders", v)} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }]} />
-          </div>
-        )}
-      </div>
-      <div className="flex flex-col">
-        <span className={labelClass}>Headings</span>
-        <Toggle label="Stanza titles" checked={options.stanzaTitles} onChange={(v) => set("stanzaTitles", v)} />
-        {options.stanzaTitles && (
-          <div className="mb-1 ml-6.5">
-            <Segmented label="Untitled stanzas" value={options.untitledStanzas} onChange={(v) => set("untitledStanzas", v)} options={[{ value: "numbered", label: "Number untitled" }, { value: "none", label: "Skip untitled" }]} />
-          </div>
-        )}
-        <Toggle label="Strophe titles" checked={options.stropheTitles} onChange={(v) => set("stropheTitles", v)} />
-      </div>
-      <div className="flex flex-col">
-        <span className={labelClass}>Notes</span>
-        <Toggle label="“Made with Sela.” under the table" hint="Usually left out of a submission" checked={options.credit} onChange={(v) => set("credit", v)} />
-      </div>
-      {layerName && (
-        <p className="text-xs text-body dark:text-bodydark">
-          Exporting the <b className="text-black">{layerName}</b> layer. Switch layers to export another.
-        </p>
-      )}
+          <Section label="Layer">
+            <LayerPicker multiple={false} selected={[layerId]} onToggle={setLayerId} exclude={exclude} setExclude={setExclude} />
+          </Section>
+          <Section label="References">
+            <Segmented label="References" value={options.style} onChange={(v) => set("style", v)} options={[{ value: "sbl", label: "SBL  Ps 1:1" }, { value: "sage", label: "Sage  Ps. 1.1" }]} />
+          </Section>
+          <Section label="Text">
+            <div className="flex flex-col">
+              <Toggle label="Vowel points" checked={options.pointed} onChange={(v) => set("pointed", v)} />
+              <Toggle label="Gloss column" checked={options.gloss} onChange={(v) => set("gloss", v)} />
+              <Toggle label="Stanza titles" checked={options.stanzaTitles} onChange={(v) => set("stanzaTitles", v)} />
+              {options.stanzaTitles && (
+                <div className="ml-6.5">
+                  <Toggle label="Number untitled stanzas" checked={options.untitledStanzas === "numbered"} onChange={(v) => set("untitledStanzas", v ? "numbered" : "none")} />
+                </div>
+              )}
+              <Toggle label="Strophe titles" checked={options.stropheTitles} onChange={(v) => set("stropheTitles", v)} />
+              <Toggle label="“Made with Sela.” line" checked={options.credit} onChange={(v) => set("credit", v)} />
+            </div>
+          </Section>
+          <Section label="Colours">
+            <Segmented label="Colours" value={options.colours} onChange={(v) => set("colours", v)} options={[{ value: "off", label: "Off" }, { value: "strophes", label: "Strophes" }, { value: "all", label: "+ Words" }]} />
+            {options.colours !== "off" && (
+              <Segmented label="Show colours as" value={options.marks} onChange={(v) => set("marks", v)} options={[{ value: "colour", label: "Colour" }, { value: "letters", label: "Letters" }]} />
+            )}
+            {options.colours !== "off" && options.marks === "letters" && (
+              <>
+                <Segmented label="Letters" value={options.letterStyle} onChange={(v) => set("letterStyle", v)} options={LETTER_STYLES} />
+                <ColourNames colours={model.key} drafts={drafts} setDrafts={setDrafts} />
+              </>
+            )}
+            {options.colours === "all" && options.marks === "colour" && (
+              <Segmented label="Word outlines" value={options.wordBorders} onChange={(v) => set("wordBorders", v)} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }]} />
+            )}
+          </Section>
           <Checks checks={model.checks} />
         </>
       }

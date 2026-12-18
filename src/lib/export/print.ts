@@ -1,5 +1,6 @@
 import type { KeyEntry, Shown, StudyView, ViewLayer, ViewStrophe, WordBox } from "./study";
 import { GLOSS_CREDIT } from "./model";
+import { lettersText, type LetterStyle } from "./letters";
 
 /*
   The study as a printable page: a complete HTML document with print CSS,
@@ -16,15 +17,22 @@ export type PrintOptions = {
   title: string;
   /** Where the Hebrew web font is served (absolute URL), so the page uses the same Hebrew as Sela. */
   hebrewFontUrl?: string;
+  /** How colour letters are set (when the study's colours are shown as letters). */
+  letterStyle?: LetterStyle;
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const wordHtml = (w: WordBox, show: Shown) =>
+/** Colour letters after a word or title: raised, lowered or in brackets, always left to right. */
+export const lettersHtml = (letters: string[] | undefined, style: LetterStyle = "sup") =>
+  letters?.length ? `<span class="lt ${style}" dir="ltr">${esc(lettersText(letters, style))}</span>` : "";
+
+const wordHtml = (w: WordBox, show: Shown, ls: LetterStyle) =>
   `<span class="w" style="${w.fill ? `background:${w.fill};` : ""}${w.border ? `border:1.5px solid ${w.border};` : ""}color:${w.text}">` +
   (w.verse !== undefined ? `<sup class="v">${w.verse}</sup>` : "") +
-  (show !== "gloss" ? `<span class="h" lang="he" dir="rtl">${esc(w.hebrew)}</span>` : "") +
-  (show !== "hebrew" ? `<span class="g">${esc(w.gloss)}</span>` : "") +
+  (show !== "gloss" ? `<span class="h" lang="he" dir="rtl">${esc(w.hebrew)}${show === "hebrew" ? lettersHtml(w.letters, ls) : ""}</span>` : "") +
+  // The gloss reads left to right inside the right-to-left line, so its letters follow it.
+  (show !== "hebrew" ? `<span class="g" dir="ltr">${esc(w.gloss)}${lettersHtml(w.letters, ls)}</span>` : "") +
   `</span>`;
 
 /** A key entry's sample: a swatch for a background, a ring for an outline, "Aa" for a text colour. */
@@ -35,11 +43,13 @@ export const swatchHtml = (k: Pick<KeyEntry, "kind" | "hex">) =>
       ? `<span class="sw" style="border:2px solid ${k.hex}"></span>`
       : `<span class="sw" style="background:${k.hex}"></span>`;
 
-const stropheHtml = (s: ViewStrophe, show: Shown, margin: boolean) => {
+const stropheHtml = (s: ViewStrophe, show: Shown, margin: boolean, ls: LetterStyle) => {
   const box =
     `<div class="box" style="${s.fill ? `background:${s.fill};` : ""}${s.border ? `border-color:${s.border};` : ""}">` +
-    (s.title ? `<div class="st">${esc(s.title)} <span class="rg">(${esc(s.range)})</span></div>` : "") +
-    s.lines.map((l) => `<div class="ln"><span class="ref">${esc(l.ref)}</span><div class="ws" dir="rtl">${l.words.map((w) => wordHtml(w, show)).join("")}</div></div>`).join("") +
+    (s.title || s.letters?.length
+      ? `<div class="st">${s.title ? `${esc(s.title)} <span class="rg">(${esc(s.range)})</span>` : ""}${lettersHtml(s.letters, ls)}</div>`
+      : "") +
+    s.lines.map((l) => `<div class="ln"><span class="ref">${esc(l.ref)}</span><div class="ws" dir="rtl">${l.words.map((w) => wordHtml(w, show, ls)).join("")}</div></div>`).join("") +
     `</div>`;
   const note = s.note.length ? `<div class="note">${s.note.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : "";
   return `<div class="strophe ${margin && note ? "m" : ""}">${box}${note}</div>`;
@@ -48,8 +58,10 @@ const stropheHtml = (s: ViewStrophe, show: Shown, margin: boolean) => {
 const layerHtml = (L: ViewLayer, o: PrintOptions, margin: boolean) =>
   `<section class="layer">` +
   `<h2><span class="lsw" style="background:${L.swatch}"></span>${esc(L.name)}</h2>` +
-  L.stanzas.map((z) => `<div class="stanza">${z.title ? `<h3>${esc(z.title)}</h3>` : ""}${z.strophes.map((s) => stropheHtml(s, o.show, margin)).join("")}</div>`).join("") +
-  (L.key.length ? `<div class="key"><b>Key</b>${L.key.map((k) => `<span class="ke">${swatchHtml(k)}${esc(k.label)}</span>`).join("")}</div>` : "") +
+  L.stanzas.map((z) => `<div class="stanza">${z.title ? `<h3>${esc(z.title)}</h3>` : ""}${z.strophes.map((s) => stropheHtml(s, o.show, margin, o.letterStyle ?? "sup")).join("")}</div>`).join("") +
+  (L.key.length
+    ? `<div class="key"><b>Key</b>${L.key.map((k) => `<span class="ke">${k.letter ? `<b class="kl">${esc(k.letter)}</b>` : swatchHtml(k)}${esc(k.label)}</span>`).join("")}</div>`
+    : "") +
   (L.note.length ? `<div class="lnote"><b>Layer notes.</b> ${L.note.map(esc).join("<br>")}</div>` : "") +
   `</section>`;
 
@@ -91,6 +103,10 @@ h3{font-size:10pt;margin:0 0 4pt;break-after:avoid}
 .ke{display:inline-flex;align-items:center;gap:3pt}
 .sw{display:inline-block;width:10pt;height:7pt;border-radius:1.5pt;border:1px solid #94A3B8}
 .sw.t{border:0;width:auto;height:auto;font:700 7pt Helvetica,Arial,sans-serif}
+.lt{font:600 0.8em/1 Helvetica,Arial,sans-serif;color:#1C2434;unicode-bidi:isolate;margin-left:1pt}
+.lt.sup{vertical-align:super;font-size:0.7em}.lt.sub{vertical-align:sub;font-size:0.7em}
+.h .lt{font-size:6pt}
+.kl{font:700 8pt Helvetica,Arial,sans-serif;min-width:8pt}
 .lnote{border-top:1px solid #E2E8F0;padding-top:4pt;font-size:9pt}
 @media screen{html{background:#E2E8F0}body{width:${pageW}in;min-height:${pageH}in;margin:16px auto;padding:0.6in;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.15)}}
 footer{margin-top:14pt;border-top:1px solid #E2E8F0;padding-top:4pt;display:flex;justify-content:space-between;gap:12pt;font:7pt/1.3 Helvetica,Arial,sans-serif;color:#64748B}`;

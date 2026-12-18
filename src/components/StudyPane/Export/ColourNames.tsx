@@ -1,0 +1,96 @@
+import { useContext } from "react";
+
+import { FormatContext } from "../index";
+import type { StudyMetadata } from "@/lib/data";
+import { updateMetadataInDb } from "@/lib/studyPersistence";
+import { COLOUR_KIND_NAMES, type ColourMark } from "@/lib/export/letters";
+
+/*
+  Names for the colours in use, for the key: one box per colour, grouped by
+  layer (then Smart Highlights). Names are saved with the study when a box
+  loses focus, so every export (and every output) uses them.
+*/
+
+export type Drafts = Record<string, string>;
+
+/** The study's colour names with the ones being typed laid over them. */
+export const withDrafts = (metadata: StudyMetadata, drafts: Drafts): StudyMetadata => {
+  if (!Object.keys(drafts).length) return metadata;
+  const labels = { ...(metadata.colorLabels ?? {}) };
+  Object.entries(drafts).forEach(([id, value]) => {
+    const [scope, key] = id.split("/");
+    labels[scope] = { ...(labels[scope] ?? {}), [key]: value };
+  });
+  return { ...metadata, colorLabels: labels };
+};
+
+const Swatch = ({ c }: { c: Pick<ColourMark, "kind" | "hex"> }) =>
+  c.kind === "text" ? (
+    <span aria-hidden="true" className="w-7 shrink-0 text-center text-xs font-bold" style={{ color: c.hex }}>Aa</span>
+  ) : c.kind === "border" || c.kind === "sborder" ? (
+    <span aria-hidden="true" className="h-4 w-7 shrink-0 rounded-sm bg-white" style={{ border: `2px solid ${c.hex}` }} />
+  ) : (
+    <span aria-hidden="true" className="h-4 w-7 shrink-0 rounded-sm border border-bodydark2" style={{ background: c.hex }} />
+  );
+
+const ColourNames = ({ colours, drafts, setDrafts }: {
+  /** The colours to name; `letter` shows beside the colour when colours are letters. */
+  colours: (ColourMark & { letter?: string })[];
+  drafts: Drafts;
+  setDrafts: (f: (d: Drafts) => Drafts) => void;
+}) => {
+  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxLayers, ctxStudyId, ctxInViewMode } = useContext(FormatContext);
+  const idOf = (c: ColourMark) => `${c.scope}/${c.key}`;
+  const labelOf = (c: ColourMark) => drafts[idOf(c)] ?? ctxStudyMetadata.colorLabels?.[c.scope]?.[c.key] ?? "";
+
+  const save = (c: ColourMark) => {
+    const id = idOf(c);
+    if (!(id in drafts)) return;
+    const value = drafts[id].trim();
+    const labels = { ...(ctxStudyMetadata.colorLabels ?? {}) };
+    const scoped = { ...(labels[c.scope] ?? {}) };
+    if (value) scoped[c.key] = value;
+    else delete scoped[c.key];
+    labels[c.scope] = scoped;
+    const next = { ...ctxStudyMetadata, colorLabels: labels };
+    ctxSetStudyMetadata(next);
+    if (!ctxInViewMode) updateMetadataInDb(ctxStudyId, next);
+    setDrafts(({ [id]: _, ...rest }) => rest);
+  };
+
+  const byScope = new Map<string, typeof colours>();
+  colours.forEach((c) => byScope.set(c.scope, [...(byScope.get(c.scope) ?? []), c]));
+  const name = (scope: string) => (scope === "highlights" ? "Smart Highlights" : ctxLayers.find((l) => String(l.id) === scope)?.name ?? "Layer");
+  const groups = [...byScope.entries()].sort(([a], [b]) => (a === "highlights" ? 1 : b === "highlights" ? -1 : 0));
+
+  if (!colours.length) return <span className="text-xs text-body dark:text-bodydark">No colours here yet.</span>;
+  return (
+    <div className="flex flex-col gap-1.5">
+      {groups.map(([scope, cs]) => (
+        <div key={scope} className="flex flex-col gap-1.5">
+          {groups.length > 1 && <span className="pt-1 text-xs font-semibold text-black dark:text-white">{name(scope)}</span>}
+          {cs.map((c) => (
+            <div key={c.key} className="flex items-center gap-2">
+              {c.letter && <span className="w-4 shrink-0 text-center text-sm font-bold text-black dark:text-white">{c.letter}</span>}
+              <Swatch c={c} />
+              <input
+                type="text"
+                value={labelOf(c)}
+                placeholder={`${COLOUR_KIND_NAMES[c.kind]} colour`}
+                aria-label={`Name for the ${COLOUR_KIND_NAMES[c.kind].toLowerCase()} colour ${c.hex} (${name(scope)})`}
+                readOnly={ctxInViewMode}
+                onChange={(e) => setDrafts((d) => ({ ...d, [idOf(c)]: e.target.value }))}
+                onBlur={() => save(c)}
+                onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+                className="h-8 min-w-0 flex-1 rounded border border-stroke bg-transparent px-2.5 text-sm text-black outline-none transition focus:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white"
+              />
+            </div>
+          ))}
+        </div>
+      ))}
+      {ctxInViewMode && <span className="text-xs text-body dark:text-bodydark">Only the study’s owner can name colours.</span>}
+    </div>
+  );
+};
+
+export default ColourNames;

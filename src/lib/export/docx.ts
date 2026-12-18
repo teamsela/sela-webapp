@@ -1,5 +1,6 @@
 import { stropheOutline, type Edges, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { zip } from "./zip";
+import { lettersText, type LetterStyle } from "./letters";
 
 /*
   The export model as a Word document (.docx): a captioned table whose rows
@@ -19,16 +20,17 @@ const esc = (s: string) =>
 const run = (text: string, rPr = "") =>
   `<w:r>${rPr ? `<w:rPr>${rPr}</w:rPr>` : ""}<w:t xml:space="preserve">${esc(text)}</w:t></w:r>`;
 
-type RunProps = { bold?: boolean; color?: ExportColor; borders?: "box" | "underline"; superscript?: boolean; rtl?: boolean };
+type RunProps = { latin?: boolean; bold?: boolean; color?: ExportColor; borders?: "box" | "underline"; superscript?: boolean; subscript?: boolean; rtl?: boolean };
 
 /** Run properties, in the order Word's schema requires. */
-const rPr = ({ bold, color, borders = "box", superscript, rtl }: RunProps) =>
+const rPr = ({ latin, bold, color, borders = "box", superscript, subscript, rtl }: RunProps) =>
+  (latin ? `<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>` : "") +
   (bold ? "<w:b/>" : "") +
   (color?.text ? `<w:color w:val="${color.text}"/>` : "") +
   (color?.border && borders === "underline" ? `<w:u w:val="thick" w:color="${color.border}"/>` : "") +
   (color?.border && borders === "box" ? `<w:bdr w:val="single" w:sz="8" w:space="0" w:color="${color.border}"/>` : "") +
   (color?.fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${color.fill}"/>` : "") +
-  (superscript ? `<w:vertAlign w:val="superscript"/>` : "") +
+  (superscript ? `<w:vertAlign w:val="superscript"/>` : subscript ? `<w:vertAlign w:val="subscript"/>` : "") +
   (rtl ? "<w:rtl/>" : "");
 
 /**
@@ -37,12 +39,22 @@ const rPr = ({ bold, color, borders = "box", superscript, rtl }: RunProps) =>
   or underline in its border colour). Spaces are separate, plain runs, so
   neighbouring boxes stay apart.
 */
-const runs = (parts: TextPart[], hebrew: boolean, borders: "box" | "underline") =>
+/**
+  Colour letters, raised, lowered or in brackets: a left-to-right run, held
+  together with an embedding (LRE … PDF) so brackets don't flip in a
+  right-to-left cell.
+*/
+const letterRun = (letters: string[] | undefined, style: LetterStyle) =>
+  letters?.length
+    ? run(`${style === "paren" ? "\u00a0" : ""}\u202a${lettersText(letters, style)}\u202c`, rPr({ latin: true, superscript: style === "sup", subscript: style === "sub" }))
+    : "";
+
+const runs = (parts: TextPart[], hebrew: boolean, borders: "box" | "underline", style: LetterStyle) =>
   parts
     .map((p, i) => {
       const space = i > 0 && !p.glue ? run(" ", rPr({ rtl: hebrew })) : "";
       const mark = p.verse ? run(p.verse, rPr({ superscript: true, rtl: hebrew })) : "";
-      return space + mark + (p.text ? run(p.text, rPr({ color: p.color, borders, rtl: hebrew })) : "");
+      return space + mark + (p.text ? run(p.text, rPr({ color: p.color, borders, rtl: hebrew })) : "") + letterRun(p.letters, style);
     })
     .join("");
 
@@ -78,6 +90,7 @@ export const documentXml = (model: ExportModel): string => {
   // A plain table for the publisher to restyle: plain caption, black text, horizontal rules only.
   const caption = para("SelaCaption", run(model.caption));
   const borders = model.options.wordBorders;
+  const ls = model.options.letterStyle;
   const BLACK = "000000";
   // Journal: a rule under the header row and a thin rule above each stanza after the first.
   const head: CellOpts = { rules: { bottom: { sz: 6, color: BLACK } } };
@@ -101,15 +114,15 @@ export const documentXml = (model: ExportModel): string => {
       const outline = stropheOutline(strophe);
       if (strophe.heading)
         rows.push(
-          row(cell(PAGE_WIDTH, para("SelaStrophe", run(strophe.heading)), { span: cols, fill, rules: outlineRules(edge, outline(-1, 0, 1)) }))
+          row(cell(PAGE_WIDTH, para("SelaStrophe", run(strophe.heading) + letterRun(strophe.letters, ls)), { span: cols, fill, rules: outlineRules(edge, outline(-1, 0, 1)) }))
         );
       strophe.lines.forEach((line, li) => {
         const at = (c: number): CellOpts => ({ fill, rules: outlineRules(edge, outline(li, c, cols)) });
         rows.push(
           row(
-            cell(widths[0], para("SelaRef", run(line.ref)), at(0)) +
-              cell(widths[1], para("SelaHebrew", runs(line.hebrew, true, borders)), at(1)) +
-              (gloss ? cell(widths[2], para("SelaGloss", runs(line.gloss, false, borders)), at(2)) : "")
+            cell(widths[0], para("SelaRef", run(line.ref) + (!strophe.heading && li === 0 ? letterRun(strophe.letters, ls) : "")), at(0)) +
+              cell(widths[1], para("SelaHebrew", runs(line.hebrew, true, borders, ls)), at(1)) +
+              (gloss ? cell(widths[2], para("SelaGloss", runs(line.gloss, false, borders, ls)), at(2)) : "")
           )
         );
       });

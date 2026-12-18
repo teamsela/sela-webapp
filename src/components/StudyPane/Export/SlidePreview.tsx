@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { SLIDE_H, type Shape, type SlideSpec } from "@/lib/export/slides";
+import { SLIDE_H, type Shape, type SlideSpec, type WordShape } from "@/lib/export/slides";
 
 /*
   A slide drawn from the same layout as the PowerPoint file, scaled to the
@@ -23,6 +23,21 @@ const place = (s: Shape, slideW: number): CSSProperties => ({
   width: `${(s.w / slideW) * 100}%`,
   height: `${(s.h / SLIDE_H) * 100}%`,
 });
+
+/** A word's colour letters: raised, lowered or in brackets, left to right. */
+const Letters = ({ s, slideW }: { s: WordShape; slideW: number }) =>
+  s.letters ? (
+    <span
+      dir="ltr"
+      style={{
+        unicodeBidi: "isolate", fontFamily: FONT.sans, fontWeight: 700, color: "#1C2434", marginLeft: "0.15em",
+        fontSize: pt(s.glossSize * (s.letterStyle === "paren" ? 0.85 : 0.7), slideW),
+        verticalAlign: s.letterStyle === "sup" ? "super" : s.letterStyle === "sub" ? "sub" : undefined,
+      }}
+    >
+      {s.letters}
+    </span>
+  ) : null;
 
 const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
   if (s.type === "box")
@@ -70,9 +85,17 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
         <span style={{ position: "absolute", right: "4%", top: "-28%", fontFamily: FONT.sans, fontSize: pt(Math.max(7, s.glossSize * 0.7), slideW), color: "#64748B" }}>{s.verse}</span>
       )}
       {s.hebrew !== undefined && (
-        <span lang="he" dir="rtl" style={{ fontFamily: FONT.hebrew, fontSize: pt(s.hebSize, slideW), whiteSpace: "nowrap" }}>{s.hebrew}</span>
+        <span lang="he" dir="rtl" style={{ fontFamily: FONT.hebrew, fontSize: pt(s.hebSize, slideW), whiteSpace: "nowrap" }}>
+          {s.hebrew}
+          {s.gloss === undefined && <Letters s={s} slideW={slideW} />}
+        </span>
       )}
-      {s.gloss !== undefined && <span style={{ fontFamily: FONT.serif, fontSize: pt(s.glossSize, slideW), whiteSpace: "nowrap" }}>{s.gloss}</span>}
+      {s.gloss !== undefined && (
+        <span style={{ fontFamily: FONT.serif, fontSize: pt(s.glossSize, slideW), whiteSpace: "nowrap" }}>
+          {s.gloss}
+          <Letters s={s} slideW={slideW} />
+        </span>
+      )}
     </div>
   );
 };

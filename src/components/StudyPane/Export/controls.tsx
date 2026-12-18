@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import type { LetterStyle } from "@/lib/export/letters";
+
 /* Shared pieces of the export window's panels. */
 
 /*
@@ -10,7 +12,7 @@ import type { ReactNode } from "react";
 export const labelClass = "text-xs font-semibold uppercase tracking-wider text-body dark:text-bodydark";
 
 export const Toggle = ({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) => (
-  <label className="flex cursor-pointer items-start gap-2.5 py-1.5 text-sm text-black dark:text-white">
+  <label className="flex cursor-pointer items-start gap-2.5 py-1 text-sm text-black dark:text-white">
     <input type="checkbox" className="mt-0.5 h-4 w-4 cursor-pointer accent-primary" checked={checked} onChange={(e) => onChange(e.target.checked)} />
     <span className="flex flex-col">
       <span className="font-medium">{label}</span>
@@ -39,22 +41,34 @@ export const Segmented = <T extends string>({ value, options, onChange, label }:
   </div>
 );
 
-export const Checks = ({ checks }: { checks: { ok: boolean; text: string }[] }) => (
-  <div className="flex flex-col gap-1.5 border-t border-stroke pt-4 dark:border-strokedark">
-    <span className={labelClass}>Checks</span>
-    <ul className="flex flex-col gap-1.5">
-      {checks.map((c) => (
+/** Things to look at before exporting (warnings only; nothing shows when all is well). */
+export const Checks = ({ checks }: { checks: { ok: boolean; text: string }[] }) => {
+  const warnings = checks.filter((c) => !c.ok);
+  if (!warnings.length) return null;
+  return (
+    <ul className="flex flex-col gap-1.5 border-t border-stroke pt-4 dark:border-strokedark">
+      {warnings.map((c) => (
         <li key={c.text} className="flex gap-2 text-xs leading-snug text-body dark:text-bodydark">
-          <span
-            aria-hidden="true"
-            className={`mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white ${c.ok ? "bg-meta-3" : "bg-warning"}`}
-          >
-            {c.ok ? "✓" : "!"}
-          </span>
+          <span aria-hidden="true" className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-warning text-[10px] font-bold text-white">!</span>
           <span>{c.text}</span>
         </li>
       ))}
     </ul>
+  );
+};
+
+/** How colour letters are set: raised, lowered or in brackets. */
+export const LETTER_STYLES: { value: LetterStyle; label: string }[] = [
+  { value: "sup", label: "wordᵃ" },
+  { value: "sub", label: "wordₐ" },
+  { value: "paren", label: "word (a)" },
+];
+
+/** A labelled group of options. */
+export const Section = ({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) => (
+  <div className={`flex flex-col gap-1.5 ${className}`}>
+    <span className={labelClass}>{label}</span>
+    {children}
   </div>
 );
 
