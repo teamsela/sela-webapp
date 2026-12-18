@@ -705,18 +705,23 @@ See which words in a passage share an area of meaning, such as "Tools", "Trees" 
 
 - The label shows the area of meaning and how many words in the passage belong to it.
 - Hover over it to see where it sits in de Blois's scheme ("Objects › Natural World › Vegetation › Trees"), de Blois's description of it, and the words it holds here.
-- A word's label follows what it means in this verse, so one word can appear under two labels.
+
+#### What counts as the same area
+
+- Words share a label only when de Blois puts their meanings in the same area: שֵׁבֶט "rod" and מִשְׁעֶנֶת "staff" are both Tools.
+- A word follows its meaning in this verse: אַגְמוֹן is Plants as a reed (Job 41:20), but Classes in "palm branch and reed", meaning everyone (Isaiah 9:14).
+- Only nouns, verbs and adjectives get a label. Small words such as בְּ and לֹא, and names, are left out.
+- A label appears only when two or more different words share it.
 
 #### Additional notes
 
 - The goal: a label should show you words that share an area of meaning, based on Reinier de Blois's research rather than on anyone's feeling that two words go together.
 - The research: over twenty years (2000–2023), de Blois studied every Hebrew word in every verse where it appears, for the United Bible Societies' Semantic Dictionary of Biblical Hebrew. Each word's meanings were worked out and sorted into areas of meaning ("semantic domains").
 - From de Blois: the areas themselves, their names and descriptions, how they fit inside each other from broad ("Objects") to specific ("Tools"), which meaning a word has in each verse, and which meanings belong together.
-- Meaning in this verse: אַגְמוֹן is Plants in Job 41:20, where it's a reed, but Classes in Isaiah 9:14, where "palm branch and reed" means everyone, great and small.
 - A kind of meaning, not a scene: "Move" holds go, lead and return, while a shepherd (Professions) and a pasture (Landscapes) sit in different areas.
 - Sela's matching: each of de Blois's verse references is placed on its word in Sela's Hebrew text, and used only when the word's Strong's number or spelling confirms it. Anything uncertain is left out.
-- Sela's choice of words: nouns, verbs and adjectives only. Small words (prepositions, "not", pronouns) and names are left out, because they would link words that have nothing to do with each other.
-- Sela's level of detail: only de Blois's most specific areas ("Tools", not "Objects"), where the groups are tightest, and a label only when two or more different words share it.
+- Sela's choice of words: small words (prepositions, "not", pronouns) and names are left out because they would link words that have nothing to do with each other.
+- Sela's level of detail: only de Blois's most specific areas ("Tools", not "Objects"), where the groups are tightest.
 - Coverage: de Blois's work is still growing and covers about 90% of the Hebrew Bible's words so far. Words it doesn't cover yet, such as עַל, have no label.
 
 *Source: Areas of meaning from the [UBS Dictionary of Biblical Hebrew](https://github.com/ubsicap/ubs-open-license) by Reinier de Blois, adapted from the Semantic Dictionary of Biblical Hebrew © 2000–2023 United Bible Societies, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en). Matched to Sela's Hebrew text by BiblePoetry.*

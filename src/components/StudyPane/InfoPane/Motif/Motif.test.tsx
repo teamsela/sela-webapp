@@ -56,6 +56,7 @@ describe("Motif tool: Semantic Domains", () => {
     fireEvent.click(screen.getByLabelText("About semantic domains"));
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveTextContent("Reading a label");
+    expect(dialog).toHaveTextContent("What counts as the same area");
     expect(dialog).toHaveTextContent("there's no Smart Highlight here");
     expect(dialog).toHaveTextContent("Reinier de Blois");
     const notes = screen.getByRole("button", { name: "Additional notes" });
@@ -65,6 +66,6 @@ describe("Motif tool: Semantic Domains", () => {
     expect(notes).toHaveAttribute("aria-expanded", "true");
     expect(dialog).toHaveTextContent("The goal:");
     expect(dialog).toHaveTextContent("From de Blois:");
-    expect(dialog).toHaveTextContent("Sela's choice of words: nouns, verbs and adjectives only");
+    expect(dialog).toHaveTextContent("Sela's choice of words:");
   });
 });
