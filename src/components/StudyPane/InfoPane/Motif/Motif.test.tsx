@@ -60,10 +60,11 @@ describe("Motif tool: Semantic Domains", () => {
     expect(dialog).toHaveTextContent("Reinier de Blois");
     const notes = screen.getByRole("button", { name: "Additional notes" });
     expect(notes).toHaveAttribute("aria-expanded", "false");
-    expect(dialog).not.toHaveTextContent("Sela's decision");
+    expect(dialog).not.toHaveTextContent("Sela's matching");
     fireEvent.click(notes);
     expect(notes).toHaveAttribute("aria-expanded", "true");
-    expect(dialog).toHaveTextContent("From de Blois: what each word means in each verse");
-    expect(dialog).toHaveTextContent("Sela's decision: we show nouns, verbs and adjectives only");
+    expect(dialog).toHaveTextContent("The goal:");
+    expect(dialog).toHaveTextContent("From de Blois:");
+    expect(dialog).toHaveTextContent("Sela's choice of words: nouns, verbs and adjectives only");
   });
 });

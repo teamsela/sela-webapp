@@ -709,14 +709,14 @@ See which words in a passage share an area of meaning, such as "Tools", "Trees" 
 
 #### Additional notes
 
-- Where the groups come from: Reinier de Blois spent over twenty years (2000–2023) on the Semantic Dictionary of Biblical Hebrew for the United Bible Societies. De Blois went through every Hebrew word in every verse where it appears, worked out the different things it can mean, and sorted each meaning into an area of meaning (a "semantic domain").
-- From de Blois: the areas of meaning themselves, their names and descriptions, and how they fit inside each other, from broad ("Objects", "Events") to specific ("Tools", "Trees").
-- From de Blois: what each word means in each verse. That's why אַגְמוֹן is under Plants in Job 41:20, where it's a reed, but under Classes in Isaiah 9:14, where "palm branch and reed" means everyone, great and small.
-- From de Blois: which meanings belong together. Two words share a label only because de Blois put those meanings in the same area, so the groups are the same in every study and can be checked.
-- An area is a kind of meaning, not a whole scene: "Move" holds go, lead and return, while a shepherd (Professions) and a pasture (Landscapes) sit in different areas.
-- Sela's decision: we match each of de Blois's verse references to the word in Sela's Hebrew text, and use it only when the word's Strong's number or spelling confirms the match. If we're not sure, we leave it out.
-- Sela's decision: we show nouns, verbs and adjectives only. Small words (prepositions, "not", pronouns) and names are left out, because they'd link words that have nothing to do with each other.
-- Sela's decision: we use only de Blois's most specific areas ("Tools", not "Objects"), where the groups are tightest, and show a label only when two or more different words share it.
+- The goal: a label should show you words that share an area of meaning, based on Reinier de Blois's research rather than on anyone's feeling that two words go together.
+- The research: over twenty years (2000–2023), de Blois studied every Hebrew word in every verse where it appears, for the United Bible Societies' Semantic Dictionary of Biblical Hebrew. Each word's meanings were worked out and sorted into areas of meaning ("semantic domains").
+- From de Blois: the areas themselves, their names and descriptions, how they fit inside each other from broad ("Objects") to specific ("Tools"), which meaning a word has in each verse, and which meanings belong together.
+- Meaning in this verse: אַגְמוֹן is Plants in Job 41:20, where it's a reed, but Classes in Isaiah 9:14, where "palm branch and reed" means everyone, great and small.
+- A kind of meaning, not a scene: "Move" holds go, lead and return, while a shepherd (Professions) and a pasture (Landscapes) sit in different areas.
+- Sela's matching: each of de Blois's verse references is placed on its word in Sela's Hebrew text, and used only when the word's Strong's number or spelling confirms it. Anything uncertain is left out.
+- Sela's choice of words: nouns, verbs and adjectives only. Small words (prepositions, "not", pronouns) and names are left out, because they would link words that have nothing to do with each other.
+- Sela's level of detail: only de Blois's most specific areas ("Tools", not "Objects"), where the groups are tightest, and a label only when two or more different words share it.
 - Coverage: de Blois's work is still growing and covers about 90% of the Hebrew Bible's words so far. Words it doesn't cover yet, such as עַל, have no label.
 
 *Source: Areas of meaning from the [UBS Dictionary of Biblical Hebrew](https://github.com/ubsicap/ubs-open-license) by Reinier de Blois, adapted from the Semantic Dictionary of Biblical Hebrew © 2000–2023 United Bible Societies, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en). Matched to Sela's Hebrew text by BiblePoetry.*
