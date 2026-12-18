@@ -210,8 +210,14 @@ const EDGE = 8;
 const POINTER_GAP = 14;
 // How long the pointer rests in a gap before its buttons show, in ms.
 export const SHOW_DELAY = 450;
-/** A mouse or trackpad, as any of the device's inputs. */
-export const HOVER_QUERY = "(any-hover: hover) and (any-pointer: fine)";
+/**
+  Whether an event comes from a finger. Hover (a mouse, trackpad or pen) is
+  told from touch per event, not from what the device says it has: touch
+  laptops, 2-in-1s and tablets with a keyboard and trackpad often report only
+  touch (no hover) while a mouse is moving, which would switch these edits
+  off. A finger never shows them; anything that hovers does.
+*/
+export const isTouch = (e: Event) => (e as PointerEvent).pointerType === "touch";
 // How long the buttons stay after the pointer leaves the gap, so there is time
 // to reach them, in ms.
 const HIDE_DELAY = 400;
@@ -226,7 +232,6 @@ export const StructureGapLayer = ({
   onEdit: (edit: GapEdit) => void;
 }) => {
   const [found, setFound] = useState<Found | null>(null);
-  const [canHover, setCanHover] = useState(false);
   // The handle grown into the menu.
   // handle -> open (growing) -> closing (shrinking) -> handle
   const [menu, setMenu] = useState<"handle" | "open" | "closing">("handle");
@@ -252,19 +257,7 @@ export const StructureGapLayer = ({
   const shownRef = useRef(false);
   shownRef.current = found !== null;
 
-  // Whenever a mouse or trackpad is there, even if it isn't the main input
-  // (laptops with touch screens, tablets with a trackpad report a "coarse"
-  // main pointer). Touch alone keeps the toolbar.
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const query = window.matchMedia(HOVER_QUERY);
-    const update = () => setCanHover(query.matches);
-    update();
-    query.addEventListener?.("change", update);
-    return () => query.removeEventListener?.("change", update);
-  }, []);
-
-  const active = enabled && canHover;
+  const active = enabled;
 
   const clearSoon = useCallback(() => {
     window.clearTimeout(clearTimer.current);
@@ -279,7 +272,14 @@ export const StructureGapLayer = ({
       setFound(null);
       return;
     }
-    const onMove = (e: MouseEvent) => {
+    const onMove = (e: PointerEvent) => {
+      // A finger on the screen (scrolling, tapping): no gap edits.
+      if (isTouch(e)) {
+        pending.current = null;
+        window.clearTimeout(showTimer.current);
+        showTimer.current = undefined;
+        return;
+      }
       // The menu is drawn outside the passage, so a move here means the
       // pointer isn't on it (whatever an unmatched enter/leave left behind).
       overButtons.current = false;
@@ -328,10 +328,16 @@ export const StructureGapLayer = ({
       showTimer.current = undefined;
       clearSoon();
     };
-    el.addEventListener("mousemove", onMove);
+    // A tap puts away buttons a mouse left showing.
+    const onDown = (e: PointerEvent) => {
+      if (isTouch(e) && !overButtons.current) onLeave();
+    };
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerdown", onDown);
     el.addEventListener("mouseleave", onLeave);
     return () => {
-      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("mouseleave", onLeave);
       cancelAnimationFrame(frame.current);
       window.clearTimeout(clearTimer.current);

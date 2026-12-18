@@ -14,7 +14,7 @@ import {
   MovableSelection,
   movedWordIds,
 } from "@/lib/structureGaps";
-import { HOVER_QUERY } from "./StructureGapLayer";
+import { isTouch } from "./StructureGapLayer";
 
 /*
   Dragging selected words to another line (desktop).
@@ -222,22 +222,14 @@ export const LineDragLayer = ({
   onDraggingChange?: (dragging: boolean) => void;
 }) => {
   const [drag, setDrag] = useState<{ x: number; y: number; drop: Drop; label: string; preview: Preview; hebrewFont: boolean } | null>(null);
-  const [canHover, setCanHover] = useState(false);
 
   // The latest values, for listeners added once per press.
   const latest = useRef({ passage, selectedWordIds, onMove, onDraggingChange });
   latest.current = { passage, selectedWordIds, onMove, onDraggingChange };
 
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const query = window.matchMedia(HOVER_QUERY);
-    const update = () => setCanHover(query.matches);
-    update();
-    query.addEventListener?.("change", update);
-    return () => query.removeEventListener?.("change", update);
-  }, []);
-
-  const active = enabled && canHover;
+  // On for every device: a drag starts only from a mouse, trackpad or pen
+  // (see onDown), so touch screens keep scrolling and tapping as before.
+  const active = enabled;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -255,6 +247,8 @@ export const LineDragLayer = ({
     };
 
     const onDown = (e: MouseEvent) => {
+      // The mouse events a finger's tap brings with it: leave them to the words.
+      if (lastPointer === "touch") return;
       if (e.button !== 0 || e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
       const word = (e.target as Element | null)?.closest?.("[data-word-id]");
       if (!word) return;
@@ -329,9 +323,16 @@ export const LineDragLayer = ({
       window.addEventListener("keydown", onKey, true);
     };
 
+    // What pressed last: a tap's mousedown follows its (touch) pointerdown.
+    let lastPointer = "";
+    const onPointer = (e: PointerEvent) => {
+      lastPointer = isTouch(e) ? "touch" : e.pointerType;
+    };
+    el.addEventListener("pointerdown", onPointer, true);
     el.addEventListener("mousemove", onHover);
     el.addEventListener("mousedown", onDown, true);
     return () => {
+      el.removeEventListener("pointerdown", onPointer, true);
       el.removeEventListener("mousemove", onHover);
       el.removeEventListener("mousedown", onDown, true);
       html.classList.remove("sela-line-grab", "sela-line-dragging", "sela-line-nodrop");
