@@ -67,8 +67,8 @@ Strong's. Sela groups by **meaning**, so the two disagree in predictable ways:
 | · decided-split (kept) | 134 |
 | · homonym (kept) | 53 |
 | · different-root | 163 |
-| **Merge (sections A–C)** | **48** |
-| **Owner's call (section D)** | **6** |
+| **Merge (A–C, plus D2, D3, D6)** | **51** |
+| **Kept apart after review (D1, D4, D5)** | **3** |
 
 ## A. Aramaic twins (approved: merge)
 
@@ -142,16 +142,16 @@ Notes on C:
 - **C24:** this brings אַרְבֶּה "locust" (24) into the "many" family. Split it off by meaning if that
   would distract.
 
-## D. Owner's call
+## D. Owner's call (decided: owner agreed with every lean)
 
-| # | Words | For | Against | Lean |
+| # | Words | For | Against | Decision |
 |---|---|---|---|---|
-| D1 | אִשָּׁה "woman" (782) ↔ אִישׁ "man" (2,187) | Gen 2:23; both mean "person"; share אשׁ | Most likely different roots (*ʾnṯ / *ʾyš). אִישׁ also means "each", so the merged group would light up almost every narrative chapter. Gen 2:23 is wordplay | keep apart |
-| D2 | יחם + חֵמָה "wrath" (136) ↔ חמם "warm" (חֹם, חַמָּה "sun") | weak letter / doubling; both "heat" | puts "wrath" with "sun" | merge |
-| D3 | שׁוא II (שׁוֹאָה "devastation") ↔ שׁאה I (שָׁאוֹן "roar", שָׁאוּ "lie waste") | hollow / III-he; BDB: "crash into ruins"; Zeph 1:15 שֹׁאָה וּמְשׁוֹאָה | "roar" and "ruin" read as two meanings | merge |
-| D4 | סור "turn aside" (311) ↔ סרר "be stubborn" (20) | hollow / doubling; Jer 5:23 סוֹרֵר … סָרוּ | likely different roots; "stubborn" is not "turn aside"; Jer 5:23 is wordplay | keep apart |
-| D5 | אֶתְנַן / אֶתְנָה "hire" ↔ נתן "give" | contains נתן; a "hire" is something given (Hos 2:14) | BDB derives it from תנה, which Sela has (תָּנָה "hire", Hos 8:9–10) | keep apart (do B8) |
-| D6 | מַזָּלוֹת (2 Kgs 23:5) ↔ מַזָּרוֹת (Job 38:32) "constellations" | probably one word with ל / ר | uncertain hapaxes | merge as a spelling |
+| D1 | אִשָּׁה "woman" (782) ↔ אִישׁ "man" (2,187) | Gen 2:23; both mean "person"; share אשׁ | Most likely different roots (*ʾnṯ / *ʾyš). אִישׁ also means "each", so the merged group would light up almost every narrative chapter. Gen 2:23 is wordplay | **keep apart** |
+| D2 | יחם + חֵמָה "wrath" (136) ↔ חמם "warm" (חֹם, חַמָּה "sun") | weak letter / doubling; both "heat" | puts "wrath" with "sun" | **merge** |
+| D3 | שׁוא II (שׁוֹאָה "devastation") ↔ שׁאה I (שָׁאוֹן "roar", שָׁאוּ "lie waste") | hollow / III-he; BDB: "crash into ruins"; Zeph 1:15 שֹׁאָה וּמְשׁוֹאָה | "roar" and "ruin" read as two meanings | **merge** |
+| D4 | סור "turn aside" (311) ↔ סרר "be stubborn" (20) | hollow / doubling; Jer 5:23 סוֹרֵר … סָרוּ | likely different roots; "stubborn" is not "turn aside"; Jer 5:23 is wordplay | **keep apart** |
+| D5 | אֶתְנַן / אֶתְנָה "hire" ↔ נתן "give" | contains נתן; a "hire" is something given (Hos 2:14) | BDB derives it from תנה, which Sela has (תָּנָה "hire", Hos 8:9–10) | **keep apart** (B8 still merges אֶתְנָה/אֶתְנַן) |
+| D6 | מַזָּלוֹת (2 Kgs 23:5) ↔ מַזָּרוֹת (Job 38:32) "constellations" | probably one word with ל / ר | uncertain hapaxes | **merge** as a spelling |
 
 ## Keep apart (everything else)
 
@@ -183,6 +183,6 @@ Each row breaks at least one principle.
 
 ## Applying approved rows
 
-Nothing here is applied. For each merge in A–C (and D, once decided), a later change edits the grouping decisions
+Nothing here is applied. For each merge in A–C and D2, D3, D6, a later change edits the grouping decisions
 (`meaning_out_*.json`, `audit_fixes.json` or `aramaic_twins.json` as fits the case, plus labels
 for any new family member) and reruns the last two rebuild steps in `scripts/roots/README.md`.
