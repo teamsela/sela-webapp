@@ -93,7 +93,9 @@ export type ExportModel = {
   /** Lines under the table: sources and how to read it. */
   notes: string[];
   checks: ExportCheck[];
-  /** With colours as letters: each letter used and its name. */
+  /** With colours as letters: every letter used (named or not), for naming them. */
+  lettered: Lettered[];
+  /** The key under the table: the named letters only. */
   key: Lettered[];
 };
 
@@ -292,10 +294,13 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   if (colours === "off") {
     checks.push({ ok: true, text: "Plain table (black text, no shading, horizontal rules only), ready for the publisher's house style" });
   }
-  const key = asLetters ? letters.entries() : [];
+  const lettered = asLetters ? letters.entries() : [];
+  const named = (e: Lettered) => !!labels?.[e.scope]?.[e.key]?.trim();
+  // Unnamed colours stay out of the key; with none named, there is no key.
+  const key = lettered.filter(named);
   if (asLetters) {
-    const unnamed = key.filter((e) => !labels?.[e.scope]?.[e.key]?.trim()).length;
-    if (unnamed) checks.push({ ok: false, text: `${unnamed} ${unnamed === 1 ? "letter has" : "letters have"} no colour name` });
+    const unnamed = lettered.length - key.length;
+    if (unnamed) checks.push({ ok: false, text: `${unnamed} unnamed ${unnamed === 1 ? "letter is" : "letters are"} left out of the key` });
   } else if (colours !== "off") {
     checks.push({ ok: false, text: "Most journals print in black and white: try showing colours as letters" });
     if (colouredWords && options.wordBorders === "box") {
@@ -318,6 +323,7 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
     stanzas,
     notes,
     checks,
+    lettered,
     key,
   };
 };

@@ -242,7 +242,7 @@ describe("slides", () => {
 });
 
 describe("colours as letters", () => {
-  it("replaces colours with letters and keys every colour, named or not", () => {
+  it("replaces colours with letters and keys the named colours", () => {
     const v = view({ marks: "letters" });
     const L = v.layers[0];
     const [s1, s2] = L.stanzas[0].strophes;
@@ -252,7 +252,9 @@ describe("colours as letters", () => {
     expect(ws.find((w) => w.id === 104)!.letters).toEqual(["b", "c"]);
     expect(s2.letters).toEqual(["d", "e"]);
     expect(s2.fill).toBeUndefined();
-    expect(L.key.map((k) => `${k.letter} ${k.label}`)).toEqual(["a Places", "b outline colour", "c text colour", "d strophe background colour", "e The way chosen"]);
+    // The key: named colours only; every colour still has its letter.
+    expect(L.key.map((k) => `${k.letter} ${k.label}`)).toEqual(["a Places", "e The way chosen"]);
+    expect(Object.values(v.letters).sort()).toEqual(["a", "b", "c", "d", "e"]);
   });
 
   it("sets the letters in the print page and on the slides", () => {

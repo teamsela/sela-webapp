@@ -6,8 +6,8 @@ import { buildExportModel, type ExportModel, type ExportOptions } from "@/lib/ex
 import { passageForLayer } from "@/lib/export/study";
 import { DOCX_MIME, modelToDocx } from "@/lib/export/docx";
 import { copyModel, modelToHtml } from "@/lib/export/clipboard";
-import { Checks, LETTER_STYLES, PanelLayout, Section, Segmented, Toggle, downloadBlob, fileStem, primaryButton, secondaryButton } from "./controls";
-import LayerPicker, { type Exclude } from "./LayerPicker";
+import { Checks, Group, LETTER_STYLES, PanelLayout, Section, Segmented, Toggle, downloadBlob, fileStem, primaryButton, secondaryButton, summaryOf, useAccordion } from "./controls";
+import LayerPicker, { useContentSummary, type Exclude } from "./LayerPicker";
 import ColourNames, { withDrafts, type Drafts } from "./ColourNames";
 
 /*
@@ -42,6 +42,8 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, s
   const layerId = chosen !== null && ctxLayers.some((l) => l.id === chosen) ? chosen : ctxActiveLayerId;
   const layerName = ctxLayers.length > 1 ? ctxLayers.find((l) => l.id === layerId)?.name : undefined;
   const [drafts, setDrafts] = useState<Drafts>({});
+  const group = useAccordion("content");
+  const contentSummary = useContentSummary([layerId], exclude);
   const labels = useMemo(() => withDrafts(ctxStudyMetadata, drafts).colorLabels, [ctxStudyMetadata, drafts]);
 
   const model = useMemo(
@@ -81,13 +83,22 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, s
       status={status}
       options={
         <>
-          <Section label="Layer">
+          <Group {...group("content")} label="Content" summary={contentSummary}>
             <LayerPicker multiple={false} selected={[layerId]} onToggle={setLayerId} exclude={exclude} setExclude={setExclude} />
-          </Section>
-          <Section label="References">
-            <Segmented label="References" value={options.style} onChange={(v) => set("style", v)} options={[{ value: "sbl", label: "SBL  Ps 1:1" }, { value: "sage", label: "Sage  Ps. 1.1" }]} />
-          </Section>
-          <Section label="Text">
+          </Group>
+          <Group
+            {...group("text")}
+            label="Text"
+            summary={summaryOf(
+              options.style === "sbl" ? "SBL" : "Sage",
+              options.pointed ? "Pointed" : "Unpointed",
+              options.gloss && "Gloss",
+              (options.stanzaTitles || options.stropheTitles) && "Titles"
+            )}
+          >
+            <Section label="References">
+              <Segmented label="References" value={options.style} onChange={(v) => set("style", v)} options={[{ value: "sbl", label: "SBL  Ps 1:1" }, { value: "sage", label: "Sage  Ps. 1.1" }]} />
+            </Section>
             <div className="flex flex-col">
               <Toggle label="Vowel points" checked={options.pointed} onChange={(v) => set("pointed", v)} />
               <Toggle label="Gloss column" checked={options.gloss} onChange={(v) => set("gloss", v)} />
@@ -100,22 +111,37 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, s
               <Toggle label="Strophe titles" checked={options.stropheTitles} onChange={(v) => set("stropheTitles", v)} />
               <Toggle label="“Made with Sela.” line" checked={options.credit} onChange={(v) => set("credit", v)} />
             </div>
-          </Section>
-          <Section label="Colours">
+          </Group>
+          <Group
+            {...group("colours")}
+            label="Colours"
+            summary={
+              options.colours === "off"
+                ? "Off"
+                : summaryOf(options.colours === "all" ? "Strophes and words" : "Strophes", options.marks === "letters" ? "as letters" : "in colour")
+            }
+          >
             <Segmented label="Colours" value={options.colours} onChange={(v) => set("colours", v)} options={[{ value: "off", label: "Off" }, { value: "strophes", label: "Strophes" }, { value: "all", label: "+ Words" }]} />
             {options.colours !== "off" && (
-              <Segmented label="Show colours as" value={options.marks} onChange={(v) => set("marks", v)} options={[{ value: "colour", label: "Colour" }, { value: "letters", label: "Letters" }]} />
+              <Section label="Show as">
+                <Segmented label="Show colours as" value={options.marks} onChange={(v) => set("marks", v)} options={[{ value: "colour", label: "Colour" }, { value: "letters", label: "Letters" }]} />
+              </Section>
             )}
             {options.colours !== "off" && options.marks === "letters" && (
               <>
                 <Segmented label="Letters" value={options.letterStyle} onChange={(v) => set("letterStyle", v)} options={LETTER_STYLES} />
-                <ColourNames colours={model.key} drafts={drafts} setDrafts={setDrafts} />
+                <Section label="Key">
+                  <ColourNames colours={model.lettered} drafts={drafts} setDrafts={setDrafts} />
+                  <span className="text-xs text-body dark:text-bodydark">Named letters go in the key under the table.</span>
+                </Section>
               </>
             )}
             {options.colours === "all" && options.marks === "colour" && (
-              <Segmented label="Word outlines" value={options.wordBorders} onChange={(v) => set("wordBorders", v)} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }]} />
+              <Section label="Word outlines">
+                <Segmented label="Word outlines" value={options.wordBorders} onChange={(v) => set("wordBorders", v)} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }]} />
+              </Section>
             )}
-          </Section>
+          </Group>
           <Checks checks={model.checks} />
         </>
       }

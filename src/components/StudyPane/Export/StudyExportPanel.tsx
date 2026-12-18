@@ -6,10 +6,10 @@ import { useUserPreferences } from "@/components/Settings/UserPreferencesProvide
 import { DEFAULT_STUDY_EXPORT_OPTIONS, buildStudyView, type Shown, type StudyExportOptions } from "@/lib/export/study";
 import { printHtml, studyToPrintHtml } from "@/lib/export/print";
 import { PPTX_MIME, SLIDE_W, buildSlides, slidesToHtml, slidesToPptx } from "@/lib/export/slides";
-import { Checks, LETTER_STYLES, PanelLayout, Section, Segmented, Toggle, downloadBlob, fileStem, primaryButton, secondaryButton } from "./controls";
+import { Checks, Group, LETTER_STYLES, PanelLayout, Section, Segmented, Toggle, downloadBlob, fileStem, primaryButton, secondaryButton, summaryOf, useAccordion } from "./controls";
 import SlidePreview from "./SlidePreview";
 import PrintPreview from "./PrintPreview";
-import LayerPicker, { type Exclude } from "./LayerPicker";
+import LayerPicker, { useContentSummary, type Exclude } from "./LayerPicker";
 import ColourNames, { withDrafts, type Drafts } from "./ColourNames";
 
 /*
@@ -65,6 +65,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
   const set = <K extends keyof StudyPanelState>(k: K, v: StudyPanelState[K]) => setState((s) => ({ ...s, [k]: v, ...(k === "per" ? { slide: 0 } : {}) }));
   const [drafts, setDrafts] = useState<Drafts>({});
   const [busy, setBusy] = useState(false);
+  const group = useAccordion("content");
 
   const layerIds = useMemo(() => state.layerIds ?? [ctxActiveLayerId], [state.layerIds, ctxActiveLayerId]);
   const book = ctxStudyBook.charAt(0).toUpperCase() + ctxStudyBook.slice(1);
@@ -109,17 +110,17 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
     });
 
   const letters = state.marks === "letters";
+  const contentSummary = useContentSummary(layerIds, exclude);
   const coloured = state.colours || state.highlights;
   // The colours to name, with their letters when colours are letters.
-  const letterOf = new Map(view.layers.flatMap((L) => L.key.filter((k) => k.letter).map((k) => [k.key, k.letter!])));
-  const toName = view.colours.map((c) => ({ ...c, letter: letterOf.get(`${c.scope}/${c.key}`) }));
+  const toName = view.colours.map((c) => ({ ...c, letter: view.letters[`${c.scope}/${c.key}`] }));
   if (letters) toName.sort((a, b) => (a.letter ?? "").length - (b.letter ?? "").length || (a.letter ?? "").localeCompare(b.letter ?? ""));
   const unnamed = view.colours.filter((c) => !(metadata.colorLabels?.[c.scope]?.[c.key] ?? "").trim()).length;
 
   const checks: { ok: boolean; text: string }[] = [];
   if (!view.layers.length) checks.push({ ok: false, text: "Choose a layer" });
   if (coloured && (letters || state.colourKey) && unnamed)
-    checks.push({ ok: false, text: letters ? `${unnamed} unnamed ${unnamed === 1 ? "colour" : "colours"}: the key calls ${unnamed === 1 ? "it" : "them"} by kind` : `${unnamed} unnamed ${unnamed === 1 ? "colour stays" : "colours stay"} out of the key` });
+    checks.push({ ok: false, text: letters ? `${unnamed} unnamed ${unnamed === 1 ? "letter is" : "letters are"} left out of the key` : `${unnamed} unnamed ${unnamed === 1 ? "colour stays" : "colours stay"} out of the key` });
   if (output === "slides") {
     const small = slides.filter((s) => s.scale !== undefined && s.scale < 0.55);
     if (small.length) checks.push({ ok: false, text: `Shrunk to fit: ${small.map((s) => s.label).join(", ")}` });
@@ -149,58 +150,93 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
 
   const options = (
     <>
-      <Section label="Layers">
+      <Group {...group("content")} label="Content" summary={contentSummary}>
         <LayerPicker multiple selected={layerIds} onToggle={toggleLayer} exclude={exclude} setExclude={setExclude} />
-        {output === "print" && view.layers.length > 1 && (
-          <Toggle label="Side by side (landscape)" checked={state.sideBySide} onChange={(v) => set("sideBySide", v)} />
+      </Group>
+      <Group
+        {...group("show")}
+        label="Show"
+        summary={summaryOf(
+          SHOW.find((o) => o.value === state.show)?.label,
+          state.titles && "Titles",
+          (state.stropheNotes || state.layerNotes) && "Notes"
         )}
-      </Section>
-      <Section label="Include">
+      >
+        <Segmented label="Words" value={state.show} onChange={(v) => set("show", v)} options={SHOW} />
         <div className="flex flex-col">
           <Toggle label="Titles" checked={state.titles} onChange={(v) => set("titles", v)} />
-          <Toggle label="Colours" checked={state.colours} onChange={(v) => set("colours", v)} />
-          <Toggle label="Motif & syntax highlights" checked={state.highlights} onChange={(v) => set("highlights", v)} />
           <Toggle label="Strophe notes" checked={state.stropheNotes} onChange={(v) => set("stropheNotes", v)} />
           <Toggle label="Layer notes" checked={state.layerNotes} onChange={(v) => set("layerNotes", v)} />
         </div>
-      </Section>
-      {coloured && (
-        <Section label="Colours">
-          <Segmented label="Show colours as" value={state.marks} onChange={(v) => set("marks", v)} options={[{ value: "colour", label: "Colour" }, { value: "letters", label: "Letters" }]} />
-          {letters ? (
-            <Segmented label="Letters" value={state.letterStyle} onChange={(v) => set("letterStyle", v)} options={LETTER_STYLES} />
-          ) : (
-            <Toggle label="Key" checked={state.colourKey} onChange={(v) => set("colourKey", v)} />
-          )}
-          {(letters || state.colourKey) && <ColourNames colours={toName} drafts={drafts} setDrafts={setDrafts} />}
-        </Section>
-      )}
-      <Section label="Words">
-        <Segmented label="Words" value={state.show} onChange={(v) => set("show", v)} options={SHOW} />
-      </Section>
-      {output === "print" ? (
-        <>
-          <Section label="Paper">
-            <Segmented label="Paper" value={state.paper} onChange={(v) => set("paper", v)} options={[{ value: "letter", label: "Letter" }, { value: "a4", label: "A4" }]} />
-          </Section>
-          {state.stropheNotes && (
-            <Section label="Strophe notes">
-              <Segmented label="Strophe notes" value={state.notesAt} onChange={(v) => set("notesAt", v)} options={[{ value: "margin", label: "Margin" }, { value: "below", label: "Below" }]} />
+      </Group>
+      <Group
+        {...group("colours")}
+        label="Colours"
+        summary={
+          coloured
+            ? summaryOf(
+                state.colours && state.highlights ? "Colours and highlights" : state.colours ? "Colours" : "Highlights",
+                letters ? "as letters" : state.colourKey ? "with key" : "no key"
+              )
+            : "Off"
+        }
+      >
+        <div className="flex flex-col">
+          <Toggle label="Colours" checked={state.colours} onChange={(v) => set("colours", v)} />
+          <Toggle label="Motif & syntax highlights" checked={state.highlights} onChange={(v) => set("highlights", v)} />
+        </div>
+        {coloured && (
+          <>
+            <Section label="Show as">
+              <Segmented label="Show colours as" value={state.marks} onChange={(v) => set("marks", v)} options={[{ value: "colour", label: "Colour" }, { value: "letters", label: "Letters" }]} />
+              {letters && <Segmented label="Letters" value={state.letterStyle} onChange={(v) => set("letterStyle", v)} options={LETTER_STYLES} />}
             </Section>
-          )}
-        </>
-      ) : (
-        <>
-          <Section label="A slide per">
-            <Segmented label="A slide per" value={state.per} onChange={(v) => set("per", v)} options={[{ value: "strophe", label: "Strophe" }, { value: "stanza", label: "Stanza" }]} />
-          </Section>
-          {state.stropheNotes && (
-            <Section label="Strophe notes">
-              <Segmented label="Strophe notes" value={state.notes} onChange={(v) => set("notes", v)} options={[{ value: "speaker", label: "Speaker notes" }, { value: "slide", label: "On the slide" }]} />
+            <Section label="Key">
+              {!letters && <Toggle label="Show a key" checked={state.colourKey} onChange={(v) => set("colourKey", v)} />}
+              {(letters || state.colourKey) && (
+                <>
+                  <ColourNames colours={toName} drafts={drafts} setDrafts={setDrafts} />
+                  <span className="text-xs text-body dark:text-bodydark">Only named colours go in the key.</span>
+                </>
+              )}
             </Section>
-          )}
-        </>
-      )}
+          </>
+        )}
+      </Group>
+      <Group
+        {...group("layout")}
+        label="Layout"
+        summary={
+          output === "print"
+            ? summaryOf(state.paper === "a4" ? "A4" : "Letter", view.layers.length > 1 && state.sideBySide && "Side by side", state.stropheNotes && (state.notesAt === "margin" ? "Notes in margin" : "Notes below"))
+            : summaryOf(state.per === "strophe" ? "A slide per strophe" : "A slide per stanza", state.stropheNotes && (state.notes === "speaker" ? "Speaker notes" : "Notes on slide"))
+        }
+      >
+        {output === "print" ? (
+          <>
+            <Section label="Paper">
+              <Segmented label="Paper" value={state.paper} onChange={(v) => set("paper", v)} options={[{ value: "letter", label: "Letter" }, { value: "a4", label: "A4" }]} />
+            </Section>
+            {view.layers.length > 1 && <Toggle label="Layers side by side (landscape)" checked={state.sideBySide} onChange={(v) => set("sideBySide", v)} />}
+            {state.stropheNotes && (
+              <Section label="Strophe notes">
+                <Segmented label="Strophe notes" value={state.notesAt} onChange={(v) => set("notesAt", v)} options={[{ value: "margin", label: "Margin" }, { value: "below", label: "Below" }]} />
+              </Section>
+            )}
+          </>
+        ) : (
+          <>
+            <Section label="A slide per">
+              <Segmented label="A slide per" value={state.per} onChange={(v) => set("per", v)} options={[{ value: "strophe", label: "Strophe" }, { value: "stanza", label: "Stanza" }]} />
+            </Section>
+            {state.stropheNotes && (
+              <Section label="Strophe notes">
+                <Segmented label="Strophe notes" value={state.notes} onChange={(v) => set("notes", v)} options={[{ value: "speaker", label: "Speaker notes" }, { value: "slide", label: "On the slide" }]} />
+              </Section>
+            )}
+          </>
+        )}
+      </Group>
       <Checks checks={checks} />
     </>
   );

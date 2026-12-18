@@ -65,7 +65,8 @@ export type ViewLayer = { id: number; name: string; swatch: Hex; note: string[];
 /** A colour in use, to be named: where its name is stored, and what it colours. */
 export type ColourInUse = { scope: string; key: string; kind: ColourKind; hex: Hex; source: "layer" | "highlight" };
 
-export type StudyView = { book: string; passage: string; layers: ViewLayer[]; colours: ColourInUse[] };
+/** `letters`: with colours as letters, each colour's letter by "scope/key" (named or not). */
+export type StudyView = { book: string; passage: string; layers: ViewLayer[]; colours: ColourInUse[]; letters: Record<string, string> };
 
 export type StudyViewInput = {
   bibleData: WordProps[];
@@ -291,7 +292,8 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
       (usedBy.get(L.id) ?? []).forEach((u) => {
         const id = `${u.scope}/${u.key}`;
         const e = named.get(id);
-        if (e && !done.has(id)) {
+        // Only named colours go in the key.
+        if (e && !done.has(id) && (labels[u.scope]?.[u.key] ?? "").trim()) {
           done.add(id);
           L.key.push({ key: id, kind: u.kind, hex: u.hex, label: e.label, letter: e.letter });
         }
@@ -300,7 +302,9 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
     });
   }
 
-  return { book: input.book, passage: input.passage, layers: view, colours };
+  const letterOf: Record<string, string> = {};
+  letters?.entries().forEach((e) => (letterOf[`${e.scope}/${e.key}`] = e.letter));
+  return { book: input.book, passage: input.passage, layers: view, colours, letters: letterOf };
 };
 
 /** "Psalm 1:1–2" / "Ps 1:1–2" for headers. */

@@ -321,9 +321,21 @@ describe("colours as letters", () => {
     expect(strophe.color).toBeUndefined();
     expect(strophe.letters).toEqual(["a"]);
     expect(strophe.lines[0].hebrew).toEqual([{ text: "אשרי", letters: ["b", "c"] }, { text: "האיש", letters: ["b"] }]);
-    expect(m.key.map((k) => [k.letter, k.label])).toEqual([["a", "strophe background colour"], ["b", "Places"], ["c", "text colour"]]);
-    expect(m.notes.join(" ")).toContain("a strophe background colour; b Places; c text colour");
-    expect(m.checks.some((c) => /2 letters have no colour name/.test(c.text))).toBe(true);
+    expect(m.lettered.map((k) => [k.letter, k.label])).toEqual([["a", "strophe background colour"], ["b", "Places"], ["c", "text colour"]]);
+    // Only named colours go in the key.
+    expect(m.key.map((k) => [k.letter, k.label])).toEqual([["b", "Places"]]);
+    expect(m.notes.join(" ")).toContain("Letters mark the study's colours: b Places.");
+    expect(m.checks.some((c) => /2 unnamed letters are left out of the key/.test(c.text))).toBe(true);
+  });
+
+  it("leaves the key out when no colour has a name", () => {
+    const m = buildExportModel({
+      passage: coloured(), book: "psalms", stropheTitle: () => "",
+      options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all", marks: "letters" },
+    });
+    expect(m.key).toEqual([]);
+    expect(m.notes.join(" ")).not.toContain("Letters mark");
+    expect(modelToHtml(m)).not.toContain("Letters mark");
   });
 
   it("raises, lowers or brackets the letters in Word and on the clipboard", () => {

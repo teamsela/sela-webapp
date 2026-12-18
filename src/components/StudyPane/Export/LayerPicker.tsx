@@ -13,7 +13,7 @@ import { DEFAULT_STUDY_EXPORT_OPTIONS, buildStudyView, type ViewStanza } from "@
 export type Exclude = Record<string, number[]>;
 
 /** Each layer's stanzas and strophes (titles and ranges), for choosing strophes. */
-const useOutlines = () => {
+export const useOutlines = () => {
   const { ctxBibleData, ctxStudyMetadata, ctxStudyNotes, ctxLayers, ctxActiveLayerId, ctxStudyBook } = useContext(FormatContext);
   return useMemo(() => {
     const view = buildStudyView({
@@ -124,6 +124,20 @@ const LayerPicker = ({ multiple, selected, onToggle, exclude, setExclude }: {
       })}
     </div>
   );
+};
+
+/** "Main reading", "Main reading (2 of 3 strophes)" … for a summary line. */
+export const useContentSummary = (layerIds: number[], exclude: Exclude) => {
+  const { ctxLayers } = useContext(FormatContext);
+  const outlines = useOutlines();
+  const parts = ctxLayers
+    .filter((l) => layerIds.includes(l.id))
+    .map((l) => {
+      const total = (outlines.get(l.id) ?? []).reduce((n, z) => n + z.strophes.length, 0);
+      const left = (exclude[String(l.id)] ?? []).filter((n) => n <= total).length;
+      return left ? `${l.name} (${total - left} of ${total} strophes)` : l.name;
+    });
+  return parts.length ? parts.join(", ") : "No layer chosen";
 };
 
 export default LayerPicker;

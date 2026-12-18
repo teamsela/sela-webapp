@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { LetterStyle } from "@/lib/export/letters";
 
@@ -46,7 +46,7 @@ export const Checks = ({ checks }: { checks: { ok: boolean; text: string }[] }) 
   const warnings = checks.filter((c) => !c.ok);
   if (!warnings.length) return null;
   return (
-    <ul className="flex flex-col gap-1.5 border-t border-stroke pt-4 dark:border-strokedark">
+    <ul className="mt-auto flex flex-col gap-1.5 pb-4 pt-4">
       {warnings.map((c) => (
         <li key={c.text} className="flex gap-2 text-xs leading-snug text-body dark:text-bodydark">
           <span aria-hidden="true" className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-warning text-[10px] font-bold text-white">!</span>
@@ -64,6 +64,56 @@ export const LETTER_STYLES: { value: LetterStyle; label: string }[] = [
   { value: "paren", label: "word (a)" },
 ];
 
+/**
+  One group of options in an accordion: a header naming the group and, while
+  it's closed, a one-line summary of what's set, so every choice can be read
+  at a glance and only one group's controls are on screen at a time.
+*/
+export const Group = ({ id, label, summary, open, onToggle, children }: {
+  id: string;
+  label: string;
+  summary: ReactNode;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) => (
+  <div className="border-b border-stroke last:border-b-0 dark:border-strokedark">
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={`export-group-${id}`}
+      onClick={onToggle}
+      className="group flex w-full items-center gap-3 py-3.5 text-left"
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className={`${labelClass} ${open ? "text-primary dark:text-primary" : "group-hover:text-black dark:group-hover:text-white"}`}>{label}</span>
+        {!open && <span className="truncate text-sm text-black dark:text-white">{summary}</span>}
+      </span>
+      <svg
+        aria-hidden="true"
+        width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+        className={`shrink-0 text-body transition-transform duration-200 dark:text-bodydark ${open ? "rotate-180 text-primary" : ""}`}
+      >
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </button>
+    {open && (
+      <div id={`export-group-${id}`} className="flex flex-col gap-3 pb-5">
+        {children}
+      </div>
+    )}
+  </div>
+);
+
+/** Which accordion group is open (one at a time; the first by default). */
+export const useAccordion = (first: string) => {
+  const [open, setOpen] = useState<string | null>(first);
+  return (id: string) => ({ id, open: open === id, onToggle: () => setOpen((o) => (o === id ? null : id)) });
+};
+
+/** A summary's parts, joined with dots (empty parts dropped). */
+export const summaryOf = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" · ");
+
 /** A labelled group of options. */
 export const Section = ({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) => (
   <div className={`flex flex-col gap-1.5 ${className}`}>
@@ -76,7 +126,7 @@ export const Section = ({ label, children, className = "" }: { label: string; ch
 export const PanelLayout = ({ options, preview, status, actions }: { options: ReactNode; preview: ReactNode; status: string; actions: ReactNode }) => (
   <>
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
-      <div className="flex w-full shrink-0 flex-col gap-5 border-b border-stroke p-6 dark:border-strokedark md:w-[300px] md:overflow-y-auto md:border-b-0 md:border-r">{options}</div>
+      <div className="flex w-full shrink-0 flex-col border-b border-stroke px-6 py-2 dark:border-strokedark md:w-[300px] md:overflow-y-auto md:border-b-0 md:border-r">{options}</div>
       <div className="flex-1 bg-gray-2 p-3 dark:bg-boxdark-2 sm:p-6 md:min-h-0 md:overflow-auto">{preview}</div>
     </div>
     <div className="flex flex-wrap items-center justify-end gap-3 border-t border-stroke px-6 py-4 dark:border-strokedark">
