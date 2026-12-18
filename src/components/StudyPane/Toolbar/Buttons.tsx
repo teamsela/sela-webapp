@@ -23,11 +23,16 @@ import React, { useContext, useEffect, useCallback, useRef, useState } from 'rea
 import { FormatContext, HistoryEntry, cloneHighlightCache, cloneWordsColorMap } from '../index';
 import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType, ColorPickerProps, LanguageMode, StructureUpdateType } from "@/lib/types";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
+import { historyShortcut } from "@/lib/historyShortcuts";
 
 import { ColorSource, StudyMetadata, StropheProps, WordProps, ColorData } from '@/lib/data';
 import { clearAllFormattingState, hasAnyColorFormatting } from "@/lib/formatting";
 
-export const UndoBtn = () => {
+/*
+  Moving through the study's undo history: the toolbar's Undo and Redo
+  buttons, and their keyboard shortcuts (see HistoryShortcuts).
+*/
+const useStudyHistory = () => {
   const {
     ctxStudyId,
     ctxSetStudyMetadata,
@@ -56,74 +61,64 @@ export const UndoBtn = () => {
     [ctxHighlightCacheRef, ctxSetActiveHighlightId, ctxSetStudyMetadata, ctxSetWordsColorMap, ctxStudyId],
   );
 
-  const buttonEnabled = (ctxPointer !== 0);
+  const canUndo = ctxPointer !== 0;
+  const canRedo = ctxPointer !== ctxHistory.length - 1;
 
-  const handleClick = () => {
-    if (buttonEnabled) {
-      const newPointer = ctxPointer - 1;
-      const entry = ctxHistory[newPointer];
-      if (!entry) {
-        return;
-      }
-      ctxSetPointer(newPointer);
-      restoreHistoryEntry(entry);
+  const goTo = (newPointer: number) => {
+    const entry = ctxHistory[newPointer];
+    if (!entry) {
+      return;
     }
-  }
+    ctxSetPointer(newPointer);
+    restoreHistoryEntry(entry);
+  };
 
+  return {
+    canUndo,
+    canRedo,
+    undo: () => { if (canUndo) goTo(ctxPointer - 1); },
+    redo: () => { if (canRedo) goTo(ctxPointer + 1); },
+  };
+};
+
+export const UndoBtn = () => {
+  const { canUndo, undo } = useStudyHistory();
   return (
-    <ToolbarButton label="Undo" availability={undoAvailability(buttonEnabled)} onClick={handleClick}>
+    <ToolbarButton label="Undo" availability={undoAvailability(canUndo)} onClick={undo}>
       <LuUndo2 fontSize="1.5em" />
     </ToolbarButton>
   );
 };
 
 export const RedoBtn = () => {
-  const {
-    ctxStudyId,
-    ctxSetStudyMetadata,
-    ctxHistory,
-    ctxPointer,
-    ctxSetPointer,
-    ctxSetWordsColorMap,
-    ctxSetActiveHighlightId,
-    ctxHighlightCacheRef,
-  } = useContext(FormatContext);
-
-  const restoreHistoryEntry = useCallback(
-    (entry: HistoryEntry) => {
-      const metadataClone = structuredClone(entry.metadata);
-      if (!metadataClone.words) {
-        metadataClone.words = {};
-      }
-      ctxSetStudyMetadata(metadataClone);
-      ctxSetWordsColorMap(cloneWordsColorMap(entry.wordsColorMap));
-      ctxHighlightCacheRef.current = cloneHighlightCache(entry.highlightCache);
-      Object.entries(entry.activeHighlightIds).forEach(([source, id]) =>
-        ctxSetActiveHighlightId(source as ColorSource, id),
-      );
-      updateMetadataInDb(ctxStudyId, metadataClone);
-    },
-    [ctxHighlightCacheRef, ctxSetActiveHighlightId, ctxSetStudyMetadata, ctxSetWordsColorMap, ctxStudyId],
-  );
-
-  const buttonEnabled = (ctxPointer !== ctxHistory.length - 1);
-
-  const handleClick = () => {
-    if (buttonEnabled) {
-      const newPointer = ctxPointer + 1;
-      const entry = ctxHistory[newPointer];
-      if (!entry) {
-        return;
-      }
-      ctxSetPointer(newPointer);
-      restoreHistoryEntry(entry);
-    }
-  }
+  const { canRedo, redo } = useStudyHistory();
   return (
-    <ToolbarButton label="Redo" availability={redoAvailability(buttonEnabled)} onClick={handleClick}>
+    <ToolbarButton label="Redo" availability={redoAvailability(canRedo)} onClick={redo}>
       <LuRedo2 fontSize="1.5em" />
     </ToolbarButton>
   );
+};
+
+/** Cmd/Ctrl+Z to undo, Cmd/Ctrl+Shift+Z or Ctrl+Y to redo (lib/historyShortcuts). */
+export const HistoryShortcuts = () => {
+  const history = useStudyHistory();
+  const latest = useRef(history);
+  latest.current = history;
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const step = historyShortcut(event);
+      if (!step) return;
+      // The browser's own undo would do nothing useful on the page.
+      event.preventDefault();
+      if (step === "undo") latest.current.undo();
+      else latest.current.redo();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  return null;
 };
 
 // No tick when the selection has no colour (or mixed colours): the absence of

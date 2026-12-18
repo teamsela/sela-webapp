@@ -1,6 +1,6 @@
 import React, { useContext, useState } from "react";
 
-import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn, 
+import { UndoBtn, RedoBtn, HistoryShortcuts, ColorActionBtn, ClearFormatBtn, 
   IndentBtn, UniformWidthBtn, StructureUpdateBtn, CloneStudyBtn, 
   ClearAllFormatBtn, EditWordBtn, BoxlessBtn,
   StropheNoteBtn, ReadmeBtn} from "./Buttons";
@@ -96,6 +96,7 @@ const Toolbar = ({
                 <Group>
                   <UndoBtn />
                   <RedoBtn />
+                  <HistoryShortcuts />
                 </Group>
                 <Group section="Color" tour="group-format" info={info}>
                   <ColorActionBtn colorAction={ColorActionType.colorFill} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
