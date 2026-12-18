@@ -13,7 +13,7 @@ import { FormatContext } from "../..";
 
 type DomainGroup = { strongNumbers: number[]; count: number; wordProps: WordProps[] };
 
-/** Hover text: the domain's place in SDBH's tree, its description, and the words it holds here. */
+/** Hover text: the area's place in de Blois's scheme, de Blois's description of it, and the words it holds here. */
 export function domainTooltip(code: string, words: WordProps[]): string {
   const info = semanticDomainLabel(code);
   const glosses = Array.from(new Set(words.map((w) => w.gloss).filter(Boolean)));
@@ -54,9 +54,9 @@ const SemanticDomain = () => {
 
   const note = (
     <p className="mb-3 text-xs leading-relaxed text-body dark:text-bodydark">
-      From the <span className="font-medium">Semantic Dictionary of Biblical Hebrew</span> by Reinier de Blois (United Bible
-      Societies): a scholarly dictionary that classifies every use of a word by its meaning. Words share a label because the
-      dictionary puts those senses in the same domain, not because they sound alike or were paired by hand.
+      These groups come from Hebrew scholar Reinier de Blois, who spent over twenty years mapping what each Hebrew
+      word means in every verse where it appears. Words share a label when de Blois places their meanings in the same
+      area. Sela shows only nouns, verbs and adjectives.
     </p>
   );
 

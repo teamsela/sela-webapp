@@ -51,7 +51,7 @@ describe("Semantic Domains labels", () => {
 
   it("says where the groups come from", () => {
     renderWith();
-    expect(screen.getByText(/classifies every use of a word by its meaning/)).toBeInTheDocument();
+    expect(screen.getByText(/mapping what each Hebrew\s+word means/)).toBeInTheDocument();
     expect(screen.getByText(/Reinier de Blois/)).toBeInTheDocument();
   });
 

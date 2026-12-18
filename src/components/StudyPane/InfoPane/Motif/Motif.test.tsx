@@ -51,13 +51,14 @@ describe("Motif tool: Semantic Domains", () => {
     render(<Motif />);
     expect(screen.getByText("Semantic Domains").closest("button")).toHaveAttribute(
       "title",
-      expect.stringContaining("Semantic Dictionary of Biblical Hebrew"),
+      expect.stringContaining("Reinier de Blois"),
     );
     fireEvent.click(screen.getByLabelText("About semantic domains"));
     const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveTextContent("Reading a domain label");
-    expect(dialog).toHaveTextContent("There's no Smart Highlight here");
+    expect(dialog).toHaveTextContent("Reading a label");
+    expect(dialog).toHaveTextContent("there's no Smart Highlight here");
     expect(dialog).toHaveTextContent("Reinier de Blois");
-    expect(dialog).toHaveTextContent("Where the groups come from");
+    expect(dialog).toHaveTextContent("What comes from Reinier de Blois");
+    expect(dialog).toHaveTextContent("What Sela decided");
   });
 });

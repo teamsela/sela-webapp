@@ -80,7 +80,7 @@ const Motif = () => {
               className="ClickBlock text-left text-sm font-medium md:text-base flex min-w-0 items-center gap-2"
               onClick={() => toggleSection(MotifType.semanticDomain)}
               aria-expanded={openSection === MotifType.semanticDomain}
-              title="Words grouped by meaning, from Reinier de Blois's Semantic Dictionary of Biblical Hebrew (United Bible Societies)"
+              title="Words that share an area of meaning, from Reinier de Blois's research on Biblical Hebrew"
             >
               <AccordionToggleIcon isOpen={openSection === MotifType.semanticDomain} />
               <span className={`${openSection === MotifType.semanticDomain ? "text-primary" : "text-black dark:text-white"}`}>

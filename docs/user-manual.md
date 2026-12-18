@@ -681,50 +681,51 @@ Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹ
 
 ### Motif: Semantic Domains
 
-Group the passage's nouns, verbs and adjectives by meaning, such as "Tools", "Trees" or "Move", using Reinier de Blois's Semantic Dictionary of Biblical Hebrew.
+See which words in a passage belong to the same area of meaning, such as "Tools", "Trees" or "Move", even when they look nothing alike.
 
-The groups are not synonyms paired by instinct. They come from published research: the Semantic Dictionary of Biblical Hebrew (SDBH), written by Reinier de Blois for the United Bible Societies over more than twenty years (2000–2023). The dictionary studies each Hebrew word in all its passages, separates its senses, and assigns each sense to a domain in one consistent classification of meaning. When two words share a label here, it is because the dictionary places those senses in the same domain.
+These groupings aren't guesses, and they aren't loose synonyms. They come from Reinier de Blois, a Hebrew scholar who spent over twenty years (2000–2023) on the Semantic Dictionary of Biblical Hebrew for the United Bible Societies. De Blois went through every Hebrew word in every verse where it appears, worked out the different things it can mean, and sorted each of those meanings into an area of meaning, called a semantic domain.
 
 #### Why it matters
 
-- Poets build images from related words: מִשְׁעֶנֶת "staff" and שֵׁבֶט "rod" are both Tools in Psalm 23:4; עֵץ "tree" and עָלֶה "leaf" are both Trees in Psalm 1:3. Semantic Domains finds these clusters even when no word repeats.
-- Because the groups come from the dictionary, they are the same in every study and can be checked: hover over a label to see the domain's place in the classification and the dictionary's own description of it.
-- Categories is different: a separate, hand-made list of themes.
+- Poets paint pictures with related words. In Psalm 23:4, שֵׁבֶט "rod" and מִשְׁעֶנֶת "staff" are both Tools; in Psalm 1:3, עֵץ "tree" and עָלֶה "leaf" are both Trees. This tool finds those clusters even when no word repeats.
+- Because the groups come from published research, they're the same in every study, and you can check them: hover over a label to read how de Blois describes that area of meaning.
+- Categories is different: it's Sela's own hand-made list of themes.
 
-#### How do I find words of one meaning?
+#### How do I find words that belong together in meaning?
 
 1. Open Motif > Semantic Domains.
-2. Hover over a label to see what the domain covers.
+2. Hover over a label to see what that area of meaning covers.
 3. Click a label to select its words, then color them with the toolbar.
 
-**You'll see:** The words of that domain are selected together, even when they share no root.
+**You'll see:** The words of that area light up together, even when they share no root.
 
 **Good to know:**
 
-- Only domains with two or more different words are listed, most frequent first.
-- There's no Smart Highlight here: one word can belong to two domains, so color each domain yourself.
+- The most common areas in the passage come first.
+- Color each area yourself: there's no Smart Highlight here.
 
-#### Reading a domain label
+#### What comes from Reinier de Blois
 
-- The label shows the domain's name and how many words in the passage belong to it.
-- Hover over a label to see where the domain sits in the dictionary ("Objects › Natural World › Vegetation › Trees"), what it covers, and the words it holds here.
-- Domains describe a kind of meaning, not a theme: "Move" holds go, lead and return. A shepherd and a pasture are in different domains (Professions and Landscapes), so a whole scene may span several labels.
+- The areas of meaning themselves: their names, how they fit inside each other ("Objects › Natural World › Vegetation › Trees"), and the descriptions you see when you hover.
+- What each word means in each verse. That's why אַגְמוֹן is under Plants in Job 41:20, where it's a reed, but under Classes in Isaiah 9:14, where "palm branch and reed" means everyone, great and small.
+- Which meanings belong together. If two words share a label, de Blois put those meanings in the same area.
 
-#### Where the groups come from
+#### What Sela decided
 
-- Every use of a word in the Hebrew Bible is assigned to one of its senses by the dictionary, so a word's label follows what it means in this verse, not just how it is spelled.
-- The domains form one tree, from broad ("Objects", "Events") to specific ("Tools", "Trees"). Sela uses only the specific level, where groupings are most precise.
-- BiblePoetry's part is the matching: placing each of the dictionary's references on the right word of the text. A reference is used only when the word's Strong's number or letters confirm it; anything uncertain is left out.
-- The dictionary is still growing and covers about 90% of the Hebrew Bible's words so far.
+- We match each of de Blois's verse references to the word in Sela's Hebrew text, and use it only when the word's Strong's number or spelling confirms the match. If we're not sure, we leave it out.
+- We show nouns, verbs and adjectives only. Small words (prepositions, "not", pronouns) and names are left out, because they'd link words that have nothing to do with each other.
+- We use only de Blois's most specific areas ("Tools", not "Objects"), where the groups are tightest.
+- A label appears only when two or more different words share it.
+- There's no Smart Highlight: one word can belong to two areas, so coloring everything at once would mix them up.
 
-#### What is included
+#### Reading a label
 
-- Only nouns, verbs and adjectives. Prepositions, particles, pronouns and proper names are left out, because their domains (place, time, negation) would join unrelated words.
-- A word's domain follows its meaning in this verse: אַגְמוֹן is Plants when it means a reed, but Classes in the idiom "palm branch and reed" (everyone, Isaiah 9:14).
-- A word with two meanings at once can appear under two labels.
-- Words the dictionary doesn't have yet, such as עַל, get no label.
+- The label shows the area of meaning and how many words in the passage belong to it.
+- Hover over it to see where it sits in de Blois's scheme, de Blois's description of it, and the words it holds here.
+- An area is a kind of meaning, not a whole scene: "Move" holds go, lead and return, while a shepherd (Professions) and a pasture (Landscapes) sit in different areas.
+- The research is still growing and covers about 90% of the Hebrew Bible's words so far. Words it doesn't cover yet, such as עַל, have no label.
 
-*Source: Semantic domains from the [UBS Dictionary of Biblical Hebrew](https://github.com/ubsicap/ubs-open-license) by Reinier de Blois, adapted from the Semantic Dictionary of Biblical Hebrew © 2000–2023 United Bible Societies, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en), matched to the text by BiblePoetry.*
+*Source: Areas of meaning from the [UBS Dictionary of Biblical Hebrew](https://github.com/ubsicap/ubs-open-license) by Reinier de Blois, adapted from the Semantic Dictionary of Biblical Hebrew © 2000–2023 United Bible Societies, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en). Matched to Sela's Hebrew text by BiblePoetry.*
 
 ### Motif: Categories
 
