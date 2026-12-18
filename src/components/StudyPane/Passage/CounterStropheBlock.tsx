@@ -33,8 +33,8 @@ const buildCellGeometry = (style: BoxDisplayStyle) => {
   };
 };
 
-// A blank line the color of the strophe fill, sized like a real strophe-note
-// title, used to reserve the extra vertical space a titled strophe takes so its
+// A blank line the color of the strophe fill, sized like a real strophe
+// heading, used to reserve the extra vertical space a strophe with a heading takes so its
 // counts stay row-aligned with its words.
 const TITLE_PLACEHOLDER = "\u00A0";
 
@@ -58,9 +58,9 @@ export const CounterStropheBlock = ({
   const expanded = stropheProps.metadata?.expanded ?? true;
   const shouldRender = expanded && stanzaExpanded;
 
-  // Reserve the same vertical space the passage gives a strophe-note title so a
-  // titled strophe's counts don't drift up relative to its words. Same bold/size
-  // styling as the real title (see StropheBlock), painted in the fill color.
+  // Reserve the same vertical space the passage gives a strophe heading so a
+  // headed strophe's counts don't drift up relative to its words. Same bold/size
+  // styling as the real heading (see StropheBlock), painted in the fill color.
   const hasStropheTitle = Boolean(
     readStropheNoteTitle(ctxStudyNotes, ctxActiveLayerId, stropheProps.stropheId)
   );

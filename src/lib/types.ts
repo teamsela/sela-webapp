@@ -76,11 +76,12 @@ export enum SyntaxType {
     pgnAffixes
 }
 
-// `title` stays single-line plain text (shown on the strophe when notes are
-// inactive); `text` is a rich-text doc after the upgrade, legacy plain string
-// before it (migrated on read).
+// One strophe's entry in the study notes. `title` is the strophe heading
+// (single-line plain text). `text` was the strophe-note body: strophe notes
+// became headings, so it is always "" now (older bodies are dropped on load).
+// The type keeps its old name because it matches the stored JSON.
 export type StropheNote = { title: string, text: string | RichDoc, firstWordId: number , lastWordId: number };
-// A layer's own note plus its per-strophe notes. `text` is rich-text after the
+// A layer's own note plus its per-strophe headings. `text` is rich-text after the
 // upgrade, legacy plain string before it (migrated on read).
 export type LayerNote = { text: string | RichDoc, strophes: StropheNote[] };
 export type StudyNotes = {
@@ -89,5 +90,5 @@ export type StudyNotes = {
   strophes?: StropheNote[];                         // root-level strophes (legacy / layer-0 fallback)
   layers?: LayerNote[];                             // reserved for future structured per-layer notes
   layerNotes?: Record<string, string | RichDoc>;   // per-layer main note keyed by layer id
-  layerStrophes?: Record<string, StropheNote[]>;   // per-layer strophe notes keyed by layer id
+  layerStrophes?: Record<string, StropheNote[]>;   // per-layer strophe headings keyed by layer id
 };

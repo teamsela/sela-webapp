@@ -20,8 +20,8 @@ export const PassageBlock = ({
   displayMode: PassageDisplayMode;
   // Set by Passage on the two parallel language columns: a callback ref to the
   // stanza container (for measuring its natural width) and the shared min-width
-  // to apply so both language columns are the same width and a strophe-note
-  // title wraps identically in each. Undefined for single-language columns.
+  // to apply so both language columns are the same width and a strophe
+  // heading wraps identically in each. Undefined for single-language columns.
   columnRef?: (node: HTMLDivElement | null) => void;
   sharedMinWidth?: number | null;
 }) => {
@@ -73,7 +73,7 @@ export const PassageBlock = ({
     : "";
 
   // Single-language in-text counter: when the stanzas stack vertically (reader
-  // mode or the strophe-notes view), every stanza's counter column lines up in
+  // mode), every stanza's counter column lines up in
   // the same left gutter, so repeating the WORDS/UNITS pill on each is
   // redundant — show it only on the first non-collapsed stanza. When the
   // stanzas sit side by side (normal single mode) each keeps its own pill.
@@ -95,7 +95,7 @@ export const PassageBlock = ({
             measuring ref and the min-width live on THIS shrink-to-content (w-fit)
             container so measure and constraint use the same box (converges instead
             of drifting); its StanzaBlock children stretch, so the strophe boxes
-            widen and a strophe-note title wraps at the same width in both. */}
+            widen and a strophe heading wraps at the same width in both. */}
         <div ref={columnRef} className={`flex ${stanzaLayoutClass}`} style={sharedMinWidth ? { minWidth: sharedMinWidth } : undefined}>
         {
             displayMode === 'counter'

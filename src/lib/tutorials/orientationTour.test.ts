@@ -460,7 +460,7 @@ describe("buildTourSnapshot", () => {
     expect(s.strophes.map((sp) => sp.firstVerse)).toEqual([1, 4]);
   });
 
-  it("finds note titles in any layer", () => {
+  it("finds strophe headings in any layer", () => {
     const notes = JSON.stringify({ main: "", layerStrophes: { "0": [{ title: "" }, { title: "The righteous" }] } });
     expect(buildTourSnapshot(sources({ studyNotes: notes })).anyNoteTitle).toBe(true);
     expect(buildTourSnapshot(sources({ studyNotes: "not json" })).anyNoteTitle).toBe(false);

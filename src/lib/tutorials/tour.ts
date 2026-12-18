@@ -66,7 +66,7 @@ export type TourSnapshot = {
   coloredWordIds: number[];
   glossEditedWordIds: number[];
   indentedWordIds: number[];
-  /** Strophes whose note (in the active layer) has a title. */
+  /** Strophes with a heading (in the active layer). */
   titledNoteStropheIds: number[];
   /** Strophes whose heading text box is open (being added or edited). */
   editingHeadingStropheIds: number[];

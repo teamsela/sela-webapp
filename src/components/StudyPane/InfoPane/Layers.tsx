@@ -90,7 +90,7 @@ const Layers = () => {
   const practiceRef = useRef(ctxPracticeMode || isPracticeMode());
   if (ctxPracticeMode) practiceRef.current = true;
 
-  // Save infrastructure for layer notes — mirrors the Notes / StropheNotes pattern.
+  // Save infrastructure for layer notes — mirrors the Notes pattern.
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingPayloadRef = useRef<string | null>(null);
   const lastSavedPayloadRef = useRef<string | null>(null);

@@ -6,10 +6,10 @@ import { StudyNotes } from "./types";
 export type CounterMode = "words" | "units";
 
 /**
- * The strophe note title shown on a strophe, resolving the same precedence the
- * passage uses: prefer the active layer's per-strophe note, fall back to the
+ * The strophe heading shown on a strophe, resolving the same precedence the
+ * passage uses: prefer the active layer's per-strophe entry, fall back to the
  * root `strophes` array only for layer 0 (legacy/migration). Returns "" when
- * there is no usable title. Shared by StropheBlock (which renders it) and the
+ * there is no heading. Shared by StropheBlock (which renders it) and the
  * in-text counter column (which reserves matching vertical space for it) so the
  * two stay in lockstep.
  */

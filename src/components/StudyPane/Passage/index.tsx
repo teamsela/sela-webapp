@@ -64,7 +64,7 @@ const Passage = ({
 
   // --- Parallel-mode title alignment ---------------------------------------
   // The two language columns are independent DOM subtrees sized to their own
-  // content (w-fit), so a long strophe-note title wraps to a different number of
+  // content (w-fit), so a long strophe heading wraps to a different number of
   // lines in each, giving the columns different heights and knocking their rows
   // out of alignment. Fix: measure each column's natural width and apply the max
   // as a min-width to both, so the title wraps identically in each. Font, size
@@ -569,7 +569,8 @@ const Passage = ({
       });
 
       // Migrate a single StropheNote[] (root `strophes` or any `layerStrophes`
-      // entry) by matching old notes to new strophes via word ranges.
+      // entry) by matching old strophe headings to new strophes via word ranges;
+      // merged strophes join their headings with " | ".
       const migrateStropheArray = (oldArr: StropheNote[]): StropheNote[] => {
         const updated: StropheNote[] = [];
         stropheRanges.forEach((range) => {

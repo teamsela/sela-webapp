@@ -3,7 +3,7 @@ import { createContext } from "react";
 // Cross-column layout coordination for parallel/counter display. The two
 // language columns and the counter column are independent DOM subtrees (three
 // separate <PassageBlock/> renders in Passage), so nothing intrinsically keeps a
-// strophe row aligned across them. A strophe-note title is the thing that breaks
+// strophe row aligned across them. A strophe heading is the thing that breaks
 // alignment: it can wrap to a different number of lines per column, and the
 // counter column reserves title space with a placeholder that assumes one line.
 //

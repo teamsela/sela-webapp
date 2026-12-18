@@ -17,7 +17,7 @@ export const StanzaBlock = ({
   stanzaProps: StanzaProps,
   // Whether this stanza's counter stack shows the WORDS/UNITS pill. False for
   // all but the first non-collapsed stanza when stanzas are stacked vertically
-  // (reader / strophe-notes mode), where one label at the top is enough.
+  // (reader mode), where one label at the top is enough.
   showCounterLabel?: boolean,
 }) => {
 

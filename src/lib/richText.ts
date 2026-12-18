@@ -220,8 +220,8 @@ function toInt(v: unknown, fallback = -1): number {
  * Parse and sanitize the full `StudyNotes` JSON string that arrives at the API.
  * Throws on unparseable / wrong-shape input so the route can return 400.
  * `main` may be a rich doc (sanitized) or legacy plain text (length-capped).
- * Per-strophe notes remain plain text in this prototype (rendered as escaped
- * text), so they are only length-capped.
+ * Per-strophe entries keep only their heading (plain text, length-capped);
+ * any note body is dropped (see migrateStropheNotesToHeadings).
  */
 function sanitizeStropheNote(entry: unknown) {
   const e = (entry ?? {}) as Record<string, unknown>;
@@ -274,7 +274,7 @@ export function sanitizeStudyNotes(raw: string): string {
     }
   }
 
-  // Per-layer strophe notes keyed by layer id string.
+  // Per-layer strophe headings keyed by layer id string.
   const layerStrophesRaw = obj.layerStrophes as Record<string, unknown[]> | undefined;
   const layerStrophes: Record<string, Record<string, unknown>[]> = {};
   if (layerStrophesRaw && typeof layerStrophesRaw === "object") {

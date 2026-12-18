@@ -175,8 +175,8 @@ export const FormatContext = createContext({
   ctxSetAccentBorderWordIds: (_arg: number[]) => {}
 });
 
-// Clone a word map for a new layer, dropping colour and strophe-note data while
-// keeping structural metadata (line/strophe/stanza divisions, indentation, etc.).
+// Clone a word map for a new layer, dropping colour and legacy per-strophe
+// note data while keeping structural metadata (line/strophe/stanza divisions, indentation, etc.).
 const cloneWordMapWithoutColorAndNotes = (words: WordMap): WordMap => {
   const result: WordMap = {};
   for (const key of Object.keys(words)) {
