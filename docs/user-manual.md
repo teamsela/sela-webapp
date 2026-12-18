@@ -457,7 +457,7 @@ The buttons at the right end of the toolbar change the view, not the study.
 
 ## 3. Smart Tools
 
-The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize.
+The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize. Each tool has its own part below.
 
 ### How Smart Tools Work
 
@@ -494,7 +494,11 @@ PGN Hebrew Affixes, Hebrew Sound Distribution and Hebrew Letters Distribution co
 - Only one shows at a time, and it isn't saved with the study.
 - They show only on Hebrew text: Sound Distribution and PGN Hebrew Affixes also in transliteration, Letters Distribution in Hebrew only.
 
-### Layer
+## 4. Layers
+
+Separate copies of your work on the same passage. Open the Layer tab at the top.
+
+### Layers
 
 A layer is a separate copy of your work on the passage: its own colors, divisions, indents, headings and notes. Use one per question and switch freely.
 
@@ -548,7 +552,11 @@ A layer is a separate copy of your work on the passage: its own colors, division
 
 - The last layer can't be deleted.
 
-### Structure: Accents in Poetry
+## 5. Smart Tool: Structure
+
+How the passage is put together: accent breaks, pausal forms, and word and line counts. Open the Structure tab at the top.
+
+### Accents in Poetry
 
 Accent marks show how each verse divides. The poetic books rank them from the strongest break (Level 1) to the weakest (Level 4); conjunctive accents join words.
 
@@ -584,7 +592,7 @@ Accent marks show how each verse divides. The poetic books rank them from the st
 
 - Azla, Mahpakh, Munach, Mer'kha, Tarcha, Ole, Illuy, Galgal, Shalshelet, Sinnorit, Sinnorit Mahpakh, Paseq
 
-### Structure: Pausal Forms
+### Pausal Forms
 
 A pausal form is a word whose vowels or stress change because it falls at a major break in the verse. The list covers Psalms only.
 
@@ -609,7 +617,7 @@ A pausal form is a word whose vowels or stress change because it falls at a majo
 
 *Source: E. J. Revell, [“A List of Pausal Forms in the TeNaK”](http://www.pericope.net/Assets/pericope_texts/Pausal_Forms_Revell/PausalTNK.pdf) (Pericope), accompanying E. J. Revell, The Pausal System: Divisions in the Hebrew Biblical Text as Marked by Voweling and Stress Position, ed. R. de Hoop and P. Sanders, Pericope 10 (Sheffield Phoenix Press, 2015).*
 
-### Structure: Word and Line Counter
+### Word and Line Counter
 
 Count words and lines to compare the balance of parallel lines.
 
@@ -641,7 +649,11 @@ Count words and lines to compare the balance of parallel lines.
 
 - Word Count counts boxes. Prosodic Units counts beats: words joined by a maqqef (Hebrew hyphen) count once.
 
-### Motif: Repeated Roots
+## 6. Smart Tool: Motif
+
+Repeated roots and word categories that tie the poem together. Open the Motif tab at the top.
+
+### Repeated Roots
 
 Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹשָׁב "seat".
 
@@ -679,7 +691,7 @@ Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹ
 
 *Source: Root data from the [Open Scriptures Hebrew Lexicon](https://github.com/openscriptures/HebrewLexicon) (Brown-Driver-Briggs index and Strong's Hebrew Dictionary) and the [Open Scriptures Hebrew Bible](https://hb.openscriptures.org) morphology, CC BY 4.0, with groupings adapted by BiblePoetry.*
 
-### Motif: Categories
+### Categories
 
 Group words by theme, such as "Battle and War", "River and Sea" or "Save and Rescue", to spot a motif carried by different words.
 
@@ -701,7 +713,11 @@ Group words by theme, such as "Battle and War", "River and Sea" or "Save and Res
 - Only categories with two or more different words are listed.
 - There's no Smart Highlight here: color each category yourself.
 
-### Syntax: Parts of Speech
+## 7. Smart Tool: Syntax
+
+The grammar of each word: part of speech, verb conjugation and stem, and person, gender and number. Open the Syntax tab at the top.
+
+### Parts of Speech
 
 Label each word as verb, noun, preposition and so on, to see how lines are built.
 
@@ -722,7 +738,7 @@ Label each word as verb, noun, preposition and so on, to see how lines are built
 - To highlight only some labels, click them first, then click Smart Highlight.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
-### Syntax: Verb Conjugations
+### Verb Conjugations
 
 Colors each verb by its form: perfect, imperfect, imperative and so on.
 
@@ -761,7 +777,7 @@ Colors each verb by its form: perfect, imperfect, imperative and so on.
 - Cohortatives are counted under Cohortative only, not under Imperfect.
 - Scholars still debate whether these forms mark time (tense), viewpoint (aspect) or both. Read the legend as a loose guide to translation, not a strict rule; context decides.
 
-### Syntax: Verbal Stems
+### Verbal Stems
 
 Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). The stem shows the kind of action.
 
@@ -792,7 +808,7 @@ Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). T
 - Hofal: passive of the Hifil.
 - Hitpael: reflexive, reciprocal or repeated action ("he made himself holy", "he walked about").
 
-### Syntax: Person, Gender, Number
+### Person, Gender, Number
 
 Colors every verb, pronoun and pronoun suffix by who it refers to, in both the English and the Hebrew. A code like 3ms means 3rd person, masculine, singular ("he").
 
@@ -827,7 +843,7 @@ Colors every verb, pronoun and pronoun suffix by who it refers to, in both the E
 - Commands are listed under 2nd person (Imp-ms appears under 2ms).
 - 3cp (perfect verbs) is grouped with 3mp, so it may include feminine subjects.
 
-### Syntax: PGN Hebrew Affixes
+### PGN Hebrew Affixes
 
 Colors only the letters that mark person, gender and number, inside each Hebrew word.
 
@@ -868,7 +884,11 @@ Colors only the letters that mark person, gender and number, inside each Hebrew 
 - Imperatives count as 2nd person. 3cp (the perfect's ־וּ, "they") has its own label here.
 - Letters are found from each word's morphology (Open Scriptures Hebrew Bible) and checked against its spelling. Forms that can't be matched are left plain. Counts are words with highlighted letters.
 
-### Sounds: Read Aloud
+## 8. Smart Tool: Sounds
+
+How the Hebrew sounds: listen to it and see which sounds and letters repeat. Open the Sounds tab at the top.
+
+### Read Aloud
 
 Hear the Hebrew to catch rhythm and sound play.
 
@@ -887,7 +907,7 @@ Hear the Hebrew to catch rhythm and sound play.
 
 **Works when:** Words or a strophe selected.
 
-### Sounds: Hebrew Sound Distribution
+### Hebrew Sound Distribution
 
 Groups letters by how they sound: כ and ק both make a "k" sound.
 
@@ -911,7 +931,7 @@ Groups letters by how they sound: כ and ק both make a "k" sound.
 
 **Works when:** Hebrew or transliteration on screen.
 
-### Sounds: Hebrew Letters Distribution
+### Hebrew Letters Distribution
 
 Groups letters by how they're written: ב is one letter whether it sounds "b" or "v".
 

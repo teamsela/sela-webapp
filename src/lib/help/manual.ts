@@ -97,7 +97,7 @@ export type ManualSection = {
 };
 
 export type ManualPart = {
-  id: "box-display" | "toolbar" | "smart-tools";
+  id: "box-display" | "toolbar" | "smart-tools" | "layers" | "structure" | "motif" | "syntax" | "sounds";
   title: string;
   intro: string;
   sections: ManualSection[];
@@ -654,7 +654,7 @@ export const MANUAL: ManualPart[] = [
     id: "smart-tools",
     title: "Smart Tools",
     intro:
-      "The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize.",
+      "The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize. Each tool has its own part below.",
     sections: [
       {
         id: "how-smart-tools-work",
@@ -697,9 +697,19 @@ export const MANUAL: ManualPart[] = [
           },
         ],
       },
+    ],
+  },
+
+  /* ───────────────────────────── 4. LAYERS ───────────────────────────── */
+  {
+    id: "layers",
+    title: "Layers",
+    intro:
+      "Separate copies of your work on the same passage. Open the Layer tab at the top.",
+    sections: [
       {
         id: "layers",
-        title: "Layer",
+        title: "Layers",
         intro: [
           "A layer is a separate copy of your work on the passage: its own colors, divisions, indents, headings and notes. Use one per question and switch freely.",
         ],
@@ -754,9 +764,19 @@ export const MANUAL: ManualPart[] = [
           },
         ],
       },
+    ],
+  },
+
+  /* ───────────────────────────── 5. SMART TOOL: STRUCTURE ───────────────────────────── */
+  {
+    id: "structure",
+    title: "Smart Tool: Structure",
+    intro:
+      "How the passage is put together: accent breaks, pausal forms, and word and line counts. Open the Structure tab at the top.",
+    sections: [
       {
         id: "accents",
-        title: "Structure: Accents in Poetry",
+        title: "Accents in Poetry",
         intro: [
           "Accent marks show how each verse divides. The poetic books rank them from the strongest break (Level 1) to the weakest (Level 4); conjunctive accents join words.",
         ],
@@ -803,7 +823,7 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "pausal",
-        title: "Structure: Pausal Forms",
+        title: "Pausal Forms",
         intro: [
           "A pausal form is a word whose vowels or stress change because it falls at a major break in the verse. The list covers Psalms only.",
         ],
@@ -831,7 +851,7 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "counter",
-        title: "Structure: Word and Line Counter",
+        title: "Word and Line Counter",
         intro: ["Count words and lines to compare the balance of parallel lines."],
         significance: [
           "Hebrew poetic lines are short, usually two to four stressed words, and parallel lines tend to match in length.",
@@ -859,9 +879,19 @@ export const MANUAL: ManualPart[] = [
           },
         ],
       },
+    ],
+  },
+
+  /* ───────────────────────────── 6. SMART TOOL: MOTIF ───────────────────────────── */
+  {
+    id: "motif",
+    title: "Smart Tool: Motif",
+    intro:
+      "Repeated roots and word categories that tie the poem together. Open the Motif tab at the top.",
+    sections: [
       {
         id: "repeated-roots",
-        title: "Motif: Repeated Roots",
+        title: "Repeated Roots",
         intro: [
           "Finds words built on the same Hebrew root, such as [[he:יָשַׁב]] \"sit\" and [[he:מוֹשָׁב]] \"seat\".",
         ],
@@ -911,7 +941,7 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "categories",
-        title: "Motif: Categories",
+        title: "Categories",
         intro: ["Group words by theme, such as \"Battle and War\", \"River and Sea\" or \"Save and Rescue\", to spot a motif carried by different words."],
         significance: [
           "A theme is often carried by different words. Categories gather them, so a motif shows up even when no single word repeats.",
@@ -935,9 +965,19 @@ export const MANUAL: ManualPart[] = [
           },
         ],
       },
+    ],
+  },
+
+  /* ───────────────────────────── 7. SMART TOOL: SYNTAX ───────────────────────────── */
+  {
+    id: "syntax",
+    title: "Smart Tool: Syntax",
+    intro:
+      "The grammar of each word: part of speech, verb conjugation and stem, and person, gender and number. Open the Syntax tab at the top.",
+    sections: [
       {
         id: "parts-of-speech",
-        title: "Syntax: Parts of Speech",
+        title: "Parts of Speech",
         intro: ["Label each word as verb, noun, preposition and so on, to see how lines are built."],
         significance: [
           "Parallel lines often repeat their grammar as well as their meaning. Coloring the parts of speech shows the pattern, and shows when the second line reverses it (A B // B A, a chiasm).",
@@ -959,7 +999,7 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "verb-conjugations",
-        title: "Syntax: Verb Conjugations",
+        title: "Verb Conjugations",
         intro: [
           "Colors each verb by its form: perfect, imperfect, imperative and so on.",
         ],
@@ -1010,7 +1050,7 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "verbal-stems",
-        title: "Syntax: Verbal Stems",
+        title: "Verbal Stems",
         intro: [
           "Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). The stem shows the kind of action.",
         ],
@@ -1048,7 +1088,7 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "pgn",
-        title: "Syntax: Person, Gender, Number",
+        title: "Person, Gender, Number",
         intro: [
           "Colors every verb, pronoun and pronoun suffix by who it refers to, in both the English and the Hebrew. A code like 3ms means 3rd person, masculine, singular (\"he\").",
         ],
@@ -1095,7 +1135,7 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "pgn-affixes",
-        title: "Syntax: PGN Hebrew Affixes",
+        title: "PGN Hebrew Affixes",
         intro: [
           "Colors only the letters that mark person, gender and number, inside each Hebrew word.",
         ],
@@ -1144,9 +1184,19 @@ export const MANUAL: ManualPart[] = [
           },
         ],
       },
+    ],
+  },
+
+  /* ───────────────────────────── 8. SMART TOOL: SOUNDS ───────────────────────────── */
+  {
+    id: "sounds",
+    title: "Smart Tool: Sounds",
+    intro:
+      "How the Hebrew sounds: listen to it and see which sounds and letters repeat. Open the Sounds tab at the top.",
+    sections: [
       {
         id: "read-aloud",
-        title: "Sounds: Read Aloud",
+        title: "Read Aloud",
         intro: ["Hear the Hebrew to catch rhythm and sound play."],
         significance: [
           "Hebrew poetry was written to be heard. Listening brings out rhythm, rhyme and sound play that are easy to miss on the page.",
@@ -1169,7 +1219,7 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "sound-distribution",
-        title: "Sounds: Hebrew Sound Distribution",
+        title: "Hebrew Sound Distribution",
         intro: [
           "Groups letters by how they sound: כ and ק both make a \"k\" sound.",
         ],
@@ -1195,7 +1245,7 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "letter-distribution",
-        title: "Sounds: Hebrew Letters Distribution",
+        title: "Hebrew Letters Distribution",
         intro: [
           "Groups letters by how they're written: ב is one letter whether it sounds \"b\" or \"v\".",
         ],

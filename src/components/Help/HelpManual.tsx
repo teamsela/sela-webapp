@@ -15,8 +15,6 @@ const FIRST_SECTION = MANUAL[0].sections[0].id;
 // backdrop, so the study stays clickable while they follow the steps.
 const MINI_WIDTH = 380;
 const MINI_MARGIN = 12;
-/** "Structure: Accents in Poetry" -> "Accents in Poetry", for the small window's title bar. */
-const shortTitle = (title: string) => title.slice(title.indexOf(": ") + 1).trim();
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), Math.max(min, max));
 
@@ -197,7 +195,7 @@ export const HelpManual = ({
           <LuGripVertical className="shrink-0 text-body" aria-hidden="true" />
           <LuBookOpen className="shrink-0 text-primary" aria-hidden="true" />
           <h2 id={titleId} className="min-w-0 flex-1 truncate text-sm font-semibold text-black dark:text-white">
-            {searching ? `Search: ${query.trim()}` : shortTitle(current.section.title)}
+            {searching ? `Search: ${query.trim()}` : current.section.title}
           </h2>
           <button
             type="button"

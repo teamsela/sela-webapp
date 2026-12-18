@@ -17,8 +17,17 @@ const allTexts = () =>
   ]);
 
 describe("manual content", () => {
-  it("has the three parts in order: Box Display, Toolbar, Smart Tools", () => {
-    expect(MANUAL.map((p) => p.title)).toEqual(["Box Display", "Toolbar", "Smart Tools"]);
+  it("has its parts in order, one per Smart Tool after the overview", () => {
+    expect(MANUAL.map((p) => p.title)).toEqual([
+      "Box Display",
+      "Toolbar",
+      "Smart Tools",
+      "Layers",
+      "Smart Tool: Structure",
+      "Smart Tool: Motif",
+      "Smart Tool: Syntax",
+      "Smart Tool: Sounds",
+    ]);
   });
 
   it("uses unique section and topic ids", () => {
@@ -166,7 +175,7 @@ describe("ManualInfoDialog", () => {
     const dialog = screen.getByRole("dialog", { name: "Accents in Poetry" });
     await user.click(within(dialog).getByRole("button", { name: /Full manual/ }));
     expect(screen.getByRole("navigation", { name: "Manual contents" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Structure: Accents in Poetry" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Accents in Poetry" })).toBeInTheDocument();
   });
 
   it("closes on Escape while focus is in it", () => {
