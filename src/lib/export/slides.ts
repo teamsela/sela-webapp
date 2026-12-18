@@ -36,6 +36,32 @@ const MARKS = /[\u0591-\u05AF\u05B0-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/
 const hebrewWidth = (s: string, pt: number) => (s.replace(MARKS, "").length * pt * 0.6) / 72;
 const latinWidth = (s: string, pt: number) => (s.length * pt * 0.5) / 72;
 
+/*
+  Text that must stay inside its box: viewers don't agree on shrinking text to
+  fit (the export preview and most viewers clip it, PowerPoint only shrinks on
+  edit), so the size is worked out here. The largest size from \`max\` down to
+  \`min\` whose lines fit the box; failing that, the text cut short with "…" at
+  \`min\`. Widths are estimated per character (bold sans runs wide), with room
+  left for line breaks falling between words.
+*/
+const CHAR = { sans: 0.5, sansBold: 0.58, serif: 0.45, serifItalic: 0.45 } as const;
+export const fitText = (text: string, w: number, h: number, max: number, min: number, perChar: number): { text: string; size: number } => {
+  const usable = w * 0.9;
+  for (let size = max; size >= min; size -= 0.5) {
+    const lines = Math.max(1, Math.ceil((text.length * size * perChar) / 72 / usable));
+    if ((lines * size * 1.2) / 72 <= h) return { text, size };
+  }
+  const lines = Math.max(1, Math.floor((h * 72) / (min * 1.2)));
+  const chars = Math.max(1, Math.floor((lines * usable * 72) / (min * perChar)) - 1);
+  return { text: text.length > chars ? `${text.slice(0, chars).trimEnd()}…` : text, size: min };
+};
+/** A heading's text shape, sized by fitText. */
+const heading = (shape: Omit<TextShape, "type" | "size">, max: number, min: number): TextShape => {
+  const perChar = shape.font === "sans" ? (shape.bold ? CHAR.sansBold : CHAR.sans) : CHAR.serif;
+  const fit = fitText(shape.text, shape.w, shape.h, max, min, perChar);
+  return { type: "text", ...shape, text: fit.text, size: fit.size };
+};
+
 type Placed = { shapes: Shape[]; height: number };
 
 /** A strophe's lines as word boxes, right to left, wrapping inside `width`; scale 1 = 28 pt Hebrew. */
@@ -120,7 +146,7 @@ const layoutAt = (strophes: ViewStrophe[], top: number, scale: number, show: Sho
     const body = layoutLines(s, MARGIN + inner, y + inner + titleH, width - inner * 2, scale, show);
     const h = body.height + inner * 2 + titleH;
     shapes.push({ type: "box", x: MARGIN, y, w: width, h, radius: 0.12, ...(s.fill ? { fill: s.fill.slice(1) } : { fill: "FFFFFF" }), line: (s.border ?? "#CBD5E1").slice(1), lineW: s.border ? 2.25 : 1 });
-    if (titleH) shapes.push({ type: "text", x: MARGIN + inner, y: y + inner * 0.6, w: width - inner * 2, h: titleH, text: s.title, size: 15 * Math.max(scale, 0.7), italic: true, color: "334155", font: "serif" });
+    if (titleH) shapes.push(heading({ x: MARGIN + inner, y: y + inner * 0.6, w: width - inner * 2, h: titleH, text: s.title, italic: true, color: "334155", font: "serif" }, 15 * Math.max(scale, 0.7), 9));
     shapes.push(...body.shapes);
     y += h + (i < strophes.length - 1 ? 0.18 : 0);
   });
@@ -147,8 +173,8 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
       ...(first && o.show !== "gloss"
         ? [{ type: "text", x: MARGIN, y: 2.0, w: SLIDE_W - MARGIN * 2, h: 0.9, text: first.words.map((w) => w.hebrew).join(" "), size: 36, color: "1C2434", font: "hebrew", align: "left", rtl: true } as TextShape]
         : []),
-      { type: "text", x: MARGIN, y: 3.0, w: SLIDE_W - MARGIN * 2, h: 1.0, text: o.title, size: 40, bold: true, color: "1C2434", font: "sans" },
-      { type: "text", x: MARGIN, y: 4.05, w: SLIDE_W - MARGIN * 2, h: 0.5, text: `${view.passage} · ${view.layers.map((l) => l.name).join(" and ")}`, size: 18, color: "64748B", font: "sans" },
+      heading({ x: MARGIN, y: 3.0, w: SLIDE_W - MARGIN * 2, h: 1.0, text: o.title, bold: true, color: "1C2434", font: "sans" }, 40, 20),
+      heading({ x: MARGIN, y: 4.05, w: SLIDE_W - MARGIN * 2, h: 0.5, text: `${view.passage} · ${view.layers.map((l) => l.name).join(" and ")}`, color: "64748B", font: "sans" }, 18, 11),
       ...(o.show !== "hebrew" ? [{ type: "text", x: MARGIN, y: SLIDE_H - 0.55, w: SLIDE_W - MARGIN * 2, h: 0.3, text: GLOSS_CREDIT, size: 10, color: "94A3B8", font: "sans" } as TextShape] : []),
     ],
   });
@@ -210,8 +236,8 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
         const base = o.per === "stanza" ? g.title : g.title.replace(/ \(.*\)$/, "");
         const of = pages.length > 1 ? ` (${pi + 1} of ${pages.length})` : "";
         const shapes: Shape[] = [
-          { type: "text", x: MARGIN, y: 0.45, w: SLIDE_W - MARGIN * 2 - 3.2, h: 0.65, text: base + of, size: 28, bold: true, color: "1C2434", font: "sans", valign: "middle" },
-          { type: "text", x: SLIDE_W - MARGIN - 3.2, y: 0.45, w: 3.2, h: 0.65, text: `${L.name} · ${range}`, size: 13, color: "64748B", font: "sans", align: "right", valign: "middle" },
+          heading({ x: MARGIN, y: 0.45, w: SLIDE_W - MARGIN * 2 - 3.4, h: 0.65, text: base + of, bold: true, color: "1C2434", font: "sans", valign: "middle" }, 28, 14),
+          heading({ x: SLIDE_W - MARGIN - 3.2, y: 0.45, w: 3.2, h: 0.65, text: `${L.name} · ${range}`, color: "64748B", font: "sans", align: "right", valign: "middle" }, 13, 9),
           ...fitted.shapes,
         ];
         if (onSlide) shapes.push({ type: "text", x: MARGIN, y: fitted.bottom + 0.15, w: SLIDE_W - MARGIN * 2, h: Math.max(0.3, bottom - fitted.bottom + (SLIDE_H - MARGIN - (key.length ? 0.4 : 0) - bottom) - 0.15), text: noteText, size: 16, color: "334155", font: "serif" });
@@ -224,7 +250,7 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
         label: `${L.name}: notes`,
         speakerNotes: "",
         shapes: [
-          { type: "text", x: MARGIN, y: 0.45, w: SLIDE_W - MARGIN * 2, h: 0.65, text: `${L.name}: notes`, size: 28, bold: true, color: "1C2434", font: "sans", valign: "middle" },
+          heading({ x: MARGIN, y: 0.45, w: SLIDE_W - MARGIN * 2, h: 0.65, text: `${L.name}: notes`, bold: true, color: "1C2434", font: "sans", valign: "middle" }, 28, 14),
           { type: "text", x: MARGIN, y: 1.35, w: SLIDE_W - MARGIN * 2, h: SLIDE_H - 1.35 - MARGIN, text: L.note.join("\n"), size: 20, color: "1C2434", font: "serif" },
         ],
       });
@@ -319,7 +345,7 @@ const shapeHtml = (s: Shape): string => {
   if (s.type === "box")
     return `<div style="${at(s)}background:${s.fill ? `#${s.fill}` : "transparent"};${s.line ? `border:${s.lineW ?? 1}pt solid #${s.line};` : ""}${s.radius ? `border-radius:${s.radius}in;` : ""}"></div>`;
   if (s.type === "text") {
-    const justify = s.valign === "middle" ? "center" : s.valign === "bottom" ? "flex-end" : "flex-start";
+    const justify = s.valign === "middle" ? "safe center" : s.valign === "bottom" ? "safe flex-end" : "flex-start";
     return `<div${s.rtl ? ' dir="rtl" lang="he"' : ""} style="${at(s)}display:flex;flex-direction:column;justify-content:${justify};overflow:hidden;white-space:pre-line;line-height:1.2;` +
       `font-family:${CSS_FONT[s.font]};font-size:${s.size}pt;color:#${s.color};${s.bold ? "font-weight:700;" : ""}${s.italic ? "font-style:italic;" : ""}text-align:${s.align ?? (s.rtl ? "right" : "left")}">${escHtml(s.text)}</div>`;
   }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ColorData, LayerDef, StudyMetadata, WordProps } from "@/lib/data";
 import { buildStudyView, DEFAULT_STUDY_EXPORT_OPTIONS, noteParagraphs, type StudyExportOptions } from "./study";
 import { studyToPrintHtml } from "./print";
-import { buildSlides, slidesToHtml, slidesToPptx } from "./slides";
+import { buildSlides, fitText, slidesToHtml, slidesToPptx } from "./slides";
 
 // Ps 1:1a–1b and 1:2a, one word per gloss; a new line at each `true`.
 const words: [string, string, number, boolean][] = [
@@ -131,6 +131,30 @@ describe("print page", () => {
 });
 
 describe("slides", () => {
+  it("sizes headings to fit their box instead of letting them overflow", () => {
+    // short: full size
+    expect(fitText("Strophe 1", 8.9, 0.65, 28, 14, 0.58)).toEqual({ text: "Strophe 1", size: 28 });
+    // long: smaller, and its lines fit the box's height
+    const long = "Strophe 1: title long long long long long long (4 of 4)";
+    const fit = fitText(long, 8.9, 0.65, 28, 14, 0.58);
+    expect(fit.text).toBe(long);
+    expect(fit.size).toBeLessThan(28);
+    const lines = Math.ceil((long.length * fit.size * 0.58) / 72 / (8.9 * 0.9));
+    expect((lines * fit.size * 1.2) / 72).toBeLessThanOrEqual(0.65);
+    // far too long: cut short at the smallest size
+    const cut = fitText("x ".repeat(400), 8.9, 0.65, 28, 14, 0.58);
+    expect(cut.size).toBe(14);
+    expect(cut.text.endsWith("…")).toBe(true);
+  });
+
+  it("keeps a long strophe title on the slide", () => {
+    const v = view();
+    v.layers[0].stanzas[0].strophes[0].title = "What he refuses, and the long road of the wicked who walk, stand and sit";
+    const slides = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "Psalm 1" });
+    const head = slides[1].shapes[0];
+    expect(head.type === "text" && head.size).toBeLessThan(28);
+  });
+
   it("makes a title slide, a slide per strophe and a notes slide", () => {
     const slides = buildSlides(view(), { per: "strophe", notes: "speaker", show: "both", title: "Psalm 1" });
     expect(slides.map((s) => s.label)).toEqual(["Title", "Strophe 1: What he refuses", "Strophe 2", "Main reading: notes"]);

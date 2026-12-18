@@ -47,7 +47,8 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
           fontFamily: FONT[s.font], fontSize: pt(s.size, slideW), color: `#${s.color}`,
           fontWeight: s.bold ? 700 : 400, fontStyle: s.italic ? "italic" : undefined,
           display: "flex", flexDirection: "column", overflow: "hidden", whiteSpace: "pre-line", lineHeight: 1.2,
-          justifyContent: s.valign === "middle" ? "center" : s.valign === "bottom" ? "flex-end" : "flex-start",
+          // "safe": text too big for its box runs off the bottom, never the top.
+          justifyContent: s.valign === "middle" ? "safe center" : s.valign === "bottom" ? "safe flex-end" : "flex-start",
           textAlign: s.align ?? (s.rtl ? "right" : "left"),
         }}
       >
@@ -110,10 +111,12 @@ const SlidePreview = ({ slides, index, onPick, width }: { slides: SlideSpec[]; i
             type="button"
             onClick={() => onPick(i)}
             aria-current={i === index ? "true" : undefined}
-            className={`flex h-16 w-32 shrink-0 flex-col items-start gap-0.5 rounded-sm bg-white p-2 text-left transition dark:bg-boxdark ${i === index ? "border-2 border-primary" : "border border-stroke hover:border-primary dark:border-strokedark"}`}
+            title={s.label}
+            className={`flex w-36 shrink-0 flex-col items-start gap-1 self-start rounded-sm bg-white px-2.5 py-2 text-left transition dark:bg-boxdark ${i === index ? "border-2 border-primary" : "border border-stroke hover:border-primary dark:border-strokedark"}`}
           >
-            <span className="text-[10px] text-body dark:text-bodydark">{i + 1}</span>
-            <span className="line-clamp-2 text-xs font-medium leading-tight text-black dark:text-white">{s.label}</span>
+            <span className="text-[10px] leading-none text-body dark:text-bodydark">{i + 1}</span>
+            {/* Two lines at most, cut with "…"; the box grows to fit them. */}
+            <span className="line-clamp-2 w-full break-words text-xs font-medium leading-snug text-black dark:text-white">{s.label}</span>
           </button>
         ))}
       </div>
