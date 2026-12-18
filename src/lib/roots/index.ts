@@ -17,8 +17,10 @@ type RootData = {
   /** dictionary form + gloss (+ English qualifier) for words without a root */
   lemmas: Record<string, [string, string, string?]>;
   exceptions: Record<string, number>;
-  /** Strong's numbers with a proper name among their homonyms: those occurrences (no root) are left out of Repeated Roots */
+  /** Strong's numbers with a proper name among their homonyms: those occurrences (no root) match only the same name */
   names: number[];
+  /** One name under several Strong's numbers (דָּנִיֵּאל Hebrew / Aramaic, יְהוֹנָתָן / יוֹנָתָן): strong -> the group's first strong */
+  nameGroups: Record<string, number>;
   /** dictionary words written as several words (אַל־תַּשְׁחֵת): their rows make one occurrence */
   compounds: number[];
   /** "<root index>:<strong>": [pointed word, English] for each word of a family with several words */
@@ -53,8 +55,11 @@ export type RootInfo = {
   lemmaGloss?: string;
   /** English qualifier for lemmaGloss, see RootRef.qualifier. */
   lemmaQualifier?: string;
-  /** Proper name: not part of Repeated Roots. */
+  /** Proper name: matches only the same name, never other words of its root. */
   isName?: boolean;
+  /** For a name, the Strong's number that stands for the name (shared by its Hebrew/Aramaic and
+   *  long/short spellings). */
+  nameGroup?: number;
   /** This word's own form and English label within its family (חֹדֶשׁ "month" in the "new" family),
    *  so a chip can follow the word a passage uses most. */
   member?: { word: string; label: string };
@@ -111,5 +116,6 @@ export function lookupRoot(
     // A Strong's number can cover a name and a word (רֹאשׁ 'head' / Rosh, קוּם 'arise' / Leb Qamay):
     // only the name's occurrences, which have no root, are names.
     isName: (NAMES.has(strongNumber) && !root) || undefined,
+    nameGroup: NAMES.has(strongNumber) && !root ? data.nameGroups[String(strongNumber)] ?? strongNumber : undefined,
   };
 }

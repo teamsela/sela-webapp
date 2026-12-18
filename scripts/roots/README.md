@@ -15,9 +15,15 @@ Identical Words panel. Output: `src/lib/roots/rootData.json` (loaded server-side
 - A root group means a **shared meaning**. Words with the same letters but unrelated meanings are split
   (e.g. דבר "speak" / מִדְבָּר "wilderness" / דֶּבֶר "plague"). Sound-alikes are left to rhyme tools.
 - Homonyms are separate roots (no "sound-alike" mode).
-- Proper names (people, places, peoples) are left out of Repeated Roots entirely: no chip, and
-  double-click selects only the word itself. Name etymologies (Strong's, often folk etymology) are
-  too unreliable for a primary tool, and a name's components are visible in its dictionary entry.
+- Proper names (people, places, peoples, months) match **only the same name**, never other words of
+  their root: Azariah is not grouped with עֵזֶר "help". Name etymologies (Strong's, often folk
+  etymology) are too unreliable, and a name built from several roots has no single root chip. One
+  name under several Strong's numbers is one name (`decisions/name_groups.json`): its Hebrew and
+  Aramaic entries (דָּנִיֵּאל), its long and short spellings (יְהוֹנָתָן / יוֹנָתָן), written/read variants,
+  and names spelled with the same letters (שְׁכֶם the city / שֶׁכֶם the man). Different names that
+  English spells alike (חָם / הָם) stay apart. A name written as two words (בֵּית לֶחֶם) counts once.
+  Names' English labels follow STEP's TBESH spellings (Joshua, Absalom, not Strong's Jehoshua,
+  Abishalom), reviewed so each still names what the text names (`decisions/word_labels.json`).
   God's names are the exception, as two groups: יהוה, יָהּ, יֱהוִה ("Yahweh"), and אֱלֹהִים, אֵל,
   אֱלוֹהַּ, Aramaic אֱלָהּ ("God", chip אלהים: BDB's bare letters אלה would read as אֵלֶּה "these").
 - Words written as several words (אַל־תַּשְׁחֵת, יְפֵה־פִיָּה; `compounds` in the data) have one heb_bible
@@ -83,7 +89,7 @@ Chips show **unpointed** letters, so they name the root and its family rather th
   defaults), `review_aramaic_out.json` (Aramaic merges), `aramaic_twins.json` (Aramaic words that
   are the same word as a Hebrew one), `audit_fixes.json` (false-match audit of every family: words
   split off or moved to the family they belong to, and names filed as words, such as Ebenezer or
-  Edomite, made names). It also holds the merges approved from the SDBH review
+  Edomite, made names, and the rare word filed as a name, such as מוּל "in front of", made a word). It also holds the merges approved from the SDBH review
   (`docs/sdbh-root-link-review.md`): Aramaic twins, other spellings and by-forms of one word, and
   weak-letter or doubled-letter roots of the same meaning (עול / עולל). A moved word takes the root
   letters of the family it joins, so the chip shows one root.

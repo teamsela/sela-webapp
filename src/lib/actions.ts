@@ -1019,9 +1019,13 @@ async function loadBibleData(book: string, passage: string): Promise<WordProps[]
 
     // a dictionary word written as several words (אַל־תַּשְׁחֵת) has one row per part: the later parts
     // continue the same occurrence rather than repeat it
+    // a name written as several words (בֵּית לֶחֶם) likewise, judged on the name's own dictionary form
+    const isCompound =
+      isCompoundWord(hebWord.strongNumber) || (Boolean(rootInfo.isName) && /[\s־]/.test(rootInfo.lemma?.trim() ?? ""));
     const continuesCompound = Boolean(
       previousWord &&
-        isCompoundWord(hebWord.strongNumber) &&
+        isCompound &&
+        (!rootInfo.isName || previousWord.motifData?.isName) &&
         previousWord.strongNumber === hebWord.strongNumber &&
         previousWord.chapter === hebWord.chapter &&
         previousWord.verse === hebWord.verse
@@ -1035,6 +1039,7 @@ async function loadBibleData(book: string, passage: string): Promise<WordProps[]
       categories: word.motifCategories || [],
       root: rootInfo.root,
       isName: rootInfo.isName,
+      nameGroup: rootInfo.nameGroup,
       member: rootInfo.member,
       compoundPart: continuesCompound || undefined,
     };

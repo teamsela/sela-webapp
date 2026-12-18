@@ -246,6 +246,12 @@ for s, rs in by_strong.items():
     else:  # exact-match words (particles, names, unrooted): dictionary form + gloss for the chip
         # יהוה stays unpointed: the text points it with the qere (אֲדֹנָי/יְהוִה), not as a word to read
         lemmas[str(s)] = [pointed(familiar(s, main['lemma']), s), main['gloss']]
+    # a name that shares its Strong's number with a word (Rosh / רֹאשׁ 'head', Kue / מִקְוֶה): the name's
+    # occurrences have no root, so they need its own dictionary form and English for their chip
+    named = [r for r in rs if r['kind'] == 'name']
+    if named and str(s) not in lemmas:
+        nm = max(named, key=lambda r: int(r['occurrences'] or 0))
+        lemmas[str(s)] = [pointed(familiar(s, nm['lemma']), s), nm['gloss']]
 # Aramaic words that are the same word as a Hebrew one (כֹּל/כֹּל, עַל/עַל, זָהָב/דְּהַב) join its group
 # (decisions/aramaic_twins.json; Aramaic cognates merge, synonyms from other roots do not).
 # Ids: "root:<root key>" or "word:<strong>" (an exact-match word).
@@ -338,8 +344,14 @@ for s, entry in lemmas.items():
     entry[1] = word_labels.get(s, entry[1])
     if qualifiers.get('word:' + s): entry.append(qualifiers['word:' + s])
 
-# Proper names are left out of Repeated Roots entirely (only God's names are grouped, above).
+# Proper names match only themselves, never other words of their root (God's names are grouped, above).
 names = sorted({int(r['strong']) for r in rows if r['kind'] == 'name'} - set(YAHWEH_STRONGS) - set(GOD_STRONGS))
+# One name under several Strong's numbers (decisions/name_groups.json): its Hebrew and Aramaic entries
+# (דָּנִיֵּאל, בָּבֶל) and its long and short spellings (יְהוֹנָתָן / יוֹנָתָן) are one name.
+# {strong: the group's first strong}, for every other member.
+name_groups = {}
+for group in decision('name_groups.json', {'groups': []})['groups']:
+    for s in group[1:]: name_groups[str(s)] = int(group[0])
 # Dictionary words written as two or more words (אַל־תַּשְׁחֵת, יְפֵה־פִיָּה): heb_bible gives each part its
 # own row with the same Strong's number, and those rows are one occurrence, not a repetition.
 # Judged on the Strong's number's main entry: a sub-sense written as a phrase (כִּי אִם under כִּי) doesn't count.
@@ -380,5 +392,5 @@ if os.environ.get('ROOT_KEYS_OUT'):  # index-aligned root keys, for writing deci
     json.dump(root_keys, open(os.environ['ROOT_KEYS_OUT'], 'w', encoding='utf-8'), ensure_ascii=False)
 
 json.dump(dict(source='Open Scriptures HebrewLexicon (BDB/Strong) + OSHB morphhb, CC BY 4.0; see scripts/roots/README.md',
-               roots=roots, strong=strong, lemmas=lemmas, exceptions=exceptions, names=names, compounds=compounds, words=words), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+               roots=roots, strong=strong, lemmas=lemmas, exceptions=exceptions, names=names, nameGroups=name_groups, compounds=compounds, words=words), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(f'roots {len(roots)}  strong {len(strong)}  lemmas {len(lemmas)}  exceptions {len(exceptions)}  names {len(names)}  compounds {len(compounds)}  words {len(words)}  size {os.path.getsize(OUT)//1024} KB')

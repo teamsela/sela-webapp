@@ -182,7 +182,7 @@ const word = (wordId: number, strongNumber: number, wlcWord = "", book = "psalms
     wordId, strongNumber, wlcWord, chapter, verse, gloss: "", ETCBCgloss: "",
     motifData: {
       lemma: info.lemma ?? "", lemmaGloss: info.lemmaGloss, lemmaQualifier: info.lemmaQualifier,
-      categories: [], root: info.root, isName: info.isName, member: info.member,
+      categories: [], root: info.root, isName: info.isName, nameGroup: info.nameGroup, member: info.member,
     },
   } as unknown as WordProps;
 };
@@ -205,11 +205,11 @@ describe("repeated-word grouping", () => {
     expect(wordsInSameGroups(seat, groups).map((w) => w.wordId)).toEqual([1, 2]);
   });
 
-  it("leaves proper names out: not grouped with words of the same root, nor with themselves", () => {
+  it("never groups a proper name with words of its root (Azariah / עֵזֶר 'help')", () => {
     const groups = extractIdenticalWordsFromPassage(passage);
     expect(wordsInSameGroups(help, groups).map((w) => w.wordId)).toEqual([3]);
     expect(wordsInSameGroups(azariah, groups).map((w) => w.wordId)).toEqual([4]);
-    expect(wordGroupKey(azariah)).toBeUndefined();
+    expect(wordGroupKey(azariah)).not.toBe(wordGroupKey(help));
   });
 
   it("matches untagged words by spelling instead of lumping them together", () => {
@@ -226,11 +226,30 @@ describe("repeated-word grouping", () => {
     expect(seatLabel.english).toBe("sit");
   });
 
-  it("makes no chip for a repeated name, nor for a name written as two words (Ps 51:1 בַּת־שָׁבַע)", () => {
-    const azariahs = passageOf([word(10, 5838), word(11, 5838)]);
-    expect(extractIdenticalWordsFromPassage(azariahs).size).toBe(0);
-    const bathsheba = passageOf([word(12, 1339, "בַּת־", "psalms", 51, 1), word(13, 1339, "שָֽׁבַע׃", "psalms", 51, 1, 1)]);
-    expect(extractIdenticalWordsFromPassage(bathsheba).size).toBe(0);
+  it("matches a repeated name with itself, labelled by the name", () => {
+    const azariahs = [word(10, 5838), word(11, 5838)];
+    const groups = extractIdenticalWordsFromPassage(passageOf(azariahs));
+    expect(groups.get(wordGroupKey(azariahs[0])!)!.map((w) => w.wordId)).toEqual([10, 11]);
+    const label = groupLabel(wordGroupKey(azariahs[0])!, azariahs);
+    expect(label.english).toBe("Azariah");
+    expect(label.hebrew.normalize("NFD")).not.toMatch(/[\u0591-\u05C7]/); // bare letters, like every chip
+  });
+
+  it("treats one name's Hebrew/Aramaic and long/short spellings as one name, other names apart", () => {
+    expect(wordGroupKey(word(1, 1840))).toBe(wordGroupKey(word(2, 1841))); // דָּנִיֵּאל Hebrew / Aramaic
+    expect(wordGroupKey(word(1, 3083))).toBe(wordGroupKey(word(2, 3129))); // יְהוֹנָתָן / יוֹנָתָן
+    expect(wordGroupKey(word(1, 7927))).toBe(wordGroupKey(word(2, 7928))); // שְׁכֶם the city / שֶׁכֶם the man
+    expect(wordGroupKey(word(1, 5146))).not.toBe(wordGroupKey(word(2, 5270))); // נֹחַ Noah / נֹעָה Noa
+    expect(wordGroupKey(word(1, 2526))).not.toBe(wordGroupKey(word(2, 1990))); // חָם / הָם
+    expect(root(7218, "ezekiel", 38, 2).lemmaGloss).toBe("Rosh"); // a name sharing its number with רֹאשׁ 'head'
+    expect(root(4136).isName).toBeUndefined(); // מוּל 'in front of' is a word
+  });
+
+  it("counts a name written as two words once (Ps 51:1 בַּת־שָׁבַע)", () => {
+    const parts = [word(12, 1339, "בַּת־", "psalms", 51, 1), word(13, 1339, "שָֽׁבַע׃", "psalms", 51, 1, 1)];
+    parts[1].motifData = { ...parts[1].motifData!, compoundPart: true }; // set while loading the passage
+    const words = extractIdenticalWordsFromPassage(passageOf(parts)).get(wordGroupKey(parts[0])!)!;
+    expect(groupOccurrences(words)).toBe(1);
   });
 
   it("counts a word written as several words once (Ps 57:1 אַל־תַּשְׁחֵת)", () => {

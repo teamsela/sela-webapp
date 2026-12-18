@@ -1109,5 +1109,12 @@
   "action": "split",
   "reason": "גָּד 'fortune' is unrelated to גדד 'troop, penetrate'",
   "new_label": "fortune"
+ },
+ {
+  "family": "",
+  "id": "H4136",
+  "word": "מוּל",
+  "action": "word",
+  "reason": "מוּל 'in front of' is a preposition (36 uses), filed as a name"
  }
 ]

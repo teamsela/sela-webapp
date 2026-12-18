@@ -54,8 +54,8 @@ for r in R:
         else: unresolved.append((k,target[k]))
 # 2b) false-match audit (decisions/audit_fixes.json, reviewed): a word whose meaning is unrelated to its
 # family gets a group of its own ("split") or joins the Hebrew family of the same word ("move"); a
-# proper name or gentilic filed as a word becomes a name
-# (left out of Repeated Roots).
+# proper name or gentilic filed as a word becomes a name ("name": it matches only itself), and a
+# word filed as a name becomes a word ("word").
 af=D('audit_fixes.json')
 import unicodedata
 NFC=lambda k: unicodedata.normalize('NFC',k)
@@ -66,6 +66,7 @@ for e in (json.load(open(af)) if os.path.exists(af) else []):
     e['family']=root_by_nfc.get(NFC(e['family']),e['family'])
     if 'to' in e: e['to']=root_by_nfc.get(NFC(e['to']),e['to'])
     if e['action']=='name': r['kind']='name'; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'name (audit)'
+    elif e['action']=='word': r['kind']='word'; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'not a name (audit)'
     elif e['action']=='move' and r['root']==e['family']:  # the same word as another family's (Aramaic twin, other spelling, by-form)
         # the chip's root letters come from the family it joins (a moved חָבָה shows חבא, not חבה)
         disp=next((x['root_display'] for x in R if x['root']==e['to'] and x['root_display'] and x['lang']=='heb'),None)
