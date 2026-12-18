@@ -42,6 +42,25 @@ describe("lookupRoot", () => {
     expect(rootId(8421)).toBe(rootId(7725));
   });
 
+  it("applies the SDBH review (docs/sdbh-root-link-review.md): Aramaic twins, other spellings, by-forms", () => {
+    expect(rootId(2493)).toBe(rootId(2472)); // Aramaic חֵלֶם with חֲלוֹם 'dream'
+    expect(rootId(5957)).toBe(rootId(5769)); // Aramaic עָלַם with עוֹלָם 'forever'
+    expect(rootId(6959)).toBe(rootId(3553)); // קוֹבַע, another spelling of כּוֹבַע 'helmet'
+    expect(rootId(8671)).toBe(rootId(8672)); // תְּשִׁיעִי 'ninth' with תֵּשַׁע 'nine', like every other ordinal
+    expect(rootId(2247)).toBe(rootId(2244)); // חבה / חבא 'hide' (א / ה)
+    expect(rootId(5763)).toBe(rootId(5768)); // עוּל 'suckle' / עוֹלֵל 'child' (doubling)
+    expect(root(8671).member?.label).toBe("ninth"); // a word keeps its own label in its new family
+    expect(root(3267).member?.label).toBe("insolent"); // יָעַז in the עזז family, not the lexicon's "a barbarous"
+  });
+
+  it("keeps look-alikes apart when their meanings are not related", () => {
+    expect(rootId(1480)).not.toBe(rootId(1610)); // גּוּפָה 'corpse' / גַּף 'alone'
+    expect(rootId(802)).not.toBe(rootId(376)); // אִשָּׁה 'woman' / אִישׁ 'man': wordplay, not one root
+    expect(rootId(5637)).not.toBe(rootId(5493)); // סָרַר 'be stubborn' / סוּר 'turn aside'
+    expect(rootId(1121)).not.toBe(rootId(1129)); // בֵּן 'son' / בָּנָה 'build'
+    expect(rootId(5368)).not.toBe(rootId(5367)); // Aramaic נְקַשׁ 'knock' / Hebrew נָקַשׁ 'lay a snare'
+  });
+
   it("marks proper names, which get no root", () => {
     expect(root(5838).root).toBeUndefined(); // Azariah is not grouped with עזר 'help'
     expect(root(3478).root).toBeUndefined(); // Israel
@@ -50,6 +69,20 @@ describe("lookupRoot", () => {
     expect(root(1339).isName).toBe(true); // Bathsheba
     expect(root(3068).isName).toBeUndefined(); // God's name is a group of its own
     expect(root(430).isName).toBeUndefined();
+  });
+
+  it("does not treat a word as a name because its Strong's number also covers a name", () => {
+    expect(root(7218).isName).toBeUndefined(); // רֹאשׁ 'head' (Rosh, Ezek 38:2, is a name)
+    expect(root(7218).root).toBeDefined();
+    expect(root(7218, "ezekiel", 38, 2).isName).toBe(true);
+    expect(root(6965).isName).toBeUndefined(); // קוּם 'arise' (Leb Qamay, Jer 51:1, is a name)
+    expect(root(6965, "jeremiah", 51, 1).isName).toBe(true);
+    // כְּנַעַן 'merchant' and כְּנַעֲנִי 'trader' are one word family; Canaan and Canaanite are names
+    const merchant = root(3667, "zephaniah", 1, 11);
+    expect(merchant.isName).toBeUndefined();
+    expect(merchant.root?.id).toBe(root(3669, "proverbs", 31, 24).root?.id);
+    expect(root(3667, "genesis", 9, 18).isName).toBe(true);
+    expect(root(3669, "genesis", 12, 6).isName).toBe(true);
   });
 
   it("knows which dictionary words are written as several words", () => {

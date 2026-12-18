@@ -354,7 +354,8 @@ compounds = sorted(int(s) for s, r in main_entry.items() if r['kind'] != 'name' 
 #   verb: its qatal; decisions/verb_labels.json {"<family key>|<strong>": label}, else the family's
 #         label when the family is named by its verb, else the lexicon gloss
 #   noun/adjective: its own form; the family's label if it is the family's word, else
-#         decisions/member_labels.json {strong: label}, else the lexicon gloss
+#         decisions/member_labels.json {"<family key>|<strong>" or strong: label} (the family key tells
+#         apart homonyms that share a Strong's number, שַׂעַר 'storm' / 'horror'), else the lexicon gloss
 member_labels, verb_labels = decision('member_labels.json'), decision('verb_labels.json')
 def plain_gloss(g): return re.sub(r'^to ', '', re.split(r'[;,]', g or '')[0].strip().rstrip('?'))
 words = {}
@@ -369,7 +370,7 @@ for key, i in ridx.items():
             words[f'{i}:{s_}'] = [verb_citation(r), label]
         else:
             form = chip_form(r)
-            label = roots[i][1] if form == roots[i][0] else (member_labels.get(s_) or plain_gloss(r['gloss']))
+            label = roots[i][1] if form == roots[i][0] else (member_labels.get(f'{key}|{s_}') or member_labels.get(s_) or plain_gloss(r['gloss']))
             if label: words[f'{i}:{s_}'] = [form, label]
 
 if os.environ.get('ROOT_KEYS_OUT'):  # index-aligned root keys, for writing decision files

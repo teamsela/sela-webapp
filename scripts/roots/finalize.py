@@ -66,7 +66,10 @@ for e in (json.load(open(af)) if os.path.exists(af) else []):
     e['family']=root_by_nfc.get(NFC(e['family']),e['family'])
     if 'to' in e: e['to']=root_by_nfc.get(NFC(e['to']),e['to'])
     if e['action']=='name': r['kind']='name'; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'name (audit)'
-    elif e['action']=='move' and r['root']==e['family']:  # Aramaic word that is the same word as a Hebrew family's
+    elif e['action']=='move' and r['root']==e['family']:  # the same word as another family's (Aramaic twin, other spelling, by-form)
+        # the chip's root letters come from the family it joins (a moved חָבָה shows חבא, not חבה)
+        disp=next((x['root_display'] for x in R if x['root']==e['to'] and x['root_display'] and x['lang']=='heb'),None)
+        if disp is not None and r['lang']=='heb': r['root_display']=disp
         r['root']=e['to']; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'moved from '+e['family']+' (audit)'
     elif e['action']=='split' and r['root']==e['family']:
         r['root']=f"{e['family']} ‹{e['new_label']}›"; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'split from '+e['family']+' (audit)'
