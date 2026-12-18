@@ -17,7 +17,7 @@ type RootData = {
   /** dictionary form + gloss (+ English qualifier) for words without a root */
   lemmas: Record<string, [string, string, string?]>;
   exceptions: Record<string, number>;
-  /** proper names: left out of Repeated Roots */
+  /** Strong's numbers with a proper name among their homonyms: those occurrences (no root) are left out of Repeated Roots */
   names: number[];
   /** dictionary words written as several words (אַל־תַּשְׁחֵת): their rows make one occurrence */
   compounds: number[];
@@ -108,6 +108,8 @@ export function lookupRoot(
     lemma: lemma?.[0] || undefined,
     lemmaGloss: lemma?.[1] || undefined,
     lemmaQualifier: lemma?.[2] || undefined,
-    isName: NAMES.has(strongNumber) || undefined,
+    // A Strong's number can cover a name and a word (רֹאשׁ 'head' / Rosh, קוּם 'arise' / Leb Qamay):
+    // only the name's occurrences, which have no root, are names.
+    isName: (NAMES.has(strongNumber) && !root) || undefined,
   };
 }

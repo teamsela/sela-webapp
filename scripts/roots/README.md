@@ -81,10 +81,14 @@ Chips show **unpointed** letters, so they name the root and its family rather th
   defaults), `review_aramaic_out.json` (Aramaic merges), `aramaic_twins.json` (Aramaic words that
   are the same word as a Hebrew one), `audit_fixes.json` (false-match audit of every family: words
   split off or moved to the family they belong to, and names filed as words, such as Ebenezer or
-  Edomite, made names)
+  Edomite, made names). It also holds the merges approved from the SDBH review
+  (`docs/sdbh-root-link-review.md`): Aramaic twins, other spellings and by-forms of one word, and
+  weak-letter or doubled-letter roots of the same meaning (עול / עולל). A moved word takes the root
+  letters of the family it joins, so the chip shows one root.
 - naming: `teacher_naming.json` (`{family key: "verb" | strong of the family noun}`)
 - English: `root_labels.json` (each family), `word_labels.json` (words without a root),
-  `member_labels.json` (each noun/adjective inside a family), `verb_labels.json` (verbs of
+  `member_labels.json` (each noun/adjective inside a family, keyed by Strong's number, or by
+  `family|strong` when one Strong's number needs a different label in one family), `verb_labels.json` (verbs of
   noun-named families, and the few verbs with their own label), `chip_qualifiers.json` (brackets for
   chips that share a label)
 `data/roots/root_map.csv` is the human-readable result, one row per Strong's number + homonym letter.
