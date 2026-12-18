@@ -49,14 +49,13 @@ const baseCtx = {
   ctxSelectedWords: [],
   ctxStudyMetadata: { words: {} },
   ctxBoxDisplayConfig: { style: BoxDisplayStyle.box },
-  ctxStropheNoteBtnOn: false,
   ctxStudyNotes: "",
   ctxLayers: [{ id: 0 }],
   ctxActiveLayerId: 0,
 };
 
 const practice = {
-  capture: vi.fn(() => ({ metadata: { words: {} }, notes: "", notesOn: false, infoPaneAction: InfoPaneActionType.none })),
+  capture: vi.fn(() => ({ metadata: { words: {} }, notes: "", infoPaneAction: InfoPaneActionType.none })),
   restore: vi.fn(),
   clearSelection: vi.fn(),
   closeInfoPane: vi.fn(),
@@ -96,7 +95,7 @@ describe("InterfaceTour", () => {
     practice.restore.mockClear();
   });
 
-  const checkpoint = (n: number) => ({ metadata: { words: { [n]: {} } }, notes: `cp${n}`, notesOn: false, infoPaneAction: InfoPaneActionType.none });
+  const checkpoint = (n: number) => ({ metadata: { words: { [n]: {} } }, notes: `cp${n}`, infoPaneAction: InfoPaneActionType.none });
 
   /** Start the next Harness's tour at `step`. */
   const startAt = (step: number) => {
@@ -389,7 +388,7 @@ describe("InterfaceTour", () => {
     expect(setCloneStudyOpen).toHaveBeenCalledWith(true);
   });
 
-  it("closes any open strophe note on every step change, so the words stay clickable", () => {
+  it("closes any open strophe heading box on every step change", () => {
     render(<Harness ctx={{}} />);
     practice.closeNotes.mockClear();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));

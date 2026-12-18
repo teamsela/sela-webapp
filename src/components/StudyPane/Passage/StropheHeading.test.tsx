@@ -25,6 +25,7 @@ vi.mock("@/lib/studyPersistence", () => ({ updateMetadataInDb: vi.fn() }));
 
 import { FormatContext } from "..";
 import { StropheBlock } from "./StropheBlock";
+import { ORIENTATION_TOUR_STEPS } from "@/lib/tutorials/orientationTour";
 
 const word = (wordId: number, gloss: string) =>
   ({ wordId, gloss, stanzaId: 0, stropheId: 0, lineId: 0, metadata: {} }) as never;
@@ -149,5 +150,21 @@ describe("strophe heading button", () => {
     expect(screen.queryByRole("button", { name: "Strophe heading" })).toBeNull();
     fireEvent.click(screen.getByText("Shared heading"));
     expect(screen.queryByRole("textbox")).toBeNull();
+  });
+
+  it("matches what the tutorial's heading step points at and reads", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness />);
+    const step = ORIENTATION_TOUR_STEPS.find((st) => st.id === "strophe-heading")!;
+    const target = typeof step.target === "function"
+      ? step.target({} as never, { strophes: [{ stropheId: 0 }], stanzas: [{ stanzaId: 0, strophes: [] }] } as never)
+      : step.target;
+    // Before: the tour lights the heading button.
+    expect(container.querySelector(target as string)).toBe(screen.getByRole("button", { name: "Strophe heading" }));
+    await user.click(screen.getByRole("button", { name: "Strophe heading" }));
+    // While typing: the open box (InterfaceTour reads it as an open heading box).
+    const open = container.querySelectorAll('textarea[data-tour="strophe-heading"]');
+    expect(Array.from(open).map((el) => el.getAttribute("data-strophe-id"))).toEqual(["0"]);
+    expect(container.querySelector('[data-strophe-block="0"] [data-tour="strophe-heading"]')).toBe(open[0]);
   });
 });
