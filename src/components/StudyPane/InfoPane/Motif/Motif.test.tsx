@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./IdenticalWord", () => ({ default: () => <div>root chips</div> }));
 vi.mock("./Category", () => ({ default: () => <div>categories</div> }));
+vi.mock("./SemanticDomain", () => ({ default: () => <div>domain chips</div> }));
 
 import Motif from "./index";
 
@@ -34,5 +35,28 @@ describe("Motif tool: Repeated Roots", () => {
     act(() => screen.getByRole("dialog").focus());
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("Motif tool: Semantic Domains", () => {
+  it("lists Semantic Domains after Categories and opens it", () => {
+    render(<Motif />);
+    const headings = screen.getAllByText(/^(Repeated Roots|Categories|Semantic Domains)$/).map((el) => el.textContent);
+    expect(headings).toEqual(["Repeated Roots", "Categories", "Semantic Domains"]);
+    fireEvent.click(screen.getByText("Semantic Domains"));
+    expect(screen.getByText("domain chips")).toBeInTheDocument();
+  });
+
+  it("explains the tool on hover and in its info pop-up", () => {
+    render(<Motif />);
+    expect(screen.getByText("Semantic Domains").closest("button")).toHaveAttribute(
+      "title",
+      expect.stringContaining("Semantic Dictionary of Biblical Hebrew"),
+    );
+    fireEvent.click(screen.getByLabelText("About semantic domains"));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("Reading a domain label");
+    expect(dialog).toHaveTextContent("There's no Smart Highlight here");
+    expect(dialog).toHaveTextContent("Reinier de Blois");
   });
 });

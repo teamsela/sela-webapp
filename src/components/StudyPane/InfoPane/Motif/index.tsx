@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { MdInfoOutline } from "react-icons/md";
 
 import Category from "./Category";
+import SemanticDomain from "./SemanticDomain";
 import IdenticalWord from "./IdenticalWord";
 import RepeatedRootsInfoModal from "./RepeatedRootsInfoModal";
 import AccordionToggleIcon from "../common/AccordionToggleIcon";
@@ -90,6 +91,29 @@ const Motif = () => {
           {openSection === MotifType.category && (
             <div className="p-4">
               <Category />
+            </div>
+          )}
+        </div>
+
+        {/* Semantic Domains Accordion */}
+        <div className="border-b border-stroke dark:border-strokedark mx-4">
+          <div className="flex items-center gap-2 py-4 px-2">
+            <button
+              className="ClickBlock text-left text-sm font-medium md:text-base flex min-w-0 items-center gap-2"
+              onClick={() => toggleSection(MotifType.semanticDomain)}
+              aria-expanded={openSection === MotifType.semanticDomain}
+              title="Group the passage's nouns, verbs and adjectives by meaning, using Reinier de Blois's Semantic Dictionary of Biblical Hebrew"
+            >
+              <AccordionToggleIcon isOpen={openSection === MotifType.semanticDomain} />
+              <span className={`${openSection === MotifType.semanticDomain ? "text-primary" : "text-black dark:text-white"}`}>
+                Semantic Domains
+              </span>
+            </button>
+            <ManualInfoButton sectionId="semantic-domains" label="About semantic domains" />
+          </div>
+          {openSection === MotifType.semanticDomain && (
+            <div className="p-4">
+              <SemanticDomain />
             </div>
           )}
         </div>

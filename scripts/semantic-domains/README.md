@@ -1,8 +1,8 @@
 # Semantic domain data (SDBH)
 
 Turns Reinier de Blois's **Semantic Dictionary of Biblical Hebrew** (SDBH), as released by the United Bible
-Societies, into plain CSV tables in `data/semantic-domains/`. Nothing in the app reads them yet: they are the
-groundwork for a possible "Semantic Domains" motif tool, next to (or replacing) the hand-made categories.
+Societies, into plain CSV tables in `data/semantic-domains/`. They are the
+data behind the Motif > Semantic Domains tool (`src/lib/semanticDomains`), next to the hand-made categories.
 
 ## Source and licence
 
@@ -30,7 +30,17 @@ cd -  # back to sela-webapp
 python3 -I scripts/semantic-domains/build_tables.py ~/src data/semantic-domains
 ```
 
-It runs in about 5 seconds and prints how many occurrences were placed.
+It runs in about 5 seconds and prints how many occurrences were placed. Then rebuild the app's data:
+
+```bash
+python3 -I scripts/semantic-domains/generate_app_data.py data/semantic-domains src/lib/semanticDomains
+```
+
+This writes `domainData.json` (server side: each Strong's number's usual domains, plus the occurrences used in
+another sense, ~0.9 MB) and `domainLabels.json` (client side: label, path and description of each domain, ~50 KB).
+Only nouns, verbs and adjectives get domains; names, pronouns, particles, prepositions, conjunctions, adverbs and the
+whole "Reference" branch are left out, since they fall in broad domains ("Space", "Time", "False") that would join
+unrelated words. Domains are added to a passage's words after the passage cache, in `fetchPassageData`.
 
 ## Tables
 

@@ -701,6 +701,43 @@ Group words by theme, such as "Battle and War", "River and Sea" or "Save and Res
 - Only categories with two or more different words are listed.
 - There's no Smart Highlight here: color each category yourself.
 
+### Motif: Semantic Domains
+
+Group the passage's nouns, verbs and adjectives by meaning, such as "Tools", "Trees" or "Move", using Reinier de Blois's Semantic Dictionary of Biblical Hebrew.
+
+#### Why it matters
+
+- Poets build images from related words: מִשְׁעֶנֶת "staff" and שֵׁבֶט "rod" are both Tools in Psalm 23:4; עֵץ "tree" and עָלֶה "leaf" are both Trees in Psalm 1:3. Semantic Domains finds these clusters even when no word repeats.
+- The groups come from a published dictionary, so they are the same in every study. Categories is a separate, hand-made list of themes.
+
+#### How do I find words of one meaning?
+
+1. Open Motif > Semantic Domains.
+2. Hover over a label to see what the domain covers.
+3. Click a label to select its words, then color them with the toolbar.
+
+**You'll see:** The words of that domain are selected together, even when they share no root.
+
+**Good to know:**
+
+- Only domains with two or more different words are listed, most frequent first.
+- There's no Smart Highlight here: one word can belong to two domains, so color each domain yourself.
+
+#### Reading a domain label
+
+- The label shows the domain's name and how many words in the passage belong to it.
+- Hover over a label to see where the domain sits in the dictionary ("Objects › Natural World › Vegetation › Trees"), what it covers, and the words it holds here.
+- Domains describe a kind of meaning, not a theme: "Move" holds go, lead and return. A shepherd and a pasture are in different domains (Professions and Landscapes), so a whole scene may span several labels.
+
+#### What is included
+
+- Only nouns, verbs and adjectives. Prepositions, particles, pronouns and proper names are left out, because their domains (place, time, negation) would join unrelated words.
+- A word's domain follows its meaning in this verse: אַגְמוֹן is Plants when it means a reed, but Classes in the idiom "palm branch and reed" (everyone, Isaiah 9:14).
+- A word with two meanings at once can appear under two labels.
+- The dictionary covers about 90% of the Hebrew Bible's words so far. Words it doesn't have yet, such as עַל, get no label.
+
+*Source: Semantic domains from the [UBS Dictionary of Biblical Hebrew](https://github.com/ubsicap/ubs-open-license) by Reinier de Blois, adapted from the Semantic Dictionary of Biblical Hebrew © 2000–2023 United Bible Societies, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en), matched to the text by BiblePoetry.*
+
 ### Syntax: Parts of Speech
 
 Label each word as verb, noun, preposition and so on, to see how lines are built.
