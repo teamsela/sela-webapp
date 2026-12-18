@@ -102,24 +102,28 @@ const Bullets = ({ items }: { items: string[] }) => (
   </ul>
 );
 
-/** Longer background, folded away so the section itself stays short. */
+/**
+ * Longer background, folded away so the section stays short. Drawn as a section of its own
+ * (same heading style as "Why it matters"), well above the source line, so it isn't read as
+ * part of the credits.
+ */
 const AdditionalNotes = ({ items }: { items: string[] }) => {
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
-    <section>
+    <section className="rounded-lg border border-stroke px-4 py-3 dark:border-strokedark">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={id}
-        className="flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+        className={`flex w-full items-center justify-between gap-2 text-left ${BLOCK_HEADING} focus:outline-none focus-visible:ring-2 focus-visible:ring-primary`}
       >
-        <AccordionToggleIcon isOpen={open} className="h-2.5 w-3.5" />
         Additional notes
+        <AccordionToggleIcon isOpen={open} className="shrink-0" />
       </button>
       {open && (
-        <div id={id} className="mt-2 rounded-lg bg-gray-2 px-4 py-2 dark:bg-meta-4">
+        <div id={id}>
           <Bullets items={items} />
         </div>
       )}
