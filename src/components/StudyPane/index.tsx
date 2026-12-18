@@ -183,7 +183,7 @@ const cloneWordMapWithoutColorAndNotes = (words: WordMap): WordMap => {
     const id = Number(key);
     const { color, stropheMd, stanzaMd, ...rest } = words[id];
     // Keep structural divisions (stanzaDiv, stropheDiv, lineBreak, indent) but
-    // strip user-authored content: color, stanza title, strophe color/notes.
+    // strip user-authored content: color, stanza heading, strophe color/notes.
     const cloned: WordMetadata = structuredClone(rest);
     cloned.stanzaMd = structuredClone({
       expanded: stanzaMd?.expanded,

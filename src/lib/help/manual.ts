@@ -580,7 +580,7 @@ export const MANUAL: ManualPart[] = [
               "Click {{select}} on the LAST strophe of the stanza.",
               "Click {{stanza-prev}} Merge with previous stanza.",
             ],
-            result: "The whole stanza joins the one before. Titles are joined with \" | \".",
+            result: "The whole stanza joins the one before. Headings are joined with \" | \".",
             details: [
               "The selected strophe and those before it move; later strophes stay as their own stanza.",
               "In the Hebrew view (א) the two merge buttons swap sides, following the right-to-left text.",
@@ -597,7 +597,7 @@ export const MANUAL: ManualPart[] = [
               "Click {{select}} on the FIRST strophe of the stanza.",
               "Click {{stanza-next}} Merge with next stanza.",
             ],
-            result: "The whole stanza joins the one after. Titles are joined with \" | \".",
+            result: "The whole stanza joins the one after. Headings are joined with \" | \".",
             details: ["The selected strophe and those after it move; earlier strophes stay as their own stanza."],
             needs: "A strophe not in the last stanza.",
             keywords: ["combine stanzas", "join stanzas", "merge"],

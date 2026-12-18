@@ -37,10 +37,10 @@ export type TourSnapshot = {
   boxStyle: BoxDisplayStyle | undefined;
   anyIndent: boolean;
   anyStropheHeading: boolean;
-  anyStanzaTitle: boolean;
-  /** A stanza title is being edited (its text box is open), and what is typed in it so far. */
-  editingStanzaTitle: boolean;
-  stanzaTitleDraft: string;
+  anyStanzaHeading: boolean;
+  /** A stanza heading is being edited (its text box is open), and what is typed in it so far. */
+  editingStanzaHeading: boolean;
+  stanzaHeadingDraft: string;
   layerCount: number;
   activeLayerId: number;
   firstLayerId: number | undefined;
@@ -449,8 +449,8 @@ export type TourSources = {
   editingHeadingStropheIds?: number[];
   openSyntaxSections?: string[];
   activeHighlights?: Record<string, string | null>;
-  /** Read from the page: an open stanza title box, and its text. */
-  stanzaTitleDraft?: string | null;
+  /** Read from the page: an open stanza heading box, and its text. */
+  stanzaHeadingDraft?: string | null;
   /** Read from the page: an open new-layer name box, and its text. */
   newLayerDraft?: string | null;
 };
@@ -483,9 +483,9 @@ export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
     boxStyle: src.boxStyle,
     anyIndent: words.some((w) => (w?.indent ?? 0) > 0),
     anyStropheHeading: anyStropheHeadingIn(src.studyNotes),
-    anyStanzaTitle: stanzas.some((st) => !!st.metadata?.title?.trim()),
-    editingStanzaTitle: src.stanzaTitleDraft != null,
-    stanzaTitleDraft: src.stanzaTitleDraft ?? "",
+    anyStanzaHeading: stanzas.some((st) => !!st.metadata?.title?.trim()),
+    editingStanzaHeading: src.stanzaHeadingDraft != null,
+    stanzaHeadingDraft: src.stanzaHeadingDraft ?? "",
     layerCount: src.layers?.length ?? 1,
     activeLayerId: src.activeLayerId,
     firstLayerId: src.layers?.[0]?.id,

@@ -266,19 +266,19 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     section: "Headings",
     target: (_s, start) => {
       const st = firstStanza(start);
-      return st ? `[data-tour="stanza-title"][data-stanza-id="${st.stanzaId}"]` : '[data-tour="stanza-title"]';
+      return st ? `[data-tour="stanza-heading"][data-stanza-id="${st.stanzaId}"]` : '[data-tour="stanza-heading"]';
     },
     title: "You can give stanzas headings",
     body: "Stanzas have headings too, in the space just above a stanza’s first strophe (it reads “Add stanza heading…”).",
     checks: [
-      { label: "Click “Add stanza heading…” above stanza 1", isDone: (s) => s.editingStanzaTitle || s.anyStanzaTitle },
-      { label: "Type a heading, for example “Stanza One”", isDone: (s) => !!s.stanzaTitleDraft.trim() || s.anyStanzaTitle },
-      { label: "Press [ENTER]", isDone: (s) => s.anyStanzaTitle },
+      { label: "Click “Add stanza heading…” above stanza 1", isDone: (s) => s.editingStanzaHeading || s.anyStanzaHeading },
+      { label: "Type a heading, for example “Stanza One”", isDone: (s) => !!s.stanzaHeadingDraft.trim() || s.anyStanzaHeading },
+      { label: "Press [ENTER]", isDone: (s) => s.anyStanzaHeading },
     ],
-    // The title itself (the whole stanza would scroll it off screen).
+    // The heading itself (the whole stanza would scroll it off screen).
     result: (s) => {
       const st = firstStanza(s);
-      return st ? `[data-tour="stanza-title"][data-stanza-id="${st.stanzaId}"]` : stanzaBlock(st);
+      return st ? `[data-tour="stanza-heading"][data-stanza-id="${st.stanzaId}"]` : stanzaBlock(st);
     },
   },
 

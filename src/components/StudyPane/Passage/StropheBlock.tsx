@@ -222,34 +222,34 @@ export const StropheBlock = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shouldRenderWordArea]);
 
-  // Report the rendered title height to the counter column (via context) so it
+  // Report the rendered heading height to the counter column (via context) so it
   // reserves matching vertical space instead of a single placeholder line. Height
   // is divided by the zoom scale (like syncWordAreaHeight) since the counter
   // applies it in the same scaled subtree. Both parallel language columns report
   // for the same stropheId; because they share a width their heights match.
-  const reportTitleHeight = stropheAlign?.reportTitleHeight;
+  const reportHeadingHeight = stropheAlign?.reportHeadingHeight;
   const stropheId = stropheProps.stropheId;
-  const measureTitleHeight = useCallback((node: HTMLElement) => {
-    if (!reportTitleHeight) return;
+  const measureHeadingHeight = useCallback((node: HTMLElement) => {
+    if (!reportHeadingHeight) return;
     const rect = node.getBoundingClientRect();
     if (rect.height <= 0) return;
     const scale = ctxScaleValue > 0 ? ctxScaleValue : 1;
-    reportTitleHeight(stropheId, Math.ceil(rect.height / scale));
-  }, [reportTitleHeight, stropheId, ctxScaleValue]);
-  const titleAreaObserverRef = useRef<ResizeObserver | null>(null);
-  const attachTitleArea = useCallback((node: HTMLDivElement | null) => {
-    titleAreaObserverRef.current?.disconnect();
-    titleAreaObserverRef.current = null;
+    reportHeadingHeight(stropheId, Math.ceil(rect.height / scale));
+  }, [reportHeadingHeight, stropheId, ctxScaleValue]);
+  const headingAreaObserverRef = useRef<ResizeObserver | null>(null);
+  const attachHeadingArea = useCallback((node: HTMLDivElement | null) => {
+    headingAreaObserverRef.current?.disconnect();
+    headingAreaObserverRef.current = null;
     if (node && typeof ResizeObserver !== "undefined") {
-      const observer = new ResizeObserver(() => measureTitleHeight(node));
+      const observer = new ResizeObserver(() => measureHeadingHeight(node));
       observer.observe(node);
-      titleAreaObserverRef.current = observer;
-      measureTitleHeight(node);
+      headingAreaObserverRef.current = observer;
+      measureHeadingHeight(node);
     }
-  }, [measureTitleHeight]);
+  }, [measureHeadingHeight]);
   useEffect(() => () => {
-    titleAreaObserverRef.current?.disconnect();
-    titleAreaObserverRef.current = null;
+    headingAreaObserverRef.current?.disconnect();
+    headingAreaObserverRef.current = null;
   }, []);
 
   const contentWidthClass = "w-full min-w-0";
@@ -291,7 +291,7 @@ export const StropheBlock = ({
     if (!shouldRenderWordArea) return null;
     if (editingHeading) {
       return (
-        <div ref={attachTitleArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
+        <div ref={attachHeadingArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
           <StropheHeadingEditor
             value={headingDraft}
             onChange={setHeadingDraft}
@@ -307,7 +307,7 @@ export const StropheBlock = ({
     if (!stropheHeading) return null;
     const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold ${headingAlignClass}`;
     return (
-      <div ref={attachTitleArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
+      <div ref={attachHeadingArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
         {ctxInViewMode ? (
           <span className={headingTextClass} dir="auto" style={{ color: contrastingForegroundColor }}>
             {stropheHeading}

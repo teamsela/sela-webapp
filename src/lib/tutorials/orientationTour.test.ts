@@ -274,13 +274,13 @@ describe("Psalm 1 orientation tour", () => {
 
   it("titles the first stanza: click the space, type, press [ENTER]", () => {
     const start = snap();
-    expect(resolveTarget(step("stanza-heading"), start)).toBe('[data-tour="stanza-title"][data-stanza-id="0"]');
-    const editing = snap({ stanzaTitleDraft: "" });
-    const typed = snap({ stanzaTitleDraft: "Stanza One" });
-    const titled = snap({ passageProps: { ...passage(), stanzaProps: [{ ...passage().stanzaProps[0], metadata: { title: "Stanza One" } }] } as any });
+    expect(resolveTarget(step("stanza-heading"), start)).toBe('[data-tour="stanza-heading"][data-stanza-id="0"]');
+    const editing = snap({ stanzaHeadingDraft: "" });
+    const typed = snap({ stanzaHeadingDraft: "Stanza One" });
+    const headed = snap({ passageProps: { ...passage(), stanzaProps: [{ ...passage().stanzaProps[0], metadata: { title: "Stanza One" } }] } as any });
     expect(run("stanza-heading", [start, editing])).toEqual([true, false, false]);
     expect(run("stanza-heading", [start, editing, typed])).toEqual([true, true, false]);
-    expect(run("stanza-heading", [start, editing, typed, titled])).toEqual([true, true, true]);
+    expect(run("stanza-heading", [start, editing, typed, headed])).toEqual([true, true, true]);
     expect(labels("stanza-heading", start)[1]).toContain("Stanza One");
   });
 

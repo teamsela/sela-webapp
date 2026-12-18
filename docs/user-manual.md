@@ -399,7 +399,7 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 1. Click `Select` on the LAST strophe of the stanza.
 2. Click `Merge with previous stanza`.
 
-**You'll see:** The whole stanza joins the one before. Titles are joined with " | ".
+**You'll see:** The whole stanza joins the one before. Headings are joined with " | ".
 
 **Good to know:**
 
@@ -413,7 +413,7 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 1. Click `Select` on the FIRST strophe of the stanza.
 2. Click `Merge with next stanza`.
 
-**You'll see:** The whole stanza joins the one after. Titles are joined with " | ".
+**You'll see:** The whole stanza joins the one after. Headings are joined with " | ".
 
 **Good to know:**
 

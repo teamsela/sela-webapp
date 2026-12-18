@@ -156,8 +156,8 @@ const InterfaceTour = ({
         document.querySelectorAll('[data-tour="syntax-section"][aria-expanded="true"]')
       ).map((el) => el.getAttribute("data-section-id") ?? ""),
       activeHighlights: { ...(c.ctxActiveHighlightIds ?? {}) },
-      stanzaTitleDraft:
-        document.querySelector<HTMLTextAreaElement>('textarea[data-tour="stanza-title"]')?.value ?? null,
+      stanzaHeadingDraft:
+        document.querySelector<HTMLTextAreaElement>('textarea[data-tour="stanza-heading"]')?.value ?? null,
       newLayerDraft: document.querySelector<HTMLInputElement>('input[data-tour="new-layer-name"]')?.value ?? null,
     });
   }, []);
