@@ -11,7 +11,6 @@ import type { InfoPaneActionType } from "@/lib/types";
 export type PracticeState = {
   metadata: StudyMetadata;
   notes: string;
-  notesOn: boolean;
   infoPaneAction: InfoPaneActionType;
   /** Which side-panel accordion sections were open (Verb Conjugations...). */
   openSections?: Record<string, string | number | boolean | null>;
@@ -37,8 +36,8 @@ export type PracticeControls = {
   clearSelection: () => void;
   /** Close the right-hand info pane. */
   closeInfoPane: () => void;
-  /** Close every strophe's open note (an open note hides its strophe's words). */
-  closeNotes: () => void;
+  /** Close every open strophe heading box, dropping what was typed in it. */
+  closeHeadingBoxes: () => void;
   /** Show the passage in English (the gloss) or in Hebrew. */
   setLanguage: (language: "english" | "hebrew") => void;
 };

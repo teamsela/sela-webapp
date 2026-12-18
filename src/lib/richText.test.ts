@@ -216,7 +216,7 @@ describe("sanitizeStudyNotes (API payload gate)", () => {
     const out = JSON.parse(sanitizeStudyNotes(raw));
     expect(out.version).toBe(RICH_TEXT_VERSION);
     expect(out.main.content[0].content[0]).toEqual({ type: "text", text: "hi" }); // bad mark stripped
-    expect(out.strophes[0]).toEqual({ title: "T", text: "B", firstWordId: 3, lastWordId: 9 });
+    expect(out.strophes[0]).toEqual({ title: "T", text: "", firstWordId: 3, lastWordId: 9 }); // headings only: body dropped
     expect(out.strophes[0].junk).toBeUndefined();
   });
 
@@ -225,7 +225,7 @@ describe("sanitizeStudyNotes (API payload gate)", () => {
     expect(out.main).toBe("plain notes");
   });
 
-  it("derives the strophe title from the rich body's first line (ignoring client title) and sanitizes it", () => {
+  it("derives the strophe heading from the rich body's first line (ignoring client title) and drops the body", () => {
     const raw = JSON.stringify({
       main: "",
       strophes: [
@@ -245,14 +245,14 @@ describe("sanitizeStudyNotes (API payload gate)", () => {
     });
     const out = JSON.parse(sanitizeStudyNotes(raw));
     expect(out.strophes[0].title).toBe("My Heading"); // derived from first line, not the client value
-    expect(out.strophes[0].text.content[0].content[0]).toEqual({ type: "text", text: "My Heading" }); // bad mark stripped
+    expect(out.strophes[0].text).toBe(""); // note bodies are gone: only the heading is kept
   });
 
-  it("keeps a legacy plain-text strophe body as a string", () => {
+  it("keeps a legacy plain-text strophe's title as its heading and drops the body", () => {
     const out = JSON.parse(
       sanitizeStudyNotes(JSON.stringify({ main: "", strophes: [{ title: "T", text: "legacy body" }] })),
     );
-    expect(out.strophes[0].text).toBe("legacy body");
+    expect(out.strophes[0]).toMatchObject({ title: "T", text: "" });
   });
 
   it("coerces bad strophe id fields to -1", () => {
@@ -300,11 +300,11 @@ describe("sanitizeStudyNotes (API payload gate)", () => {
     const out = JSON.parse(sanitizeStudyNotes(raw));
     expect(out.layerStrophes).toBeDefined();
     expect(out.layerStrophes["1"]).toHaveLength(2);
-    expect(out.layerStrophes["1"][0]).toEqual({ title: "S1T", text: "S1B", firstWordId: 5, lastWordId: 10 });
-    expect(out.layerStrophes["1"][1]).toEqual({ title: "S2T", text: "S2B", firstWordId: 11, lastWordId: 20 });
+    expect(out.layerStrophes["1"][0]).toEqual({ title: "S1T", text: "", firstWordId: 5, lastWordId: 10 });
+    expect(out.layerStrophes["1"][1]).toEqual({ title: "S2T", text: "", firstWordId: 11, lastWordId: 20 });
   });
 
-  it("sanitizes rich-text bodies inside layerStrophes", () => {
+  it("takes the heading from rich-text bodies inside layerStrophes", () => {
     const raw = JSON.stringify({
       main: "",
       strophes: [],
@@ -326,8 +326,8 @@ describe("sanitizeStudyNotes (API payload gate)", () => {
     });
     const out = JSON.parse(sanitizeStudyNotes(raw));
     const note = out.layerStrophes["2"][0];
-    expect(note.title).toBe("Real title"); // derived from sanitized body
-    expect(note.text.content[0].content[0]).toEqual({ type: "text", text: "Real title" }); // mark stripped
+    expect(note.title).toBe("Real title"); // derived from the body's first line
+    expect(note.text).toBe("");
   });
 
   it("omits layerNotes and layerStrophes from output when absent", () => {
