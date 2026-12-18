@@ -104,9 +104,9 @@ type Ghost = { id: number; box: Box; html: string; font: string; moving: boolean
 /** `outline`: the strophe's new size, when the drop adds or removes a line. */
 type Preview = { veil?: Box; ghosts: Ghost[]; marks: Box[]; outline?: Box };
 
-// The colour that marks words being moved (the selection is yellow): the
-// theme's blue (meta-5), as a ring like the selection's.
-const MOVING = { ring: "#259AE6", fill: "rgba(37, 154, 230, 0.14)" };
+// The colour that marks words being moved: a light yellow, a paler cousin of
+// the selection's #FFC300, as a ring like the selection's.
+const MOVING = { ring: "#FFE066", fill: "rgba(255, 224, 102, 0.18)" };
 const MOVING_RING = `0 0 0 2px ${MOVING.ring}, 0 4px 10px rgba(0, 0, 0, 0.12)`;
 
 /**
