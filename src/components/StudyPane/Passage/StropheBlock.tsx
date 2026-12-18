@@ -5,7 +5,7 @@ import { CLEAR_SWATCH, hasBorderColor } from '@/lib/colors';
 import { WordBlock } from './WordBlock';
 import { ColorActionType, BoxDisplayStyle, LanguageMode } from "@/lib/types";
 import { ColorData, StropheProps } from '@/lib/data';
-import { readStropheNoteTitle } from "@/lib/counter";
+import { readStropheHeading } from "@/lib/counter";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from './PassageBlock';
 import { StropheAlignContext } from './stropheAlign';
@@ -66,16 +66,16 @@ export const StropheBlock = ({
     [colorFillLocal]
   );
 
-  const stropheNoteTitle = useMemo(
-    () => readStropheNoteTitle(ctxStudyNotes, ctxActiveLayerId, stropheProps.stropheId),
+  const stropheHeading = useMemo(
+    () => readStropheHeading(ctxStudyNotes, ctxActiveLayerId, stropheProps.stropheId),
     [ctxStudyNotes, stropheProps.stropheId, ctxActiveLayerId]
   );
 
-  const noteTitleWrapperClass = useMemo(
+  const headingWrapperClass = useMemo(
     () => (ctxIsHebrew ? 'pl-16 justify-end' : 'pr-16 justify-start'),
     [ctxIsHebrew]
   );
-  const noteTitleTextClass = useMemo(
+  const headingAlignClass = useMemo(
     () => (ctxIsHebrew ? 'text-right' : 'text-left'),
     [ctxIsHebrew]
   );
@@ -101,7 +101,7 @@ export const StropheBlock = ({
 
   const startEditingHeading = () => {
     if (ctxInViewMode) return;
-    setHeadingDraft(stropheNoteTitle);
+    setHeadingDraft(stropheHeading);
     setEditingHeading(true);
   };
 
@@ -109,7 +109,7 @@ export const StropheBlock = ({
   // and the space it took closes up again.
   const commitHeading = () => {
     const next = headingDraft.trim();
-    if (next !== stropheNoteTitle.trim()) saveHeading(next);
+    if (next !== stropheHeading.trim()) saveHeading(next);
     setEditingHeading(false);
   };
 
@@ -214,7 +214,7 @@ export const StropheBlock = ({
   }, [stropheProps.metadata.expanded])
 
   const shouldRenderWordArea = expanded && stanzaExpanded;
-  const shouldShowCollapsedTitle = !expanded && stanzaExpanded && Boolean(stropheNoteTitle);
+  const shouldShowCollapsedHeading = !expanded && stanzaExpanded && Boolean(stropheHeading);
   // Leaving the expanded view (collapsing the strophe or its stanza) keeps
   // whatever was typed.
   useEffect(() => {
@@ -287,11 +287,11 @@ export const StropheBlock = ({
   // added or edited, else the heading itself (click it to edit). The
   // single-language counter stack (CounterStropheBlock) reserves matching
   // vertical space for it so the two stacks stay row-aligned.
-  const renderStropheTitle = () => {
+  const renderStropheHeading = () => {
     if (!shouldRenderWordArea) return null;
     if (editingHeading) {
       return (
-        <div ref={attachTitleArea} className={`mb-2 flex w-0 min-w-full items-center ${noteTitleWrapperClass}`}>
+        <div ref={attachTitleArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
           <StropheHeadingEditor
             value={headingDraft}
             onChange={setHeadingDraft}
@@ -299,18 +299,18 @@ export const StropheBlock = ({
             onCancel={() => setEditingHeading(false)}
             stropheId={stropheProps.stropheId}
             color={contrastingForegroundColor}
-            textClassName={noteTitleTextClass}
+            textClassName={headingAlignClass}
           />
         </div>
       );
     }
-    if (!stropheNoteTitle) return null;
-    const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold ${noteTitleTextClass}`;
+    if (!stropheHeading) return null;
+    const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold ${headingAlignClass}`;
     return (
-      <div ref={attachTitleArea} className={`mb-2 flex w-0 min-w-full items-center ${noteTitleWrapperClass}`}>
+      <div ref={attachTitleArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
         {ctxInViewMode ? (
           <span className={headingTextClass} dir="auto" style={{ color: contrastingForegroundColor }}>
-            {stropheNoteTitle}
+            {stropheHeading}
           </span>
         ) : (
           <button
@@ -324,7 +324,7 @@ export const StropheBlock = ({
             dir="auto"
             style={{ color: contrastingForegroundColor }}
           >
-            {stropheNoteTitle}
+            {stropheHeading}
           </button>
         )}
       </div>
@@ -387,7 +387,7 @@ export const StropheBlock = ({
       }
       {
       expanded && stanzaExpanded && !ctxInViewMode ?
-      <PassageTip wrap text={editingHeading ? "Done (Enter)" : stropheNoteTitle ? "Edit strophe heading" : "Add strophe heading"}>
+      <PassageTip wrap text={editingHeading ? "Done (Enter)" : stropheHeading ? "Edit strophe heading" : "Add strophe heading"}>
       <button
         key={"strophe" + stropheProps.stropheId + "heading"}
         data-tour="strophe-heading-btn"
@@ -427,19 +427,19 @@ export const StropheBlock = ({
         <></>
       }
       </div>
-      {shouldShowCollapsedTitle && (
-        <div className={`flex w-0 min-w-full items-center ${noteTitleWrapperClass}`}>
+      {shouldShowCollapsedHeading && (
+        <div className={`flex w-0 min-w-full items-center ${headingWrapperClass}`}>
           <span
-            className={`block w-full truncate text-base font-semibold ${noteTitleTextClass}`}
+            className={`block w-full truncate text-base font-semibold ${headingAlignClass}`}
             dir="auto"
             style={{ color: contrastingForegroundColor }}
           >
-            {stropheNoteTitle}
+            {stropheHeading}
           </span>
         </div>
       )}
       <div className={`${contentWidthClass} ${shouldRenderWordArea ? '' : 'hidden'} min-w-0 overflow-x-auto`}>
-        {renderStropheTitle()}
+        {renderStropheHeading()}
         {renderLines()}
       </div>
     </div>

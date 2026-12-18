@@ -247,10 +247,10 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     title: "You can give strophes headings",
     body: "Click the heading button and a text box opens above the strophe’s words. Type the heading and press [ENTER]. To change a heading later, click it.",
     checks: [
-      { label: "Click the heading button on strophe 1", isDone: (s, start) => headingOpen(s, firstStrophe(start)?.stropheId) || s.titledNoteStropheIds.length > 0 },
+      { label: "Click the heading button on strophe 1", isDone: (s, start) => headingOpen(s, firstStrophe(start)?.stropheId) || s.headedStropheIds.length > 0 },
       {
         label: "Type a heading, for example “The righteous”, and press [ENTER]",
-        isDone: (s, start) => s.titledNoteStropheIds.length > 0 && !headingOpen(s, firstStrophe(start)?.stropheId),
+        isDone: (s, start) => s.headedStropheIds.length > 0 && !headingOpen(s, firstStrophe(start)?.stropheId),
       },
     ],
     result: (_s, start) => stropheBlock(firstStrophe(start)),

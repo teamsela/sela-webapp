@@ -36,7 +36,7 @@ export type TourSnapshot = {
   anyGlossEdit: boolean;
   boxStyle: BoxDisplayStyle | undefined;
   anyIndent: boolean;
-  anyNoteTitle: boolean;
+  anyStropheHeading: boolean;
   anyStanzaTitle: boolean;
   /** A stanza title is being edited (its text box is open), and what is typed in it so far. */
   editingStanzaTitle: boolean;
@@ -67,7 +67,7 @@ export type TourSnapshot = {
   glossEditedWordIds: number[];
   indentedWordIds: number[];
   /** Strophes with a heading (in the active layer). */
-  titledNoteStropheIds: number[];
+  headedStropheIds: number[];
   /** Strophes whose heading text box is open (being added or edited). */
   editingHeadingStropheIds: number[];
   /** Syntax tab sections that are expanded, by id (e.g. "verb-conjugations"). */
@@ -399,14 +399,14 @@ export const advanceChecks = (
 /* Snapshot                                                                  */
 /* ------------------------------------------------------------------------ */
 
-export type NoteEntry = { title?: string };
+export type StropheHeadingEntry = { title?: string };
 
-export const titledNoteIndexes = (studyNotes: string | undefined, layerId: number): number[] => {
+export const stropheHeadingIndexes = (studyNotes: string | undefined, layerId: number): number[] => {
   if (!studyNotes) return [];
   try {
     const parsed = JSON.parse(studyNotes) as {
-      strophes?: NoteEntry[];
-      layerStrophes?: Record<string, NoteEntry[]>;
+      strophes?: StropheHeadingEntry[];
+      layerStrophes?: Record<string, StropheHeadingEntry[]>;
     };
     const list = parsed.layerStrophes?.[String(layerId)] ?? (layerId === 0 ? parsed.strophes : undefined) ?? [];
     return Array.isArray(list) ? list.flatMap((n, i) => (n?.title?.trim() ? [i] : [])) : [];
@@ -415,12 +415,12 @@ export const titledNoteIndexes = (studyNotes: string | undefined, layerId: numbe
   }
 };
 
-export const anyNoteTitleIn = (studyNotes: string | undefined): boolean => {
+export const anyStropheHeadingIn = (studyNotes: string | undefined): boolean => {
   if (!studyNotes) return false;
   try {
     const parsed = JSON.parse(studyNotes) as {
-      strophes?: NoteEntry[];
-      layerStrophes?: Record<string, NoteEntry[]>;
+      strophes?: StropheHeadingEntry[];
+      layerStrophes?: Record<string, StropheHeadingEntry[]>;
     };
     const lists = [parsed.strophes ?? [], ...Object.values(parsed.layerStrophes ?? {})];
     return lists.some((list) => Array.isArray(list) && list.some((n) => !!n?.title?.trim()));
@@ -482,7 +482,7 @@ export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
     anyGlossEdit: words.some((w) => !!w?.glossOverride?.trim()),
     boxStyle: src.boxStyle,
     anyIndent: words.some((w) => (w?.indent ?? 0) > 0),
-    anyNoteTitle: anyNoteTitleIn(src.studyNotes),
+    anyStropheHeading: anyStropheHeadingIn(src.studyNotes),
     anyStanzaTitle: stanzas.some((st) => !!st.metadata?.title?.trim()),
     editingStanzaTitle: src.stanzaTitleDraft != null,
     stanzaTitleDraft: src.stanzaTitleDraft ?? "",
@@ -521,7 +521,7 @@ export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
       .filter((id) => !!src.studyMetadata?.words?.[id]?.glossOverride?.trim()),
     indentedWordIds: lines.flatMap((l) => l.words).map((w) => w.wordId)
       .filter((id) => (src.studyMetadata?.words?.[id]?.indent ?? 0) > 0),
-    titledNoteStropheIds: titledNoteIndexes(src.studyNotes, src.activeLayerId),
+    headedStropheIds: stropheHeadingIndexes(src.studyNotes, src.activeLayerId),
     editingHeadingStropheIds: src.editingHeadingStropheIds ?? [],
     openSyntaxSections: src.openSyntaxSections ?? [],
     activeHighlights: src.activeHighlights ?? {},

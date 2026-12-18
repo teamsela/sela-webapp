@@ -223,7 +223,7 @@ function toInt(v: unknown, fallback = -1): number {
  * Per-strophe entries keep only their heading (plain text, length-capped);
  * any note body is dropped (see migrateStropheNotesToHeadings).
  */
-function sanitizeStropheNote(entry: unknown) {
+function sanitizeStropheHeading(entry: unknown) {
   const e = (entry ?? {}) as Record<string, unknown>;
   // Strophe notes are now headings only: keep the heading, drop the body.
   return {
@@ -236,7 +236,7 @@ function sanitizeStropheNote(entry: unknown) {
 
 function sanitizeStropheArray(arr: unknown): Record<string, unknown>[] {
   const input = Array.isArray(arr) ? arr : [];
-  return input.slice(0, MAX_STROPHES).map(sanitizeStropheNote);
+  return input.slice(0, MAX_STROPHES).map(sanitizeStropheHeading);
 }
 
 /**

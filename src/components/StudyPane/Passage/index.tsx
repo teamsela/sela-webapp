@@ -5,7 +5,7 @@ import { PassageBlock } from './PassageBlock';
 import { StropheAlignContext } from './stropheAlign';
 
 import { WordProps } from '@/lib/data';
-import { StropheNote, StructureUpdateType, StudyNotes, LanguageMode, NonEnglishDisplayMode } from '@/lib/types';
+import { StropheHeading, StructureUpdateType, StudyNotes, LanguageMode, NonEnglishDisplayMode } from '@/lib/types';
 import { RichDoc, mergeRichDocs } from '@/lib/richText';
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { eventBus } from "@/lib/eventBus";
@@ -72,7 +72,7 @@ const Passage = ({
   //
   // Skip it entirely (parallel layout untouched) when no strophe has a title, so
   // views without titles don't get the trailing whitespace equalization adds.
-  const hasAnyStropheTitle = useMemo(() => {
+  const hasAnyStropheHeading = useMemo(() => {
     if (!ctxStudyNotes) return false;
     let parsed: Partial<StudyNotes> | null;
     try {
@@ -83,7 +83,7 @@ const Passage = ({
     if (!parsed) return false;
     const layerStrophes = parsed.layerStrophes?.[String(ctxActiveLayerId)];
     const rootStrophes = ctxActiveLayerId === 0 && Array.isArray(parsed.strophes) ? parsed.strophes : undefined;
-    const hasTitle = (note: StropheNote | undefined) =>
+    const hasTitle = (note: StropheHeading | undefined) =>
       Boolean(note && typeof note.title === "string" && note.title.trim().length > 0);
     return ctxPassageProps.stanzaProps.some((stanza) =>
       stanza.strophes.some((strophe) =>
@@ -97,7 +97,7 @@ const Passage = ({
   const [sharedColWidth, setSharedColWidth] = useState<number | null>(null);
 
   useLayoutEffect(() => {
-    if (!isParallel || !hasAnyStropheTitle || !hebColNode || !glossColNode) {
+    if (!isParallel || !hasAnyStropheHeading || !hebColNode || !glossColNode) {
       setSharedColWidth(null);
       return;
     }
@@ -124,7 +124,7 @@ const Passage = ({
       observer.disconnect();
     };
     // Recompute from scratch when anything that changes natural width changes.
-  }, [isParallel, hasAnyStropheTitle, hebColNode, glossColNode, ctxPassageProps, ctxReadmeBtnOn, nonEnglishDisplayMode]);
+  }, [isParallel, hasAnyStropheHeading, hebColNode, glossColNode, ctxPassageProps, ctxReadmeBtnOn, nonEnglishDisplayMode]);
 
   // Per-strophe measured title height, reported by the language StropheBlock and
   // consumed by the counter column so it reserves matching vertical space instead
@@ -568,11 +568,11 @@ const Passage = ({
         });
       });
 
-      // Migrate a single StropheNote[] (root `strophes` or any `layerStrophes`
+      // Migrate a single StropheHeading[] (root `strophes` or any `layerStrophes`
       // entry) by matching old strophe headings to new strophes via word ranges;
       // merged strophes join their headings with " | ".
-      const migrateStropheArray = (oldArr: StropheNote[]): StropheNote[] => {
-        const updated: StropheNote[] = [];
+      const migrateStropheArray = (oldArr: StropheHeading[]): StropheHeading[] => {
+        const updated: StropheHeading[] = [];
         stropheRanges.forEach((range) => {
           const bodyParts: Array<RichDoc | string> = [];
           let title = "";

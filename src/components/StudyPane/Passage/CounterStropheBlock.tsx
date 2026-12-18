@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "../index";
 import { StropheProps } from "@/lib/data";
 import { BoxDisplayStyle } from "@/lib/types";
-import { countLineUnits, readStropheNoteTitle } from "@/lib/counter";
+import { countLineUnits, readStropheHeading } from "@/lib/counter";
 import { StropheAlignContext } from "./stropheAlign";
 
 // Vertical geometry of a single word cell, mirrored from WordBlock + StropheBlock
@@ -61,8 +61,8 @@ export const CounterStropheBlock = ({
   // Reserve the same vertical space the passage gives a strophe heading so a
   // headed strophe's counts don't drift up relative to its words. Same bold/size
   // styling as the real heading (see StropheBlock), painted in the fill color.
-  const hasStropheTitle = Boolean(
-    readStropheNoteTitle(ctxStudyNotes, ctxActiveLayerId, stropheProps.stropheId)
+  const hasStropheHeading = Boolean(
+    readStropheHeading(ctxStudyNotes, ctxActiveLayerId, stropheProps.stropheId)
   );
   // The real, measured title height reported by the language StropheBlock. When
   // available we reserve exactly that (a long title can wrap to several lines);
@@ -103,7 +103,7 @@ export const CounterStropheBlock = ({
           <div className="relative">
             <div className="min-w-0 overflow-x-auto">
               <div>
-                {hasStropheTitle && (
+                {hasStropheHeading && (
                   measuredTitleHeight ? (
                     <div
                       className="mb-2 w-full"

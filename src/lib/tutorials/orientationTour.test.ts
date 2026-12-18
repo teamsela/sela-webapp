@@ -462,7 +462,7 @@ describe("buildTourSnapshot", () => {
 
   it("finds strophe headings in any layer", () => {
     const notes = JSON.stringify({ main: "", layerStrophes: { "0": [{ title: "" }, { title: "The righteous" }] } });
-    expect(buildTourSnapshot(sources({ studyNotes: notes })).anyNoteTitle).toBe(true);
-    expect(buildTourSnapshot(sources({ studyNotes: "not json" })).anyNoteTitle).toBe(false);
+    expect(buildTourSnapshot(sources({ studyNotes: notes })).anyStropheHeading).toBe(true);
+    expect(buildTourSnapshot(sources({ studyNotes: "not json" })).anyStropheHeading).toBe(false);
   });
 });

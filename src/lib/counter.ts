@@ -13,7 +13,7 @@ export type CounterMode = "words" | "units";
  * in-text counter column (which reserves matching vertical space for it) so the
  * two stay in lockstep.
  */
-export const readStropheNoteTitle = (
+export const readStropheHeading = (
   studyNotes: string | undefined,
   activeLayerId: number,
   stropheId: number,

@@ -1,4 +1,4 @@
-import { StropheNote } from "@/lib/types";
+import { StropheHeading } from "@/lib/types";
 
 // The notes JSON with `title` set as the heading of one strophe in one layer.
 export const withStropheHeading = (
@@ -17,12 +17,12 @@ export const withStropheHeading = (
   }
 
   const layerKey = String(layerId);
-  const layerStrophes = { ...((parsed.layerStrophes as Record<string, StropheNote[]>) ?? {}) };
+  const layerStrophes = { ...((parsed.layerStrophes as Record<string, StropheHeading[]>) ?? {}) };
   // Seed layer 0 from the root strophes array on first write.
   if (!layerStrophes["0"] && Array.isArray(parsed.strophes)) {
-    layerStrophes["0"] = [...(parsed.strophes as StropheNote[])];
+    layerStrophes["0"] = [...(parsed.strophes as StropheHeading[])];
   }
-  const list: StropheNote[] = Array.isArray(layerStrophes[layerKey]) ? [...layerStrophes[layerKey]] : [];
+  const list: StropheHeading[] = Array.isArray(layerStrophes[layerKey]) ? [...layerStrophes[layerKey]] : [];
   while (list.length <= stropheId) {
     list.push({ title: "", text: "", firstWordId: -1, lastWordId: -1 });
   }
