@@ -2,8 +2,8 @@
 
 This list compares the word links in Reinier de Blois's *Semantic Dictionary of Biblical
 Hebrew* (SDBH) with Sela's Repeated Roots groups. It decides each disagreement by the
-principles the project owner set, listed below. **No root data is changed here.** Approved
-merges are applied in a later change through `scripts/roots/decisions/` and the normal rebuild.
+principles the project owner set, listed below. The approved merges are applied in this same
+change through `scripts/roots/decisions/` and the normal rebuild (see "Applied" at the end).
 
 - Source: SDBH v0.9.4 (UBS open license, CC BY-SA 4.0),
   `ubsicap/ubs-open-license/dictionaries/hebrew/JSON/UBSHebrewDic-v0.9.4-en.JSON`.
@@ -123,7 +123,7 @@ letters or doubling only), and the link would help the reader.
 | C12 | חפה "cover" ↔ חפף (חֻפָּה "canopy") | doubling | 4 |
 | C13 | גוד "attack" → גדד (גְּדוּד "band"; Gen 49:19) | hollow / doubling | 3 |
 | C14 | גֶּבֶא "cistern" ↔ גוב (גֵּב "pit", גּוּב "dig") | hollow / III-א | 2 |
-| C15 | גּוּפָה "body" ↔ גַּף "body" | hollow / doubling | 2 |
+| C15 | ~~גּוּפָה "body" ↔ גַּף "body"~~ **dropped on review**: in use גַּף means "alone" / "heights", not "corpse" | hollow / doubling | 2 |
 | C16 | עול "give suck, suckling" ↔ עלל II (עוֹלֵל "child") | doubling (the owner's own example) | 8 |
 | C17 | יקשׁ / נקשׁ / קושׁ "lay a snare" (מוֹקֵשׁ, יָקוּשׁ) | I-yod / I-nun / hollow | 6 |
 | C18 | שׁסה "plunder" ↔ שׁסס (שָׁאַס, מְשִׁסָּה) | III-he / doubling | 11 |
@@ -181,8 +181,22 @@ Each row breaks at least one principle.
   סָרָה (with סור), עֹל / Aramaic עלל, מִשְׁרָה / שְׁרָא and שִׁרְיָה / שְׁרָא (A4 covers the real pair),
   רְמָא / רָמוּת (A3 covers the real pair).
 
-## Applying approved rows
+## Applied
 
-Nothing here is applied. For each merge in A–C and D2, D3, D6, a later change edits the grouping decisions
-(`meaning_out_*.json`, `audit_fixes.json` or `aramaic_twins.json` as fits the case, plus labels
-for any new family member) and reruns the last two rebuild steps in `scripts/roots/README.md`.
+- **A–C and D2, D3, D6** (50 merges; C15 dropped): `move` entries in `audit_fixes.json`, each
+  reason naming its tag. A moved word takes the root letters of the family it joins and keeps
+  its reviewed English label (`member_labels.json`, `verb_labels.json`).
+- **More Aramaic twins** (owner: "merge the Aramaic ones"): 76 Aramaic words that are the same
+  word as a Hebrew one in letters and meaning, found by scanning every Aramaic-only group,
+  were added to `aramaic_twins.json` (צְלֵם/צֶלֶם, הֵיכַל/הֵיכָל, לָא/לֹא, שְׁנָא/שָׁנָא, בַּר/בַּר "son",
+  שְׂעַר/שֵׂעָר "hair" …); Aramaic קְצַץ "cut off" moved from קצה to קצץ. Kept apart because the
+  meaning differs: אִדַּר "threshing floor", אֲרִיךְ "fitting", אֹשׁ "foundation", בָּל "mind",
+  גַּף "wing", גְּשֵׁם "body", הֲלָךְ "toll", יְעַט "advise", כָּה "here", מָאן "vessel", עִלָּה "pretext",
+  פְּלַח "serve", צְבָא "desire", קְנָא "buy", רְחַץ "trust", שְׁכַח "find", שְׁמַשׁ "minister",
+  שָׁעָה "hour", תּוֹר "bull", גַּו "midst" (Hebrew גַּו is "back") and נְקַשׁ "knock".
+- Every Aramaic twin, old and new, now has its own member label, so a chip follows its
+  meaning (שְׂעַר "hair", not the family's "male goat"; חֵיוָא "beast", not "live").
+- Qualifiers that existed only to tell a Hebrew word from its Aramaic twin, and can no longer
+  appear, were removed.
+- Also fixed while checking: the gentilic "Canaanite" is a name; a Strong's number that covers
+  a name and a word (קוּם, רֹאשׁ, לֵב, גּוֹי …) no longer hides the word's 3,302 occurrences.

@@ -257,6 +257,7 @@ def strongs_of(id_):
     if id_.startswith('word:'): return [id_[5:]]
     i = root_index(id_[5:])
     return [s for s, v in strong.items() if v == i] if i is not None else []
+twin_members = collections.defaultdict(list)  # {root index: Aramaic rows that joined it}, for their own labels
 for heb, arc in twin_pairs:
     if heb.startswith('root:'):
         target = root_index(heb[5:])
@@ -273,6 +274,7 @@ for heb, arc in twin_pairs:
     if target is None: continue
     for s in strongs_of(arc):
         old = strong.get(s)
+        twin_members[target] += [r for r in by_strong[int(s)] if aug_root.get((int(s), r['aug'])) in (old, -1) or old is None]
         strong[s] = target; lemmas.pop(s, None)
         for k in [k for k in aug_root if str(k[0]) == s and (old is None or aug_root[k] in (old, -1))]: aug_root[k] = target
 
@@ -360,7 +362,8 @@ member_labels, verb_labels = decision('member_labels.json'), decision('verb_labe
 def plain_gloss(g): return re.sub(r'^to ', '', re.split(r'[;,]', g or '')[0].strip().rstrip('?'))
 words = {}
 for key, i in ridx.items():
-    members = members_of.get(key, [])
+    # Aramaic twins keep their own label too (שְׂעַר 'hair' in the family named שָׂעִיר 'male goat')
+    members = members_of.get(key, []) + [r for r in twin_members.get(i, []) if r not in members_of.get(key, [])]
     if key.startswith(('divine:', 'twin:')) or len({r['strong'] for r in members}) < 2: continue
     for r in members:
         s_ = r['strong']

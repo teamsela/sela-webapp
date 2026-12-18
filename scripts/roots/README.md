@@ -27,6 +27,8 @@ Identical Words panel. Output: `src/lib/roots/rootData.json` (loaded server-side
 - Aramaic words join their Hebrew cognate's root, including regular sound shifts (ד=ז, ת=שׁ).
   Aramaic words that are the same word as a Hebrew one (כֹּל/כֹּל, עַל/עַל, זָהָב/דְּהַב) join its group
   (`decisions/aramaic_twins.json`); Aramaic synonyms from other roots (בַּר/בֵּן, טוּר/הַר) do not.
+  A twin keeps its own English label in the family it joins (שְׂעַר "hair" in the family named
+  שָׂעִיר "male goat").
 
 ## Motif chip labels
 

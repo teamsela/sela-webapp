@@ -53,6 +53,21 @@ describe("lookupRoot", () => {
     expect(root(3267).member?.label).toBe("insolent"); // יָעַז in the עזז family, not the lexicon's "a barbarous"
   });
 
+  it("joins Aramaic words to the same Hebrew word, each keeping its own label", () => {
+    expect(rootId(6755)).toBe(rootId(6754)); // צְלֵם / צֶלֶם 'image'
+    expect(rootId(3809)).toBe(rootId(3808)); // לָא / לֹא 'not'
+    expect(rootId(1965)).toBe(rootId(1964)); // הֵיכַל / הֵיכָל 'palace, temple'
+    expect(rootId(8133)).toBe(rootId(8132)); // שְׁנָא / שָׁנָא 'change'
+    expect(rootId(1247)).toBe(rootId(1248)); // Aramaic בַּר / Hebrew בַּר 'son' (still apart from בֵּן)
+    expect(rootId(1247)).not.toBe(rootId(1121));
+    expect(rootId(7113)).toBe(rootId(7112)); // קְצַץ / קָצַץ 'cut off'
+    // a twin is labelled by its own meaning, not the family's: not "male goat", "mother", "slaughter"
+    expect(root(8177).member?.label).toBe("hair");
+    expect(root(524).member?.label).toBe("nation");
+    expect(root(2877).member?.label).toBe("guard");
+    expect(root(2423).member?.label).toBe("beast"); // an earlier twin, חֵיוָא in the חיה 'live' family
+  });
+
   it("keeps look-alikes apart when their meanings are not related", () => {
     expect(rootId(1480)).not.toBe(rootId(1610)); // גּוּפָה 'corpse' / גַּף 'alone'
     expect(rootId(802)).not.toBe(rootId(376)); // אִשָּׁה 'woman' / אִישׁ 'man': wordplay, not one root

@@ -855,5 +855,13 @@
   "word": "כְּנַעֲנִי",
   "action": "name",
   "reason": "gentilic Canaanite filed as a word (the common noun 'trader' is H3669b)"
+ },
+ {
+  "family": "קצה I",
+  "id": "H7113",
+  "word": "קְצַץ",
+  "action": "move",
+  "reason": "Aramaic קְצַץ 'cut off' is the same word as Hebrew קָצַץ 'cut off' — moved to its family",
+  "to": "קצץ"
  }
 ]
