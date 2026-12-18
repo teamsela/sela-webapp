@@ -410,10 +410,10 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     placement: (s, start) => (onNewLayer(s, start) ? "corner" : "near"),
     donePlacement: "corner",
     title: "What are layers?",
-    body: "Layers save your work: each one saves its own strophe and stanza divisions, colors and notes. Start a new layer to try a different reading without losing the one you have.",
+    body: "Layers save your work: each one saves its own strophe and stanza divisions, headings, colors and notes. Start a new layer to try a different reading without losing the one you have.",
     callout: (s, start) =>
       onNewLayer(s, start)
-        ? `You created a new layer! It kept the strophe and stanza divisions but none of the colors, so you can start a fresh reading.\nTake a look, then click the “__${layerName(start)}__” layer to switch back.`
+        ? `You created a new layer! It kept the strophe and stanza divisions but none of the colors or headings, so you can start a fresh reading.\nTake a look, then click the “__${layerName(start)}__” layer to switch back.`
         : undefined,
     // On the new layer, a click on the wrong layer makes the one to go back to glow.
     missGlow: (s, start) => (onNewLayer(s, start) ? `[data-tour="layer-card"][data-layer-id="${start.activeLayerId}"]` : undefined),

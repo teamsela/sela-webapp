@@ -250,7 +250,7 @@ const InterfaceTour = ({
         tidyFor(steps, index, practiceRef.current);
         // A strophe heading box left open (task 5) is out of reach on other
         // steps: every step starts with them closed.
-        practiceRef.current.closeNotes();
+        practiceRef.current.closeHeadingBoxes();
       }
       // A step gone to (even the same one, by Restart) takes a new start.
       startedStepRef.current = null;

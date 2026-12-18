@@ -494,7 +494,7 @@ PGN Hebrew Affixes, Hebrew Sound Distribution and Hebrew Letters Distribution co
 
 ### Layer
 
-A layer is a separate copy of your work on the passage: its own colors, divisions, indents, strophe headings and notes. Use one per question and switch freely.
+A layer is a separate copy of your work on the passage: its own colors, divisions, indents, headings and notes. Use one per question and switch freely.
 
 #### Why it matters
 
@@ -507,7 +507,7 @@ A layer is a separate copy of your work on the passage: its own colors, division
 2. Click `+` below the layers.
 3. Type a name and press Enter.
 
-**You'll see:** The new layer copies the current lines, strophes, stanzas and indents, without colors, strophe headings or notes.
+**You'll see:** The new layer copies the current lines, strophes, stanzas and indents, without colors, headings or notes.
 
 **Good to know:**
 

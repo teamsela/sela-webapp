@@ -694,7 +694,7 @@ export const MANUAL: ManualPart[] = [
         id: "layers",
         title: "Layer",
         intro: [
-          "A layer is a separate copy of your work on the passage: its own colors, divisions, indents, strophe headings and notes. Use one per question and switch freely.",
+          "A layer is a separate copy of your work on the passage: its own colors, divisions, indents, headings and notes. Use one per question and switch freely.",
         ],
         significance: [
           "Keep separate questions apart: one layer for repeated roots, one for verbs, one for a different strophe division.",
@@ -705,7 +705,7 @@ export const MANUAL: ManualPart[] = [
             id: "layer-new",
             title: "How do I create a layer?",
             steps: ["Open the Layer tab.", "Click {{plus}} below the layers.", "Type a name and press Enter."],
-            result: "The new layer copies the current lines, strophes, stanzas and indents, without colors, strophe headings or notes.",
+            result: "The new layer copies the current lines, strophes, stanzas and indents, without colors, headings or notes.",
             details: ["After that, layers are independent: editing one never changes another."],
             keywords: ["add layer", "new layer"],
           },

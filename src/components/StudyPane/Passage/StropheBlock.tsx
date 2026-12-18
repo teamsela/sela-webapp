@@ -36,7 +36,7 @@ export const StropheBlock = ({
   const { ctxStudyId, ctxStudyMetadata, ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxSetSelectedWords, ctxSetNumSelectedWords, ctxColorAction, ctxSelectedColor, ctxSetColorFill, ctxSetBorderColor,
     ctxInViewMode, ctxStudyNotes, ctxBoxDisplayConfig, ctxLanguageMode, ctxScaleValue,
-    ctxActiveLayerId, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCloseNotesKey,
+    ctxActiveLayerId, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCloseHeadingBoxesKey,
   } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext)
   const stropheAlign = useContext(StropheAlignContext);
@@ -49,8 +49,8 @@ export const StropheBlock = ({
   // Closed from outside (the tutorial, between steps and on Back), dropping
   // any unsaved edit.
   useEffect(() => {
-    if (ctxCloseNotesKey) setEditingHeading(false);
-  }, [ctxCloseNotesKey]);
+    if (ctxCloseHeadingBoxesKey) setEditingHeading(false);
+  }, [ctxCloseHeadingBoxesKey]);
   const firstWordId = stropheProps.lines[0].words[0].wordId;
   const lastWordId = stropheProps.lines.at(-1)?.words.at(-1)?.wordId ?? 0;
   const saveHeading = useSaveStropheHeading(stropheProps.stropheId, firstWordId, lastWordId);

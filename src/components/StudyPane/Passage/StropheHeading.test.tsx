@@ -58,7 +58,7 @@ const Harness = ({ initialNotes = "", viewMode = false }: { initialNotes?: strin
     ctxActiveLayerId: 0,
     ctxReadmeBtnOn: false,
     ctxInTextCounterOn: false,
-    ctxCloseNotesKey: 0,
+    ctxCloseHeadingBoxesKey: 0,
     ctxPracticeMode: false,
   } as unknown as ContextType<typeof FormatContext>;
   return (

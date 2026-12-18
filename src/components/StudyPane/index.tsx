@@ -154,7 +154,7 @@ export const FormatContext = createContext({
   ctxNoteBox: undefined as undefined|DOMRect,
   ctxSetNoteBox: (arg: undefined|DOMRect) => {},
   /** Bumped to close every strophe's open note (the tutorial, between steps). */
-  ctxCloseNotesKey: 0,
+  ctxCloseHeadingBoxesKey: 0,
   ctxNoteMerge: true,
   ctxSetNoteMerge: (arg: boolean) => {},
   ctxActiveNotesPane: null as "heb" | "eng" | null,
@@ -327,7 +327,7 @@ const StudyPane = ({
 
   const [noteBox, setNoteBox] = useState(undefined as undefined|DOMRect);
   // Each strophe keeps whether its note is open; bumping this closes them all.
-  const [closeNotesKey, setCloseNotesKey] = useState(0);
+  const [closeHeadingBoxesKey, setCloseHeadingBoxesKey] = useState(0);
   const [noteMerge, setNoteMerge] = useState(true);
   const [activeNotesPane, setActiveNotesPane] = useState<"heb" | "eng" | null>(null);
   const [readmeBtnOn, setReadmeBtnOn] = useState(false);
@@ -633,7 +633,7 @@ const StudyPane = ({
     ctxSetPgnAffixHighlightEnabled: setPgnAffixHighlightEnabled,
     ctxNoteBox: noteBox,
     ctxSetNoteBox: setNoteBox,
-    ctxCloseNotesKey: closeNotesKey,
+    ctxCloseHeadingBoxesKey: closeHeadingBoxesKey,
     ctxNoteMerge: noteMerge,
     ctxSetNoteMerge: setNoteMerge,
     ctxActiveNotesPane: activeNotesPane,
@@ -782,8 +782,8 @@ const StudyPane = ({
     setStudyMetadata(metadata);
     setStudyNotes(migrateStropheNotesToHeadings(state.notes));
     setNoteMerge(true); // re-read notes into the editors
-    // An open note hides its strophe's words: close them all.
-    setCloseNotesKey((k) => k + 1);
+    // Close any open strophe heading box: the restored notes replace its text.
+    setCloseHeadingBoxesKey((k) => k + 1);
     setInfoPaneAction(state.infoPaneAction);
     // Older checkpoints have no accordion state: panels then open as they do by default.
     setOpenSections({ ...(state.openSections ?? {}) });
@@ -869,7 +869,7 @@ const StudyPane = ({
                 setColorAction(ColorActionType.none);
               },
               closeInfoPane: () => setInfoPaneAction(InfoPaneActionType.none),
-              closeNotes: () => setCloseNotesKey((k) => k + 1),
+              closeHeadingBoxes: () => setCloseHeadingBoxesKey((k) => k + 1),
               setLanguage: (language) => {
                 // As the language switch does: on the metadata too (the passage
                 // is rebuilt from it, and checkpoints keep it), not saved.

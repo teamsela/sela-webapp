@@ -59,7 +59,7 @@ const practice = {
   restore: vi.fn(),
   clearSelection: vi.fn(),
   closeInfoPane: vi.fn(),
-  closeNotes: vi.fn(),
+  closeHeadingBoxes: vi.fn(),
   setLanguage: vi.fn(),
 };
 
@@ -390,11 +390,11 @@ describe("InterfaceTour", () => {
 
   it("closes any open strophe heading box on every step change", () => {
     render(<Harness ctx={{}} />);
-    practice.closeNotes.mockClear();
+    practice.closeHeadingBoxes.mockClear();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
-    expect(practice.closeNotes).toHaveBeenCalledTimes(1);
+    expect(practice.closeHeadingBoxes).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(practice.closeNotes).toHaveBeenCalledTimes(2);
+    expect(practice.closeHeadingBoxes).toHaveBeenCalledTimes(2);
   });
 
   it("starts from the beginning every time the study is opened", () => {

@@ -309,7 +309,7 @@ function Harness({
     ctxSetPgnAffixHighlightEnabled: noop,
     ctxNoteBox: undefined,
     ctxSetNoteBox: noop,
-    ctxCloseNotesKey: 0,
+    ctxCloseHeadingBoxesKey: 0,
     ctxNoteMerge: true,
     ctxSetNoteMerge: noop,
     ctxActiveNotesPane: null,
