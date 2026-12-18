@@ -1,0 +1,1338 @@
+/*
+  The Sela user manual: one source for the Sela Manual manual (profile
+  menu) and for the ⓘ pop-ups beside the toolbar groups and Smart Tools.
+
+  Write every topic as the answer to "How do I...?":
+    steps   what to click, in order (short, one action each)
+    result  what the reader then sees
+    details rules that are easy to miss ("hidden logic"), only when needed
+  Keep it short and plain, and use the button names the tooltips show.
+
+  A section (one tool) can also have:
+    significance  "Why it matters": what the tool reveals in Hebrew poetry
+    reference     legends and rules to look things up (each with a heading)
+    source        where the data comes from
+  The ⓘ pop-up for a tool shows its whole section, so the pop-up and the
+  manual always say the same thing.
+
+  Inline markup, in any text:
+    {{line-new}}        a toolbar icon (the keys are the ManualIcon values below)
+    [[he:יָשַׁב]]          Hebrew, set right-to-left
+    [label](https://…)  a link
+*/
+
+/** Icons the manual can draw (in a topic title, or inline as {{key}}). */
+export const MANUAL_ICONS = [
+  "fill",
+  "border",
+  "font",
+  "clear",
+  "clear-all",
+  "boxes",
+  "uniform",
+  "indent-add",
+  "indent-remove",
+  "gloss",
+  "line-new",
+  "line-prev",
+  "line-next",
+  "strophe-new",
+  "strophe-prev",
+  "strophe-next",
+  "stanza-new",
+  "stanza-prev",
+  "stanza-next",
+  "undo",
+  "redo",
+  "reader",
+  "notes",
+  "select",
+  "collapse",
+  "trash",
+  "plus",
+  "info",
+  "play",
+] as const;
+export type ManualIcon = (typeof MANUAL_ICONS)[number];
+
+export type ManualTopic = {
+  id: string;
+  /** The question the topic answers, e.g. "How do I create a new line?" */
+  title: string;
+  icon?: ManualIcon;
+  /** The button's name as its tooltip shows it, when the topic is about one button. */
+  button?: string;
+  /** One or two sentences: what this is or does. */
+  summary?: string;
+  /** What to click, in order. */
+  steps?: string[];
+  /** What the reader sees afterwards. */
+  result?: string;
+  /** Rules that are easy to miss ("hidden logic"), tips and exceptions. */
+  details?: string[];
+  /** When the button can be used (otherwise it is greyed out). */
+  needs?: string;
+  /** Extra search words. */
+  keywords?: string[];
+};
+
+export type ManualReference = {
+  heading: string;
+  /** Shown as a bulleted list. */
+  items: string[];
+};
+
+export type ManualSection = {
+  id: string;
+  title: string;
+  /** Short orientation shown above the topics: what the thing is. */
+  intro?: string[];
+  topics: ManualTopic[];
+  /** "Why it matters": what the tool helps a reader see in the text. */
+  significance?: string[];
+  /** Legends and rules to look up, under their own headings. */
+  reference?: ManualReference[];
+  /** Longer background, folded away under an "Additional notes" button. */
+  notes?: string[];
+  /** Where the data comes from (may contain [label](url) links). */
+  source?: string;
+};
+
+export type ManualPart = {
+  id: "box-display" | "toolbar" | "smart-tools";
+  title: string;
+  intro: string;
+  sections: ManualSection[];
+};
+
+// Shared notes, used by several tools.
+const SMART_HIGHLIGHT_REPLACES =
+  "Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click {{undo}} Undo to restore them, or use a separate layer for Smart Highlights.";
+const ONE_HIGHLIGHT_AT_A_TIME =
+  "Only one Smart Highlight shows at a time. Turning one on clears the last one.";
+const CHIPS_THEN_HIGHLIGHT =
+  "To highlight only some labels, click them first, then click Smart Highlight.";
+const LETTER_TOOL =
+  "A letter tool: it leaves your colors alone, isn't saved with the study, and turns off the other letter tools.";
+const PRESET_COLORS =
+  "Its colors are preset: the toolbar can't change them. Labels you highlight later are added to those already showing.";
+
+export const MANUAL: ManualPart[] = [
+  /* ───────────────────────────── 1. BOX DISPLAY ───────────────────────────── */
+  {
+    id: "box-display",
+    title: "Box Display",
+    intro:
+      "One box = one Hebrew word. The passage in the middle of the screen: words in boxes, boxes in lines, lines in strophes (white boxes), strophes in stanzas (grey boxes).",
+    sections: [
+      {
+        id: "layout",
+        title: "The passage",
+        intro: [
+          "One box = one Hebrew word. Each word box holds one Hebrew word and its English gloss, in Hebrew word order.",
+          "Line: one row of boxes (a poetic line).",
+          "Strophe: a white box of lines that belong together.",
+          "Stanza: a grey box of strophes.",
+          "A new study is one strophe in one stanza. Divide it with the toolbar's Line, Strophe and Stanza buttons.",
+        ],
+        significance: [
+          "One box = one Hebrew word, so you see the Hebrew as it really is, even when you read the English. A gloss of several English words, such as \"and he will be\", is still one Hebrew word ([[he:וְהָיָה]], Ps 1:3), so the box count is the true word count.",
+          "Hebrew poetry is terse: parallel lines are often balanced word for word. Counting boxes lets you compare line lengths and match each word with its partner in the next line.",
+          "The boxes nest the way the poem is built: words into lines, lines into strophes (thought units), strophes into stanzas (larger movements). Shaping these boxes is how you map the poem's structure.",
+        ],
+        topics: [
+          {
+            id: "select-words",
+            title: "How do I select words?",
+            steps: [
+              "Click a word. It gets a yellow outline.",
+              "Click more words to add them. No Shift or Ctrl needed.",
+              "Or drag across empty space to select every word the blue box touches.",
+              "Click a selected word to deselect it. Click empty space to deselect everything.",
+            ],
+            result: "Selected words are outlined in yellow, and the toolbar buttons that apply light up.",
+            details: [
+              "You select either words or strophes, not both: picking one clears the other.",
+              "Some buttons depend on which word you click first or last. The Line, Strophe and Stanza topics say which.",
+            ],
+            keywords: ["click", "drag", "deselect", "selection"],
+          },
+          {
+            id: "select-root",
+            title: "How do I select every word from the same root?",
+            steps: ["Double-click a word.", "Double-click again to deselect."],
+            result: "Every word from that Hebrew root is selected, ready to color.",
+            keywords: ["double click", "repeated root", "same word"],
+          },
+          {
+            id: "select-strophe",
+            title: "How do I select a whole strophe?",
+            icon: "select",
+            button: "Select strophe",
+            steps: [
+              "Click {{select}} at the top corner of the strophe.",
+              "Click another strophe's {{select}} to add it. Click again to deselect.",
+            ],
+            result: "The strophe is outlined in yellow. Color and Strophe/Stanza buttons now act on the whole strophe.",
+            details: ["Font color doesn't apply to a strophe; select its words instead."],
+            keywords: ["strophe selector", "select icon"],
+          },
+          {
+            id: "collapse",
+            title: "How do I collapse a strophe or stanza?",
+            icon: "collapse",
+            steps: [
+              "Click {{collapse}} at the top corner of the strophe (for a stanza, the sideways arrow at its top).",
+              "Click it again to expand.",
+            ],
+            result: "It folds up to save space; a collapsed strophe still shows its notes title. Nothing is deleted.",
+            keywords: ["hide", "fold", "chevron", "expand"],
+          },
+          {
+            id: "stanza-title",
+            title: "How do I title a stanza?",
+            steps: ["Click \"Add title\" at the top of the grey box.", "Type, then press Enter (or click outside) to save. Esc cancels."],
+            result: "The title shows at the top of the stanza. Click it to edit.",
+            details: ["Merging stanzas keeps both titles, joined with \" | \"."],
+            keywords: ["heading", "name stanza"],
+          },
+          {
+            id: "strophe-notes",
+            title: "How do I add notes to a strophe?",
+            icon: "notes",
+            steps: [
+              "Click {{notes}} at the top corner of the strophe.",
+              "Type a title on the first line, and your notes beneath it. They save as you type.",
+              "Click {{notes}} again to close.",
+            ],
+            result: "The first line becomes the strophe's title, shown on the strophe (even when it is collapsed).",
+            details: [
+              "Each layer has its own strophe notes.",
+              "Merging strophes combines their notes and joins the titles with \" | \".",
+            ],
+            keywords: ["comment", "heading", "label", "annotation"],
+          },
+          {
+            id: "verse-esv",
+            title: "How do I read a verse in the ESV?",
+            steps: ["Click a verse number."],
+            result: "The verse opens in a small window. Click outside to close.",
+            keywords: ["translation", "verse number", "english bible"],
+          },
+          {
+            id: "word-info",
+            title: "How do I look up a word?",
+            steps: [
+              "Click the word.",
+              "Click {{info}} Word Information at the bottom of the screen.",
+              "Click {{info}} at the end of the bar for the full entry.",
+            ],
+            result: "You see the Hebrew, transliteration, gloss, morphology, meaning and Strong's number.",
+            details: ["With several words selected, it shows the last one you clicked."],
+            keywords: ["lexicon", "strong's", "morphology", "parse", "definition", "footer"],
+          },
+          {
+            id: "display-settings",
+            title: "How do I change the Hebrew font or vowel marks?",
+            steps: [
+              "Click your profile picture (top right).",
+              "Under Display, choose a Hebrew font or Vocalization.",
+            ],
+            result: "Vocalization: Niqqud + cantillation (all marks), Niqqud only (vowels), or Consonants only.",
+            details: ["A personal setting: it doesn't change the study for others."],
+            keywords: ["font", "niqqud", "vowels", "accents", "consonants", "settings", "profile"],
+          },
+        ],
+      },
+    ],
+  },
+
+  /* ─────────────────────────────── 2. TOOLBAR ─────────────────────────────── */
+  {
+    id: "toolbar",
+    title: "Toolbar",
+    intro:
+      "The buttons above the passage. Select first, then click. A greyed-out button can't act on your selection: hover over or tap it to see why.",
+    sections: [
+      {
+        id: "zoom",
+        title: "Zoom",
+        topics: [
+          {
+            id: "zoom",
+            title: "How do I zoom in or out?",
+            steps: ["Click + or − to change the size by 5%.", "Or click the percentage and pick 25% to 200%."],
+            result: "Only the passage changes size; the toolbar and panels stay the same.",
+            keywords: ["zoom", "scale", "size", "enlarge", "reduce"],
+          },
+        ],
+      },
+      {
+        id: "undo-redo",
+        title: "Undo and Redo",
+        topics: [
+          {
+            id: "undo",
+            title: "How do I undo a change?",
+            icon: "undo",
+            button: "Undo",
+            steps: ["Click {{undo}} Undo. Each click steps back one change."],
+            result: "Colors, divisions, indents, Smart Highlights and layer changes all undo in order.",
+            details: ["Undo also brings back colors removed by Smart Highlight or {{clear-all}} Clear all color."],
+            needs: "A change to undo.",
+            keywords: ["undo", "mistake", "revert", "back"],
+          },
+          {
+            id: "redo",
+            title: "How do I redo a change I undid?",
+            icon: "redo",
+            button: "Redo",
+            steps: ["Click {{redo}} Redo. Each click puts back one change you undid."],
+            details: ["Making a new change after Undo clears what Redo could put back."],
+            needs: "A change you just undid.",
+            keywords: ["redo", "forward"],
+          },
+        ],
+      },
+      {
+        id: "color",
+        title: "Color",
+        intro: ["Mark what you notice: a repeated word, a speaker, a parallel idea. Colors belong to the current layer."],
+        topics: [
+          {
+            id: "fill",
+            title: "How do I color words?",
+            icon: "fill",
+            button: "Fill color",
+            steps: ["Select the words.", "Click {{fill}} Fill color.", "Pick a color."],
+            result: "The boxes fill with that color. The bar under the icon shows the current color.",
+            needs: "Words or a strophe selected.",
+            keywords: ["background", "paint", "highlight", "colour"],
+          },
+          {
+            id: "border",
+            title: "How do I outline words?",
+            icon: "border",
+            button: "Border color",
+            steps: ["Select the words.", "Click {{border}} Border color.", "Pick a color."],
+            result: "The boxes get a colored border. Combine with a fill to mark two things on one word.",
+            needs: "Words or a strophe selected.",
+            keywords: ["outline", "frame"],
+          },
+          {
+            id: "font",
+            title: "How do I color the letters?",
+            icon: "font",
+            button: "Font color",
+            steps: ["Select the words.", "Click {{font}} Font color.", "Pick a color."],
+            needs: "Words selected (not a strophe).",
+            keywords: ["text color", "letters"],
+          },
+          {
+            id: "strophe-color",
+            title: "How do I color a whole strophe?",
+            steps: ["Click the strophe's {{select}}.", "Click {{fill}} Fill color or {{border}} Border color.", "Pick a color."],
+            result: "The strophe's box is colored, not its words.",
+            keywords: ["strophe background", "section color"],
+          },
+          {
+            id: "clear",
+            title: "How do I remove color from some words?",
+            icon: "clear",
+            button: "Clear color",
+            steps: ["Select the words or strophe.", "Click {{clear}} Clear color."],
+            result: "Fill, border and font color are removed from the selection.",
+            needs: "Words or a strophe selected.",
+            keywords: ["remove color", "erase", "reset"],
+          },
+          {
+            id: "clear-all",
+            title: "How do I remove all color?",
+            icon: "clear-all",
+            button: "Clear all color",
+            steps: ["Click {{clear-all}} Clear all color. No selection needed."],
+            result: "Every color in the current layer is removed. Other layers keep theirs.",
+            details: ["Click {{undo}} Undo to bring the colors back."],
+            needs: "Some color in the passage.",
+            keywords: ["erase all", "reset colors", "start over"],
+          },
+        ],
+      },
+      {
+        id: "word-box",
+        title: "Word Box",
+        intro: ["Change how the boxes look, line up parallel words, and edit a gloss."],
+        significance: [
+          "Word boxes keep the Hebrew's shape visible even when you work mainly in English: one box per Hebrew word, in Hebrew word order.",
+          "Count words at a glance and compare the length of parallel lines.",
+          "Match ideas and find word pairs: see which word in one line answers which word in the next (\"heavens\" // \"earth\").",
+          "Spot ellipsis (gapping): a word deliberately left out of the second line because the first line supplies it, often the verb. Indent the second line so the gap shows.",
+          "With uniform boxes and indents, line up concepts between lines so parallel terms sit one above the other.",
+        ],
+        topics: [
+          {
+            id: "boxes",
+            title: "How do I show or hide the boxes?",
+            icon: "boxes",
+            button: "Enable boxes",
+            steps: ["Click {{boxes}} to switch boxes off or on."],
+            result: "With boxes off, words run on as plain text. Your markings stay.",
+            keywords: ["boxless", "plain text", "hide boxes"],
+          },
+          {
+            id: "uniform",
+            title: "How do I make every box the same width?",
+            icon: "uniform",
+            button: "Enable uniform boxes",
+            steps: ["Click {{uniform}}. Click again to turn it off."],
+            result: "All boxes are one width, so you can compare line lengths and see which words line up.",
+            details: ["Needed for indenting."],
+            keywords: ["same width", "equal", "align", "word count"],
+          },
+          {
+            id: "indent",
+            title: "How do I indent a word?",
+            icon: "indent-add",
+            button: "Add indent",
+            steps: [
+              "Turn on {{uniform}} uniform boxes.",
+              "Click one word, usually the first in a line.",
+              "Click {{indent-add}} Add indent (up to 3 times).",
+            ],
+            result: "The word and the rest of its line shift over one box per click, to sit under the word it parallels.",
+            needs: "Uniform boxes on and exactly one word selected.",
+            keywords: ["indent", "align", "shift", "parallelism", "tab"],
+          },
+          {
+            id: "indent-remove",
+            title: "How do I remove an indent?",
+            icon: "indent-remove",
+            button: "Remove indent",
+            steps: ["Click the indented word.", "Click {{indent-remove}} Remove indent."],
+            needs: "Uniform boxes on and one indented word selected.",
+            keywords: ["outdent", "unindent"],
+          },
+          {
+            id: "gloss",
+            title: "How do I edit an English gloss?",
+            icon: "gloss",
+            button: "Edit English gloss",
+            steps: [
+              "Switch to the English view (A).",
+              "Click one word.",
+              "Click {{gloss}} Edit English gloss.",
+              "Type, then press Enter to save (Esc cancels).",
+            ],
+            result: "The new gloss shows in this study only. The Hebrew never changes.",
+            needs: "One word selected, in the English view (A).",
+            keywords: ["translation", "edit english"],
+          },
+        ],
+      },
+      {
+        id: "line",
+        title: "Line",
+        intro: [
+          "A line is one row of boxes: a single poetic line. Two or three parallel lines form a bicolon or tricolon.",
+          "Line buttons split and join lines inside a strophe. Which words move depends on the word you click.",
+        ],
+        significance: [
+          "The line (colon) is the basic unit of Hebrew poetry. Everything else is built from it.",
+          "How you divide the lines decides what you see: which lines pair as a bicolon or tricolon, how they run parallel, and how their lengths balance. Change a line break and the analysis of the cola changes with it.",
+        ],
+        topics: [
+          {
+            id: "line-new",
+            title: "How do I create a new line?",
+            icon: "line-new",
+            button: "New line",
+            steps: ["Click the word that should start the new line.", "Click {{line-new}} New line."],
+            result: "That word and the rest of its line move down to a new line.",
+            details: [
+              "Select a phrase (adjacent words) instead to make just that phrase its own line. The words after it go to another new line.",
+            ],
+            needs: "A word that doesn't already start a line.",
+            keywords: ["split line", "break", "line break", "colon"],
+          },
+          {
+            id: "line-prev",
+            title: "How do I join a line to the line above?",
+            icon: "line-prev",
+            button: "Merge with previous line",
+            steps: ["Click the LAST word of the line.", "Click {{line-prev}} Merge with previous line."],
+            result: "The whole line joins the line above.",
+            details: [
+              "Only words up to the one you click move up. Click a middle word and the rest stay on their own line.",
+              "On the first line of a strophe, use {{strophe-prev}} Merge with previous strophe instead.",
+            ],
+            needs: "A word not on the first line of its strophe.",
+            keywords: ["join lines", "combine lines", "merge up"],
+          },
+          {
+            id: "line-next",
+            title: "How do I join a line to the line below?",
+            icon: "line-next",
+            button: "Merge with next line",
+            steps: ["Click the FIRST word of the line.", "Click {{line-next}} Merge with next line."],
+            result: "The whole line joins the line below.",
+            details: [
+              "Only words from the one you click onward move down. Click a middle word and the words before it stay.",
+              "On the last line of a strophe, use {{strophe-next}} Merge with next strophe instead.",
+            ],
+            needs: "A word not on the last line of its strophe.",
+            keywords: ["join lines", "combine lines", "merge down"],
+          },
+        ],
+      },
+      {
+        id: "strophe",
+        title: "Strophe",
+        intro: [
+          "A strophe is a group of lines with one thought, often a bicolon or tricolon or a few of them. It ends where the grammar, image, speaker or purpose changes.",
+          "Each strophe is a white box with {{select}} select, {{notes}} notes and {{collapse}} collapse at its top corner. A new study starts as one strophe.",
+        ],
+        significance: [
+          "Strophes gather lines into thought units: each one holds a single idea or movement.",
+          "Zooming out from lines to strophes helps you synthesize the passage: you can follow the major flow of ideas and see how one thought connects to the next.",
+        ],
+        topics: [
+          {
+            id: "strophe-new",
+            title: "How do I create a new strophe?",
+            icon: "strophe-new",
+            button: "New strophe",
+            steps: [
+              "Click the word that should begin the new strophe (usually the first word of a line).",
+              "Click {{strophe-new}} New strophe.",
+            ],
+            result: "A new white box starts at that word, holding everything to the end of the old strophe.",
+            details: [
+              "Select several adjacent words instead to make just those words a strophe. The words after them become another strophe.",
+            ],
+            needs: "A word, or adjacent words.",
+            keywords: ["split strophe", "divide", "section", "break"],
+          },
+          {
+            id: "strophe-prev",
+            title: "How do I join a strophe to the one above?",
+            icon: "strophe-prev",
+            button: "Merge with previous strophe",
+            steps: [
+              "Click the strophe's {{select}} (or any one word in it).",
+              "Click {{strophe-prev}} Merge with previous strophe.",
+            ],
+            result: "The whole strophe joins the one above.",
+            details: [
+              "With several words selected, only the part up to the last selected word moves up.",
+              "Strophes merge only within a stanza. Merge the stanzas first if needed.",
+            ],
+            needs: "A strophe (or a word in it) that isn't first in its stanza.",
+            keywords: ["combine strophes", "join strophes", "merge up"],
+          },
+          {
+            id: "strophe-next",
+            title: "How do I join a strophe to the one below?",
+            icon: "strophe-next",
+            button: "Merge with next strophe",
+            steps: [
+              "Click the strophe's {{select}} (or its FIRST word).",
+              "Click {{strophe-next}} Merge with next strophe.",
+            ],
+            result: "The whole strophe joins the one below.",
+            details: [
+              "With a word selected, only that word and the words after it move down.",
+              "Strophes merge only within a stanza. Merge the stanzas first if needed.",
+            ],
+            needs: "A strophe (or a word in it) that isn't last in its stanza.",
+            keywords: ["combine strophes", "join strophes", "merge down"],
+          },
+        ],
+      },
+      {
+        id: "stanza",
+        title: "Stanza",
+        intro: [
+          "A stanza is a larger section of one or more strophes, marked by a bigger shift in theme, image or speaker. It shows as a grey box.",
+          "Stanza buttons move whole strophes, so first make at least two strophes.",
+          "In the A and א views stanzas sit side by side; in Aא they stack.",
+        ],
+        significance: [
+          "A stanza is a larger collection of related ideas: a group of strophes that belong together.",
+          "Together, lines, strophes and stanzas lay out the passage's thought units from smallest to largest, so you can trace its argument as a whole and compare one section with another.",
+        ],
+        topics: [
+          {
+            id: "stanza-new",
+            title: "How do I create a new stanza?",
+            icon: "stanza-new",
+            button: "New stanza",
+            steps: [
+              "Click {{select}} on each strophe that belongs in the new stanza (adjacent strophes).",
+              "Click {{stanza-new}} New stanza.",
+            ],
+            result: "Those strophes move into a new grey box.",
+            details: [
+              "Only the selected strophes move. Strophes after them become a separate stanza.",
+              "Selecting a word also works: its strophe is used.",
+            ],
+            needs: "A strophe or a word in it, and at least two strophes in the passage.",
+            keywords: ["split stanza", "section", "divide", "column"],
+          },
+          {
+            id: "stanza-prev",
+            title: "How do I join a stanza to the one before?",
+            icon: "stanza-prev",
+            button: "Merge with previous stanza",
+            steps: [
+              "Click {{select}} on the LAST strophe of the stanza.",
+              "Click {{stanza-prev}} Merge with previous stanza.",
+            ],
+            result: "The whole stanza joins the one before. Titles are joined with \" | \".",
+            details: [
+              "The selected strophe and those before it move; later strophes stay as their own stanza.",
+              "In the Hebrew view (א) the two merge buttons swap sides, following the right-to-left text.",
+            ],
+            needs: "A strophe not in the first stanza.",
+            keywords: ["combine stanzas", "join stanzas", "merge"],
+          },
+          {
+            id: "stanza-next",
+            title: "How do I join a stanza to the one after?",
+            icon: "stanza-next",
+            button: "Merge with next stanza",
+            steps: [
+              "Click {{select}} on the FIRST strophe of the stanza.",
+              "Click {{stanza-next}} Merge with next stanza.",
+            ],
+            result: "The whole stanza joins the one after. Titles are joined with \" | \".",
+            details: ["The selected strophe and those after it move; earlier strophes stay as their own stanza."],
+            needs: "A strophe not in the last stanza.",
+            keywords: ["combine stanzas", "join stanzas", "merge"],
+          },
+        ],
+      },
+      {
+        id: "view-options",
+        title: "Reader View, Notes and Language",
+        intro: ["The buttons at the right end of the toolbar change the view, not the study."],
+        topics: [
+          {
+            id: "reader",
+            title: "How do I read the passage as plain text?",
+            icon: "reader",
+            button: "Reader view",
+            steps: ["Click {{reader}} Reader view. Click again to return."],
+            result: "The passage follows the translation's own line and paragraph breaks, with stanzas stacked.",
+            keywords: ["read mode", "readme", "book", "paragraph"],
+          },
+          {
+            id: "notes-toggle",
+            title: "How do I see all strophe notes at once?",
+            icon: "notes",
+            button: "Strophe notes",
+            steps: ["Click {{notes}} Strophe notes. Click again to hide."],
+            result: "Every strophe's notes open beside it.",
+            needs: "The A or א view (not Aא).",
+            keywords: ["notes", "commentary"],
+          },
+          {
+            id: "language",
+            title: "How do I switch between English and Hebrew?",
+            steps: [
+              "Click A (English), Aא (both) or א (Hebrew).",
+              "Click the arrow beside Aא or א to show Hebrew text or a transliteration.",
+            ],
+            result: "Your colors and divisions are the same in every view.",
+            details: ["Sound, letter and affix highlights show only in the Hebrew or transliteration."],
+            keywords: ["english", "hebrew", "parallel", "transliteration", "OHB", "language"],
+          },
+        ],
+      },
+    ],
+  },
+
+  /* ───────────────────────────── 3. SMART TOOLS ───────────────────────────── */
+  {
+    id: "smart-tools",
+    title: "Smart Tools",
+    intro:
+      "The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize.",
+    sections: [
+      {
+        id: "how-smart-tools-work",
+        title: "How Smart Tools Work",
+        intro: ["Each tool lists labels: small buttons with a name and a count, such as \"Verb 24\" (24 verbs in the passage). Clicking a label selects those words."],
+        topics: [
+          {
+            id: "chips",
+            title: "How do I use a label?",
+            steps: [
+              "Click a label. Its words are selected in the passage.",
+              "Color them with {{fill}} {{border}} {{font}} in the toolbar.",
+              "Click the label again to deselect.",
+            ],
+            result: "Once all its words share a color, the label shows that color, so the panel works as your legend.",
+            keywords: ["chip", "label", "count", "select"],
+          },
+          {
+            id: "smart-highlight",
+            title: "How do I color everything at once?",
+            steps: [
+              "Click Smart Highlight at the bottom of a section.",
+              "Click Clear Highlight to remove it.",
+            ],
+            result: "Every label's words get the tool's preset color.",
+            details: [CHIPS_THEN_HIGHLIGHT, SMART_HIGHLIGHT_REPLACES, ONE_HIGHLIGHT_AT_A_TIME],
+            keywords: ["auto color", "preset", "clear highlight"],
+          },
+          {
+            id: "letter-tools",
+            title: "How are the letter tools different?",
+            summary:
+              "PGN Hebrew Affixes, Hebrew Sound Distribution and Hebrew Letters Distribution color single letters inside words.",
+            details: [
+              "They use fixed colors and leave yours alone.",
+              "Only one shows at a time, and it isn't saved with the study.",
+              "They show only on Hebrew text: Sound Distribution and PGN Hebrew Affixes also in transliteration, Letters Distribution in Hebrew only.",
+            ],
+            keywords: ["letters", "affixes", "sounds", "preset colors"],
+          },
+        ],
+      },
+      {
+        id: "layers",
+        title: "Layer",
+        intro: [
+          "A layer is a separate copy of your work on the passage: its own colors, divisions, indents and notes. Use one per question and switch freely.",
+        ],
+        significance: [
+          "Keep separate questions apart: one layer for repeated roots, one for verbs, one for a different strophe division.",
+          "Switching between layers lets you compare two readings of the same passage side by side in time.",
+        ],
+        topics: [
+          {
+            id: "layer-new",
+            title: "How do I create a layer?",
+            steps: ["Open the Layer tab.", "Click {{plus}} below the layers.", "Type a name and press Enter."],
+            result: "The new layer copies the current lines, strophes, stanzas and indents, without colors or notes.",
+            details: ["After that, layers are independent: editing one never changes another."],
+            keywords: ["add layer", "new layer"],
+          },
+          {
+            id: "layer-switch",
+            title: "How do I switch layers?",
+            steps: ["Click a layer's name."],
+            result: "The passage shows that layer. The active layer has a blue dot.",
+            keywords: ["change layer", "active layer"],
+          },
+          {
+            id: "layer-rename",
+            title: "How do I rename, reorder or color a layer?",
+            steps: [
+              "Rename: double-click the name, type, press Enter.",
+              "Reorder: drag the layer up or down.",
+              "Color: click the layer, click {{select}} Customize layer, then pick a toolbar color.",
+            ],
+            keywords: ["rename layer", "move layer", "layer color"],
+          },
+          {
+            id: "layer-notes",
+            title: "How do I add layer notes?",
+            steps: [
+              "Click the layer.",
+              "Click \"Click here to add notes\" and type. Notes save as you type.",
+              "Click outside the note to close it.",
+            ],
+            keywords: ["layer note", "summary"],
+          },
+          {
+            id: "layer-delete",
+            title: "How do I delete a layer?",
+            steps: ["Click the layer.", "Click {{trash}} and confirm."],
+            result: "The layer, its colors and notes are deleted.",
+            details: ["The last layer can't be deleted."],
+            keywords: ["remove layer"],
+          },
+        ],
+      },
+      {
+        id: "accents",
+        title: "Structure: Accents in Poetry",
+        intro: [
+          "Accent marks show how each verse divides. The poetic books rank them from the strongest break (Level 1) to the weakest (Level 4); conjunctive accents join words.",
+        ],
+        significance: [
+          "A disjunctive accent tells you to pause after its word, as if there were a comma. Reading the pauses shows how the Masoretes grouped each verse into clauses and phrases.",
+          "Level 1 and Level 2 are the major disjunctives: the biggest pauses in the verse. They usually fall where parallel lines meet, so they are a strong guide for your line breaks.",
+          "Where your line break and the accents disagree, look again: one of you is seeing something the other is not.",
+        ],
+        reference: [
+          {
+            heading: "Disjunctive accents (they divide)",
+            items: [
+              "Level 1, strongest: Silluq (ends the verse)",
+              "Level 2: Etnachta, Ole Veyored, Revi'i Mugrash, Geresh, Shalshelet Gedolah",
+              "Level 3: Revi'i, Dechi, Sinnor",
+              "Level 4, weakest: Azla Legarmeh, Mahpakh Legarmeh, Pazer",
+            ],
+          },
+          {
+            heading: "Conjunctive accents (they join)",
+            items: [
+              "Azla, Mahpakh, Munach, Mer'kha, Tarcha, Ole, Illuy, Galgal, Shalshelet, Sinnorit, Sinnorit Mahpakh, Paseq",
+            ],
+          },
+        ],
+        topics: [
+          {
+            id: "accents-use",
+            title: "How do I see where a verse divides?",
+            steps: [
+              "Open a study in Psalms, Job or Proverbs.",
+              "Open Structure > Accents in Poetry.",
+              "Click a level label (such as \"Level 2\") to select its words, or click Smart Highlight to color all levels.",
+            ],
+            result: "Level 1 ends the verse; Level 2 marks its main division, often a line break.",
+            details: [
+              "An accent spread over two words gives the first word a border instead of a fill.",
+              SMART_HIGHLIGHT_REPLACES,
+            ],
+            needs: "A study in Psalms, Job or Proverbs.",
+            keywords: ["cantillation", "silluq", "etnachta", "disjunctive", "conjunctive"],
+          },
+        ],
+      },
+      {
+        id: "pausal",
+        title: "Structure: Pausal Forms",
+        intro: [
+          "A pausal form is a word whose vowels or stress change because it falls at a major break in the verse. The list covers Psalms only.",
+        ],
+        significance: [
+          "Pausal forms are a second witness to the verse's breaks, written into the vowels themselves.",
+          "They usually end a verse or its main half. A pausal form in the middle of one of your lines hints that the line may divide there.",
+        ],
+        source:
+          "E. J. Revell, [“A List of Pausal Forms in the TeNaK”](http://www.pericope.net/Assets/pericope_texts/Pausal_Forms_Revell/PausalTNK.pdf) (Pericope), accompanying E. J. Revell, The Pausal System: Divisions in the Hebrew Biblical Text as Marked by Voweling and Stress Position, ed. R. de Hoop and P. Sanders, Pericope 10 (Sheffield Phoenix Press, 2015).",
+        topics: [
+          {
+            id: "pausal-use",
+            title: "How do I find pausal forms?",
+            steps: [
+              "Open a study in Psalms.",
+              "Open Structure > Pausal Forms.",
+              "Click All Pausal Forms to select them, or Smart Highlight to color them yellow.",
+            ],
+            result: "Compare the pausal words with your line and strophe breaks.",
+            details: [SMART_HIGHLIGHT_REPLACES],
+            needs: "A study in Psalms.",
+            keywords: ["pause", "pausal", "revell"],
+          },
+        ],
+      },
+      {
+        id: "counter",
+        title: "Structure: Word and Line Counter",
+        intro: ["Count words and lines to compare the balance of parallel lines."],
+        significance: [
+          "Hebrew poetic lines are short, usually two to four stressed words, and parallel lines tend to match in length.",
+          "A line clearly shorter or longer than its partner often marks the end of a strophe. Laments often pair a long line with a short one (3 + 2, the qinah rhythm).",
+          "Prosodic Units is closer to how a line sounds, because words joined by a maqqef share one stress.",
+        ],
+        topics: [
+          {
+            id: "counter-selected",
+            title: "How do I count what I select?",
+            steps: ["Open Structure > Word and Line Counter.", "Select words or strophes."],
+            result: "Selected Words and Selected Lines update as you select.",
+            details: ["A line counts if any of its words is selected."],
+            keywords: ["count", "word count", "how many"],
+          },
+          {
+            id: "counter-in-text",
+            title: "How do I show a count beside every line?",
+            steps: ["Set In-Text Counter to On.", "Choose Word Count or Prosodic Units."],
+            result: "A number appears beside each line.",
+            details: [
+              "Word Count counts boxes. Prosodic Units counts beats: words joined by a maqqef (Hebrew hyphen) count once.",
+            ],
+            keywords: ["maqqef", "beats", "stress", "units", "line length", "meter"],
+          },
+        ],
+      },
+      {
+        id: "repeated-roots",
+        title: "Motif: Repeated Roots",
+        intro: [
+          "Finds words built on the same Hebrew root, such as [[he:יָשַׁב]] \"sit\" and [[he:מוֹשָׁב]] \"seat\".",
+        ],
+        significance: [
+          "Repeated roots often show the poem's structure. The same root at the beginning and end of a strophe or stanza marks its edges (an inclusio): Psalm 8 opens and closes with \"how majestic is your name in all the earth\".",
+          "They can also form the framework of a chiasm, where roots repeat in mirror order (A B C … C' B' A') around a center.",
+          "They highlight the important ideas and link the two places they appear, inviting you to compare them. Ask what changed between the first use and the second: that's where rich insights are found.",
+        ],
+        reference: [
+          {
+            heading: "Reading a root label",
+            items: [
+              "The label shows the root's letters ([[he:ישׁב]]) and how many times it appears.",
+              "The English label is the meaning the passage uses most: \"month\" for [[he:חֹדֶשׁ]], \"new\" for [[he:חָדָשׁ]].",
+              "When two labels look alike, vowels or a short note tell them apart: [[he:אַל]] \"not\" and [[he:אֶל]] \"to\"; \"gather (assemble)\" and \"gather (glean)\".",
+            ],
+          },
+          {
+            heading: "What counts as the same root",
+            items: [
+              "Words that only look alike stay apart: [[he:דָּבָר]] \"word\" and [[he:דֶּבֶר]] \"plague\".",
+              "Small words such as [[he:כִּי]] and [[he:אֵת]] only match themselves.",
+              "Proper names of people and places are matched only with the same name, so [[he:עֲזַרְיָה]] \"Azariah\" is not grouped with [[he:עֵזֶר]] \"help\". God's names are grouped: [[he:יהוה]] with [[he:יָהּ]], and [[he:אֱלֹהִים]] with [[he:אֵל]].",
+              "A word written as two ([[he:אַל־תַּשְׁחֵת]]) counts once.",
+            ],
+          },
+        ],
+        notes: [
+          "Grouped by meaning: homonyms stay apart ([[he:דָּבָר]] \"word\", [[he:דֶּבֶר]] \"plague\"), and so do words whose meanings are unrelated, even when dictionaries trace them to one root.",
+          "One word, several spellings: other spellings of a word join it ([[he:קוֹבַע]] / [[he:כּוֹבַע]] \"helmet\"), as do forms of one root with a weak or doubled letter and the same meaning ([[he:חבה]] / [[he:חבא]] \"hide\", [[he:עול]] / [[he:עולל]]). Words spelled completely differently are not one root.",
+          "Aramaic: an Aramaic word joins the same Hebrew word ([[he:צְלֵם]] / [[he:צֶלֶם]] \"image\") and keeps its own English label. Aramaic synonyms from another root stay apart ([[he:בַּר]] / [[he:בֵּן]] \"son\").",
+          "Names (people, places, peoples, months) match only the same name. One name's Hebrew and Aramaic forms and its long and short spellings count as one ([[he:יְהוֹנָתָן]] / [[he:יוֹנָתָן]] \"Jonathan\"); different names that English spells alike stay apart ([[he:חָם]] / [[he:הָם]] \"Ham\"). English names use common modern spellings (Joshua, Absalom).",
+          "Chip letters: Hebrew and Aramaic labels show bare letters; vowels appear only to tell two labels with the same letters apart.",
+          "English labels are reviewed plain English for the word the passage uses most, without \"to\" on verbs, and never show Hebrew.",
+        ],
+        source:
+          "Root data from the [Open Scriptures Hebrew Lexicon](https://github.com/openscriptures/HebrewLexicon) (Brown-Driver-Briggs index and Strong's Hebrew Dictionary) and the [Open Scriptures Hebrew Bible](https://hb.openscriptures.org) morphology, CC BY 4.0, with groupings adapted by BiblePoetry. English spellings of names from [STEPBible.org](https://github.com/STEPBible/STEPBible-Data) TBESH, CC BY 4.0.",
+        topics: [
+          {
+            id: "roots-use",
+            title: "How do I find repeated roots?",
+            steps: [
+              "Open Motif > Repeated Roots.",
+              "Hover over a label to see the word and its meaning.",
+              "Click a label to select its words, or Smart Highlight to color every root.",
+            ],
+            result: "Each root's words light up together.",
+            details: [
+              "Tip: double-click any word in the passage to select its root. Double-click again to deselect.",
+              SMART_HIGHLIGHT_REPLACES,
+            ],
+            keywords: ["root", "repetition", "inclusio", "keyword", "lexeme"],
+          },
+        ],
+      },
+      {
+        id: "categories",
+        title: "Motif: Categories",
+        intro: ["Group words by theme, such as \"Battle and War\", \"River and Sea\" or \"Save and Rescue\", to spot a motif carried by different words."],
+        significance: [
+          "A theme is often carried by different words. Categories gather them, so a motif shows up even when no single word repeats.",
+          "Parallel lines often pair words from one category: \"he founded it on the seas, and established it on the rivers\" (Psalm 24:2).",
+        ],
+        topics: [
+          {
+            id: "categories-use",
+            title: "How do I find words of one category?",
+            steps: [
+              "Open Motif > Categories.",
+              "Click a label to select its words.",
+              "Color them with the toolbar.",
+            ],
+            result: "The count shows how many words fall in that category.",
+            details: [
+              "Only categories with two or more different words are listed.",
+              "There's no Smart Highlight here: color each category yourself.",
+            ],
+            keywords: ["semantic", "theme", "domain", "category"],
+          },
+        ],
+      },
+      {
+        id: "parts-of-speech",
+        title: "Syntax: Parts of Speech",
+        intro: ["Label each word as verb, noun, preposition and so on, to see how lines are built."],
+        significance: [
+          "Parallel lines often repeat their grammar as well as their meaning. Coloring the parts of speech shows the pattern, and shows when the second line reverses it (A B // B A, a chiasm).",
+          "A line with no verb states something as simply true. \"The LORD is my shepherd\" (Psalm 23:1) has no verb in Hebrew.",
+        ],
+        topics: [
+          {
+            id: "pos-use",
+            title: "How do I color by part of speech?",
+            steps: [
+              "Open Syntax > Parts of Speech.",
+              "Click a label to select those words, or Smart Highlight to color all.",
+            ],
+            result: "Matching patterns, like verb + noun in both lines of a bicolon, stand out.",
+            details: [CHIPS_THEN_HIGHLIGHT, SMART_HIGHLIGHT_REPLACES],
+            keywords: ["noun", "verb", "adjective", "preposition", "grammar"],
+          },
+        ],
+      },
+      {
+        id: "verb-conjugations",
+        title: "Syntax: Verb Conjugations",
+        intro: [
+          "Colors each verb by its form: perfect, imperfect, imperative and so on.",
+        ],
+        significance: [
+          "Look for runs of one form, such as a chain of imperfects looking ahead to what God will do.",
+          "Look for shifts between forms, such as description turning into a call to praise (imperfect to imperative). A shift often marks a new strophe or stanza.",
+        ],
+        reference: [
+          {
+            heading: "Legend",
+            items: [
+              "Perfect (qatal): action viewed as complete. Loosely corresponds to the English past tense (\"he made\"); with verbs of state it is often present (\"I know\").",
+              "Imperfect (yiqtol): action viewed as incomplete. Loosely corresponds to the future (\"he will gather\"). It can also describe repeated or customary action (\"he would go up year by year\"), or what may, could or should happen, called its modal use (\"may he gather\").",
+              "Consecutive imperfect (wayyiqtol): joined by [[he:וַ]], it carries a narrative forward in the past (\"and he said\"). Colored like the Perfect.",
+              "Consecutive perfect (weqatal): joined by [[he:וְ]], it continues a sequence in the future or in instructions (\"and you shall love\"). Colored like the Imperfect.",
+              "Participle: a verbal adjective, often for ongoing action (\"the one who builds\").",
+              "Infinitive: a verbal noun (\"to build\").",
+              "Imperative: a command to \"you\" (\"praise!\").",
+              "Cohortative: a first-person wish or resolve (\"let me sing\", \"let us go\").",
+              "Jussive: a third-person wish or command (\"let him reign\", \"may he bless you\").",
+              "Imperative, cohortative and jussive (the volitives) are all yellow.",
+            ],
+          },
+          {
+            heading: "Notes",
+            items: [
+              "Jussive is left out of Smart Highlight by default. The tag marks a short spelling, not a wish, so many \"jussives\" are plain statements (\"he causes his wind to blow\", Psalm 147:18). To include them, select Imperative, Cohortative and Jussive, then click Smart Highlight.",
+              "Cohortatives are counted under Cohortative only, not under Imperfect.",
+              "Scholars still debate whether these forms mark time (tense), viewpoint (aspect) or both. Read the legend as a loose guide to translation, not a strict rule; context decides.",
+            ],
+          },
+        ],
+        topics: [
+          {
+            id: "conj-use",
+            title: "How do I color verbs by form?",
+            steps: [
+              "Open Syntax > Verb Conjugations.",
+              "Click a label to select those verbs, or Smart Highlight to color all.",
+            ],
+            result: "A color change down the passage shows a shift, e.g. from describing to commanding.",
+            details: [
+              SMART_HIGHLIGHT_REPLACES,
+            ],
+            keywords: ["perfect", "imperfect", "wayyiqtol", "weqatal", "imperative", "jussive", "cohortative", "participle", "infinitive", "tense"],
+          },
+        ],
+      },
+      {
+        id: "verbal-stems",
+        title: "Syntax: Verbal Stems",
+        intro: [
+          "Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). The stem shows the kind of action.",
+        ],
+        significance: [
+          "The stem changes what a root means: [[he:קדשׁ]] is \"be holy\" in the Qal but \"make holy\" in the Piel.",
+          "Causative stems show who makes things happen. In Psalm 23:2, \"he makes me lie down\" ([[he:יַרְבִּיצֵנִי]]) is a Hifil: the LORD causes the rest.",
+        ],
+        reference: [
+          {
+            heading: "Legend",
+            items: [
+              "Qal: simple action (\"he kept\").",
+              "Niphal: passive or reflexive of the Qal (\"it was kept\").",
+              "Piel: intensive, or bringing about a state (\"he made holy\").",
+              "Pual: passive of the Piel.",
+              "Hifil: causative (\"he made me lie down\").",
+              "Hofal: passive of the Hifil.",
+              "Hitpael: reflexive, reciprocal or repeated action (\"he made himself holy\", \"he walked about\").",
+            ],
+          },
+        ],
+        topics: [
+          {
+            id: "stems-use",
+            title: "How do I color verbs by stem?",
+            steps: [
+              "Open Syntax > Verbal Stems.",
+              "Click a label to select those verbs, or Smart Highlight to color all.",
+            ],
+            result: "Repeated or contrasting stems stand out.",
+            details: [CHIPS_THEN_HIGHLIGHT, SMART_HIGHLIGHT_REPLACES],
+            keywords: ["binyan", "qal", "niphal", "piel", "hifil", "hiphil", "hitpael", "stem"],
+          },
+        ],
+      },
+      {
+        id: "pgn",
+        title: "Syntax: Person, Gender, Number",
+        intro: [
+          "Colors every verb, pronoun and pronoun suffix by who it refers to, in both the English and the Hebrew. A code like 3ms means 3rd person, masculine, singular (\"he\").",
+        ],
+        significance: [
+          "It supports participant tracking, a basic step in exegesis: following each person in the text (the speaker, God, the enemies, the people) from verse to verse, so you always know who is doing what to whom. Hebrew often names a person once and then refers to them only by a verb ending or a suffix, which English hides; the colors keep each participant in view.",
+          "Shifts in who speaks and who is addressed often mark a new strophe or stanza.",
+          "Watch for the speaker becoming the community (\"I will praise\" to \"let us praise\"), and for God addressed as \"you\" and then described as \"he\", a classic turn in hymns.",
+        ],
+        reference: [
+          {
+            heading: "Legend",
+            items: [
+              "Each code is Person, Gender, Number.",
+              "Person: 1st (speaker), 2nd (addressee), 3rd (other).",
+              "Gender: m (masculine), f (feminine), c (common, unmarked for gender).",
+              "Number: s (singular), p (plural).",
+              "Example: 2ms is 2nd person, masculine, singular: \"you\", addressing one man.",
+            ],
+          },
+          {
+            heading: "Notes",
+            items: [
+              "Commands are listed under 2nd person (Imp-ms appears under 2ms).",
+              "3cp (perfect verbs) is grouped with 3mp, so it may include feminine subjects.",
+            ],
+          },
+        ],
+        topics: [
+          {
+            id: "pgn-use",
+            title: "How do I see who is speaking to whom?",
+            steps: [
+              "Open Syntax > Person, Gender, Number.",
+              "Click a label to select those words, or Smart Highlight to color all.",
+            ],
+            result: "Whole words are colored by person, in English and Hebrew.",
+            details: [
+              "A verb with an object (\"he will bless us\") is colored by its subject.",
+              SMART_HIGHLIGHT_REPLACES,
+            ],
+            keywords: ["person", "gender", "number", "speaker", "addressee", "pronoun", "3ms", "pgn", "participant tracking", "participants"],
+          },
+        ],
+      },
+      {
+        id: "pgn-affixes",
+        title: "Syntax: PGN Hebrew Affixes",
+        intro: [
+          "Colors only the letters that mark person, gender and number, inside each Hebrew word.",
+        ],
+        significance: [
+          "One Hebrew word can name two people. In [[he:יַרְבִּיצֵנִי]] \"he makes me lie down\" (Psalm 23:2), [[he:י]] marks \"he\" (3ms) and [[he:נִי]] marks \"me\" (1cs). Highlight both labels to see both in one word.",
+        ],
+        reference: [
+          {
+            heading: "Where the letters are",
+            items: [
+              "A verb's prefix and ending: [[he:תִּשְׁמְרוּ]] \"you will keep\".",
+              "A pronoun suffix: [[he:שְׁמוֹ]] \"his name\".",
+              "An independent pronoun: [[he:אֲנִי]] \"I\".",
+            ],
+          },
+          {
+            heading: "Legend",
+            items: [
+              "Codes read Person, Gender, Number, as in the Person, Gender, Number tool.",
+              "Solid color: the affix letters themselves.",
+              "Framed: a form with no affix letter (3ms perfect [[he:קָטַל]], imperative ms [[he:שְׁמַע]]). The bare root is outlined as one unit ([[he:בָּא]], [[he:לֵךְ]]).",
+            ],
+          },
+          {
+            heading: "Notes",
+            items: [
+              "Shows in Hebrew and transliteration only. To follow people in the English, use Person, Gender, Number, which colors whole word boxes.",
+              "Imperatives count as 2nd person. 3cp (the perfect's [[he:־וּ]], \"they\") has its own label here.",
+              "Letters are found from each word's morphology (Open Scriptures Hebrew Bible) and checked against its spelling. Forms that can't be matched are left plain. Counts are words with highlighted letters.",
+            ],
+          },
+        ],
+        topics: [
+          {
+            id: "affixes-use",
+            title: "How do I highlight affix letters?",
+            steps: [
+              "Switch to the Aא or א view.",
+              "Open Syntax > PGN Hebrew Affixes.",
+              "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
+            ],
+            result: "The affix letters are colored inside the words.",
+            details: [LETTER_TOOL, PRESET_COLORS],
+            needs: "Hebrew text on screen.",
+            keywords: ["affix", "suffix", "prefix", "ending", "letters", "participant tracking"],
+          },
+        ],
+      },
+      {
+        id: "read-aloud",
+        title: "Sounds: Read Aloud",
+        intro: ["Hear the Hebrew to catch rhythm and sound play."],
+        significance: [
+          "Hebrew poetry was written to be heard. Listening brings out rhythm, rhyme and sound play that are easy to miss on the page.",
+        ],
+        topics: [
+          {
+            id: "read-aloud-use",
+            title: "How do I hear the Hebrew?",
+            steps: [
+              "Select words or a strophe.",
+              "Open Sounds > Read Aloud.",
+              "Click {{play}} to play; click again to stop.",
+              "Click the speed (1.0x) to set 0.5x–1.5x.",
+            ],
+            result: "Each word is underlined in yellow as it is read.",
+            needs: "Words or a strophe selected.",
+            keywords: ["audio", "listen", "pronounce", "speech", "tts"],
+          },
+        ],
+      },
+      {
+        id: "sound-distribution",
+        title: "Sounds: Hebrew Sound Distribution",
+        intro: [
+          "Groups letters by how they sound: כ and ק both make a \"k\" sound.",
+        ],
+        significance: [
+          "Poets link words that sound alike even when they're spelled differently: [[he:קוֹל]] \"voice\" and [[he:כֹּל]] \"all\" in Psalm 29:9.",
+          "Sound echoes bind lines together and draw the ear to key words.",
+        ],
+        topics: [
+          {
+            id: "sound-use",
+            title: "How do I find sound patterns?",
+            steps: [
+              "Switch to a Hebrew or transliteration view.",
+              "Open Sounds > Hebrew Sound Distribution.",
+              "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
+            ],
+            result: "Letters with the chosen sounds are colored, so repeats stand out.",
+            details: [LETTER_TOOL, PRESET_COLORS],
+            needs: "Hebrew or transliteration on screen.",
+            keywords: ["alliteration", "assonance", "sound play", "rhyme", "phonetic"],
+          },
+        ],
+      },
+      {
+        id: "letter-distribution",
+        title: "Sounds: Hebrew Letters Distribution",
+        intro: [
+          "Groups letters by how they're written: ב is one letter whether it sounds \"b\" or \"v\".",
+        ],
+        significance: [
+          "Some wordplay is seen rather than heard: [[he:קֶבֶר]] \"grave\" and [[he:בֹּקֶר]] \"morning\" share letters in a different order (Psalm 88:12, 14 in Hebrew; 88:11, 13 in English).",
+        ],
+        topics: [
+          {
+            id: "letters-use",
+            title: "How do I find letter patterns?",
+            steps: [
+              "Switch to the Aא or א view.",
+              "Open Sounds > Hebrew Letters Distribution.",
+              "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
+            ],
+            result: "The chosen letters are colored inside the Hebrew words.",
+            details: [LETTER_TOOL, PRESET_COLORS],
+            needs: "Hebrew text on screen.",
+            keywords: ["letters", "spelling", "anagram", "wordplay"],
+          },
+        ],
+      },
+    ],
+  },
+];
+
+/* ───────────────────────────── lookups and search ───────────────────────────── */
+
+const INLINE_TOKEN = /\{\{([a-z-]+)\}\}|\[\[he:([^\]]+)\]\]|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+
+export type ManualInline = string | { icon: ManualIcon } | { he: string } | { link: string; label: string };
+
+/** Split text into plain strings, icons, Hebrew and links (see the markup note at the top). */
+export const splitIconTokens = (text: string): ManualInline[] => {
+  const out: ManualInline[] = [];
+  let last = 0;
+  for (const m of text.matchAll(INLINE_TOKEN)) {
+    let part: ManualInline;
+    if (m[1] !== undefined) {
+      if (!(MANUAL_ICONS as readonly string[]).includes(m[1])) continue;
+      part = { icon: m[1] as ManualIcon };
+    } else if (m[2] !== undefined) {
+      part = { he: m[2] };
+    } else {
+      part = { link: m[4], label: m[3] };
+    }
+    if (m.index! > last) out.push(text.slice(last, m.index));
+    out.push(part);
+    last = m.index! + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+};
+
+/** Plain text: icons dropped, Hebrew and link labels kept (for search). */
+export const stripIconTokens = (text: string) =>
+  text
+    .replace(INLINE_TOKEN, (_m, _icon, he?: string, label?: string) => he ?? label ?? "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+/** All the section-level text (significance, reference, notes, source), for search. */
+const sectionExtras = (section: ManualSection) => [
+  ...(section.significance ?? []),
+  ...(section.reference ?? []).flatMap((r) => [r.heading, ...r.items]),
+  ...(section.notes ?? []),
+  section.source ?? "",
+];
+
+export type ManualSectionRef = { part: ManualPart; section: ManualSection };
+export type ManualTopicRef = ManualSectionRef & { topic: ManualTopic };
+
+export const findSection = (sectionId: string): ManualSectionRef | undefined => {
+  for (const part of MANUAL) {
+    const section = part.sections.find((s) => s.id === sectionId);
+    if (section) return { part, section };
+  }
+  return undefined;
+};
+
+export const findTopic = (topicId: string): ManualTopicRef | undefined => {
+  for (const part of MANUAL) {
+    for (const section of part.sections) {
+      const topic = section.topics.find((t) => t.id === topicId);
+      if (topic) return { part, section, topic };
+    }
+  }
+  return undefined;
+};
+
+const topicText = (part: ManualPart, section: ManualSection, topic: ManualTopic) =>
+  stripIconTokens(
+    [
+      part.title,
+      section.title,
+      ...(section.intro ?? []),
+      ...sectionExtras(section),
+      topic.title,
+      topic.button ?? "",
+      topic.summary ?? "",
+      ...(topic.steps ?? []),
+      topic.result ?? "",
+      ...(topic.details ?? []),
+      topic.needs ?? "",
+      ...(topic.keywords ?? []),
+    ].join(" "),
+  ).toLowerCase();
+
+/**
+ * Topics matching every word of the query (case ignored), best first: a match
+ * in the question, button name, section or keywords ranks above one in the body.
+ */
+export const searchManual = (query: string): ManualTopicRef[] => {
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (terms.length === 0) return [];
+  const hits: { ref: ManualTopicRef; score: number; order: number }[] = [];
+  let order = 0;
+  MANUAL.forEach((part) =>
+    part.sections.forEach((section) =>
+      section.topics.forEach((topic) => {
+        order += 1;
+        const text = topicText(part, section, topic);
+        if (!terms.every((t) => text.includes(t))) return;
+        const head = `${topic.title} ${topic.button ?? ""} ${section.title} ${(topic.keywords ?? []).join(" ")}`.toLowerCase();
+        const score = terms.filter((t) => head.includes(t)).length;
+        hits.push({ ref: { part, section, topic }, score, order });
+      }),
+    ),
+  );
+  return hits.sort((a, b) => b.score - a.score || a.order - b.order).map((h) => h.ref);
+};
