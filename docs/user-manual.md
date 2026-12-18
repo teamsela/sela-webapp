@@ -63,7 +63,7 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 1. Click `Collapse` at the top corner of the strophe (for a stanza, the sideways arrow at its top).
 2. Click it again to expand.
 
-**You'll see:** It folds up to save space; a collapsed strophe still shows its notes title. Nothing is deleted.
+**You'll see:** It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.
 
 #### How do I title a stanza?
 
@@ -76,18 +76,20 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 
 - Merging stanzas keeps both titles, joined with " | ".
 
-#### How do I add notes to a strophe?
+#### How do I give a strophe a heading?
 
-1. Click `Notes` at the top corner of the strophe.
-2. Type a title on the first line, and your notes beneath it. They save as you type.
-3. Click `Notes` again to close.
+1. Click `Strophe heading` at the top corner of the strophe.
+2. A text box opens above the strophe's words. Type the heading.
+3. Press Enter (or click outside) to save. Esc cancels.
 
-**You'll see:** The first line becomes the strophe's title, shown on the strophe (even when it is collapsed).
+**You'll see:** The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it.
 
 **Good to know:**
 
-- Each layer has its own strophe notes.
-- Merging strophes combines their notes and joins the titles with " | ".
+- To remove a heading, click it, delete the text and press Enter.
+- Each layer has its own strophe headings.
+- Merging strophes joins their headings with " | ".
+- Strophe notes are now headings only: older studies kept each note's heading (its first line) and the rest of the note was removed. Write longer notes in the layer notes.
 
 #### How do I read a verse in the ESV?
 
@@ -328,7 +330,7 @@ Line buttons split and join lines inside a strophe. Which words move depends on 
 
 A strophe is a group of lines with one thought, often a bicolon or tricolon or a few of them. It ends where the grammar, image, speaker or purpose changes.
 
-Each strophe is a white box with `Select` select, `Notes` notes and `Collapse` collapse at its top corner. A new study starts as one strophe.
+Each strophe is a white box with `Select` select, `Strophe heading` heading and `Collapse` collapse at its top corner. A new study starts as one strophe.
 
 #### Why it matters
 
@@ -430,7 +432,7 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 
 **Works when:** A strophe not in the last stanza.
 
-### Reader View, Notes and Language
+### Reader View and Language
 
 The buttons at the right end of the toolbar change the view, not the study.
 
@@ -439,14 +441,6 @@ The buttons at the right end of the toolbar change the view, not the study.
 1. Click `Reader view`. Click again to return.
 
 **You'll see:** The passage follows the translation's own line and paragraph breaks, with stanzas stacked.
-
-#### How do I see all strophe notes at once?
-
-1. Click `Notes` Strophe notes. Click again to hide.
-
-**You'll see:** Every strophe's notes open beside it.
-
-**Works when:** The A or א view (not Aא).
 
 #### How do I switch between English and Hebrew?
 
@@ -500,7 +494,7 @@ PGN Hebrew Affixes, Hebrew Sound Distribution and Hebrew Letters Distribution co
 
 ### Layer
 
-A layer is a separate copy of your work on the passage: its own colors, divisions, indents and notes. Use one per question and switch freely.
+A layer is a separate copy of your work on the passage: its own colors, divisions, indents, strophe headings and notes. Use one per question and switch freely.
 
 #### Why it matters
 
@@ -513,7 +507,7 @@ A layer is a separate copy of your work on the passage: its own colors, division
 2. Click `+` below the layers.
 3. Type a name and press Enter.
 
-**You'll see:** The new layer copies the current lines, strophes, stanzas and indents, without colors or notes.
+**You'll see:** The new layer copies the current lines, strophes, stanzas and indents, without colors, strophe headings or notes.
 
 **Good to know:**
 
@@ -536,6 +530,10 @@ A layer is a separate copy of your work on the passage: its own colors, division
 1. Click the layer.
 2. Click "Click here to add notes" and type. Notes save as you type.
 3. Click outside the note to close it.
+
+**Good to know:**
+
+- Layer notes are the place for notes on a strophe too: strophes have headings only.
 
 #### How do I delete a layer?
 

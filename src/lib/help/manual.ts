@@ -45,7 +45,7 @@ export const MANUAL_ICONS = [
   "undo",
   "redo",
   "reader",
-  "notes",
+  "heading",
   "select",
   "collapse",
   "trash",
@@ -183,7 +183,7 @@ export const MANUAL: ManualPart[] = [
               "Click {{collapse}} at the top corner of the strophe (for a stanza, the sideways arrow at its top).",
               "Click it again to expand.",
             ],
-            result: "It folds up to save space; a collapsed strophe still shows its notes title. Nothing is deleted.",
+            result: "It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.",
             keywords: ["hide", "fold", "chevron", "expand"],
           },
           {
@@ -195,20 +195,23 @@ export const MANUAL: ManualPart[] = [
             keywords: ["heading", "name stanza"],
           },
           {
-            id: "strophe-notes",
-            title: "How do I add notes to a strophe?",
-            icon: "notes",
+            id: "strophe-heading",
+            title: "How do I give a strophe a heading?",
+            icon: "heading",
+            button: "Strophe heading",
             steps: [
-              "Click {{notes}} at the top corner of the strophe.",
-              "Type a title on the first line, and your notes beneath it. They save as you type.",
-              "Click {{notes}} again to close.",
+              "Click {{heading}} Strophe heading at the top corner of the strophe.",
+              "A text box opens above the strophe's words. Type the heading.",
+              "Press Enter (or click outside) to save. Esc cancels.",
             ],
-            result: "The first line becomes the strophe's title, shown on the strophe (even when it is collapsed).",
+            result: "The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it.",
             details: [
-              "Each layer has its own strophe notes.",
-              "Merging strophes combines their notes and joins the titles with \" | \".",
+              "To remove a heading, click it, delete the text and press Enter.",
+              "Each layer has its own strophe headings.",
+              "Merging strophes joins their headings with \" | \".",
+              "Strophe notes are now headings only: older studies kept each note's heading (its first line) and the rest of the note was removed. Write longer notes in the layer notes.",
             ],
-            keywords: ["comment", "heading", "label", "annotation"],
+            keywords: ["title", "label", "name strophe", "strophe notes", "strophe title"],
           },
           {
             id: "verse-esv",
@@ -487,7 +490,7 @@ export const MANUAL: ManualPart[] = [
         title: "Strophe",
         intro: [
           "A strophe is a group of lines with one thought, often a bicolon or tricolon or a few of them. It ends where the grammar, image, speaker or purpose changes.",
-          "Each strophe is a white box with {{select}} select, {{notes}} notes and {{collapse}} collapse at its top corner. A new study starts as one strophe.",
+          "Each strophe is a white box with {{select}} select, {{heading}} heading and {{collapse}} collapse at its top corner. A new study starts as one strophe.",
         ],
         significance: [
           "Strophes gather lines into thought units: each one holds a single idea or movement.",
@@ -611,7 +614,7 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "view-options",
-        title: "Reader View, Notes and Language",
+        title: "Reader View and Language",
         intro: ["The buttons at the right end of the toolbar change the view, not the study."],
         topics: [
           {
@@ -622,16 +625,6 @@ export const MANUAL: ManualPart[] = [
             steps: ["Click {{reader}} Reader view. Click again to return."],
             result: "The passage follows the translation's own line and paragraph breaks, with stanzas stacked.",
             keywords: ["read mode", "readme", "book", "paragraph"],
-          },
-          {
-            id: "notes-toggle",
-            title: "How do I see all strophe notes at once?",
-            icon: "notes",
-            button: "Strophe notes",
-            steps: ["Click {{notes}} Strophe notes. Click again to hide."],
-            result: "Every strophe's notes open beside it.",
-            needs: "The A or א view (not Aא).",
-            keywords: ["notes", "commentary"],
           },
           {
             id: "language",
@@ -701,7 +694,7 @@ export const MANUAL: ManualPart[] = [
         id: "layers",
         title: "Layer",
         intro: [
-          "A layer is a separate copy of your work on the passage: its own colors, divisions, indents and notes. Use one per question and switch freely.",
+          "A layer is a separate copy of your work on the passage: its own colors, divisions, indents, strophe headings and notes. Use one per question and switch freely.",
         ],
         significance: [
           "Keep separate questions apart: one layer for repeated roots, one for verbs, one for a different strophe division.",
@@ -712,7 +705,7 @@ export const MANUAL: ManualPart[] = [
             id: "layer-new",
             title: "How do I create a layer?",
             steps: ["Open the Layer tab.", "Click {{plus}} below the layers.", "Type a name and press Enter."],
-            result: "The new layer copies the current lines, strophes, stanzas and indents, without colors or notes.",
+            result: "The new layer copies the current lines, strophes, stanzas and indents, without colors, strophe headings or notes.",
             details: ["After that, layers are independent: editing one never changes another."],
             keywords: ["add layer", "new layer"],
           },
@@ -741,7 +734,8 @@ export const MANUAL: ManualPart[] = [
               "Click \"Click here to add notes\" and type. Notes save as you type.",
               "Click outside the note to close it.",
             ],
-            keywords: ["layer note", "summary"],
+            details: ["Layer notes are the place for notes on a strophe too: strophes have headings only."],
+            keywords: ["layer note", "summary", "strophe notes", "commentary"],
           },
           {
             id: "layer-delete",
