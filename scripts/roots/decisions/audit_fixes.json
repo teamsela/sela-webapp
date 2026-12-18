@@ -863,5 +863,251 @@
   "action": "move",
   "reason": "Aramaic קְצַץ 'cut off' is the same word as Hebrew קָצַץ 'cut off' — moved to its family",
   "to": "קצץ"
+ },
+ {
+  "family": "word:אִיעֶזְרִי",
+  "id": "H373",
+  "word": "אִיעֶזְרִי",
+  "action": "name",
+  "reason": "Gentilic (an Iezrite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:אֲשׁוּרִי",
+  "id": "H805b",
+  "word": "אֲשׁוּרִי",
+  "action": "name",
+  "reason": "Gentilic (an Ashurite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:בָּֽבְלַי (arc)",
+  "id": "H896",
+  "word": "בָּֽבְלַי",
+  "action": "name",
+  "reason": "Gentilic (the Babylonians), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:בֵּית הָאֱלִי",
+  "id": "H1017",
+  "word": "בֵּית הָאֱלִי",
+  "action": "name",
+  "reason": "Gentilic (the Bethelite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "גון",
+  "id": "H1477",
+  "word": "גּוּנִי",
+  "action": "name",
+  "reason": "Gentilic (Gunite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:גִּלְעָדִי",
+  "id": "H1569",
+  "word": "גִּלְעָדִי",
+  "action": "name",
+  "reason": "Gentilic (Giladite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "גשר",
+  "id": "H1651",
+  "word": "גְּשׁוּרִי",
+  "action": "name",
+  "reason": "Gentilic (Geshurite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:גִּתִּי",
+  "id": "H1663",
+  "word": "גִּתִּי",
+  "action": "name",
+  "reason": "Gentilic (the Gittites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:זְבוּלֹנִי",
+  "id": "H2075",
+  "word": "זְבוּלֹנִי",
+  "action": "name",
+  "reason": "Gentilic (the Zebulonites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "בוס ‹Jebusite›",
+  "id": "H2983",
+  "word": "יְבוּסִי",
+  "action": "name",
+  "reason": "Gentilic (Jebusite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:יְרַחְמְאֵלִי",
+  "id": "H3397",
+  "word": "יְרַחְמְאֵלִי",
+  "action": "name",
+  "reason": "Gentilic (the Negeb of the Yeraḥmeelites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:יִשְׂרְאֵלִי",
+  "id": "H3481",
+  "word": "יִשְׂרְאֵלִי",
+  "action": "name",
+  "reason": "Gentilic (a Jisreelite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "כוש I",
+  "id": "H3569",
+  "word": "כּוּשִׁי",
+  "action": "name",
+  "reason": "Gentilic (Cushite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:כַּרְמְלִי",
+  "id": "H3761",
+  "word": "כַּרְמְלִי",
+  "action": "name",
+  "reason": "Gentilic (the Carmelite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "מאב",
+  "id": "H4125",
+  "word": "מוֹאָבִי",
+  "action": "name",
+  "reason": "Gentilic (Moabitish), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מְחֹלָתִי",
+  "id": "H4259",
+  "word": "מְחֹלָתִי",
+  "action": "name",
+  "reason": "Gentilic (the Mĕḥolathite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מָכִירִי",
+  "id": "H4354",
+  "word": "מָכִירִי",
+  "action": "name",
+  "reason": "Gentilic (the Machirites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מַעֲכָתִי",
+  "id": "H4602",
+  "word": "מַעֲכָתִי",
+  "action": "name",
+  "reason": "Gentilic (the Maachathites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מְצֹבָיָה",
+  "id": "H4677",
+  "word": "מְצֹבָיָה",
+  "action": "name",
+  "reason": "Gentilic (Metsobajah), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מֵרֹנֹתִי",
+  "id": "H4824",
+  "word": "מֵרֹנֹתִי",
+  "action": "name",
+  "reason": "Gentilic (the Merothonite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מִשְׁרָעִי",
+  "id": "H4954",
+  "word": "מִשְׁרָעִי",
+  "action": "name",
+  "reason": "Gentilic (the Mishra‛ites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:נְטֹפָתִי",
+  "id": "H5200",
+  "word": "נְטֹפָתִי",
+  "action": "name",
+  "reason": "Gentilic (the Neṭophathite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:סְפַרְוִי",
+  "id": "H5616",
+  "word": "סְפַרְוִי",
+  "action": "name",
+  "reason": "Gentilic (of Sepharvaim), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:עַמּוֹנִי",
+  "id": "H5984",
+  "word": "עַמּוֹנִי",
+  "action": "name",
+  "reason": "Gentilic (Ammonite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:עַרְבָתִי",
+  "id": "H6164",
+  "word": "עַרְבָתִי",
+  "action": "name",
+  "reason": "Gentilic (place of the depression), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:עַשְׁתְּרָתִי",
+  "id": "H6254",
+  "word": "עַשְׁתְּרָתִי",
+  "action": "name",
+  "reason": "Gentilic (Ashterathite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:קֵינִי",
+  "id": "H7017",
+  "word": "קֵינִי",
+  "action": "name",
+  "reason": "Gentilic (Kenite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:שׁוּנִי",
+  "id": "H7765",
+  "word": "שׁוּנִי",
+  "action": "name",
+  "reason": "Gentilic (a Shunite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:תִּמְנִי",
+  "id": "H8554",
+  "word": "תִּמְנִי",
+  "action": "name",
+  "reason": "Gentilic (the Timnite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:בּוּל",
+  "id": "H945",
+  "word": "בּוּל",
+  "action": "name",
+  "reason": "Proper name (the month Bul), like Adar, Ziv and Nisan"
+ },
+ {
+  "family": "word:הַרְמוֹן",
+  "id": "H2038",
+  "word": "הַרְמוֹן",
+  "action": "name",
+  "reason": "Proper name (place, Amos 4:3)"
+ },
+ {
+  "family": "word:סִלָּא",
+  "id": "H5538",
+  "word": "סִלָּא",
+  "action": "name",
+  "reason": "Proper name (place, 2 Kgs 12:20)"
+ },
+ {
+  "family": "word:פַּרְעֹה",
+  "id": "H6547",
+  "word": "פַּרְעֹה",
+  "action": "name",
+  "reason": "Proper name (Pharaoh, the king of Egypt), as Sela treats other titles used as names"
+ },
+ {
+  "family": "word:רֶ֫בַע",
+  "id": "H7254",
+  "word": "רֶ֫בַע",
+  "action": "name",
+  "reason": "Proper name (Reba, king of Midian)"
+ },
+ {
+  "family": "גדד",
+  "id": "H1409",
+  "word": "גָּד",
+  "action": "split",
+  "reason": "גָּד 'fortune' is unrelated to גדד 'troop, penetrate'",
+  "new_label": "fortune"
  }
 ]

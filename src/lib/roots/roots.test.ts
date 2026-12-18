@@ -76,6 +76,17 @@ describe("lookupRoot", () => {
     expect(rootId(5368)).not.toBe(rootId(5367)); // Aramaic נְקַשׁ 'knock' / Hebrew נָקַשׁ 'lay a snare'
   });
 
+  it("treats peoples, months and titles used as names as names, like Edomite and Nisan", () => {
+    for (const s of [2983, 4125, 5984, 1569, 3569, 7017, 945, 6547]) {
+      // Jebusite, Moabite, Ammonite, Gileadite, Cushite, Kenite, Bul, Pharaoh
+      expect(root(s).root).toBeUndefined();
+      expect(root(s).isName).toBe(true);
+    }
+    expect(root(7249).isName).toBeUndefined(); // רַב־סָרִיס 'chief officer' is a title, still a word
+    expect(root(762).isName).toBeUndefined(); // אֲרָמִית 'in Aramaic' is a word
+    expect(root(1416).root).toBeDefined(); // גְּדוּד 'troop' keeps its family without גָּד 'fortune'
+  });
+
   it("marks proper names, which get no root", () => {
     expect(root(5838).root).toBeUndefined(); // Azariah is not grouped with עזר 'help'
     expect(root(3478).root).toBeUndefined(); // Israel

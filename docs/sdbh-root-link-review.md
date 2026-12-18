@@ -198,5 +198,13 @@ Each row breaks at least one principle.
   meaning (שְׂעַר "hair", not the family's "male goat"; חֵיוָא "beast", not "live").
 - Qualifiers that existed only to tell a Hebrew word from its Aramaic twin, and can no longer
   appear, were removed.
+- **Names** (owner: names spanning several roots break chips; move them to names): 29 peoples
+  and clans filed as words (Jebusite, Moabite, Ammonite, Gileadite, Cushite, Kenite, the
+  Babylonians, "the X-ite" clans …), the month Bul, the places Harmon and Silla, Reba, and
+  Pharaoh are now names, as Edomite, Egyptian, Philistine and Nisan already were. Kept as words:
+  titles with a meaning (Rab-saris "chief officer", Tirshatha "governor"), teraphim, Lilith
+  "night creature", Urim, Sabbath, Sheol, the star names, and "in Aramaic" / "in Hebrew".
+- גָּד "fortune" is split from גדד "troop" (it does not occur in Sela's text: Gen 30:11 reads
+  בגד, Isa 65:11 the deity Gad).
 - Also fixed while checking: the gentilic "Canaanite" is a name; a Strong's number that covers
   a name and a word (קוּם, רֹאשׁ, לֵב, גּוֹי …) no longer hides the word's 3,302 occurrences.
