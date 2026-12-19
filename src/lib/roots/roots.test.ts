@@ -103,6 +103,11 @@ describe("lookupRoot", () => {
     expect(root(7218, "ezekiel", 38, 2).isName).toBe(true);
     expect(root(6965).isName).toBeUndefined(); // קוּם 'arise' (Leb Qamay, Jer 51:1, is a name)
     expect(root(6965, "jeremiah", 51, 1).isName).toBe(true);
+    // גָּדוֹל 'great' and הִגְדַּלְתָּ 'you increased' repeat a root in Isaiah 9:2-3 (Haggedolim, Neh 11:14, is a name)
+    expect(root(1419, "isaiah", 9, 2).isName).toBeUndefined();
+    expect(rootId(1419, "isaiah", 9, 2)).toBeDefined();
+    expect(rootId(1419, "isaiah", 9, 2)).toBe(rootId(1431, "isaiah", 9, 3));
+    expect(root(1419, "nehemiah", 11, 14).isName).toBe(true);
     // כְּנַעַן 'merchant' and כְּנַעֲנִי 'trader' are one word family; Canaan and Canaanite are names
     const merchant = root(3667, "zephaniah", 1, 11);
     expect(merchant.isName).toBeUndefined();
