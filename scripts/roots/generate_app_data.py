@@ -94,9 +94,24 @@ def familiar(strong_number, lemma):
         return contextual if contextual in plural_forms[s] else best
     return clean(lemma)
 
+# Names decided by how Sela's text tags each occurrence (decisions/name_words.json, applied to root_map
+# by finalize.py): a name written as two words from different roots (Allon-bacuth 'oak of weeping') is
+# a word in each part's family, shown there by that part (אַלּוֹן in 'oak', בָּכוּת in 'weep').
+name_words = decision('name_words.json')
+name_parts = {e['id'][1:]: e for e in name_words.get('parts', {}).get('entries', [])}  # strong (no letter) -> entry
+family_key = {unicodedata.normalize('NFC', r['root']): r['root'] for r in rows if r['root']}  # decision keys in any mark order
+for e in name_parts.values():
+    for part in e['parts']:
+        if unicodedata.normalize('NFC', part[1]) not in family_key: raise SystemExit(f"name_words.json: unknown family {part[1]}")
+        part[1] = family_key[unicodedata.normalize('NFC', part[1])]
 members_of = collections.defaultdict(list)
 for r in rows:
-    if r['kind'] == 'word' and r['root']: members_of[r['root']].append(r)
+    if r['kind'] != 'word' or not r['root']: continue
+    if r['strong'] in name_parts and not r['aug']:
+        for word, key, _ in name_parts[r['strong']]['parts']:
+            members_of[key].append(dict(r, root=key, lemma=word))
+        continue
+    members_of[r['root']].append(r)
 
 # A root_map row is one homonym of a Strong's number: its own OSHB letter, or (no letter) every
 # occurrence not claimed by the number's other lettered rows.
@@ -320,6 +335,20 @@ for f in sorted(glob.glob(os.path.join(MORPH, 'wlc', '*.xml'))):
         if len(by_strong.get(s, [])) < 2: continue
         default = strong.get(str(s), -1); actual = aug_root.get((s, a), default)
         if actual != default: exceptions[f"{BOOKS[code]}|{ec}|{ev}|{s}|{n}"] = actual
+# Each part of a two-word name joins its own family: the nth row of the name in a verse is part n.
+for s_, e in name_parts.items():
+    for v in e['verses']:
+        for n, (_, key, _) in enumerate(e['parts']):
+            i = idx(key)
+            if i != strong.get(s_): exceptions[f'{v}|{s_}|{n}'] = i
+            else: exceptions.pop(f'{v}|{s_}|{n}', None)
+# Words of a family that are part of a name in one verse (יְמִינִי 'Benjaminite', not 'right hand'):
+# those occurrences are names, matched with the name's other Strong's number.
+occurrence_names = name_words.get('names', {}).get('entries', [])
+for e in occurrence_names:
+    for v in e['verses']:
+        book, c, vs, n = v.split('|')
+        exceptions[f"{book}|{c}|{vs}|{e['strong']}|{n}"] = -1
 if len(sys.argv) > 4:  # optional: compare chapter/verse layout with heb_bible ("book=c:maxv,..." per book)
     bad = 0
     for bk, rest in re.findall(r'([a-z0-9 ]+?)=([\d:,]+)', open(sys.argv[4], encoding='utf-8').read()):
@@ -352,6 +381,10 @@ names = sorted({int(r['strong']) for r in rows if r['kind'] == 'name'} - set(YAH
 name_groups = {}
 for group in decision('name_groups.json', {'groups': []})['groups']:
     for s in group[1:]: name_groups[str(s)] = int(group[0])
+for e in occurrence_names:  # only the name's occurrences (no root) use these
+    names = sorted(set(names) | {e['strong']})
+    lemmas[str(e['strong'])] = [clean(e['word']), e['label']]
+    if e.get('group'): name_groups[str(e['strong'])] = name_groups.get(str(e['group']), e['group'])
 # Dictionary words written as two or more words (אַל־תַּשְׁחֵת, יְפֵה־פִיָּה): heb_bible gives each part its
 # own row with the same Strong's number, and those rows are one occurrence, not a repetition.
 # Judged on the Strong's number's main entry: a sub-sense written as a phrase (כִּי אִם under כִּי) doesn't count.
@@ -360,7 +393,7 @@ def multiword(lemma):
 main_entry = {}
 for r in rows:
     if r['strong'] not in main_entry or not r['aug']: main_entry[r['strong']] = r
-compounds = sorted(int(s) for s, r in main_entry.items() if r['kind'] != 'name' and multiword(r['lemma']))
+compounds = sorted(int(s) for s, r in main_entry.items() if r['kind'] != 'name' and multiword(r['lemma']) and s not in name_parts and 'name_words' not in r['notes'])
 
 # Each word of a family keeps its own form and English label, so a chip can follow the passage:
 # a chapter full of חֹדֶשׁ reads "month", Ps 51:10's חַדֵּשׁ "new", though both are the "new" family.
@@ -371,6 +404,11 @@ compounds = sorted(int(s) for s, r in main_entry.items() if r['kind'] != 'name' 
 #         decisions/member_labels.json {"<family key>|<strong>" or strong: label} (the family key tells
 #         apart homonyms that share a Strong's number, שַׂעַר 'storm' / 'horror'), else the lexicon gloss
 member_labels, verb_labels = decision('member_labels.json'), decision('verb_labels.json')
+# a name read as a word is labelled in its family by its reviewed English (Abaddon 'destruction')
+for e in name_words.get('words', {}).get('entries', []):
+    if e.get('label') and e['id'][1:].isdigit() and e['id'][1:] not in member_labels: member_labels[e['id'][1:]] = e['label']
+for s_, e in name_parts.items():
+    for word, key, label in e['parts']: member_labels[unicodedata.normalize('NFC', f'{key}|{s_}')] = label
 def plain_gloss(g): return re.sub(r'^to ', '', re.split(r'[;,]', g or '')[0].strip().rstrip('?'))
 words = {}
 for key, i in ridx.items():

@@ -74,6 +74,20 @@ for e in (json.load(open(af)) if os.path.exists(af) else []):
         r['root']=e['to']; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'moved from '+e['family']+' (audit)'
     elif e['action']=='split' and r['root']==e['family']:
         r['root']=f"{e['family']} ‹{e['new_label']}›"; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'split from '+e['family']+' (audit)'
+# 2c) names Sela's text treats as words (decisions/name_words.json, reviewed): a name whose occurrences
+# are all tagged as ordinary words joins the family BDB files it under (Abaddon 'destruction' with אבד);
+# a name written as two words from different roots (Allon-bacuth 'oak of weeping') joins its first
+# part's family here, and generate_app_data.py gives each later part its own family.
+nw=json.load(open(D('name_words.json'),encoding='utf-8')) if os.path.exists(D('name_words.json')) else {}
+def make_word(r,key,note):
+    key=root_by_nfc.get(NFC(key),key)
+    if key not in roots_now and not any(x['root']==key for x in R): raise SystemExit(f'name_words.json: unknown family {key} for H{r["strong"]}{r["aug"]}')
+    disp=next((x['root_display'] for x in R if x['root']==key and x['kind']=='word' and x['root_display'] and x['lang']=='heb'),'')
+    r['kind']='word'; r['root']=key; r['root_display']=disp; r['notes']=(r['notes']+'; ' if r['notes'] else '')+note
+for e in nw.get('words',{}).get('entries',[]):
+    if e['id'] in byid: make_word(byid[e['id']],e['root'],'name read as a word (name_words)')
+for e in nw.get('parts',{}).get('entries',[]):
+    if e['id'] in byid: make_word(byid[e['id']],e['parts'][0][1],'name in parts: '+' + '.join(p[1] for p in e['parts'])+' (name_words)')
 # 3) names -> final roots of their source words
 best={}
 for r in R:

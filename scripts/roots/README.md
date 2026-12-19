@@ -24,6 +24,17 @@ Identical Words panel. Output: `src/lib/roots/rootData.json` (loaded server-side
   English spells alike (חָם / הָם) stay apart. A name written as two words (בֵּית לֶחֶם) counts once.
   Names' English labels follow the spellings of STEPBible.org's TBESH lexicon (CC BY 4.0: Joshua, Absalom, not Strong's Jehoshua,
   Abishalom), reviewed so each still names what the text names (`decisions/word_labels.json`).
+  Names are decided **per occurrence**, not per dictionary entry: a Strong's number that covers a name
+  and a word (Haggedolim / גָּדוֹל "great") is a name only in the name's own occurrences. Where the
+  lexicons call something a name but Sela's Hebrew text (heb_bible) tags it as an ordinary word, it is
+  read as a word and joins the family BDB files it under: Mara "bitter" (Ruth 1:20), Abaddon
+  "destruction", Rahab, Thummim (`decisions/name_words.json`). A name written as two words from
+  different roots joins one family per part (מָגוֹר מִסָּבִיב "terror / around", Jer 20:3, linking it to
+  Jer 20:10). The other way round, a word the text tags as part of a name in one verse is a name there
+  only (יְמִינִי "Benjaminite", 1 Sam 9:1, not "right hand"). Each case is reviewed: the tag is sometimes
+  on the wrong word, the ordinary word used for a place (the Negev, the Nile, the valley) stays a word,
+  and a name stays a name where its family would mislead (Asherah would read as אַשְׁרֵי "blessed",
+  Ophel as "tumor").
   God's names are the exception, as two groups: יהוה, יָהּ, יֱהוִה ("Yahweh"), and אֱלֹהִים, אֵל,
   אֱלוֹהַּ, Aramaic אֱלָהּ ("God", chip אלהים: BDB's bare letters אלה would read as אֵלֶּה "these").
 - Words written as several words (אַל־תַּשְׁחֵת, יְפֵה־פִיָּה; `compounds` in the data) have one heb_bible
@@ -93,6 +104,7 @@ Chips show **unpointed** letters, so they name the root and its family rather th
   (`docs/sdbh-root-link-review.md`): Aramaic twins, other spellings and by-forms of one word, and
   weak-letter or doubled-letter roots of the same meaning (עול / עולל). A moved word takes the root
   letters of the family it joins, so the chip shows one root.
+- names: `name_words.json` (names read as words, two-word names split into parts, words that are a name in one verse)
 - naming: `teacher_naming.json` (`{family key: "verb" | strong of the family noun}`)
 - English: `root_labels.json` (each family), `word_labels.json` (words without a root),
   `member_labels.json` (each noun/adjective inside a family, keyed by Strong's number, or by

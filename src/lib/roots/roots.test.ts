@@ -101,8 +101,10 @@ describe("lookupRoot", () => {
     expect(root(7218).isName).toBeUndefined(); // רֹאשׁ 'head' (Rosh, Ezek 38:2, is a name)
     expect(root(7218).root).toBeDefined();
     expect(root(7218, "ezekiel", 38, 2).isName).toBe(true);
-    expect(root(6965).isName).toBeUndefined(); // קוּם 'arise' (Leb Qamay, Jer 51:1, is a name)
-    expect(root(6965, "jeremiah", 51, 1).isName).toBe(true);
+    expect(root(6965).isName).toBeUndefined(); // קוּם 'arise'
+    // Jer 51:1 לֵב קָמָי: Sela's text tags קָמָי 'those who rise up' as a verb, so it joins קוּם
+    expect(root(6965, "jeremiah", 51, 1).isName).toBeUndefined();
+    expect(rootId(6965, "jeremiah", 51, 1)).toBe(rootId(6965));
     // גָּדוֹל 'great' and הִגְדַּלְתָּ 'you increased' repeat a root in Isaiah 9:2-3 (Haggedolim, Neh 11:14, is a name)
     expect(root(1419, "isaiah", 9, 2).isName).toBeUndefined();
     expect(rootId(1419, "isaiah", 9, 2)).toBeDefined();
@@ -114,6 +116,29 @@ describe("lookupRoot", () => {
     expect(merchant.root?.id).toBe(root(3669, "proverbs", 31, 24).root?.id);
     expect(root(3667, "genesis", 9, 18).isName).toBe(true);
     expect(root(3669, "genesis", 12, 6).isName).toBe(true);
+  });
+
+  it("decides names by how Sela's text tags each occurrence", () => {
+    // names the text reads as words join their family: Mara 'bitter' (Ruth 1:20 'call me Mara, for
+    // Shaddai has dealt very bitterly with me'), Abaddon 'destruction' (Job 26:6)
+    expect(root(4755, "ruth", 1, 20).isName).toBeUndefined();
+    expect(rootId(4755, "ruth", 1, 20)).toBe(rootId(4843, "ruth", 1, 20));
+    expect(rootId(11, "job", 26, 6)).toBe(rootId(6));
+    expect(root(11, "job", 26, 6).member?.label).toBe("destruction");
+    // a name in two words from different roots: each part joins its own family and counts once
+    expect(isCompoundWord(4036)).toBe(false);
+    expect(rootId(4036, "jeremiah", 20, 3)).toBe(rootId(4032, "jeremiah", 20, 10)); // מָגוֹר 'terror'
+    expect(root(4036, "jeremiah", 20, 3, 1).root?.id).toBe(rootId(5439, "jeremiah", 20, 10)); // מִסָּבִיב 'around'
+    expect(rootId(439, "genesis", 35, 8)).toBe(rootId(437, "genesis", 35, 8)); // Allon-bacuth: 'oak'...
+    expect(root(439, "genesis", 35, 8, 1).root?.id).toBe(rootId(1058)); // ...'of weeping'
+    // names Sela's text tags as names stay names, matched with their name
+    expect(root(4176, "genesis", 12, 6).isName).toBe(true); // Moreh, not 'teacher'
+    const benjaminite = root(3227, "1 samuel", 9, 1);
+    expect(benjaminite.isName).toBe(true); // 'a Benjaminite', not 'right hand'
+    expect(benjaminite.nameGroup).toBe(1145);
+    expect(root(3227, "ezekiel", 4, 6).root?.id).toBe(rootId(3225)); // 'right side'
+    expect(root(6077, "nehemiah", 3, 26).isName).toBe(true); // Ophel: its family also means 'tumors'
+    expect(root(842, "judges", 6, 25).isName).toBe(true); // Asherah: its root would link it to 'blessed'
   });
 
   it("knows which dictionary words are written as several words", () => {

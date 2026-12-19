@@ -1116,5 +1116,12 @@
   "word": "מוּל",
   "action": "word",
   "reason": "מוּל 'in front of' is a preposition (36 uses), filed as a name"
+ },
+ {
+  "family": "ירה I",
+  "id": "H4176",
+  "word": "מוֹרֶה",
+  "action": "name",
+  "reason": "Moreh is a place in all three occurrences (the oak(s) of Moreh, Gen 12:6, Deut 11:30; the hill of Moreh, Judg 7:1), tagged as a proper noun in Sela's text, not 'teacher'"
  }
 ]
