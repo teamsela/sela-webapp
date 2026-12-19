@@ -62,3 +62,6 @@ yarn.lock
 # local feature docs
 /local/
 .env*.local
+
+# downloaded research data (scripts/pausal)
+/.cache/
