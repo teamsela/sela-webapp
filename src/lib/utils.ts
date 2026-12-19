@@ -171,12 +171,13 @@ const HEBREW_LETTERS = /[^\u05D0-\u05EA]/g;
  * - its root group (motifData.root) when it has one,
  * - otherwise its Strong's number (particles, unrooted words: exact match),
  * - otherwise (untagged words such as לוֹ) its consonantal spelling.
- * Proper names are left out (undefined). God's names are root groups: "Yahweh" (יהוה, יָהּ)
- * and "God" (אֱלֹהִים, אֵל, אֱלוֹהַּ).
+ * Proper names match only the same name ("n" + the name's Strong's number, shared by its Hebrew and
+ * Aramaic and long/short spellings), never other words of their root. God's names are root groups:
+ * "Yahweh" (יהוה, יָהּ) and "God" (אֱלֹהִים, אֵל, אֱלוֹהַּ).
  */
 export function wordGroupKey(word: WordProps): string | undefined {
   if (word.motifData?.isName) {
-    return undefined;
+    return `n${word.motifData.nameGroup ?? word.strongNumber}`;
   }
   if (word.motifData?.root) {
     return word.motifData.root.id;

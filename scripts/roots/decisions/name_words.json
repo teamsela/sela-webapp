@@ -1,0 +1,46 @@
+{
+  "about": "Names decided one occurrence at a time, by how Sela's Hebrew text (heb_bible) tags each word: a word tagged as a proper noun (N-proper) is a name, a word tagged as an ordinary noun, adjective or verb is a word. Reviewed by hand, because the tag is sometimes on the wrong word (Jer 49:36 'Elam' on עוֹלָם) and the ordinary word used for a place (the Negev, the Nile, the valley) stays a word.",
+  "words": {
+    "about": "Names in the lexicons that Sela's text treats as ordinary words, usually because the text plays on their meaning. Each joins the family BDB files it under. Left as names: Asherah (BDB's root would link it to אַשְׁרֵי 'blessed'), Merathaim (root uncertain), Metheg-ammah (obscure), Ophel (BDB's family also holds עֳפָלִים 'tumors', so Nehemiah 3 would read 'tumor'), Haroeh (a person), Zephonite (a clan).",
+    "entries": [
+      {"id": "H11", "word": "אֲבַדּוֹן", "root": "אבד", "label": "destruction", "reason": "Abaddon, 'destruction' in Job, Psalms and Proverbs, parallel to Sheol and death"},
+      {"id": "H206", "word": "אָוֶן", "root": "און I", "label": "wickedness", "reason": "Valley of Aven, 'valley of wickedness' (Amos 1:5)"},
+      {"id": "H1056", "word": "בָּכָא", "root": "word:בָּכָא", "label": "balsam tree", "reason": "Valley of Baca (Ps 84:6), filed by BDB with בָּכָא 'balsam tree'"},
+      {"id": "H1117", "word": "בָּמָה", "root": "word:בָּמָה", "label": "high place", "reason": "Ezek 20:29 plays on it: 'What is the high place (הַבָּמָה)... and its name is called Bamah'"},
+      {"id": "H1336", "word": "בֶּתֶר", "root": "בתר", "label": "cleft", "reason": "'mountains of Bether', the cleft mountains (Song 2:17)"},
+      {"id": "H1471b", "word": "גּוֹיִם", "root": "גוה", "reason": "Tidal 'king of nations' (Gen 14:1, 9), tagged and glossed as 'nations'"},
+      {"id": "H2510", "word": "חָלָק", "root": "חלק II", "label": "smooth", "reason": "Mount Halak, 'the smooth (bare) mountain' (Josh 11:17, 12:7)"},
+      {"id": "H4389", "word": "מַכְתֵּשׁ", "root": "כתש", "label": "mortar", "reason": "'Wail, inhabitants of the Mortar' (Zeph 1:11)"},
+      {"id": "H4632", "word": "מְעָרָה", "root": "ערר I", "label": "cave", "reason": "Mearah, 'cave' (Josh 13:4)"},
+      {"id": "H4706", "word": "מִצְעָר", "root": "צער", "label": "small", "reason": "Mount Mizar, 'the little mountain' (Ps 42:6)"},
+      {"id": "H4755", "word": "מָרָא", "root": "מרר I", "label": "bitter", "reason": "'Call me Mara, for Shaddai has dealt very bitterly (הֵמַר) with me' (Ruth 1:20)"},
+      {"id": "H4869b", "word": "מִשְׂגָּב", "root": "שגב", "reason": "'the high stronghold is put to shame' (Jer 48:1), tagged and glossed as a word"},
+      {"id": "H6559", "word": "פְּרָצִים", "root": "פרץ I", "label": "breakthrough", "reason": "Mount Perazim, recalling the LORD's breaking through (פָּרַץ) at Baal-perazim (Isa 28:21)"},
+      {"id": "H6965a", "word": "קָמָי", "root": "קום", "reason": "'those who rise up against me' (Jer 51:1), tagged as a verb; לֵב, tagged as a name there, stays a name"},
+      {"id": "H7294", "word": "רַהַב", "root": "רהב", "label": "Rahab", "reason": "Rahab the sea monster, 'the proud' (Job 9:13) and 'the storm' (Job 26:12), of the same word as Isa 30:7's רַהַב"},
+      {"id": "H7462a", "word": "הָרֹעִים", "root": "רעה I", "reason": "Beth-eked 'of the shepherds' (2 Kgs 10:12): only 'the shepherds' has this number, tagged as a verb"},
+      {"id": "H8453b", "word": "תֹּשָׁב", "root": "ישב", "reason": "'of the settlers of Gilead' (1 Kgs 17:1), tagged and glossed as a word"},
+      {"id": "H8550", "word": "תֻּמִּים", "root": "תמם", "label": "Thummim", "reason": "Thummim, 'perfections', the partner of Urim, which already joins אוֹר 'light'"}
+    ]
+  },
+  "parts": {
+    "about": "Names written as two words whose parts come from different roots: each part joins its own family and counts as its own word. verses = heb_bible verses where the name occurs (book|chapter|verse); the nth row of the name in the verse is part n.",
+    "entries": [
+      {"id": "H439", "word": "אַלּוֹן בָּכוּת", "parts": [["אַלּוֹן", "אלל II", "oak"], ["בָּכוּת", "בכה", "weeping"]],
+       "verses": ["genesis|35|8"], "reason": "'buried under the oak... and he called its name Allon-bacuth', oak of weeping (Gen 35:8)"},
+      {"id": "H4036", "word": "מָגוֹר מִסָּבִיב", "parts": [["מָגוֹר", "גור III", "terror"], ["מִסָּבִיב", "סבב", "around"]],
+       "verses": ["jeremiah|20|3"], "reason": "'Terror on every side' (Jer 20:3), repeated as words in Jer 20:10, 6:25, 46:5, 49:29"},
+      {"id": "H4610", "word": "מַעֲלֵה עַקְרַבִּים", "parts": [["מַעֲלֵה", "עלה", "ascent"], ["עַקְרַבִּים", "word:עַקְרָב", "scorpions"]],
+       "verses": ["numbers|34|4", "joshua|15|3", "judges|1|36"], "reason": "the Ascent of Scorpions on Judah's southern border (Josh 15:3: '...to the Ascent of Akrabbim... and it went up')"}
+    ]
+  },
+  "names": {
+    "about": "Words of a family that Sela's text tags as a proper noun where they are part of a name: only those occurrences are names. verses = book|chapter|verse|n (n = nth word with that Strong's number in the verse). Moreh, a place in all three of its occurrences, is made a name in audit_fixes.json.",
+    "entries": [
+      {"strong": 3227, "word": "יְמִינִי", "label": "Benjaminite", "group": 1145, "verses": ["1 samuel|9|1|0", "1 samuel|9|4|0", "1 samuel|22|7|0"],
+       "reason": "'a Benjaminite' (1 Sam 9:1, 9:4 'land of the Benjaminite', 22:7 'you Benjaminites'), not 'right hand'"},
+      {"strong": 3225, "word": "יָמִין", "label": "Benjamin", "group": 1144, "verses": ["1 samuel|9|1|0"],
+       "reason": "second half of 'Benjamin' written as two words, מִבִּן יָמִין (1 Sam 9:1)"}
+    ]
+  }
+}

@@ -80,6 +80,11 @@ export const manualToMarkdown = (): string => {
         r.items.forEach((x) => out.push(`- ${text(x)}`));
         out.push("");
       });
+      if (s.notes?.length) {
+        out.push("#### Additional notes", "");
+        s.notes.forEach((x) => out.push(`- ${text(x)}`));
+        out.push("");
+      }
       if (s.source) out.push(`*Source: ${text(s.source)}*`, "");
     });
   });
