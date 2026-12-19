@@ -116,3 +116,9 @@ the table to paste. Downloads the 39 OSHB book files (about 28 MB) into
 ```bash
 python3 scripts/pausal/derive_word_choice.py
 ```
+
+## semantic-domains/
+
+Builds `data/semantic-domains/` (CSV tables of SDBH semantic domains, senses and
+their Bible occurrences) from the UBS open-licence Hebrew dictionary. See
+`scripts/semantic-domains/README.md`.

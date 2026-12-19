@@ -35,7 +35,7 @@ describe("manual content", () => {
   });
 
   it("has every section a pop-up opens", () => {
-    ["color", "word-box", "line", "strophe", "stanza", "counter", "categories", "parts-of-speech", "verbal-stems", "read-aloud", "layers", "accents", "pausal", "verb-conjugations", "pgn"].forEach((id) =>
+    ["color", "word-box", "line", "strophe", "stanza", "counter", "categories", "semantic-domains", "parts-of-speech", "verbal-stems", "read-aloud", "layers", "accents", "pausal", "verb-conjugations", "pgn"].forEach((id) =>
       expect(findSection(id), id).toBeDefined(),
     );
   });

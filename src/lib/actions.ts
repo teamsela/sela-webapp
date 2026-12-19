@@ -1241,9 +1241,17 @@ export async function fetchPassageData(studyId: string) {
 
     // The study row is per-user and mutable, so it is never cached. Only the
     // passage's reference data goes through getBibleData.
-    const bibleData = currentStudy
-      ? await getBibleData(currentStudy.book || 'psalms', currentStudy.passage || '')
-      : [];
+    const book = currentStudy?.book || 'psalms';
+    const passage = currentStudy?.passage || '';
+    let bibleData = currentStudy ? await getBibleData(book, passage) : [];
+
+    // Semantic domains are added after the cache (cheap in-memory lookup), so
+    // passages cached before the data existed get them too.
+    if (bibleData.length) {
+      const { withSemanticDomains } = await import('./semanticDomains');
+      const passageInfo = parsePassageInfo(passage, book);
+      bibleData = withSemanticDomains(bibleData, (passageInfo instanceof Error ? undefined : passageInfo.book) ?? book);
+    }
 
     const passageData: PassageStaticData = { study: studyData, bibleData };
     return passageData;

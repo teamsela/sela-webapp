@@ -104,6 +104,8 @@ export type MotifData = {
     compoundPart?: boolean;
     /** This word's own form and English label within its root family (see src/lib/roots). */
     member?: { word: string; label: string };
+    /** SDBH lexical semantic domain codes of this occurrence (see src/lib/semanticDomains). */
+    semanticDomains?: string[];
 }
 
 export type WordInformation = {

@@ -65,6 +65,7 @@ export enum MotifType {
     none,
     identical,
     category,
+    semanticDomain,
 }
 
 export enum SyntaxType {

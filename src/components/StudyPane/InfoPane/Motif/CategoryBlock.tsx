@@ -12,7 +12,8 @@ export const CategoryBlock = ({
     setSelectedCategory,
     value,
     lastSelectedWords,
-    setLastSelectedWords
+    setLastSelectedWords,
+    title,
 }: {
     category: String,
     index: number,
@@ -20,7 +21,9 @@ export const CategoryBlock = ({
     setSelectedCategory: React.Dispatch<React.SetStateAction<String>>,
     value: { strongNumbers: number[], count: number, wordProps: WordProps[] },
     lastSelectedWords: WordProps[],
-    setLastSelectedWords: React.Dispatch<React.SetStateAction<WordProps[]>>
+    setLastSelectedWords: React.Dispatch<React.SetStateAction<WordProps[]>>,
+    /** Hover text for the label (Semantic Domains uses it for the domain's path and description). */
+    title?: string,
 }) => {
     const { ctxSelectedWords, ctxSetSelectedWords, ctxSetNumSelectedWords, ctxColorAction, ctxSelectedColor, ctxWordsColorMap, ctxStudyMetadata } = useContext(FormatContext);
 
@@ -93,6 +96,7 @@ export const CategoryBlock = ({
                 <span
                     className="flex mx-1 my-1"
                     onClick={handleClick}
+                    title={title}
                 >
                     <span
                         className={`flex select-none px-2 py-1 items-center justify-center text-center hover:opacity-60 leading-none text-lg`}
