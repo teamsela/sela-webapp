@@ -108,7 +108,7 @@ h3{font-size:10pt;margin:0 0 4pt;break-after:avoid}
 .h .lt{font-size:6pt}
 .kl{font:700 8pt Helvetica,Arial,sans-serif;min-width:8pt}
 .lnote{border-top:1px solid #E2E8F0;padding-top:4pt;font-size:9pt}
-@media screen{html{background:#E2E8F0}body{width:${pageW}in;min-height:${pageH}in;margin:16px auto;padding:0.6in;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.15)}}
+@media screen{html{background:#F4F6FA radial-gradient(rgba(100,116,139,.16) 1px,transparent 1px) 0 0/16px 16px;min-height:100%}body{width:${pageW}in;min-height:${pageH}in;margin:16px auto;padding:0.6in;background:#fff;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 8px 24px -8px rgba(16,24,40,.18)}}
 footer{margin-top:14pt;border-top:1px solid #E2E8F0;padding-top:4pt;display:flex;justify-content:space-between;gap:12pt;font:7pt/1.3 Helvetica,Arial,sans-serif;color:#64748B}`;
   return (
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(o.title)}</title><style>${css}</style></head><body>` +

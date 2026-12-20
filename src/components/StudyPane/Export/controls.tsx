@@ -5,39 +5,59 @@ import type { LetterStyle } from "@/lib/export/letters";
 /* Shared pieces of the export window's panels. */
 
 /*
-  Styled like the rest of Sela: the theme's tokens (primary, stroke, body,
-  gray-2) and the pill tab group of the study header (Layer | Structure | …).
+  A quiet, modern look on Sela's palette: neutral surfaces (white, gray-2,
+  stroke), dark text, and the theme's blue kept for what is on or chosen —
+  switches, focus, the open group, the main button. Choices sit on a soft
+  track with the chosen one raised in white, rather than filled in blue.
 */
 
-export const labelClass = "text-xs font-semibold uppercase tracking-wider text-body dark:text-bodydark";
+export const labelClass = "text-[11px] font-semibold uppercase tracking-[0.08em] text-body dark:text-bodydark";
 
+const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-1 dark:focus-visible:ring-offset-boxdark";
+
+/** An on/off setting: a label and a switch. */
 export const Toggle = ({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) => (
-  <label className="flex cursor-pointer items-start gap-2.5 py-1 text-sm text-black dark:text-white">
-    <input type="checkbox" className="mt-0.5 h-4 w-4 cursor-pointer accent-primary" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-    <span className="flex flex-col">
-      <span className="font-medium">{label}</span>
+  <label className="group flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-1.5 -mx-2 text-sm text-black transition-colors hover:bg-gray-2 dark:text-white dark:hover:bg-meta-4">
+    <span className="flex min-w-0 flex-col">
+      <span>{label}</span>
       {hint && <span className="text-xs text-body dark:text-bodydark">{hint}</span>}
+    </span>
+    <span className="relative inline-flex shrink-0 items-center">
+      <input type="checkbox" role="switch" className={`peer sr-only`} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span
+        aria-hidden="true"
+        className="h-5 w-9 rounded-full bg-stroke transition-colors duration-200 peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40 dark:bg-strokedark"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow-[0_1px_2px_rgba(16,24,40,0.2)] transition-transform duration-200 peer-checked:translate-x-4"
+      />
     </span>
   </label>
 );
 
-/** One choice from a few: the header's pill tab group, full width. */
+/** One choice from a few: a soft track, the chosen option raised in white. */
 export const Segmented = <T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) => (
-  <div role="radiogroup" aria-label={label} className="flex overflow-hidden rounded-full border border-primary dark:border-strokedark">
-    {options.map((o, i) => (
-      <button
-        key={o.value}
-        type="button"
-        role="radio"
-        aria-checked={value === o.value}
-        onClick={() => onChange(o.value)}
-        className={`flex-1 px-2 py-1.5 text-xs font-medium leading-tight transition-colors ${i > 0 ? "border-l border-primary dark:border-strokedark" : ""} ${
-          value === o.value ? "bg-primary text-white" : "text-black hover:bg-primary/10 dark:text-white"
-        }`}
-      >
-        {o.label}
-      </button>
-    ))}
+  <div role="radiogroup" aria-label={label} className="flex gap-0.5 rounded-lg bg-gray-2 p-0.5 ring-1 ring-inset ring-stroke/70 dark:bg-meta-4 dark:ring-strokedark">
+    {options.map((o) => {
+      const on = value === o.value;
+      return (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={on}
+          onClick={() => onChange(o.value)}
+          className={`flex-1 rounded-md px-2 py-1.5 text-xs leading-tight transition-all duration-150 ${FOCUS} ${
+            on
+              ? "bg-white font-semibold text-black shadow-[0_1px_2px_rgba(16,24,40,0.08),0_1px_3px_rgba(16,24,40,0.06)] dark:bg-boxdark dark:text-white"
+              : "font-medium text-body hover:text-black dark:text-bodydark dark:hover:text-white"
+          }`}
+        >
+          {o.label}
+        </button>
+      );
+    })}
   </div>
 );
 
@@ -46,10 +66,12 @@ export const Checks = ({ checks }: { checks: { ok: boolean; text: string }[] }) 
   const warnings = checks.filter((c) => !c.ok);
   if (!warnings.length) return null;
   return (
-    <ul className="mt-auto flex flex-col gap-1.5 pb-4 pt-4">
+    <ul className="mb-4 mt-auto flex flex-col gap-1.5 rounded-lg bg-warning/10 px-3 py-2.5 ring-1 ring-inset ring-warning/25">
       {warnings.map((c) => (
-        <li key={c.text} className="flex gap-2 text-xs leading-snug text-body dark:text-bodydark">
-          <span aria-hidden="true" className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-warning text-[10px] font-bold text-white">!</span>
+        <li key={c.text} className="flex gap-2 text-xs leading-snug text-black dark:text-white">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-px shrink-0 text-warning">
+            <path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+          </svg>
           <span>{c.text}</span>
         </li>
       ))}
@@ -64,41 +86,58 @@ export const LETTER_STYLES: { value: LetterStyle; label: string }[] = [
   { value: "paren", label: "word (a)" },
 ];
 
+export type GroupIcon = "content" | "text" | "show" | "colours" | "layout";
+
+const ICON_PATHS: Record<GroupIcon, ReactNode> = {
+  content: <><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5" /></>,
+  text: <><path d="M4 7V5h16v2" /><path d="M12 5v14" /><path d="M9 19h6" /></>,
+  show: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
+  colours: <><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.2-.9-1.6-.9-2.6 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-4.7-4-8.4-9-8.4Z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10.5" cy="7.5" r="1" /><circle cx="15" cy="8" r="1" /></>,
+  layout: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M10 10v10" /></>,
+};
+
 /**
-  One group of options in an accordion: a header naming the group and, while
-  it's closed, a one-line summary of what's set, so every choice can be read
-  at a glance and only one group's controls are on screen at a time.
+  One group of options in an accordion: an icon, the group's name and,
+  while it's closed, a one-line summary of what's set, so every choice can
+  be read at a glance and only one group's controls are on screen at a time.
 */
-export const Group = ({ id, label, summary, open, onToggle, children }: {
+export const Group = ({ id, icon, label, summary, open, onToggle, children }: {
   id: string;
+  icon: GroupIcon;
   label: string;
   summary: ReactNode;
   open: boolean;
   onToggle: () => void;
   children: ReactNode;
 }) => (
-  <div className="border-b border-stroke last:border-b-0 dark:border-strokedark">
+  <div className={`rounded-xl transition-colors ${open ? "bg-white shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-stroke dark:bg-boxdark dark:ring-strokedark" : ""}`}>
     <button
       type="button"
       aria-expanded={open}
       aria-controls={`export-group-${id}`}
       onClick={onToggle}
-      className="group flex w-full items-center gap-3 py-3.5 text-left"
+      className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${open ? "" : "hover:bg-white/70 dark:hover:bg-boxdark/60"} ${FOCUS}`}
     >
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className={`${labelClass} ${open ? "text-primary dark:text-primary" : "group-hover:text-black dark:group-hover:text-white"}`}>{label}</span>
-        {!open && <span className="truncate text-sm text-black dark:text-white">{summary}</span>}
+      <span
+        aria-hidden="true"
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${open ? "bg-primary/10 text-primary" : "bg-white text-body ring-1 ring-stroke group-hover:text-black dark:bg-boxdark dark:text-bodydark dark:ring-strokedark"}`}
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{ICON_PATHS[icon]}</svg>
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-sm font-semibold text-black dark:text-white">{label}</span>
+        {!open && <span className="truncate text-xs text-body dark:text-bodydark">{summary}</span>}
       </span>
       <svg
         aria-hidden="true"
         width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-        className={`shrink-0 text-body transition-transform duration-200 dark:text-bodydark ${open ? "rotate-180 text-primary" : ""}`}
+        className={`shrink-0 text-bodydark2 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
       >
         <path d="M6 9l6 6 6-6" />
       </svg>
     </button>
     {open && (
-      <div id={`export-group-${id}`} className="flex flex-col gap-3 pb-5">
+      <div id={`export-group-${id}`} className="flex flex-col gap-4 px-3 pb-4 pt-1">
         {children}
       </div>
     )}
@@ -116,29 +155,34 @@ export const summaryOf = (...parts: (string | false | null | undefined)[]) => pa
 
 /** A labelled group of options. */
 export const Section = ({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) => (
-  <div className={`flex flex-col gap-1.5 ${className}`}>
+  <div className={`flex flex-col gap-2 ${className}`}>
     <span className={labelClass}>{label}</span>
     {children}
   </div>
 );
 
-/** A panel's layout: options on the left, the preview on the right, actions along the bottom. */
+/** A panel's layout: options on the left, the preview on the right (on a dotted canvas), actions along the bottom. */
 export const PanelLayout = ({ options, preview, status, actions }: { options: ReactNode; preview: ReactNode; status: string; actions: ReactNode }) => (
   <>
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
-      <div className="flex w-full shrink-0 flex-col border-b border-stroke px-6 py-2 dark:border-strokedark md:w-[300px] md:overflow-y-auto md:border-b-0 md:border-r">{options}</div>
-      <div className="flex-1 bg-gray-2 p-3 dark:bg-boxdark-2 sm:p-6 md:min-h-0 md:overflow-auto">{preview}</div>
+      <div className="flex w-full shrink-0 flex-col gap-1 border-b border-stroke bg-gray-2/60 p-3 dark:border-strokedark dark:bg-boxdark-2 md:w-[312px] md:overflow-y-auto md:border-b-0 md:border-r">{options}</div>
+      <div
+        className="flex-1 bg-[#F4F6FA] p-3 dark:bg-boxdark-2 sm:p-6 md:min-h-0 md:overflow-auto"
+        style={{ backgroundImage: "radial-gradient(rgba(100,116,139,0.16) 1px, transparent 1px)", backgroundSize: "16px 16px" }}
+      >
+        {preview}
+      </div>
     </div>
-    <div className="flex flex-wrap items-center justify-end gap-3 border-t border-stroke px-6 py-4 dark:border-strokedark">
+    <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-stroke bg-white px-6 py-3.5 dark:border-strokedark dark:bg-boxdark">
       <span role="status" className="mr-auto w-full text-sm text-body empty:hidden dark:text-bodydark sm:w-auto">{status}</span>
       {actions}
     </div>
   </>
 );
 
-/* The buttons of Sela's other dialogs (Clone, Share): grey with a stroke, and solid primary. */
-export const secondaryButton = "shrink-0 whitespace-nowrap rounded border border-stroke bg-gray px-5 py-2.5 text-sm font-medium text-black transition hover:border-primary hover:text-primary disabled:opacity-50 dark:border-strokedark dark:bg-meta-4 dark:text-white";
-export const primaryButton = "shrink-0 whitespace-nowrap rounded border border-primary bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-opacity-90 disabled:opacity-50";
+/* Buttons: white with a hairline, and the theme's blue for the one main action. */
+export const secondaryButton = `inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-white px-4 py-2 text-sm font-medium text-black shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-inset ring-stroke transition hover:bg-gray-2 disabled:opacity-50 dark:bg-meta-4 dark:text-white dark:ring-strokedark ${FOCUS}`;
+export const primaryButton = `inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(16,24,40,0.1),inset_0_1px_0_rgba(255,255,255,0.15)] transition hover:bg-[#3446C9] disabled:opacity-50 ${FOCUS}`;
 
 /** Saves a file the browser has in memory. */
 export const downloadBlob = (blob: Blob, name: string) => {

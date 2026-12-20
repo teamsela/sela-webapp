@@ -83,11 +83,12 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, s
       status={status}
       options={
         <>
-          <Group {...group("content")} label="Content" summary={contentSummary}>
+          <Group {...group("content")} icon="content" label="Content" summary={contentSummary}>
             <LayerPicker multiple={false} selected={[layerId]} onToggle={setLayerId} exclude={exclude} setExclude={setExclude} />
           </Group>
           <Group
             {...group("text")}
+            icon="text"
             label="Text"
             summary={summaryOf(
               options.style === "sbl" ? "SBL" : "Sage",
@@ -114,6 +115,7 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, s
           </Group>
           <Group
             {...group("colours")}
+            icon="colours"
             label="Colours"
             summary={
               options.colours === "off"
@@ -146,7 +148,7 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, s
         </>
       }
       preview={
-        <div className="mx-auto max-w-[680px] overflow-x-auto rounded-sm border border-stroke bg-white p-4 shadow-default sm:p-8">
+        <div className="mx-auto max-w-[680px] overflow-x-auto rounded-lg bg-white p-4 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5 sm:p-8">
           <Preview model={model} />
         </div>
       }

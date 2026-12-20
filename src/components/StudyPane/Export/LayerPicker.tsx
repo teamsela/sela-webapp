@@ -45,10 +45,10 @@ const Strophes = ({ stanzas, excluded, setExcluded }: { stanzas: ViewStanza[]; e
     setExcluded([...next].sort((a, b) => a - b));
   };
   return (
-    <div className="ml-6.5 flex flex-col gap-0.5 border-l border-stroke pb-1 pl-3 dark:border-strokedark">
-      <div className="flex gap-3 pb-1 text-xs">
-        <button type="button" className="text-primary hover:underline" onClick={() => setExcluded([])}>All</button>
-      </div>
+    <div className="mx-2.5 mb-2.5 flex flex-col gap-0.5 rounded-md bg-white px-2.5 py-2 ring-1 ring-inset ring-stroke dark:bg-boxdark dark:ring-strokedark">
+      {excluded.length > 0 && (
+        <button type="button" className="self-start pb-1 text-xs font-medium text-primary hover:underline" onClick={() => setExcluded([])}>Select all</button>
+      )}
       {stanzas.map((z) => {
         const nos = z.strophes.map((s) => s.no);
         const on = nos.filter((n) => !out.has(n)).length;
@@ -91,18 +91,24 @@ const LayerPicker = ({ multiple, selected, onToggle, exclude, setExclude }: {
   const outlines = useOutlines();
   const [open, setOpen] = useState<number | null>(null);
   return (
-    <div className="flex flex-col" role={multiple ? undefined : "radiogroup"} aria-label="Layers">
+    <div className="flex flex-col gap-1.5" role={multiple ? undefined : "radiogroup"} aria-label="Layers">
       {ctxLayers.map((l) => {
         const on = selected.includes(l.id);
         const stanzas = outlines.get(l.id) ?? [];
         const total = stanzas.reduce((n, z) => n + z.strophes.length, 0);
         const left = (exclude[String(l.id)] ?? []).filter((n) => n <= total).length;
         return (
-          <div key={l.id} className="flex flex-col">
-            <div className="flex items-center gap-2.5 py-1">
+          // A layer as a card: chosen ones are tinted with the theme's blue.
+          <div
+            key={l.id}
+            className={`flex flex-col rounded-lg ring-1 ring-inset transition-colors ${
+              on ? "bg-primary/[0.04] ring-primary/40 dark:bg-primary/10" : "bg-white ring-stroke hover:ring-bodydark dark:bg-boxdark dark:ring-strokedark"
+            }`}
+          >
+            <div className="flex items-center gap-2.5 px-2.5 py-2">
               <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-sm font-medium text-black dark:text-white">
-                <input type={multiple ? "checkbox" : "radio"} name="export-layer" className="h-4 w-4 shrink-0 accent-primary" checked={on} onChange={() => onToggle(l.id)} />
-                <span aria-hidden="true" className="h-3 w-3 shrink-0 rounded-full" style={{ background: l.fill }} />
+                <input type={multiple ? "checkbox" : "radio"} name="export-layer" className="h-4 w-4 shrink-0 cursor-pointer accent-primary" checked={on} onChange={() => onToggle(l.id)} />
+                <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white dark:ring-boxdark" style={{ background: l.fill }} />
                 <span className="truncate">{l.name}</span>
               </label>
               {on && total > 1 && (
@@ -110,9 +116,12 @@ const LayerPicker = ({ multiple, selected, onToggle, exclude, setExclude }: {
                   type="button"
                   aria-expanded={open === l.id}
                   onClick={() => setOpen(open === l.id ? null : l.id)}
-                  className={`shrink-0 rounded-full border px-2 py-0.5 text-xs transition ${left ? "border-primary text-primary" : "border-stroke text-body hover:border-primary hover:text-primary dark:border-strokedark dark:text-bodydark"}`}
+                  className={`flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                    left ? "bg-primary/10 text-primary" : "text-body hover:bg-gray-2 hover:text-black dark:text-bodydark dark:hover:bg-meta-4"
+                  }`}
                 >
-                  {left ? `${total - left} of ${total}` : `All ${total}`} {open === l.id ? "▴" : "▾"}
+                  {left ? `${total - left} of ${total} strophes` : `All ${total} strophes`}
+                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className={`transition-transform ${open === l.id ? "rotate-180" : ""}`}><path d="M6 9l6 6 6-6" /></svg>
                 </button>
               )}
             </div>

@@ -71,7 +71,7 @@ const ColourNames = ({ colours, drafts, setDrafts }: {
           {groups.length > 1 && <span className="pt-1 text-xs font-semibold text-black dark:text-white">{name(scope)}</span>}
           {cs.map((c) => (
             <div key={c.key} className="flex items-center gap-2">
-              {c.letter && <span className="w-4 shrink-0 text-center text-sm font-bold text-black dark:text-white">{c.letter}</span>}
+              {c.letter && <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-gray-2 text-xs font-bold text-black ring-1 ring-inset ring-stroke dark:bg-meta-4 dark:text-white dark:ring-strokedark">{c.letter}</span>}
               <Swatch c={c} />
               <input
                 type="text"
@@ -82,7 +82,7 @@ const ColourNames = ({ colours, drafts, setDrafts }: {
                 onChange={(e) => setDrafts((d) => ({ ...d, [idOf(c)]: e.target.value }))}
                 onBlur={() => save(c)}
                 onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                className="h-8 min-w-0 flex-1 rounded border border-stroke bg-transparent px-2.5 text-sm text-black outline-none transition focus:border-primary dark:border-form-strokedark dark:bg-form-input dark:text-white"
+                className="h-8 min-w-0 flex-1 rounded-md bg-white px-2.5 text-sm text-black outline-none ring-1 ring-inset ring-stroke transition placeholder:text-bodydark2 focus:ring-2 focus:ring-primary/50 dark:bg-form-input dark:text-white dark:ring-form-strokedark"
               />
             </div>
           ))}

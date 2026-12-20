@@ -150,11 +150,12 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
 
   const options = (
     <>
-      <Group {...group("content")} label="Content" summary={contentSummary}>
+      <Group {...group("content")} icon="content" label="Content" summary={contentSummary}>
         <LayerPicker multiple selected={layerIds} onToggle={toggleLayer} exclude={exclude} setExclude={setExclude} />
       </Group>
       <Group
         {...group("show")}
+        icon="show"
         label="Show"
         summary={summaryOf(
           SHOW.find((o) => o.value === state.show)?.label,
@@ -171,6 +172,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
       </Group>
       <Group
         {...group("colours")}
+        icon="colours"
         label="Colours"
         summary={
           coloured
@@ -205,6 +207,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
       </Group>
       <Group
         {...group("layout")}
+        icon="layout"
         label="Layout"
         summary={
           output === "print"

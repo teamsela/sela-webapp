@@ -110,24 +110,24 @@ const SlidePreview = ({ slides, index, onPick, width }: { slides: SlideSpec[]; i
           Slide {index + 1} of {slides.length} · 16:9
         </span>
         <div className="flex gap-1.5">
-          <button type="button" aria-label="Previous slide" disabled={index === 0} onClick={() => onPick(index - 1)} className="h-8 w-9 rounded-full border border-primary bg-white text-sm text-primary transition hover:bg-primary hover:text-white disabled:border-stroke disabled:text-body disabled:opacity-60 disabled:hover:bg-white dark:bg-boxdark">‹</button>
-          <button type="button" aria-label="Next slide" disabled={index >= slides.length - 1} onClick={() => onPick(index + 1)} className="h-8 w-9 rounded-full border border-primary bg-white text-sm text-primary transition hover:bg-primary hover:text-white disabled:border-stroke disabled:text-body disabled:opacity-60 disabled:hover:bg-white dark:bg-boxdark">›</button>
+          <button type="button" aria-label="Previous slide" disabled={index === 0} onClick={() => onPick(index - 1)} className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-base text-black shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-inset ring-stroke transition hover:bg-gray-2 disabled:text-bodydark2 disabled:hover:bg-white dark:bg-boxdark dark:text-white dark:ring-strokedark">‹</button>
+          <button type="button" aria-label="Next slide" disabled={index >= slides.length - 1} onClick={() => onPick(index + 1)} className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-base text-black shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-inset ring-stroke transition hover:bg-gray-2 disabled:text-bodydark2 disabled:hover:bg-white dark:bg-boxdark dark:text-white dark:ring-strokedark">›</button>
         </div>
       </div>
       <div style={{ containerType: "inline-size" }} className="w-full">
-        <div className="relative w-full overflow-hidden bg-white shadow-card" style={{ aspectRatio: `${width} / ${SLIDE_H}` }}>
+        <div className="relative w-full overflow-hidden rounded-lg bg-white shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5" style={{ aspectRatio: `${width} / ${SLIDE_H}` }}>
           {slide.shapes.map((s, i) => (
             <ShapeView key={i} s={s} slideW={width} />
           ))}
         </div>
       </div>
       {slide.speakerNotes && (
-        <div className="rounded-sm border border-stroke bg-white p-4 text-sm leading-snug text-black shadow-default dark:border-strokedark dark:bg-boxdark dark:text-white">
+        <div className="rounded-lg bg-white p-4 text-sm leading-snug text-black shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-stroke dark:bg-boxdark dark:text-white dark:ring-strokedark">
           <span className="text-xs font-semibold uppercase tracking-wider text-body dark:text-bodydark">Speaker notes</span>
           <p className="mt-1 whitespace-pre-line">{slide.speakerNotes}</p>
         </div>
       )}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2 overflow-x-auto p-0.5 pb-1">
         {slides.map((s, i) => (
           <button
             key={i}
@@ -135,7 +135,7 @@ const SlidePreview = ({ slides, index, onPick, width }: { slides: SlideSpec[]; i
             onClick={() => onPick(i)}
             aria-current={i === index ? "true" : undefined}
             title={s.label}
-            className={`flex w-36 shrink-0 flex-col items-start gap-1 self-start rounded-sm bg-white px-2.5 py-2 text-left transition dark:bg-boxdark ${i === index ? "border-2 border-primary" : "border border-stroke hover:border-primary dark:border-strokedark"}`}
+            className={`flex w-36 shrink-0 flex-col items-start gap-1 self-start rounded-lg bg-white px-2.5 py-2 text-left transition dark:bg-boxdark ${i === index ? "ring-2 ring-primary" : "ring-1 ring-stroke hover:ring-bodydark dark:ring-strokedark"}`}
           >
             <span className="text-[10px] leading-none text-body dark:text-bodydark">{i + 1}</span>
             {/* Two lines at most, cut with "…"; the box grows to fit them. */}
