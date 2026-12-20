@@ -6,6 +6,9 @@ import { useClerk, useUser } from "@clerk/nextjs";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 import { HEBREW_FONT_OPTIONS } from "@/lib/hebrewFont";
 import { VOCALIZATION_OPTIONS } from "@/lib/vocalization";
+import { HelpManualHost, openHelpManual } from "@/components/Help/HelpManual";
+import { isManualBadgeNew, useManualAnnouncement } from "@/components/Help/manualAnnouncement";
+import { LuBookOpen } from "react-icons/lu";
 
 const PersonIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -107,9 +110,18 @@ const SettingsMenu = ({ onExport }: { onExport?: () => void } = {}) => {
   const { openUserProfile, signOut } = useClerk();
   const { hebrewFont, setHebrewFont, vocalization, setVocalization } = useUserPreferences();
 
+  // Once per user: dim the page, open this menu and point at Sela Manual.
+  const { announcing, dismiss: dismissAnnouncement } = useManualAnnouncement();
+  useEffect(() => {
+    if (!announcing) return;
+    setOpen(true);
+    setFlyout(null);
+  }, [announcing]);
+
   const close = () => {
     setOpen(false);
     setFlyout(null);
+    if (announcing) dismissAnnouncement();
   };
   const toggleFlyout = (f: Exclude<Flyout, null>) => setFlyout((cur) => (cur === f ? null : f));
 
@@ -128,7 +140,8 @@ const SettingsMenu = ({ onExport }: { onExport?: () => void } = {}) => {
       document.removeEventListener("mousedown", onMouseDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, announcing]);
 
   const currentFontLabel =
     HEBREW_FONT_OPTIONS.find((o) => o.value === hebrewFont)?.label ?? HEBREW_FONT_OPTIONS[0].label;
@@ -142,6 +155,19 @@ const SettingsMenu = ({ onExport }: { onExport?: () => void } = {}) => {
 
   return (
     <div className="relative" ref={ref}>
+      {/* The manual is portaled to the page, so it stays open when this menu closes. */}
+      <HelpManualHost />
+
+      {/* The announcement dims the page behind the menu; a click on it dismisses. */}
+      {announcing && open && (
+        <div
+          data-testid="manual-announcement-dim"
+          aria-hidden="true"
+          className="fixed inset-0 z-40 bg-black/60"
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={close}
+        />
+      )}
       {/* Profile photo opens the menu (generic person icon when signed out). */}
       <button
         type="button"
@@ -149,7 +175,7 @@ const SettingsMenu = ({ onExport }: { onExport?: () => void } = {}) => {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
-        className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-full transition-shadow ${
+        className={`${announcing && open ? "relative z-50" : ""} flex h-9 w-9 items-center justify-center overflow-hidden rounded-full transition-shadow ${
           open ? "ring-2 ring-primary ring-offset-2" : "hover:ring-2 hover:ring-[#D9D9D9] hover:ring-offset-1"
         } ${isSignedIn && user ? "" : "bg-[#F2F2F2] text-[#64748B]"}`}
       >
@@ -238,17 +264,65 @@ const SettingsMenu = ({ onExport }: { onExport?: () => void } = {}) => {
               </span>
             </button>
           )}
-          <button
-            type="button"
-            role="menuitem"
-            disabled
-            className="flex h-10 w-full cursor-not-allowed items-center gap-2 px-3.5 text-left text-sm text-[#64748B]"
-          >
-            <span className="flex-1">Help &amp; tutorial</span>
-            <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
-              Soon
-            </span>
-          </button>
+          <div className="relative">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                close();
+                openHelpManual();
+              }}
+              className={`${rowClass} ${announcing ? "bg-primary/10 font-semibold text-primary ring-2 ring-inset ring-primary" : ""}`}
+            >
+              <LuBookOpen size={16} aria-hidden="true" className={announcing ? "" : "text-[#64748B]"} />
+              <span className="flex-1">Sela Manual</span>
+              {/* Shown until MANUAL_NEW_BADGE_UNTIL, then it goes away by itself. */}
+              {(announcing || isManualBadgeNew()) && (
+              <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-white">New</span>
+              )}
+            </button>
+
+            {announcing && (
+              <div
+                role="dialog"
+                aria-labelledby="manual-announcement-title"
+                className="absolute right-[calc(100%+18px)] top-1/2 w-[300px] -translate-y-1/2 rounded-xl bg-white p-4 text-left shadow-2xl"
+              >
+                {/* Arrow pointing at Sela Manual */}
+                <span className="absolute -right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 bg-white" aria-hidden="true" />
+                <div className="flex items-center gap-2 text-primary">
+                  <LuBookOpen size={20} aria-hidden="true" />
+                  <h3 id="manual-announcement-title" className="text-base font-semibold">
+                    New: the Sela Manual
+                  </h3>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-body">
+                  Step-by-step help for every tool, with search. Open it here any time from this menu. The
+                  ⓘ buttons in the toolbar and Smart Tools open the matching page.
+                </p>
+                <div className="mt-3 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={close}
+                    className="rounded-lg px-3 py-1.5 text-sm font-medium text-body hover:bg-[#F1F5F9]"
+                  >
+                    Got it
+                  </button>
+                  <button
+                    type="button"
+                    autoFocus
+                    onClick={() => {
+                      close();
+                      openHelpManual();
+                    }}
+                    className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white hover:bg-opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    Open the manual
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           {isSignedIn && (
             <>

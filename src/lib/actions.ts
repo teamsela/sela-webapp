@@ -1147,6 +1147,9 @@ async function loadBibleData(book: string, passage: string): Promise<WordProps[]
     // Passage transliteration: transliterates the actual passage text (with prefixes/suffixes)
     // from heb_bible. H3068 is always "a.do.nai" (qere perpetuum).
     // Used by the passage display in transliteration mode — separate from wordInformation.
+    // The Hebrew it was made from is kept so letter highlights (PGN Hebrew Affixes)
+    // can be mapped onto the transliteration.
+    let passageTransliterationSource: string | undefined;
     const passageTransliteration = (() => {
       if (Math.trunc(word.strongNumber || 0) === 3068) {
         return "a.do.nai";
@@ -1155,11 +1158,18 @@ async function loadBibleData(book: string, passage: string): Promise<WordProps[]
       if (ohbText && ohbText.length > 0) {
         const isHebrew = /[\u05D0-\u05EA]/.test(ohbText);
         const result = isHebrew ? transliterateHebrew(ohbText) : ohbText;
-        if (result) return result;
+        if (result) {
+          if (isHebrew) passageTransliterationSource = ohbText;
+          return result;
+        }
       }
+      passageTransliterationSource = hebWord.wlcWord;
       return transliterateHebrew(hebWord.wlcWord) || "";
     })();
     hebWord.passageTransliteration = passageTransliteration;
+    if (passageTransliterationSource) {
+      hebWord.passageTransliterationSource = passageTransliterationSource;
+    }
 
     // Word information transliteration: uses the lexical/dictionary form (StepBible).
     // H3068 is always "a.do.nai".
@@ -1231,9 +1241,17 @@ export async function fetchPassageData(studyId: string) {
 
     // The study row is per-user and mutable, so it is never cached. Only the
     // passage's reference data goes through getBibleData.
-    const bibleData = currentStudy
-      ? await getBibleData(currentStudy.book || 'psalms', currentStudy.passage || '')
-      : [];
+    const book = currentStudy?.book || 'psalms';
+    const passage = currentStudy?.passage || '';
+    let bibleData = currentStudy ? await getBibleData(book, passage) : [];
+
+    // Semantic domains are added after the cache (cheap in-memory lookup), so
+    // passages cached before the data existed get them too.
+    if (bibleData.length) {
+      const { withSemanticDomains } = await import('./semanticDomains');
+      const passageInfo = parsePassageInfo(passage, book);
+      bibleData = withSemanticDomains(bibleData, (passageInfo instanceof Error ? undefined : passageInfo.book) ?? book);
+    }
 
     const passageData: PassageStaticData = { study: studyData, bibleData };
     return passageData;

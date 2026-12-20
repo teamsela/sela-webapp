@@ -1,7 +1,7 @@
 import React from "react";
 
 import { ColorData } from "@/lib/data";
-import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR } from "@/lib/colors";
+import { DEFAULT_COLOR_FILL, DEFAULT_TEXT_COLOR, chipBorderColor } from "@/lib/colors";
 
 export type LabelPalette = Omit<ColorData, "source">;
 
@@ -37,7 +37,7 @@ const SyntaxLabel = ({
   };
 
   const fill = palette?.fill || DEFAULT_COLOR_FILL;
-  const border = palette?.border || DEFAULT_BORDER_COLOR;
+  const border = chipBorderColor(palette?.fill, palette?.border);
   const text = palette?.text || (gloss ? "#666666" : DEFAULT_TEXT_COLOR);
 
   const statusClassName = isActive

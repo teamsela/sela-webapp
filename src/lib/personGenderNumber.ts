@@ -4,16 +4,16 @@ import type { ColorData, StudyMetadata, WordProps } from "./data";
 // palette swatches; the mockup's #666666 font colour is now the palette's
 // #525252 (studies saved with #666666 are still recognised, see below).
 export const PERSON_GENDER_NUMBER_CHIPS = [
-  { code: "3ms", gloss: "He Him His", fill: "#BBDEFB", text: "#525252" },
-  { code: "3mp", gloss: "They Them Their", fill: "#F8BBD0", text: "#525252" },
-  { code: "2ms", gloss: "You Your", fill: "#3F51B5", text: "#FFFFFF" },
-  { code: "2mp", gloss: "You Your", fill: "#E91E63", text: "#FFFFFF" },
+  { code: "3ms", gloss: "He Him His", fill: "#D7EBFD", text: "#525252" },
+  { code: "3mp", gloss: "They Them Their", fill: "#FCE0EA", text: "#525252" },
+  { code: "2ms", gloss: "You Your", fill: "#7986CB", text: "#FFFFFF" },
+  { code: "2mp", gloss: "You Your", fill: "#F06292", text: "#FFFFFF" },
   { code: "1cs", gloss: "I Me My", fill: "#FFF9C4", text: "#525252" },
-  { code: "1cp", gloss: "We Us Our", fill: "#FFE678", text: "#525252" },
-  { code: "2fs", gloss: "You Your (f)", fill: "#9C27B0", text: "#FFFFFF" },
-  { code: "2fp", gloss: "You Your (f)", fill: "#607D8B", text: "#FFFFFF" },
-  { code: "3fs", gloss: "She Her Her", fill: "#E1BEE7", text: "#525252" },
-  { code: "3fp", gloss: "They Them Their (f)", fill: "#CFD8DC", text: "#525252" },
+  { code: "1cp", gloss: "We Us Our", fill: "#FFDB08", text: "#525252" },
+  { code: "2fs", gloss: "You Your (f)", fill: "#BA68C8", text: "#FFFFFF" },
+  { code: "2fp", gloss: "You Your (f)", fill: "#90A4AE", text: "#FFFFFF" },
+  { code: "3fs", gloss: "She Her Her", fill: "#EFE4F5", text: "#525252" },
+  { code: "3fp", gloss: "They Them Their (f)", fill: "#DFE5E7", text: "#525252" },
 ] as const;
 
 export type PersonGenderNumberCode = (typeof PERSON_GENDER_NUMBER_CHIPS)[number]["code"];
@@ -22,6 +22,23 @@ export type PersonGenderNumberCode = (typeof PERSON_GENDER_NUMBER_CHIPS)[number]
 const LEGACY_PRESET_TEXT: Record<string, string> = { "#525252": "#666666" };
 const isPresetText = (stored: string | undefined, presetText: string) =>
   stored === presetText || (stored !== undefined && stored === LEGACY_PRESET_TEXT[presetText]);
+
+// Fills these presets used before they were made lighter (3rd person one
+// shade from the lightest, 2nd person the middle shade) and 1cp moved up to the base yellow. Studies saved with them
+// are still recognised and shown in the current colours.
+const LEGACY_PRESET_FILL: Record<string, string> = {
+  "#D7EBFD": "#BBDEFB",
+  "#FCE0EA": "#F8BBD0",
+  "#FFDB08": "#FFE678",
+  "#EFE4F5": "#E1BEE7",
+  "#7986CB": "#3F51B5",
+  "#F06292": "#E91E63",
+  "#BA68C8": "#9C27B0",
+  "#90A4AE": "#607D8B",
+  "#DFE5E7": "#CFD8DC",
+};
+const isPresetFill = (stored: string | undefined, presetFill: string) =>
+  stored === presetFill || (stored !== undefined && stored === LEGACY_PRESET_FILL[presetFill]);
 
 export const PERSON_GENDER_NUMBER_HIGHLIGHT_PREFIX = "person-gender-number__";
 
@@ -90,8 +107,8 @@ export const getPersonGenderNumberHighlightState = (
     const color = metadata.words?.[word.wordId]?.color;
     // Only restore untouched preset colors, not subsequent manual formatting.
     if (primary && matches.some((code) => scope.includes(code)) &&
-        color?.fill === primary.fill && isPresetText(color.text, primary.text)) {
-      wordsColorMap.set(word.wordId, { ...color, source: "syntax" });
+        isPresetFill(color?.fill, primary.fill) && isPresetText(color?.text, primary.text)) {
+      wordsColorMap.set(word.wordId, { ...color, fill: primary.fill, source: "syntax" });
       originalColors.set(word.wordId, undefined);
     }
   });

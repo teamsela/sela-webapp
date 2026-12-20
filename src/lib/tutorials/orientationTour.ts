@@ -379,7 +379,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     donePlacement: "corner",
     title: "Try Verb Conjugations in the Syntax Smart Tools",
     body:
-      "Syntax groups the passage’s words by grammar. Verb Conjugations covers one Hebrew feature: the verb’s conjugation, such as perfect or imperfect. Each chip is one form, with how often it appears, and Smart Highlight gives every chip its own high-contrast color.",
+      "Syntax groups the passage’s words by grammar. Verb Conjugations covers one Hebrew feature: the verb’s conjugation, such as perfect or imperfect. Each label is one form, with how often it appears, and Smart Highlight gives every label its own high-contrast color.",
     checks: [
       {
         label: "Open the Syntax tab",

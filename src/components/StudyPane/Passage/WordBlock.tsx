@@ -15,6 +15,18 @@ import {
   LETTER_CHIP_MAP,
   SOUND_CHIP_MAP,
 } from '@/lib/hebrewHighlights';
+import {
+  analyzePgnAffixes,
+  getWordLemma,
+  buildPgnHebrewSegments,
+  buildPgnTransliterationSegments,
+  getPgnLetterHighlights,
+  PGN_AFFIX_CHIP_MAP,
+  pgnAffixFillOn,
+  PgnAffixCode,
+  PgnLetterHighlight,
+  PgnTextSegment,
+} from '@/lib/pgnAffixes';
 
 type ZoomLevel = {
   [level: number]: { fontSize: string, fontInPx: string, maxWidthPx: number };
@@ -32,6 +44,11 @@ const zoomLevelMap: ZoomLevel = {
 }
 
 const DEFAULT_ZOOM_LEVEL = 5;
+const UNMARKED_FRAME = 2;
+// Room between the frame and the letters; the frame sits beside, never over, neighbouring fills.
+const UNMARKED_FRAME_GAP = 1;
+// How far Hebrew text is lifted to centre its ink in the word box (px).
+const HEBREW_TEXT_LIFT = 1.25;
 
 export const WordBlock = ({
   wordProps,
@@ -50,6 +67,7 @@ export const WordBlock = ({
     ctxCurrentSpokenWordIds,
     ctxSelectedSoundChipIds, ctxHighlightedSoundChipIds, ctxSoundHighlightEnabled,
     ctxSelectedLetterChipIds, ctxHighlightedLetterChipIds, ctxLetterHighlightEnabled,
+    ctxHighlightedPgnAffixCodes, ctxPgnAffixHighlightEnabled,
   } = useContext(FormatContext)
 
   const { ctxIsHebrew, ctxDisplayMode } = useContext(LanguageContext)
@@ -360,7 +378,96 @@ export const WordBlock = ({
     ? new Set(ctxHighlightedLetterChipIds)
     : new Set<string>();
 
+  // PGN Hebrew Affixes: colour only the letters carrying person/gender/number.
+  const pgnCodes = ctxPgnAffixHighlightEnabled
+    ? new Set(ctxHighlightedPgnAffixCodes)
+    : new Set<string>();
+
+  // Hebrew glyphs sit low in the line box: the lamed's ascender leaves more
+  // room above than the lowest pointing leaves below. Lifting the text by
+  // moving padding from top to bottom centres the ink without changing the
+  // word box's size.
+  const textPadBase = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 2 : 4;
+  const textLift = ctxDisplayMode === "hebrew" ? HEBREW_TEXT_LIFT : 0;
+  const textPadTop = textPadBase - textLift;
+  const textPadBottom = textPadBase + textLift;
+
+  // Letter colouring is a closed box filling the word box's inside height:
+  // it reaches through the text's padding and the box's padding to the
+  // inside edge of the border, with equal negative margins so the layout is
+  // exactly as it was (word boxes never change size).
+  const letterBoxStyle = (): React.CSSProperties => {
+    const boxPad = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 0 : hasBorder ? 1 : 2;
+    const top = textPadTop + boxPad;
+    const bottom = textPadBottom + boxPad;
+    return {
+      paddingTop: `${top}px`,
+      paddingBottom: `${bottom}px`,
+      marginTop: `-${top}px`,
+      marginBottom: `-${bottom}px`,
+      paddingInline: "1px",
+      borderRadius: 4,
+    };
+  };
+
+  const pgnSegmentStyle = (highlight?: PgnLetterHighlight): React.CSSProperties | undefined => {
+    const palette = highlight && PGN_AFFIX_CHIP_MAP.get(highlight.code as PgnAffixCode)?.palette;
+    if (!palette) return undefined;
+    if (highlight.kind === "unmarked") {
+      // No affix letter: the bare root is the form, so it is framed in the
+      // chip's own colour rather than filled.
+      // The frame sits inside the box, so it gets its own width plus a gap
+      // on each side: the word grows a few pixels rather than the frame
+      // cutting into the first and last letters.
+      return {
+        ...letterBoxStyle(),
+        paddingInline: `${UNMARKED_FRAME + UNMARKED_FRAME_GAP}px`,
+        outline: `${UNMARKED_FRAME}px solid ${palette.fill}`,
+        outlineOffset: `-${UNMARKED_FRAME}px`,
+      };
+    }
+    // Affix letters: solid fill only. A border is reserved for the framed
+    // unmarked roots, where it is the indicator.
+    const shown = pgnAffixFillOn(palette.fill, palette.text, hasFill ? colorFillLocal : undefined);
+    return {
+      ...letterBoxStyle(),
+      backgroundColor: shown.fill,
+      color: shown.text,
+    };
+  };
+
+  const renderPgnSegments = (segments: PgnTextSegment[], key: string) =>
+    segments.map((segment, index) => (
+      <span
+        key={`${wordProps.wordId}-${key}-${index}`}
+        data-pgn-affix={segment.highlight ? `${segment.highlight.code}:${segment.highlight.kind}` : undefined}
+        style={pgnSegmentStyle(segment.highlight) ?? letterBoxStyle()}
+      >
+        {segment.text}
+      </span>
+    ));
+
   const renderInlineHighlightSegments = () => {
+    if (pgnCodes.size > 0) {
+      if (ctxDisplayMode === "transliteration") {
+        const source = wordProps.passageTransliterationSource || wordProps.wlcWord || "";
+        const highlights = getPgnLetterHighlights(
+          analyzePgnAffixes(source, wordProps.morphology, getWordLemma(wordProps)),
+          pgnCodes,
+        );
+        return renderPgnSegments(
+          buildPgnTransliterationSegments(transliterationValue, source, highlights),
+          "pgn-translit",
+        );
+      }
+      // Analyse the fully pointed text; the display may have marks removed.
+      const highlights = getPgnLetterHighlights(
+        analyzePgnAffixes(wordProps.wlcWord || hebrewValue, wordProps.morphology, getWordLemma(wordProps)),
+        pgnCodes,
+      );
+      return renderPgnSegments(buildPgnHebrewSegments(hebrewValue, highlights), "pgn-hebrew");
+    }
+
     if (ctxDisplayMode === "transliteration") {
       const segments = buildHighlightedTransliterationSegments(
         transliterationValue,
@@ -375,13 +482,13 @@ export const WordBlock = ({
         return (
           <span
             key={`${wordProps.wordId}-translit-${index}`}
-            style={palette ? {
-              backgroundColor: palette.fill,
-              color: palette.text,
-              boxShadow: `inset 0 0 0 1px ${palette.border ?? DEFAULT_BORDER_COLOR}`,
-              borderRadius: 4,
-              paddingInline: "1px",
-            } : undefined}
+            style={{
+              ...letterBoxStyle(),
+              ...(palette ? {
+                backgroundColor: palette.fill,
+                color: palette.text,
+              } : {}),
+            }}
           >
             {segment.text}
           </span>
@@ -410,13 +517,13 @@ export const WordBlock = ({
       return (
         <span
           key={`${wordProps.wordId}-hebrew-${index}`}
-          style={palette ? {
-            backgroundColor: palette.fill,
-            color: palette.text,
-            boxShadow: `inset 0 0 0 1px ${palette.border ?? DEFAULT_BORDER_COLOR}`,
-            borderRadius: 4,
-            paddingInline: "1px",
-          } : undefined}
+          style={{
+            ...letterBoxStyle(),
+            ...(palette ? {
+              backgroundColor: palette.fill,
+              color: palette.text,
+            } : {}),
+          }}
         >
           {segment.text}
         </span>
@@ -464,10 +571,12 @@ export const WordBlock = ({
             (ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes) ? <sup {...verseNumStyles}></sup> : ''}
           <span
             className={`whitespace-nowrap break-keep flex select-none ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
-              (wordProps.showVerseNum ? 'px-1' : 'px-0') : 'px-2'} ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'py-0.5' : 'py-1'} items-center justify-center text-center hover:opacity-60 leading-none ClickBlock ${fontSize}
+              (wordProps.showVerseNum ? 'px-1' : 'px-0') : 'px-2'} items-center justify-center text-center hover:opacity-60 leading-none ClickBlock ${fontSize}
               ${ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes && (ctxDisplayMode === "hebrew" ? hebBlockSizeStyle : engBlockSizeStyle)} ${ctxDisplayMode === "transliteration" ? 'hbFontExemption' : ''} relative`}
             data-clicktype="clickable"
             style={{
+              paddingTop: `${textPadTop}px`,
+              paddingBottom: `${textPadBottom}px`,
               textDecoration: isCurrentSpokenWord ? 'underline' : 'none',
               textDecorationThickness: isCurrentSpokenWord ? '3px' : undefined,
               textUnderlineOffset: isCurrentSpokenWord ? '0.2em' : undefined,

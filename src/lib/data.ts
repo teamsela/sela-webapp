@@ -129,6 +129,8 @@ export type MotifData = {
     compoundPart?: boolean;
     /** This word's own form and English label within its root family (see src/lib/roots). */
     member?: { word: string; label: string };
+    /** SDBH lexical semantic domain codes of this occurrence (see src/lib/semanticDomains). */
+    semanticDomains?: string[];
 }
 
 export type WordInformation = {
@@ -150,6 +152,8 @@ export interface WordProps {
     strongNumber: number;
     wlcWord: string;
     passageTransliteration?: string;
+    /** Hebrew text `passageTransliteration` was made from (OHB qere, else WLC). */
+    passageTransliterationSource?: string;
     gloss: string;
     ETCBCgloss: string | undefined;
     morphology?: string;

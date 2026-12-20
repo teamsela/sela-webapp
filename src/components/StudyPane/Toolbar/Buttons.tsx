@@ -904,6 +904,9 @@ export const ReadmeBtn = () => {
       <button
         className={`${ctxReadmeBtnOn ? 'bg-white': ''} py-2 px-2 rounded-[5px] bg-[#F2F2F2] border-[2px] border-[#D9D9D9] top-0 w-full h-[40px] place-content-around items-center`}
         onClick={() => {ctxSetReadmeBtnOn(!ctxReadmeBtnOn)}}
+        aria-label="Reader view"
+        aria-pressed={ctxReadmeBtnOn}
+        title={ctxReadmeBtnOn ? "Back to the study layout" : "Reader view: read the passage as plain text"}
       >
         <CgEreader />
       </button>
