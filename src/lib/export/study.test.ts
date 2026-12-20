@@ -287,7 +287,7 @@ describe("uniform boxes, attribution and the spotlight", () => {
     const w = v.layers[0].stanzas[0].strophes[0].lines[1].words[0];
     expect(w).toMatchObject({ indent: 1, marks: ["0/fill|#E3E6F7"] });
     const html = studyToPrintHtml(v, { paper: "letter", sideBySide: false, notesAt: "margin", show: "both", title: "T", uniform: true, credit: true });
-    expect(html).toContain('<span class="w u ind" aria-hidden="true"></span><span class="w u" data-w="102" data-c="0/fill|#E3E6F7"');
+    expect(html).toContain('<span class="w u ind" aria-hidden="true"></span><span class="w u" data-c="0/fill|#E3E6F7"');
     expect(html).toContain("Prepared with Sela.");
     expect(studyToPrintHtml(v, { paper: "letter", sideBySide: false, notesAt: "margin", show: "both", title: "T" })).not.toContain("Prepared with Sela");
     const slides = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "T", uniform: true, credit: true });
@@ -317,49 +317,6 @@ describe("the slides' Hebrew font", () => {
   });
 });
 
-describe("labels in the exports", () => {
-  const labelled = (): StudyMetadata => ({
-    ...metadata(),
-    labels: { "0": [
-      { id: "a", text: "A", note: "The man", on: "words", words: [100, 101] },
-      { id: "b", text: "B", on: "line", words: [102] },
-      { id: "c", text: "C′", note: "The law", on: "strophe", words: [105] },
-      { id: "d", text: "Inclusio", on: "stanza", words: [100] },
-    ] },
-  });
-  const v = (opts: Partial<StudyExportOptions> = {}) =>
-    buildStudyView({
-      bibleData: bible(), metadata: labelled(), notes, layers, activeLayerId: 0, highlights: new Map(),
-      book: "psalms", passage: "Ps 1:1–2", vocalization: "full", options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, layerIds: [0], ...opts },
-    });
-
-  it("puts them on the run's last word, the line, the strophe and the stanza, with a key of those with a note", () => {
-    const L = v().layers[0];
-    const [s1, s2] = L.stanzas[0].strophes;
-    expect(s1.lines[0].words.map((w) => w.tags ?? null)).toEqual([null, ["A"]]);
-    expect(s1.lines[1].tags).toEqual(["B"]);
-    expect(s2.tags).toEqual(["C′"]);
-    expect(L.stanzas[0].tags).toEqual(["Inclusio"]);
-    expect(L.labelKey).toEqual([{ text: "A", note: "The man" }, { text: "C′", note: "The law" }]);
-    expect(v({ labels: false }).layers[0].labelKey).toBeUndefined();
-  });
-
-  it("draws them in print and on slides (and in the .pptx)", async () => {
-    const html = studyToPrintHtml(v(), { paper: "letter", sideBySide: false, notesAt: "margin", show: "both", title: "Psalm 1" });
-    expect(html).toContain('<span class="tg on" dir="ltr">A</span>');
-    expect(html).toContain("<b>Labels</b>");
-    expect(html).toMatch(/<h3><span class="tg" dir="ltr">Inclusio<\/span>Stanza 1: The two ways/);
-    const slides = buildSlides(v(), { per: "strophe", notes: "speaker", show: "both", title: "Psalm 1" });
-    const tags = slides.flatMap((s) => s.shapes).filter((s) => s.type === "tag").map((s) => (s as { text: string }).text);
-    expect(tags).toEqual(expect.arrayContaining(["A", "B", "C′", "Inclusio"]));
-    expect(slidesToHtml(slides, "Psalm 1")).toContain(">C′</div>");
-    const { default: JSZip } = await import("jszip");
-    const zip = await JSZip.loadAsync((await slidesToPptx(slides, "Psalm 1", "nodebuffer")) as Buffer);
-    const xml = (await Promise.all(Object.keys(zip.files).filter((p) => /slides\/slide\d+\.xml$/.test(p)).map((p) => zip.file(p)!.async("string")))).join("");
-    expect(xml).toContain("<a:t>Inclusio</a:t>");
-  });
-});
-
 describe("figure", () => {
   const fig = async (opts: Partial<import("./figure").FigureOptions> = {}, vopts: Partial<StudyExportOptions> = {}, meta?: StudyMetadata) => {
     const { buildFigure } = await import("./figure");
@@ -367,7 +324,7 @@ describe("figure", () => {
       bibleData: bible(), metadata: meta ?? metadata(), notes, layers, activeLayerId: 0, highlights: new Map(),
       book: "psalms", passage: "Ps 1:1–2", vocalization: "full", options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, layerIds: [0], ...vopts },
     });
-    return buildFigure(v, { width: 468, show: "both", size: 14, refs: true, boxes: true, titles: true, uniform: false, grey: false, outline: false, sideBySide: false, letterStyle: "sup", caption: "Figure 1. The structure of Ps 1:1–2.", credit: false, ...opts });
+    return buildFigure(v, { width: 468, show: "both", size: 14, refs: true, boxes: true, titles: true, uniform: false, grey: false, sideBySide: false, letterStyle: "sup", caption: "Figure 1. The structure of Ps 1:1–2.", credit: false, ...opts });
   };
   type It = import("./figure").FigureItem;
   const flat = (items: It[]): It[] => items.flatMap((i) => (i.t === "group" ? flat(i.items) : [i]));
@@ -387,18 +344,13 @@ describe("figure", () => {
     expect(all.some((i) => i.t === "text" && i.text === "Figure 1." && i.bold)).toBe(true);
   });
 
-  it("makes boxes one width with indents, greys colours, and can set the labels in an indented margin", async () => {
-    const meta = { ...metadata(), labels: { "0": [{ id: "a", text: "A", on: "line" as const, words: [100] }, { id: "b", text: "B", on: "line" as const, words: [102] }, { id: "c", text: "A′", note: "Torah", on: "line" as const, words: [105] }] } };
+  it("makes boxes one width with indents, and greys colours", async () => {
+    const meta = metadata();
     meta.words[103] = { ...(meta.words[103] ?? {}), indent: 2 };
-    const f = await fig({ uniform: true, grey: true, outline: true }, { uniform: true }, meta);
+    const f = await fig({ uniform: true, grey: true }, { uniform: true }, meta);
     const ws = words(f.items).map(boxOf);
     expect(new Set(ws.map((r) => Math.round(r.w))).size).toBe(1);
     expect(ws.some((r) => r.fill === "#E3E6F7")).toBe(false);
-    const tags = flat(f.items).filter((i): i is Extract<It, { t: "tag" }> => i.t === "tag");
-    const x = (t: string) => tags.find((g) => g.text === t)!.x;
-    expect(x("B")).toBeGreaterThan(x("A"));
-    expect(x("A′")).toBe(x("A"));
-    expect(tags.filter((g) => g.text === "A′")).toHaveLength(2); // in the margin and in the key
   });
 
   it("puts layers side by side, and writes an SVG with the Hebrew and the figure's size", async () => {

@@ -2,7 +2,6 @@ import { useEffect, useRef, type CSSProperties } from "react";
 
 import { HEBREW_FONTS, SLIDE_H, hebrewFontFace, type HebrewFont, type Shape, type SlideSpec, type WordShape } from "@/lib/export/slides";
 import { applySpotlight } from "./spotlight";
-import { LABELLING_CSS, pickAt, type LabelPick } from "./LabelPicker";
 
 /** The colours marking a shape, for lighting it up while a colour is named. */
 const marksAttr = (marks: string[] | undefined) => (marks?.length ? { "data-c": marks.join(" ") } : {});
@@ -58,7 +57,6 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
       <div
         className="sb"
         {...marksAttr(s.marks)}
-        {...(s.first !== undefined ? { "data-sw": s.first } : {})}
         style={{
           ...place(s, slideW),
           background: s.fill ? `#${s.fill}` : "transparent",
@@ -67,18 +65,6 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
           boxSizing: "border-box",
         }}
       />
-    );
-  if (s.type === "tag")
-    return (
-      <div
-        style={{
-          ...place(s, slideW), background: "#1C2434", color: "#fff", borderRadius: 9999, zIndex: 1,
-          display: "flex", alignItems: "center", justifyContent: "center", whiteSpace: "nowrap",
-          fontFamily: FONT.sans, fontWeight: 700, fontSize: pt(s.size, slideW),
-        }}
-      >
-        {s.text}
-      </div>
     );
   if (s.type === "text")
     return (
@@ -102,7 +88,6 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
     <div
       className="sw"
       {...marksAttr(s.marks)}
-      {...(s.id !== undefined ? { "data-w": s.id } : {})}
       style={{
         ...place(s, slideW),
         background: s.fill ? `#${s.fill}` : "#FFFFFF",
@@ -131,11 +116,7 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
   );
 };
 
-const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = "sbl", labelling = false, onLabel }: {
-  slides: SlideSpec[]; index: number; onPick: (i: number) => void; width: number; spot?: string | null; hebrewFont?: HebrewFont;
-  /** Labelling: a click on a word or strophe is sent to onLabel. */
-  labelling?: boolean; onLabel?: (p: LabelPick | null) => void;
-}) => {
+const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = "sbl" }: { slides: SlideSpec[]; index: number; onPick: (i: number) => void; width: number; spot?: string | null; hebrewFont?: HebrewFont }) => {
   const slide = slides[index];
   const canvas = useRef<HTMLDivElement>(null);
   useEffect(() => applySpotlight(canvas.current, spot), [spot, slide]);
@@ -152,8 +133,8 @@ const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = 
         </div>
       </div>
       <div style={{ containerType: "inline-size" }} className="w-full">
-        <style>{SPOT_CSS + (labelling ? LABELLING_CSS(".sela-slide") : "") + (typeof window !== "undefined" ? hebrewFontFace(hebrewFont, window.location.origin) : "")}</style>
-        <div ref={canvas} onClick={(e) => labelling && onLabel?.(pickAt(e.target as Element, e.clientX, e.clientY, slide.layer))} className="sela-slide relative w-full overflow-hidden rounded-lg bg-white shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5" style={{ aspectRatio: `${width} / ${SLIDE_H}`, ["--sela-slide-hebrew" as string]: HEBREW_FONTS[hebrewFont].css }}>
+        <style>{SPOT_CSS + (typeof window !== "undefined" ? hebrewFontFace(hebrewFont, window.location.origin) : "")}</style>
+        <div ref={canvas} className="sela-slide relative w-full overflow-hidden rounded-lg bg-white shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5" style={{ aspectRatio: `${width} / ${SLIDE_H}`, ["--sela-slide-hebrew" as string]: HEBREW_FONTS[hebrewFont].css }}>
           {slide.shapes.map((s, i) => (
             <ShapeView key={i} s={s} slideW={width} />
           ))}

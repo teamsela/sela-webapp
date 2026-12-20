@@ -82,25 +82,6 @@ export type StudyMetadata = {
       being combined automatically. See lib/colourKey.
     */
     colorKey?: Record<string, ColourKeySettings>;
-    /**
-      The study's own labels (sigla such as A, B′, "Inclusio"), by layer id.
-      See lib/labels.
-    */
-    labels?: Record<string, StudyLabel[]>;
-}
-
-/** What a label is on: a run of words, or the line, strophe or stanza holding its first word. */
-export type LabelTarget = "words" | "line" | "strophe" | "stanza";
-
-export type StudyLabel = {
-    id: string;
-    /** The label itself: "A", "B′", "X", "Inclusio". */
-    text: string;
-    /** What it stands for, for the key ("Blessed is the man"). */
-    note?: string;
-    on: LabelTarget;
-    /** The words labelled (a run, in order); for a line, strophe or stanza, its first word. */
-    words: number[];
 }
 
 /** A layer's legend settings. Colours are named "scope/key" ("0/fill|#E3E6F7", "highlights/syntax:fill|#F8BBD0"). */
@@ -113,19 +94,6 @@ export type ColourKeySettings = {
     groups?: string[][];
     /** Never combined automatically (the user split them). */
     apart?: string[];
-    /**
-      Entries whose places are labelled one by one (A, A′, A″ …), by entry
-      id: the base label, how repeats are marked, a note for the key, and
-      labels the user typed for particular places (by the place's first word).
-    */
-    places?: Record<string, PlaceLabels>;
-}
-
-export type PlaceLabels = {
-    base: string;
-    style: "prime" | "sub";
-    note?: string;
-    edits?: Record<string, string>;
 }
 
 export interface StudyProps {

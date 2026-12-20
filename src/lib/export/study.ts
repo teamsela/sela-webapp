@@ -5,7 +5,6 @@ import { applyVocalization, type Vocalization } from "@/lib/vocalization";
 import { DEFAULT_TEXT_COLOR, hasBorderColor } from "@/lib/colors";
 import { buildKey, colourKey, colourUsage, entryOfColour, hexOf, wordColours, type KeyEntry as LegendEntry } from "@/lib/colourKey";
 import { mergeData } from "@/lib/utils";
-import { shownLabels, type ShownLabel } from "@/lib/labels";
 import { bookAbbreviation, formatRange, letterLines, type RefPoint } from "./references";
 import { COLOUR_KIND_NAMES, lettering, type ColourKind, type LetterStyle } from "./letters";
 
@@ -38,8 +37,6 @@ export type StudyExportOptions = {
   exclude?: Record<string, number[]>;
   /** Word boxes of one width, with the study's indents (Sela's uniform boxes). */
   uniform?: boolean;
-  /** The study's labels (A, B′ …) on words, lines, strophes and stanzas, and a key of those with a note. Default on. */
-  labels?: boolean;
 };
 
 export const DEFAULT_STUDY_EXPORT_OPTIONS: Omit<StudyExportOptions, "layerIds"> = {
@@ -52,7 +49,6 @@ export const DEFAULT_STUDY_EXPORT_OPTIONS: Omit<StudyExportOptions, "layerIds"> 
   show: "both",
   marks: "colour",
   letterStyle: "sup",
-  labels: true,
 };
 
 /** A colour as "#RRGGBB" (upper case). */
@@ -60,17 +56,14 @@ type Hex = string;
 
 /** `letters`: the colours' letters, when colours are shown as letters (then the box has no colours). */
 /** `marks`: the colours marking the word, as "scope/key"; `indent`: indent levels before it (uniform boxes). */
-/** `tags`: the study's labels ending here (A, B′ …), as on a word, line, strophe or stanza. */
-export type WordBox = { id: number; hebrew: string; gloss: string; fill?: Hex; border?: Hex; text: Hex; verse?: number; letters?: string[]; marks?: string[]; indent?: number; tags?: string[] };
-export type ViewLine = { ref: string; from: RefPoint; to: RefPoint; words: WordBox[]; tags?: string[] };
+export type WordBox = { id: number; hebrew: string; gloss: string; fill?: Hex; border?: Hex; text: Hex; verse?: number; letters?: string[]; marks?: string[]; indent?: number };
+export type ViewLine = { ref: string; from: RefPoint; to: RefPoint; words: WordBox[] };
 /** `no`: the strophe's number in its layer, kept when others are left out. */
-export type ViewStrophe = { no: number; title: string; note: string[]; fill?: Hex; border?: Hex; letters?: string[]; marks?: string[]; range: string; from: RefPoint; to: RefPoint; lines: ViewLine[]; tags?: string[] };
-export type ViewStanza = { no: number; title: string; strophes: ViewStrophe[]; tags?: string[] };
-/** A label for the key: its text and what it marks. */
-export type LabelKeyEntry = { text: string; note: string };
+export type ViewStrophe = { no: number; title: string; note: string[]; fill?: Hex; border?: Hex; letters?: string[]; marks?: string[]; range: string; from: RefPoint; to: RefPoint; lines: ViewLine[] };
+export type ViewStanza = { no: number; title: string; strophes: ViewStrophe[] };
 /** `letter`: set when colours are shown as letters; `members`: every colour of a combined entry (the first is kind/hex). */
 export type KeyEntry = { key: string; kind: ColourKind; hex: Hex; label: string; letter?: string; members?: { kind: ColourKind; hex: Hex }[] };
-export type ViewLayer = { id: number; name: string; swatch: Hex; note: string[]; stanzas: ViewStanza[]; key: KeyEntry[]; labelKey?: LabelKeyEntry[] };
+export type ViewLayer = { id: number; name: string; swatch: Hex; note: string[]; stanzas: ViewStanza[]; key: KeyEntry[] };
 
 
 /**
@@ -97,16 +90,6 @@ export type StudyViewInput = {
 };
 
 const hex = hexOf;
-
-/** Labels by where they are drawn (each list in reading order), and those with a note, for the key. */
-export const labelsByPlace = (labels: ShownLabel[]) => {
-  const words = new Map<number, string[]>(), line = new Map<number, string[]>(), strophe = new Map<number, string[]>(), stanza = new Map<number, string[]>();
-  const into = (m: Map<number, string[]>, at: number, t: string) => m.set(at, [...(m.get(at) ?? []), t]);
-  labels.forEach((l) => into(l.on === "words" ? words : l.on === "line" ? line : l.on === "strophe" ? strophe : stanza, l.at, l.text));
-  const key: LabelKeyEntry[] = [];
-  labels.forEach((l) => l.note && !key.some((k) => k.text === l.text) && key.push({ text: l.text, note: l.note }));
-  return { words, line, strophe, stanza, key };
-};
 
 /** A note's paragraphs as plain text. */
 export const noteParagraphs = (value: unknown): string[] => {
@@ -200,12 +183,6 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
       };
       const excluded = new Set(options.exclude?.[scope] ?? []);
 
-      // The study's labels, by where they are drawn.
-      // (A colour's labelled places follow the legend as the study shows it, whether or not colours are shown.)
-      const tagged = labelsByPlace(
-        options.labels === false ? [] : shownLabels(metadata, layer.id, passage, buildKey(colourUsage(passage, layer.id, highlights), metadata.colorKey?.[scope], labels))
-      );
-
       const lines = passage.stanzaProps.flatMap((z) => z.strophes.flatMap((s) => s.lines)).filter((l) => l.words.length);
       const points = letterLines(lines.map((l) => ({
         first: { chapter: l.words[0].chapter, verse: l.words[0].verse },
@@ -238,7 +215,6 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
           hebrew: applyVocalization(w.wlcWord || w.wordInformation?.hebrew || "", input.vocalization).trim(),
           gloss: (w.metadata?.glossOverride ?? w.gloss ?? "").trim(),
           ...(newVerse !== undefined ? { verse: newVerse } : {}),
-          ...(tagged.words.has(w.wordId) ? { tags: tagged.words.get(w.wordId)! } : {}),
         };
         // As letters: no colours on the box, only its letters.
         if (letters) return { ...base, text: DEFAULT_TEXT_COLOR.toUpperCase(), ...(marked.length ? { letters: marked } : {}) };
@@ -280,17 +256,14 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
               range,
               from: first,
               to: last,
-              ...(tagged.strophe.has(s.stropheId) ? { tags: tagged.strophe.get(s.stropheId)! } : {}),
               lines: own.map((l) => {
                 const p = refOf.get(l)!;
-                const t = tagged.line.get(l.words[0].wordId);
-                return { ref: formatRange(p.start, p.end, "sbl"), from: p.start, to: p.end, words: l.words.map(box), ...(t ? { tags: t } : {}) };
+                return { ref: formatRange(p.start, p.end, "sbl"), from: p.start, to: p.end, words: l.words.map(box) };
               }),
             };
           });
         const title = (z.metadata?.title ?? "").trim();
-        const zt = tagged.stanza.get(z.stanzaId);
-        return { no: zi + 1, title: options.titles ? (title ? `Stanza ${zi + 1}: ${title}` : "") : "", strophes, ...(zt ? { tags: zt } : {}) };
+        return { no: zi + 1, title: options.titles ? (title ? `Stanza ${zi + 1}: ${title}` : "") : "", strophes };
       });
 
       const layerNote = options.layerNotes ? noteParagraphs(parsed.layerNotes?.[scope] ?? (layer.id === 0 ? parsed.main : undefined)) : [];
@@ -303,8 +276,7 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
           if (e.label) key.push({ key: e.id, kind: e.members[0].kind, hex: e.members[0].hex, label: e.label, members: e.members.map((m) => ({ kind: m.kind, hex: m.hex })) });
         });
       }
-      const kept = stanzas.filter((z) => z.strophes.length);
-      return { id: layer.id, name: layer.name, swatch: hex(layer.fill) ?? "#3C50E0", note: layerNote, stanzas: kept, key, ...(options.colourKey && tagged.key.length ? { labelKey: tagged.key } : {}) };
+      return { id: layer.id, name: layer.name, swatch: hex(layer.fill) ?? "#3C50E0", note: layerNote, stanzas: stanzas.filter((z) => z.strophes.length), key };
     });
 
   if (letters) {

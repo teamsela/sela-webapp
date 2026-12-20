@@ -1,4 +1,3 @@
-import { hasLabels } from "@/lib/labels";
 import { useContext, useEffect, useMemo, useState } from "react";
 
 import { FormatContext } from "../index";
@@ -12,7 +11,6 @@ import { Checks, Group, PanelLayout, Section, Segmented, Toggle, downloadBlob, f
 import { ColoursGroup, LayoutGroup, ShowGroup } from "./OptionGroups";
 import SlidePreview from "./SlidePreview";
 import PrintPreview from "./PrintPreview";
-import { LabelLayer } from "./LabelPicker";
 import FigurePreview, { useFigureMeasure } from "./FigurePreview";
 import { FIGURE_WIDTHS, buildFigure, figureToPrintHtml, figureToSvg } from "@/lib/export/figure";
 import { embeddedFontFace, svgToPng } from "@/lib/export/figureFiles";
@@ -49,7 +47,6 @@ export type StudyPanelState = Omit<StudyExportOptions, "layerIds" | "exclude" | 
   figBoxes: boolean;
   figRefs: boolean;
   figGrey: boolean;
-  figOutline: boolean;
   /** The caption; null until the user edits it ("Figure 1. The structure of …"). */
   figCaption: string | null;
   figDpi: 300 | 600;
@@ -73,7 +70,6 @@ export const DEFAULT_STUDY_PANEL_STATE: StudyPanelState = {
   figBoxes: true,
   figRefs: true,
   figGrey: false,
-  figOutline: false,
   figCaption: null,
   figDpi: 600,
 };
@@ -92,7 +88,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
 }) => {
   const {
     ctxBibleData, ctxStudyMetadata, ctxStudyNotes, ctxLayers, ctxActiveLayerId,
-    ctxWordsColorMap, ctxStudyBook, ctxBoxDisplayConfig, ctxInViewMode,
+    ctxWordsColorMap, ctxStudyBook, ctxBoxDisplayConfig,
   } = useContext(FormatContext);
   const uniform = state.uniform ?? ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes;
   // The colour being named, lit up in the preview.
@@ -148,11 +144,11 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
       output === "figure"
         ? buildFigure(view, {
             width: FIGURE_WIDTHS[state.figWidth], show: state.show, size: FIG_SIZES[state.figSize], refs: state.figRefs, boxes: state.figBoxes,
-            titles: state.titles, uniform, grey: state.figGrey, outline: state.figOutline, sideBySide: state.sideBySide, letterStyle: state.letterStyle,
+            titles: state.titles, uniform, grey: state.figGrey, sideBySide: state.sideBySide, letterStyle: state.letterStyle,
             caption, credit: state.credit, measure,
           })
         : null,
-    [output, view, state.figWidth, state.show, state.figSize, state.figRefs, state.figBoxes, state.titles, uniform, state.figGrey, state.figOutline, state.sideBySide, state.letterStyle, caption, state.credit, measure]
+    [output, view, state.figWidth, state.show, state.figSize, state.figRefs, state.figBoxes, state.titles, uniform, state.figGrey, state.sideBySide, state.letterStyle, caption, state.credit, measure]
   );
   const figureSvg = useMemo(() => (figure ? figureToSvg(figure, { data: true, hebrewFont: state.hebrewFont }) : ""), [figure, state.hebrewFont]);
   /** The figure's file: the SVG carrying its Hebrew font. */
@@ -184,7 +180,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
   // Naming a colour: show a slide it marks, if this one has none.
   useEffect(() => {
     if (!spot || output !== "slides") return;
-    const has = (i: number) => slides[i]?.shapes.some((sh) => (sh.type === "box" || sh.type === "word") && sh.marks?.includes(spot));
+    const has = (i: number) => slides[i]?.shapes.some((sh) => sh.type !== "text" && sh.marks?.includes(spot));
     if (has(slideIndex)) return;
     const i = slides.findIndex((_, k) => has(k));
     if (i >= 0) setState((s) => ({ ...s, slide: i }));
@@ -248,7 +244,6 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
         stropheNotes={output === "figure" ? undefined : { value: state.stropheNotes, set: (v) => set("stropheNotes", v) }}
         layerNotes={output === "figure" ? undefined : { value: state.layerNotes, set: (v) => set("layerNotes", v) }}
         boxes={{ value: uniform, set: (v) => set("uniform", v), label: "Uniform boxes & indents" }}
-        labels={hasLabels(metadata) ? { value: state.labels !== false, set: (v) => set("labels", v) } : undefined}
       />
       <ColoursGroup
         group={group("colours")}
@@ -267,8 +262,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
             ? summaryOf(
                 { column: "Column width", page: "Page width", wide: "Wide" }[state.figWidth],
                 { small: "Small type", medium: "Medium type", large: "Large type" }[state.figSize],
-                state.figGrey && "Greys",
-                state.figOutline && "Outline margin"
+                state.figGrey && "Greys"
               )
             : output === "print"
             ? summaryOf(state.paper === "a4" ? "A4" : "Letter", view.layers.length > 1 && state.sideBySide && "Side by side", state.stropheNotes && (state.notesAt === "margin" ? "Notes in margin" : "Notes below"))
@@ -290,7 +284,6 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
               <Toggle label="Strophe boxes" hint="Off: rules between strophes" checked={state.figBoxes} onChange={(v) => set("figBoxes", v)} />
               <Toggle label="Line references" checked={state.figRefs} onChange={(v) => set("figRefs", v)} />
               <Toggle label="Colours as greys" hint="For printing in black and white" checked={state.figGrey} onChange={(v) => set("figGrey", v)} />
-              {hasLabels(metadata) && <Toggle label="Labels as an outline" hint="Line and strophe labels in a margin, indented A, B, C … B′, A′" checked={state.figOutline} onChange={(v) => set("figOutline", v)} />}
               {view.layers.length > 1 && <Toggle label="Layers side by side" checked={state.sideBySide} onChange={(v) => set("sideBySide", v)} />}
             </div>
             <Section label="Caption">
@@ -353,19 +346,14 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
     </>
   );
 
-  const preview = (
-    <LabelLayer editable={!ctxInViewMode && view.layers.length > 0}>
-      {(labelling, onLabel) =>
-        output === "figure" ? (
-          <FigurePreview svg={figureSvg} width={figure?.width ?? 468} spot={spot} labelling={labelling} onLabel={onLabel} />
-        ) : output === "print" ? (
-          <PrintPreview html={html} pageWidthIn={pageWidthIn} spot={spot} labelling={labelling} onPick={onLabel} />
-        ) : (
-          <SlidePreview slides={slides} index={slideIndex} onPick={(i) => set("slide", i)} width={SLIDE_W} spot={spot} hebrewFont={state.hebrewFont} labelling={labelling} onLabel={onLabel} />
-        )
-      }
-    </LabelLayer>
-  );
+  const preview =
+    output === "figure" ? (
+      <FigurePreview svg={figureSvg} width={figure?.width ?? 468} spot={spot} />
+    ) : output === "print" ? (
+      <PrintPreview html={html} pageWidthIn={pageWidthIn} spot={spot} />
+    ) : (
+      <SlidePreview slides={slides} index={slideIndex} onPick={(i) => set("slide", i)} width={SLIDE_W} spot={spot} hebrewFont={state.hebrewFont} />
+    );
 
   return (
     <PanelLayout

@@ -3,12 +3,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Measure } from "@/lib/export/figure";
 import { HEBREW_FONTS, hebrewFontFace, type HebrewFont } from "@/lib/export/slides";
 import { applySpotlight } from "./spotlight";
-import { pickAt, type LabelPick } from "./LabelPicker";
 
 /*
   The figure as it will come out (the same SVG as the file), scaled to the
-  preview, with the colour being named lit up and, while labelling, clicks
-  on its words, lines and strophes sent for labelling.
+  preview, with the colour being named lit up.
 */
 
 const SPOT_CSS =
@@ -16,10 +14,6 @@ const SPOT_CSS =
   ".sela-fig[data-spot=word] [data-w][data-c]:not(.lit),.sela-fig[data-spot=word] [data-w]:not([data-c]){opacity:.3}" +
   ".sela-fig[data-spot=strophe] rect[data-sw]:not(.lit){opacity:.3}" +
   ".sela-fig .lit>rect:first-child,.sela-fig rect.lit{stroke:#FFC300;stroke-width:2.5}";
-const LABELLING_SVG_CSS =
-  ".sela-fig.labelling [data-w],.sela-fig.labelling [data-lw],.sela-fig.labelling rect[data-sw]{cursor:pointer}" +
-  ".sela-fig.labelling [data-w]:hover>rect:first-child{stroke:#3C50E0;stroke-width:1.5;stroke-dasharray:3 2}" +
-  ".sela-fig.labelling rect[data-sw]:hover{stroke:#3C50E0;stroke-dasharray:4 3}";
 
 /** Text widths from the browser, in the figure's fonts (once the Hebrew font has loaded). */
 export const useFigureMeasure = (font: HebrewFont): Measure | undefined => {
@@ -52,19 +46,14 @@ export const useFigureMeasure = (font: HebrewFont): Measure | undefined => {
   }, [ready, font]);
 };
 
-const FigurePreview = ({ svg, width, spot, labelling, onLabel }: { svg: string; width: number; spot: string | null; labelling: boolean; onLabel: (p: LabelPick | null) => void }) => {
+const FigurePreview = ({ svg, width, spot }: { svg: string; width: number; spot: string | null }) => {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => applySpotlight(root.current, spot), [spot, svg]);
   return (
     <div className="mx-auto rounded-lg bg-white p-3 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5 sm:p-5" style={{ maxWidth: width * (96 / 72) + 40 }}>
-      <style>{SPOT_CSS + LABELLING_SVG_CSS + ".sela-fig svg{display:block;width:100%;height:auto}"}</style>
+      <style>{SPOT_CSS + ".sela-fig svg{display:block;width:100%;height:auto}"}</style>
       {/* figureToSvg escapes all text it writes. */}
-      <div
-        ref={root}
-        className={`sela-fig${labelling ? " labelling" : ""}`}
-        onClick={(e) => labelling && onLabel(pickAt(e.target as Element, e.clientX, e.clientY))}
-        dangerouslySetInnerHTML={{ __html: svg }}
-      />
+      <div ref={root} className="sela-fig" dangerouslySetInnerHTML={{ __html: svg }} />
     </div>
   );
 };

@@ -7,7 +7,6 @@ import Passage from "./Passage";
 import CloneStudyModal from '../Modals/CloneStudy';
 import InfoPane from "./InfoPane";
 import Legend from "./Legend";
-import LabelTags from "./LabelTags";
 import { Footer } from "./Footer";
 
 import { ColorData, ColorSource, PassageData, PassageStaticData, PassageProps, StropheProps, WordProps, StudyMetadata, StanzaMetadata, StropheMetadata, WordMetadata, LayerDef, WordMap } from '@/lib/data';
@@ -158,8 +157,6 @@ export const FormatContext = createContext({
   ctxSetStropheNoteBtnOn: (arg: boolean) => {},
   ctxLegendOn: false,
   ctxSetLegendOn: (arg: boolean) => {},
-  ctxShowLabels: true,
-  ctxSetShowLabels: (arg: boolean) => {},
   ctxReadmeBtnOn: false,
   ctxSetReadmeBtnOn: (arg: boolean) => {},
   ctxLayers: [INITIAL_LAYER_DEF] as LayerDef[],
@@ -329,8 +326,6 @@ const StudyPane = ({
   const [stropheNoteBtnOn, setStropheNoteBtnOn] = useState(false);
   // The floating legend (what the colours mean), toggled from the toolbar.
   const [legendOn, setLegendOn] = useState(false);
-  // The study's labels (A, B′ …) as tags on the passage.
-  const [showLabels, setShowLabels] = useState(true);
   const [readmeBtnOn, setReadmeBtnOn] = useState(false);
   const [currentSpokenWordIds, setCurrentSpokenWordIds] = useState<number[]>([]);
 
@@ -644,8 +639,6 @@ const StudyPane = ({
     ctxSetStropheNoteBtnOn: setStropheNoteBtnOn,
     ctxLegendOn: legendOn,
     ctxSetLegendOn: setLegendOn,
-    ctxShowLabels: showLabels,
-    ctxSetShowLabels: setShowLabels,
     ctxReadmeBtnOn: readmeBtnOn,
     ctxSetReadmeBtnOn: setReadmeBtnOn,
     ctxLayers: layerDefs,
@@ -829,7 +822,6 @@ const StudyPane = ({
             }
           </main>
 
-          <LabelTags />
           {legendOn && (
             <Legend right={infoPaneAction !== InfoPaneActionType.none ? infoPaneWidth : 0} onClose={() => setLegendOn(false)} />
           )}

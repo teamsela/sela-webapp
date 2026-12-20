@@ -1,4 +1,4 @@
-import type { KeyEntry, LabelKeyEntry, Shown, StudyView, ViewLayer, ViewStrophe, WordBox } from "./study";
+import type { KeyEntry, Shown, StudyView, ViewLayer, ViewStrophe, WordBox } from "./study";
 import { lettersText, type LetterStyle } from "./letters";
 import { SELA_CREDIT } from "./model";
 
@@ -7,9 +7,7 @@ import { SELA_CREDIT } from "./model";
   vector SVG (for Illustrator, Inkscape, Affinity or the publisher) and, in
   the export window, a PNG at print resolution or a PDF. Unlike the table it
   keeps the study's look: word boxes (of one width, with the study's indents,
-  when asked), strophe boxes, colours (or letters, or greys), the study's
-  labels, and a key. Labels can also stand in a margin, indented by their
-  letter (A, B, C … C′, B′, A′), as an outline of the passage's structure.
+  when asked), strophe boxes, colours (or letters, or greys), and a key.
 
   Everything is placed here, in points, so the SVG, the PNG and the PDF are
   the same picture; widths of text come from `measure` (the browser's own
@@ -36,8 +34,6 @@ export type FigureOptions = {
   uniform: boolean;
   /** Colours as shades of grey (for printing in black and white). */
   grey: boolean;
-  /** The study's labels of lines and strophes in a margin, indented by their letter. */
-  outline: boolean;
   /** Several layers side by side (else one under another). */
   sideBySide: boolean;
   letterStyle: LetterStyle;
@@ -53,7 +49,6 @@ export type FigureItem =
   | { t: "rect"; x: number; y: number; w: number; h: number; fill?: string; stroke?: string; sw?: number; r?: number; data?: Data }
   | { t: "line"; x1: number; y1: number; x2: number; y2: number; stroke: string; sw: number }
   | { t: "text"; x: number; y: number; text: string; font: FigureFont; size: number; color: string; anchor?: "start" | "middle" | "end"; rtl?: boolean; bold?: boolean; italic?: boolean; data?: Data }
-  | { t: "tag"; x: number; y: number; w: number; h: number; text: string; size: number; fill: string }
   /** A group (a word, a line): its items, with data for the export window. */
   | { t: "group"; items: FigureItem[]; data: Data };
 
@@ -81,12 +76,6 @@ export const greyOf = (hex: string) => {
   return `#${l.toString(16).padStart(2, "0").repeat(3).toUpperCase()}`;
 };
 
-/** How far a label stands in from the margin: A 0, B 1, C 2 … (primes and numbers don't count); words 0. */
-export const outlineDepth = (label: string) => {
-  const m = /^([A-Z])(?![A-Za-z])/.exec(label.trim());
-  return m ? m[1].charCodeAt(0) - 65 : 0;
-};
-
 export const buildFigure = (view: StudyView, o: FigureOptions): Figure => {
   const measure = o.measure ?? estimate;
   const heb = o.size, gl = Math.round(o.size * 0.55 * 2) / 2, small = Math.max(6, o.size * 0.42);
@@ -94,13 +83,6 @@ export const buildFigure = (view: StudyView, o: FigureOptions): Figure => {
   const showHeb = o.show !== "gloss", showGl = o.show !== "hebrew";
   const padX = heb * 0.3, padY = heb * 0.18, gap = heb * 0.25, rowGap = heb * 0.35;
   const boxH = (showHeb ? heb * 1.3 : 0) + (showGl ? gl * 1.3 : 0) + padY * 2;
-  const tagSize = Math.max(6.5, small * 1.05);
-  const tagOf = (tags: string[], x: number, y: number, fill = INK) => {
-    const text = tags.join(" · ");
-    const w = measure(text, "sans", tagSize, { bold: true }) + tagSize * 0.9;
-    return { t: "tag", x, y, w, h: tagSize * 1.45, text, size: tagSize, fill } as const;
-  };
-  const tagW = (tags: string[] | undefined) => (tags?.length ? measure(tags.join(" · "), "sans", tagSize, { bold: true }) + tagSize * 0.9 : 0);
   const lettersOf = (w: { letters?: string[] }) => (w.letters?.length ? lettersText(w.letters, o.letterStyle) : "");
   const letterSize = o.letterStyle === "paren" ? gl * 0.85 : gl * 0.7;
 
@@ -117,12 +99,6 @@ export const buildFigure = (view: StudyView, o: FigureOptions): Figure => {
     const items: FigureItem[] = [];
     let y = top;
     const uw = o.uniform ? Math.max(0, ...L.stanzas.flatMap((z) => z.strophes.flatMap((s) => s.lines.flatMap((l) => l.words.map(natural))))) : 0;
-    // The outline margin: as wide as its deepest, widest label.
-    const marginTags = o.outline
-      ? L.stanzas.flatMap((z) => z.strophes.flatMap((s) => [s.tags, ...s.lines.map((l) => l.tags)])).filter((t): t is string[] => !!t?.length)
-      : [];
-    const step = tagSize * 1.1;
-    const marginW = marginTags.length ? Math.max(...marginTags.map((t) => outlineDepth(t[0]) * step + tagW(t))) + gap * 2 : 0;
     const refW = o.refs ? Math.max(...L.stanzas.flatMap((z) => z.strophes.flatMap((s) => s.lines.map((l) => measure(l.ref, "sans", small)))), 0) + gap * 1.5 : 0;
 
     if (named) {
@@ -135,30 +111,18 @@ export const buildFigure = (view: StudyView, o: FigureOptions): Figure => {
       const start = y;
       const inner: FigureItem[] = [];
       let cy = y + pad;
-      const ownTags = o.outline ? undefined : s.tags;
       const titleText = o.titles ? s.title : "";
       const lt = s.letters?.length ? lettersText(s.letters, "paren") : "";
-      if (titleText || ownTags?.length || lt) {
-        let tx = sx + pad;
-        if (ownTags?.length) {
-          const t = tagOf(ownTags, tx, cy, "#3C50E0");
-          inner.push(t);
-          tx += t.w + gap;
-        }
+      if (titleText || lt) {
         const text = [titleText, lt].filter(Boolean).join(" ");
-        if (text) inner.push({ t: "text", x: tx, y: cy + gl * 1.0, text, font: "serif", size: gl, color: "#334155", italic: true });
-        cy += Math.max(gl * 1.3, tagSize * 1.45) + rowGap * 0.6;
+        inner.push({ t: "text", x: sx + pad, y: cy + gl * 1.0, text, font: "serif", size: gl, color: "#334155", italic: true });
+        cy += gl * 1.3 + rowGap * 0.6;
       }
-      if (o.outline && s.tags?.length) items.push(tagOf(s.tags, x0 + outlineDepth(s.tags[0]) * step, start + pad, "#3C50E0"));
       const left = sx + pad + refW, right = sx + sw - pad;
       s.lines.forEach((ln) => {
         const lineItems: FigureItem[] = [];
         const ly = cy;
         if (o.refs) lineItems.push({ t: "text", x: sx + pad, y: ly + boxH / 2 + small * 0.35, text: ln.ref, font: "sans", size: small, color: MUTED });
-        if (ln.tags?.length) {
-          if (o.outline) items.push(tagOf(ln.tags, x0 + outlineDepth(ln.tags[0]) * step, ly + boxH / 2 - tagSize * 0.72));
-          else lineItems.push(tagOf(ln.tags, sx + pad + (o.refs ? measure(ln.ref, "sans", small) + 2 : 0), ly + boxH / 2 + small * 0.6, MUTED));
-        }
         // Right to left from the right edge (left to right for a gloss alone), wrapping as needed.
         const rtl = showHeb;
         let at = rtl ? right : left;
@@ -211,26 +175,18 @@ export const buildFigure = (view: StudyView, o: FigureOptions): Figure => {
         if (lt) g.push(ltText(cx - ltW / 2 + gw / 2 + 1, ty, gl));
       }
       if (w.verse !== undefined) g.push({ t: "text", x: bx + ww - 1.5, y: by + small * 0.85, text: String(w.verse), font: "sans", size: small * 0.8, color: MUTED, anchor: "end" });
-      // A label ending at this word: on the box's top corner where the word ends (left, right to left).
-      if (w.tags?.length) g.push(tagOf(w.tags, showHeb ? bx - tagSize * 0.4 : bx + ww - tagW(w.tags) + tagSize * 0.4, by - tagSize * 0.75));
       return { t: "group", items: g, data: { w: w.id, ...(w.marks?.length ? { c: w.marks.join(" ") } : {}) } };
     };
 
-    const bodyX = x0 + marginW, bodyW = width - marginW;
+    const bodyX = x0, bodyW = width;
     L.stanzas.forEach((z, zi) => {
       if (zi > 0 && !o.boxes) {
         items.push({ t: "line", x1: bodyX, y1: y - rowGap * 0.5, x2: bodyX + bodyW, y2: y - rowGap * 0.5, stroke: INK, sw: 0.75 });
         y += rowGap * 0.5;
       }
       const title = o.titles ? z.title : "";
-      if (title || z.tags?.length) {
-        let tx = bodyX;
-        if (z.tags?.length) {
-          const t = tagOf(z.tags, tx, y + gl * 0.15, "#3C50E0");
-          items.push(t);
-          tx += t.w + gap;
-        }
-        if (title) items.push({ t: "text", x: tx, y: y + gl * 1.1, text: title, font: "serif", size: gl * 1.1, color: INK, bold: true });
+      if (title) {
+        items.push({ t: "text", x: bodyX, y: y + gl * 1.1, text: title, font: "serif", size: gl * 1.1, color: INK, bold: true });
         y += gl * 1.4 + rowGap * 0.6;
       }
       z.strophes.forEach((s, si) => {
@@ -242,8 +198,8 @@ export const buildFigure = (view: StudyView, o: FigureOptions): Figure => {
     return { items: [{ t: "group", items, data: { layer: L.id } } as FigureItem], height: y - top };
   };
 
-  /** The key: each named colour (a sample or its letter) and name, then the labels with a note; wrapped to the width. */
-  const keyItems = (key: KeyEntry[], labels: LabelKeyEntry[], top: number) => {
+  /** The key: each named colour (a sample or its letter) and its name, wrapped to the width. */
+  const keyItems = (key: KeyEntry[], top: number) => {
     const items: FigureItem[] = [];
     const size = Math.max(7, gl * 0.9), h = size * 1.6;
     let x = 0, y = top;
@@ -271,13 +227,7 @@ export const buildFigure = (view: StudyView, o: FigureOptions): Figure => {
         });
       items.push({ t: "text", x: at + sampleW + 2, y: y + size, text: k.label, font: "serif", size, color: "#334155" });
     });
-    labels.forEach((l) => {
-      const w = tagW([l.text]);
-      const at = place(w + 3 + measure(l.note, "serif", size));
-      items.push(tagOf([l.text], at, y + size * 0.05));
-      items.push({ t: "text", x: at + w + 3, y: y + size, text: l.note, font: "serif", size, color: "#334155" });
-    });
-    return { items, height: key.length || labels.length ? y + h - top : 0 };
+    return { items, height: key.length ? y + h - top : 0 };
   };
 
   const items: FigureItem[] = [];
@@ -302,9 +252,7 @@ export const buildFigure = (view: StudyView, o: FigureOptions): Figure => {
   // One key for the figure: each entry once.
   const seen = new Set<string>();
   const key = layers.flatMap((L) => L.key).filter((k) => !seen.has(k.key) && seen.add(k.key));
-  const seenL = new Set<string>();
-  const labelKey = layers.flatMap((L) => L.labelKey ?? []).filter((k) => !seenL.has(k.text) && seenL.add(k.text));
-  const k = keyItems(key, labelKey, height + heb * 0.4);
+  const k = keyItems(key, height + heb * 0.4);
   items.push(...k.items);
   height += k.height ? k.height + heb * 0.4 : 0;
   const capSize = Math.max(8, gl);
@@ -383,9 +331,6 @@ export const figureToSvg = (
         return `<rect x="${n(it.x)}" y="${n(it.y)}" width="${n(it.w)}" height="${n(it.h)}"${it.r ? ` rx="${n(it.r)}"` : ""} fill="${it.fill ?? "none"}"${it.stroke ? ` stroke="${it.stroke}" stroke-width="${n(it.sw ?? 1)}"` : ""}${attrs(it.data)}/>`;
       case "line":
         return `<line x1="${n(it.x1)}" y1="${n(it.y1)}" x2="${n(it.x2)}" y2="${n(it.y2)}" stroke="${it.stroke}" stroke-width="${n(it.sw)}"/>`;
-      case "tag":
-        return `<rect x="${n(it.x)}" y="${n(it.y)}" width="${n(it.w)}" height="${n(it.h)}" rx="${n(it.h / 2)}" fill="${it.fill}"/>` +
-          `<text x="${n(it.x + it.w / 2)}" y="${n(it.y + it.h * 0.72)}" font-family="${family.sans}" font-size="${n(it.size)}" font-weight="700" fill="#FFFFFF" text-anchor="middle">${esc(it.text)}</text>`;
       case "text":
         return `<text x="${n(it.x)}" y="${n(it.y)}" font-family="${family[it.font]}" font-size="${n(it.size)}" fill="${it.color}"` +
           `${it.anchor && it.anchor !== "start" ? ` text-anchor="${it.anchor}"` : ""}${it.rtl ? ' direction="rtl" xml:lang="he"' : ""}${it.bold ? ' font-weight="700"' : ""}${it.italic ? ' font-style="italic"' : ""}${attrs(it.data)}>${esc(it.text)}</text>`;
