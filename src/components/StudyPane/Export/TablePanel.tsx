@@ -45,7 +45,8 @@ const spotCss = (spot: string | null) =>
   ".sela-tp [data-c]{transition:opacity .15s}" +
   spotStyle(spot, (m, kind) =>
     ".sela-tp table{color:#CBD5E1}" +
-    (kind === "word" ? `.sela-tp [data-c]:not(${m}){opacity:.35}` : "") +
+    // (Only the other coloured words fade: a strophe's coloured rows hold the lit words, so they stay.)
+    (kind === "word" ? `.sela-tp span[data-c]:not(${m}){opacity:.35}` : "") +
     `.sela-tp span${m}{color:#1C2434;box-shadow:0 0 0 2px #FFC300,0 0 0 5px rgba(255,195,0,.35);border-radius:2px}` +
     `.sela-tp tr${m} td{color:#1C2434;background-image:linear-gradient(rgba(255,195,0,.22),rgba(255,195,0,.22))}`
   );
