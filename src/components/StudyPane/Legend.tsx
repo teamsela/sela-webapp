@@ -5,10 +5,12 @@ import { FormatContext } from "./index";
 import type { StudyMetadata } from "@/lib/data";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import {
-  bringBack, buildKey, colourUsage, combine, keySettings, kindName, leaveOut, split, withKeySettings, withLabel,
+  bringBack, buildKey, colourUsage, combine, keySettings, kindName, leaveOut, split, withKeySettings, withLabel, withPlaces,
   type KeyEntry,
 } from "@/lib/colourKey";
 import { Swatch } from "./Export/ColourNames";
+import LegendLabels from "./LegendLabels";
+import { nextLabel } from "@/lib/labels";
 
 /*
   The legend: what the study's colours mean, for the layer open. Each entry
@@ -154,7 +156,7 @@ const Legend = ({ right, onClose }: { right: number; onClose: () => void }) => {
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   // The last change, to undo from here (the toolbar's undo works too).
-  const [undo, setUndo] = useState<{ text: string; prev: Pick<StudyMetadata, "colorKey" | "colorLabels"> } | null>(null);
+  const [undo, setUndo] = useState<{ text: string; prev: Pick<StudyMetadata, "colorKey" | "colorLabels" | "labels"> } | null>(null);
   const undoTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(undoTimer.current), []);
   // A spotlit entry that changed or went away is dropped.
@@ -162,7 +164,7 @@ const Legend = ({ right, onClose }: { right: number; onClose: () => void }) => {
 
   /** Saves a change: in the study, its undo history and (for owners) the database. */
   const commit = (next: StudyMetadata, text?: string) => {
-    const prev = { colorKey: ctxStudyMetadata.colorKey, colorLabels: ctxStudyMetadata.colorLabels };
+    const prev = { colorKey: ctxStudyMetadata.colorKey, colorLabels: ctxStudyMetadata.colorLabels, labels: ctxStudyMetadata.labels };
     ctxSetStudyMetadata(next);
     ctxAddToHistory(next);
     if (editable) updateMetadataInDb(ctxStudyId, next);
@@ -303,6 +305,18 @@ const Legend = ({ right, onClose }: { right: number; onClose: () => void }) => {
                   )}
                   {menu === e.id && (
                     <div role="menu" className="absolute right-1 top-full z-10 mt-1 w-56 rounded-lg bg-white p-1 text-sm shadow-[0_12px_24px_-6px_rgba(16,24,40,0.2)] ring-1 ring-stroke dark:bg-boxdark dark:ring-strokedark" onMouseLeave={() => setMenu(null)}>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="block w-full rounded-md px-2.5 py-1.5 text-left text-black hover:bg-gray-2 dark:text-white dark:hover:bg-meta-4"
+                        onClick={() => {
+                          setMenu(null);
+                          const used = Object.values(settings.places ?? {}).map((p) => p.base).concat((ctxStudyMetadata.labels?.[String(layerId)] ?? []).map((l) => l.text));
+                          change(withPlaces(settings, e.id, settings.places?.[e.id] ? null : { base: nextLabel(used), style: "prime" }), settings.places?.[e.id] ? `Stopped labelling ${nameOf(e)}` : `Labelled each place of ${nameOf(e)}`);
+                        }}
+                      >
+                        {settings.places?.[e.id] ? "Stop labelling each place" : "Label each place (A, A′, A″…)"}
+                      </button>
                       {e.members.length > 1 && (
                         <button type="button" role="menuitem" className="block w-full rounded-md px-2.5 py-1.5 text-left text-black hover:bg-gray-2 dark:text-white dark:hover:bg-meta-4" onClick={() => { setMenu(null); change(split(settings, e), `Split ${nameOf(e)}`); }}>
                           Split into its colours
@@ -345,6 +359,15 @@ const Legend = ({ right, onClose }: { right: number; onClose: () => void }) => {
                 )}
               </div>
             )}
+            <LegendLabels
+              entries={inKey}
+              settings={settings}
+              editable={editable}
+              commit={commit}
+              onSpot={(words, strophe) =>
+                setSpot(words ? ({ id: "label", words: new Set(strophe === undefined ? words : []), strophes: new Set(strophe === undefined ? [] : [strophe]) } as unknown as KeyEntry) : null)
+              }
+            />
           </div>
         )}
 
@@ -358,7 +381,7 @@ const Legend = ({ right, onClose }: { right: number; onClose: () => void }) => {
                 </button>
               </>
             ) : (
-              <button type="button" className="ml-auto text-body hover:text-black hover:underline dark:text-bodydark dark:hover:text-white" onClick={() => change({}, "Reset the legend")} title="Put every colour back as Sela groups it (names stay)">
+              <button type="button" className="ml-auto text-body hover:text-black hover:underline dark:text-bodydark dark:hover:text-white" onClick={() => change(settings.places ? { places: settings.places } : {}, "Reset the legend")} title="Put every colour back as Sela groups it (names stay)">
                 Reset legend
               </button>
             )}

@@ -325,6 +325,8 @@ function Harness({
     ctxBibleData: [],
     ctxLegendOn: false,
     ctxSetLegendOn: () => {},
+    ctxShowLabels: true,
+    ctxSetShowLabels: () => {},
   };
 
   useLayoutEffect(() => onContext(context));

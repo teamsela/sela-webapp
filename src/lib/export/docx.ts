@@ -49,13 +49,17 @@ const letterRun = (letters: string[] | undefined, style: LetterStyle) =>
     ? run(`${style === "paren" ? "\u00a0" : ""}\u202a${lettersText(letters, style)}\u202c`, rPr({ latin: true, superscript: style === "sup", subscript: style === "sub" }))
     : "";
 
+/** The study's labels (A, B′ …): a bold left-to-right run, after a word or reference or (`before`) leading a heading. */
+const tagRun = (tags: string[] | undefined, before = false) =>
+  tags?.length ? run(`${before ? "" : "\u00a0"}\u202a[${tags.join(" · ")}]\u202c${before ? "\u00a0" : ""}`, rPr({ latin: true, bold: true })) : "";
+
 const runs = (parts: TextPart[], hebrew: boolean, borders: "box" | "underline", style: LetterStyle) =>
   parts
     .map((p, i) => {
       const space = i > 0 && !p.glue ? run(" ", rPr({ rtl: hebrew })) : "";
       const mark = p.verse ? run(p.verse, rPr({ superscript: true, rtl: hebrew })) : "";
       const indent = p.indent ? run(indentText(p.indent), rPr({ rtl: hebrew })) : "";
-      return space + indent + mark + (p.text ? run(p.text, rPr({ color: p.color, borders, rtl: hebrew })) : "") + letterRun(p.letters, style);
+      return space + indent + mark + (p.text ? run(p.text, rPr({ color: p.color, borders, rtl: hebrew })) : "") + letterRun(p.letters, style) + tagRun(p.tags);
     })
     .join("");
 
@@ -98,6 +102,12 @@ const keyXml = (model: ExportModel) => {
   return para("SelaNote", run("Key: ") + body + run("."));
 };
 
+/** The labels with a note, under the key. */
+const labelKeyXml = (model: ExportModel) =>
+  model.labelKey.length
+    ? para("SelaNote", run("Labels: ") + model.labelKey.map((k, i) => (i ? run("; ") : "") + run(k.text, rPr({ latin: true, bold: true })) + run(` ${k.note}`)).join("") + run("."))
+    : "";
+
 /** The tables, one after another (one per layer), then the notes under the last. */
 export const documentXml = (input: ExportModel | ExportModel[]): string => {
   const models = asList(input);
@@ -134,22 +144,22 @@ const tableXml = (model: ExportModel, later: boolean): string => {
     )
   );
   model.stanzas.forEach((stanza, zi) => {
-    if (stanza.heading) {
+    if (stanza.heading || stanza.tags?.length) {
       const opts: CellOpts = zi > 0 ? { rules: { top: { sz: 4, color: BLACK } } } : {};
-      rows.push(row(cell(PAGE_WIDTH, para("SelaStanza", run(stanza.heading)), { span: cols, ...opts })));
+      rows.push(row(cell(PAGE_WIDTH, para("SelaStanza", tagRun(stanza.tags, true) + run(stanza.heading)), { span: cols, ...opts })));
     }
     stanza.strophes.forEach((strophe) => {
       const { fill, border: edge } = strophe.color ?? {};
       const outline = stropheOutline(strophe);
       if (strophe.heading)
         rows.push(
-          row(cell(PAGE_WIDTH, para("SelaStrophe", run(strophe.heading) + letterRun(strophe.letters, ls)), { span: cols, fill, rules: outlineRules(edge, outline(-1, 0, 1)) }))
+          row(cell(PAGE_WIDTH, para("SelaStrophe", tagRun(strophe.tags, true) + run(strophe.heading) + letterRun(strophe.letters, ls)), { span: cols, fill, rules: outlineRules(edge, outline(-1, 0, 1)) }))
         );
       strophe.lines.forEach((line, li) => {
         const at = (c: number): CellOpts => ({ fill, rules: outlineRules(edge, outline(li, c, cols)) });
         rows.push(
           row(
-            cell(widths[0], para("SelaRef", run(line.ref) + (!strophe.heading && li === 0 ? letterRun(strophe.letters, ls) : "")), at(0)) +
+            cell(widths[0], para("SelaRef", (!strophe.heading && li === 0 ? tagRun(strophe.tags, true) : "") + run(line.ref) + (!strophe.heading && li === 0 ? letterRun(strophe.letters, ls) : "") + tagRun(line.tags)), at(0)) +
               (hebrew ? cell(widths[1], para("SelaHebrew", runs(line.hebrew, true, borders, ls)), at(1)) : "") +
               (gloss ? cell(widths[cols - 1], para("SelaGloss", runs(line.gloss, false, borders, ls)), at(cols - 1)) : "")
           )
@@ -173,7 +183,7 @@ const tableXml = (model: ExportModel, later: boolean): string => {
   const layerNote = model.layerNote.length
     ? para("SelaNote", run("Notes. ", rPr({ bold: true })) + model.layerNote.map((p, i) => (i ? run(" ") : "") + run(p)).join(""))
     : "";
-  return caption + table + keyXml(model) + layerNote;
+  return caption + table + keyXml(model) + labelKeyXml(model) + layerNote;
 };
 
 type StyleProps = { keepNext?: boolean; bidi?: boolean; before?: number; after?: number; rPr: string };

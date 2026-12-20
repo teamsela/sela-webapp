@@ -20,7 +20,7 @@ export const SHOW: { value: Shown; label: string }[] = [
   { value: "gloss", label: "Gloss" },
 ];
 
-export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNotes, boxes }: {
+export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNotes, boxes, labels }: {
   group: Accordion;
   words: Setting<Shown>;
   pointed: Setting<boolean>;
@@ -29,6 +29,8 @@ export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNo
   layerNotes: Setting<boolean>;
   /** Uniform boxes and indents (in the table, indents only). */
   boxes: Setting<boolean> & { label: string };
+  /** The study's labels (A, B′ …); only when it has some. */
+  labels?: Setting<boolean>;
 }) => (
   <Group
     {...group}
@@ -39,7 +41,8 @@ export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNo
       pointed.value ? "Pointed" : "Unpointed",
       titles.value && "Titles",
       (stropheNotes.value || layerNotes.value) && "Notes",
-      boxes.value && boxes.label
+      boxes.value && boxes.label,
+      labels?.value && "Labels"
     )}
   >
     <Segmented label="Words" value={words.value} onChange={words.set} options={SHOW} />
@@ -49,6 +52,7 @@ export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNo
       <Toggle label="Strophe notes" checked={stropheNotes.value} onChange={stropheNotes.set} />
       <Toggle label="Layer notes" checked={layerNotes.value} onChange={layerNotes.set} />
       <Toggle label={boxes.label} checked={boxes.value} onChange={boxes.set} />
+      {labels && <Toggle label="Labels" hint="The study’s labels (A, B′ …), with a key of those that say what they mark" checked={labels.value} onChange={labels.set} />}
     </div>
   </Group>
 );

@@ -1,4 +1,4 @@
-import type { ColorData, ColourKeySettings, PassageProps, StudyMetadata } from "@/lib/data";
+import type { ColorData, ColourKeySettings, PassageProps, PlaceLabels, StudyMetadata } from "@/lib/data";
 import { CLEAR_SWATCH, DEFAULT_TEXT_COLOR, hasBorderColor } from "@/lib/colors";
 import { COLOUR_KIND_NAMES, type ColourKind } from "@/lib/export/letters";
 
@@ -228,6 +228,7 @@ const tidy = (s: ColourKeySettings): ColourKeySettings => {
   if (s.keep?.length) out.keep = s.keep;
   if (s.groups?.length) out.groups = s.groups;
   if (s.apart?.length) out.apart = s.apart;
+  if (s.places && Object.keys(s.places).length) out.places = s.places;
   return out;
 };
 
@@ -256,6 +257,14 @@ export const split = (s: ColourKeySettings, e: KeyEntry): ColourKeySettings => {
   const ids = e.members.map((m) => m.id);
   const groups = (s.groups ?? []).filter((g) => !g.some((id) => ids.includes(id)));
   return tidy({ ...s, groups, apart: [...without(s.apart, ids), ...ids] });
+};
+
+/** Label each place of an entry separately (A, A′, A″ …), or change how; null stops. */
+export const withPlaces = (s: ColourKeySettings, entryId: string, p: PlaceLabels | null): ColourKeySettings => {
+  const places = { ...(s.places ?? {}) };
+  if (p) places[entryId] = p;
+  else delete places[entryId];
+  return tidy({ ...s, places });
 };
 
 /** A study's legend settings for a layer, and the metadata with them changed. */

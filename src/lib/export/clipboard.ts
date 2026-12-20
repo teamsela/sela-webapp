@@ -34,6 +34,11 @@ export const lettersHtml = (letters: string[] | undefined, style: LetterStyle) =
   return `<span dir="ltr" style="unicode-bidi:isolate;${style === "paren" ? "font-size:0.8em;" : ""}">${style === "paren" ? "\u00a0" : ""}${body}</span>`;
 };
 
+/** The study's labels (A, B′ …): bold, kept left to right; `before` when they lead a heading. */
+const tagHtml = (tags: string[] | undefined, before = false) =>
+  tags?.length ? `<b dir="ltr" data-tag style="unicode-bidi:isolate;font-family:Arial,Helvetica,sans-serif;font-size:0.85em;">${before ? "" : "\u00a0"}[${esc(tags.join(" · "))}]${before ? "\u00a0" : ""}</b>` : "";
+const tagText = (tags: string[] | undefined) => (tags?.length ? ` [${tags.join(" · ")}]` : "");
+
 const htmlParts = (parts: TextPart[], borders: "box" | "underline", style: LetterStyle) =>
   parts
     .map((p, i) => {
@@ -41,12 +46,12 @@ const htmlParts = (parts: TextPart[], borders: "box" | "underline", style: Lette
       // data-c: the colours marking the word, so the preview can light them up while they are named.
       const c = p.marks?.length ? ` data-c="${esc(p.marks.join(" "))}"` : "";
       const text = css || c ? `<span${c}${css ? ` style="${css}"` : ""}>${esc(p.text)}</span>` : esc(p.text);
-      return `${i > 0 && !p.glue ? " " : ""}${indentText(p.indent)}${p.verse ? `<sup>${esc(p.verse)}</sup>` : ""}${text}${lettersHtml(p.letters, style)}`;
+      return `${i > 0 && !p.glue ? " " : ""}${indentText(p.indent)}${p.verse ? `<sup>${esc(p.verse)}</sup>` : ""}${text}${lettersHtml(p.letters, style)}${tagHtml(p.tags)}`;
     })
     .join("");
 
 const textParts = (parts: TextPart[]) =>
-  parts.map((p, i) => `${i > 0 && !p.glue ? " " : ""}${indentText(p.indent)}${p.verse ? `[${p.verse}] ` : ""}${p.text}${p.letters?.length ? `(${p.letters.join(",")})` : ""}`).join("");
+  parts.map((p, i) => `${i > 0 && !p.glue ? " " : ""}${indentText(p.indent)}${p.verse ? `[${p.verse}] ` : ""}${p.text}${p.letters?.length ? `(${p.letters.join(",")})` : ""}${tagText(p.tags)}`).join("");
 
 const HEBREW = `font-family:'SBL Hebrew','Sela SBL Hebrew','Times New Roman',serif;font-size:13pt;text-align:right;`;
 
@@ -68,6 +73,12 @@ const keyHtml = (model: ExportModel) =>
         .join("; ")}</p>`
     : "";
 
+/** The labels with a note, under the key. */
+const labelKeyHtml = (model: ExportModel) =>
+  model.labelKey.length
+    ? `<p style="font-size:9pt;">Labels: ${model.labelKey.map((k) => `<span style="white-space:nowrap"><b>${esc(k.text)}</b> ${esc(k.note)}</span>`).join("; ")}</p>`
+    : "";
+
 /** The tables as an HTML fragment: each with its caption and key, then the notes (also the dialog's preview). */
 export const modelToHtml = (input: ExportModel | ExportModel[]): string => {
   const models = asList(input);
@@ -87,9 +98,9 @@ const tableHtml = (model: ExportModel, later: boolean): string => {
     `<tr><th style="${CELL}${HEAD}">Ref.</th>${hebrew ? `<th style="${CELL}${HEAD}">Hebrew</th>` : ""}${gloss ? `<th style="${CELL}${HEAD}">Gloss</th>` : ""}</tr>`,
   ];
   model.stanzas.forEach((stanza, zi) => {
-    if (stanza.heading) {
+    if (stanza.heading || stanza.tags?.length) {
       const band = zi > 0 ? "border-top:1px solid #000;" : "";
-      rows.push(`<tr><td colspan="${cols}" style="${CELL}${band}font-weight:bold;">${esc(stanza.heading)}</td></tr>`);
+      rows.push(`<tr data-zw="${stanza.strophes[0]?.lines[0]?.first ?? ""}"><td colspan="${cols}" style="${CELL}${band}font-weight:bold;">${tagHtml(stanza.tags, true)}${esc(stanza.heading)}</td></tr>`);
     }
     stanza.strophes.forEach((strophe) => {
       const { fill, border } = strophe.color ?? {};
@@ -103,13 +114,13 @@ const tableHtml = (model: ExportModel, later: boolean): string => {
             : "")
         );
       };
-      const sc = strophe.marks?.length ? ` data-c="${esc(strophe.marks.join(" "))}"` : "";
+      const sc = (strophe.marks?.length ? ` data-c="${esc(strophe.marks.join(" "))}"` : "") + ` data-sw="${strophe.lines[0]?.first ?? ""}"`;
       if (strophe.heading)
-        rows.push(`<tr${sc}><td colspan="${cols}" style="${CELL}font-style:italic;${box(-1, 0, 1)}">${esc(strophe.heading)}${lettersHtml(strophe.letters, ls)}</td></tr>`);
+        rows.push(`<tr${sc}><td colspan="${cols}" style="${CELL}font-style:italic;${box(-1, 0, 1)}">${tagHtml(strophe.tags, true)}${esc(strophe.heading)}${lettersHtml(strophe.letters, ls)}</td></tr>`);
       strophe.lines.forEach((line, li) => {
         rows.push(
-          // Without a heading row, a strophe's letters go by its first line's reference.
-          `<tr${sc}><td style="${CELL}font-size:9pt;white-space:nowrap;${box(li, 0, cols)}">${esc(line.ref)}${!strophe.heading && li === 0 ? lettersHtml(strophe.letters, ls) : ""}</td>` +
+          // Without a heading row, a strophe's letters (and labels) go by its first line's reference.
+          `<tr${sc} data-lw="${line.first ?? ""}"><td style="${CELL}font-size:9pt;white-space:nowrap;${box(li, 0, cols)}">${!strophe.heading && li === 0 ? tagHtml(strophe.tags, true) : ""}${esc(line.ref)}${!strophe.heading && li === 0 ? lettersHtml(strophe.letters, ls) : ""}${tagHtml(line.tags)}</td>` +
             (hebrew ? `<td dir="rtl" lang="he" style="${CELL}${HEBREW}${box(li, 1, cols)}">${htmlParts(line.hebrew, borders, ls)}</td>` : "") +
             (gloss ? `<td style="${CELL}font-size:10pt;${box(li, cols - 1, cols)}">${htmlParts(line.gloss, borders, ls)}</td>` : "") +
             `</tr>`
@@ -123,8 +134,9 @@ const tableHtml = (model: ExportModel, later: boolean): string => {
   const table = "border-collapse:collapse;border-top:1.5px solid #000;border-bottom:1.5px solid #000;";
   return (
     `<p style="font-size:10pt;${later ? "margin-top:24pt;" : ""}">${esc(model.caption)}</p>` +
-    `<table style="${table}width:100%;font-family:'Times New Roman',serif;">${rows.join("")}</table>` +
+    `<table data-layer="${model.layerId}" style="${table}width:100%;font-family:'Times New Roman',serif;">${rows.join("")}</table>` +
     keyHtml(model) +
+    labelKeyHtml(model) +
     (model.layerNote.length ? `<p style="font-size:9pt;"><i>Notes.</i> ${model.layerNote.map(esc).join("<br>")}</p>` : "")
   );
 };
@@ -139,12 +151,12 @@ export const modelToText = (input: ExportModel | ExportModel[]): string => {
 const tableText = (model: ExportModel): string => {
   const out: string[] = [model.caption, ""];
   model.stanzas.forEach((stanza) => {
-    if (stanza.heading) out.push(stanza.heading);
+    if (stanza.heading || stanza.tags?.length) out.push(`${tagText(stanza.tags)} ${stanza.heading}`.trim());
     stanza.strophes.forEach((strophe) => {
-      if (strophe.heading || strophe.letters?.length) out.push(`${strophe.heading}${strophe.letters?.length ? ` (${strophe.letters.join(",")})` : ""}`.trim());
+      if (strophe.heading || strophe.letters?.length || strophe.tags?.length) out.push(`${tagText(strophe.tags)} ${strophe.heading}${strophe.letters?.length ? ` (${strophe.letters.join(",")})` : ""}`.trim());
       const { hebrew, gloss } = columnsOf(model.options);
       strophe.lines.forEach((line) => {
-        const cells = [line.ref];
+        const cells = [line.ref + tagText(line.tags)];
         if (hebrew) cells.push(textParts(line.hebrew));
         if (gloss) cells.push(textParts(line.gloss));
         out.push(cells.join("\t"));
@@ -154,6 +166,7 @@ const tableText = (model: ExportModel): string => {
   });
   const key = keyText(model);
   if (key) out.push(key);
+  if (model.labelKey.length) out.push(`Labels: ${model.labelKey.map((k) => `${k.text} ${k.note}`).join("; ")}`);
   if (model.layerNote.length) out.push(`Notes. ${model.layerNote.join(" ")}`);
   out.push("");
   return out.join("\n");

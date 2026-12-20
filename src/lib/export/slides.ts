@@ -1,4 +1,4 @@
-import type { KeyEntry, Shown, StudyView, ViewLayer, ViewStrophe, WordBox } from "./study";
+import type { KeyEntry, LabelKeyEntry, Shown, StudyView, ViewLayer, ViewStrophe, WordBox } from "./study";
 import { GLOSS_CREDIT, SELA_CREDIT } from "./model";
 import { formatRange } from "./references";
 import { lettersText, type LetterStyle } from "./letters";
@@ -30,17 +30,23 @@ export type TextShape = {
   bold?: boolean; italic?: boolean; align?: "left" | "center" | "right"; valign?: "top" | "middle" | "bottom"; rtl?: boolean;
 };
 /** `marks` (on boxes and words): the colours marking it, as "scope/key", for lighting them up in the preview. */
-export type BoxShape = { type: "box"; x: number; y: number; w: number; h: number; fill?: string; line?: string; lineW?: number; radius?: number; marks?: string[] };
+/** `first`: a strophe box's first word id (for labelling it from the preview). */
+export type BoxShape = { type: "box"; x: number; y: number; w: number; h: number; fill?: string; line?: string; lineW?: number; radius?: number; marks?: string[]; first?: number };
+/** One of the study's labels (A, B′ …): white on a dark pill. */
+export type TagShape = { type: "tag"; x: number; y: number; w: number; h: number; text: string; size: number };
 export type WordShape = {
   type: "word"; x: number; y: number; w: number; h: number;
   hebrew?: string; gloss?: string; hebSize: number; glossSize: number; fill?: string; line?: string; lineW: number; color: string; verse?: number;
   /** Colour letters, after the gloss (or the Hebrew, when there is no gloss). */
   letters?: string; letterStyle?: LetterStyle;
   marks?: string[];
+  /** The word's id (for labelling it from the preview). */
+  id?: number;
 };
-export type Shape = TextShape | BoxShape | WordShape;
+export type Shape = TextShape | BoxShape | WordShape | TagShape;
 /** `scale` is how far a strophe slide's words were shrunk to fit (1 = full size). */
-export type SlideSpec = { label: string; shapes: Shape[]; speakerNotes: string; scale?: number };
+/** `layer`: the layer a strophe slide shows (for labelling from the preview). */
+export type SlideSpec = { label: string; shapes: Shape[]; speakerNotes: string; scale?: number; layer?: number };
 
 // Hebrew points and accents take no width of their own.
 const MARKS = /[\u0591-\u05AF\u05B0-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
@@ -75,6 +81,12 @@ const heading = (shape: Omit<TextShape, "type" | "size">, max: number, min: numb
 
 type Placed = { shapes: Shape[]; height: number };
 
+/** A tag's shape for labels at a size (pt), its top-left at x, y. */
+const tagShape = (tags: string[], x: number, y: number, size: number): TagShape => {
+  const text = tags.join(" · ");
+  return { type: "tag", x, y, w: latinWidth(text, size * 1.2) + 0.12, h: (size * 1.4) / 72, text, size };
+};
+
 /** A strophe's lines as word boxes, right to left, wrapping inside `width`; scale 1 = 28 pt Hebrew. */
 /** A word box's natural width at a scale, in inches. */
 const naturalWidth = (w: WordBox, scale: number, show: Shown, ls: LetterStyle) => {
@@ -93,8 +105,12 @@ const layoutLines = (s: ViewStrophe, x: number, y: number, width: number, scale:
   const refW = Math.max(0.55, 0.7 * scale);
   const shapes: Shape[] = [];
   let cy = y;
+  const tagSize = Math.max(8, 10 * scale);
   s.lines.forEach((ln) => {
-    shapes.push({ type: "text", x, y: cy, w: refW, h: boxH, text: ln.ref, size: Math.max(9, 11 * scale), color: "64748B", font: "sans", valign: "middle" });
+    // A line's label sits under its reference.
+    const lt = ln.tags?.length ? tagShape(ln.tags, x, cy + boxH / 2 + 0.02, tagSize) : null;
+    shapes.push({ type: "text", x, y: cy, w: refW, h: lt ? boxH / 2 : boxH, text: ln.ref, size: Math.max(9, 11 * scale), color: "64748B", font: "sans", valign: lt ? "bottom" : "middle" });
+    if (lt) shapes.push(lt);
     let right = x + width;
     const left = x + refW;
     ln.words.forEach((w) => {
@@ -106,6 +122,8 @@ const layoutLines = (s: ViewStrophe, x: number, y: number, width: number, scale:
         cy += boxH + gap;
       }
       shapes.push(wordShape(w, right - ww, cy, ww, boxH, heb, gl, show, scale, ls));
+      // A label ending at this word: on the box's top-left corner (where the word ends, right to left).
+      if (w.tags?.length) shapes.push(tagShape(w.tags, right - ww - 0.05, cy - (tagSize * 0.8) / 72, tagSize));
       right -= ww + gap;
     });
     cy += boxH + lineGap;
@@ -125,11 +143,18 @@ const wordShape = (w: WordBox, x: number, y: number, ww: number, h: number, heb:
   ...(w.verse !== undefined ? { verse: w.verse } : {}),
   ...(w.letters?.length ? { letters: lettersText(w.letters, ls), letterStyle: ls } : {}),
   ...(w.marks?.length ? { marks: w.marks } : {}),
+  id: w.id,
 });
 
-const keyShapes = (key: KeyEntry[], y: number): Shape[] => {
+const keyShapes = (key: KeyEntry[], y: number, labels: LabelKeyEntry[] = []): Shape[] => {
   const shapes: Shape[] = [];
   let x = MARGIN;
+  labels.forEach((l) => {
+    const t = tagShape([l.text], x, y + 0.03, 11);
+    const labelW = latinWidth(l.note, 12) + 0.15;
+    shapes.push(t, { type: "text", x: x + t.w + 0.08, y, w: labelW, h: 0.28, text: l.note, size: 12, color: "334155", font: "sans", valign: "middle" });
+    x += t.w + 0.08 + labelW + 0.25;
+  });
   key.forEach((k) => {
     const labelW = latinWidth(k.label, 12) + 0.15;
     if (k.letter) shapes.push({ type: "text", x, y, w: 0.35, h: 0.28, text: k.letter, size: 13, bold: true, color: "1C2434", font: "sans", valign: "middle", align: "center" });
@@ -158,6 +183,19 @@ const keyFor = (L: ViewLayer, strophes: ViewStrophe[]): KeyEntry[] => {
   return L.key.filter((k) => used.has(k.key));
 };
 
+/** The labels with a note that these strophes (and their stanza's tags) show, for the key. */
+const labelKeyFor = (L: ViewLayer, strophes: ViewStrophe[], extra: string[] = []): LabelKeyEntry[] => {
+  const shown = new Set(extra);
+  strophes.forEach((s) => {
+    s.tags?.forEach((t) => shown.add(t));
+    s.lines.forEach((l) => {
+      l.tags?.forEach((t) => shown.add(t));
+      l.words.forEach((w) => w.tags?.forEach((t) => shown.add(t)));
+    });
+  });
+  return (L.labelKey ?? []).filter((k) => shown.has(k.text));
+};
+
 /** Smallest scale before a strophe goes on to another slide (about 20 pt Hebrew, 9 pt gloss). */
 const MIN_SCALE = 0.7;
 
@@ -171,12 +209,16 @@ const layoutAt = (strophes: ViewStrophe[], top: number, scale: number, show: Sho
     const titleH = withTitles && s.title ? 0.32 * Math.max(scale, 0.7) : 0;
     // A strophe's colour letters: after its title, or on their own above its lines.
     const tag = s.letters?.length ? lettersText(s.letters, "paren") : "";
-    const tagH = tag && !titleH ? 0.26 * Math.max(scale, 0.7) : 0;
+    // The strophe's own labels: first on its title row (or on a row of their own).
+    const sTag = s.tags?.length ? tagShape(s.tags, MARGIN + inner, y + inner * 0.6 + 0.02, Math.max(9, 11 * Math.max(scale, 0.7))) : null;
+    const tagH = (tag || sTag) && !titleH ? 0.26 * Math.max(scale, 0.7) : 0;
+    const shift = sTag ? sTag.w + 0.08 : 0;
     const body = layoutLines(s, MARGIN + inner, y + inner + titleH + tagH, width - inner * 2, scale, show, ls, uw);
     const h = body.height + inner * 2 + titleH + tagH;
-    shapes.push({ type: "box", x: MARGIN, y, w: width, h, radius: 0.12, ...(s.fill ? { fill: s.fill.slice(1) } : { fill: "FFFFFF" }), line: (s.border ?? "#CBD5E1").slice(1), lineW: s.border ? 2.25 : 1, ...(s.marks?.length ? { marks: s.marks } : {}) });
-    if (titleH) shapes.push(heading({ x: MARGIN + inner, y: y + inner * 0.6, w: width - inner * 2, h: titleH, text: tag ? `${s.title} ${tag}` : s.title, italic: true, color: "334155", font: "serif" }, 15 * Math.max(scale, 0.7), 9));
-    else if (tagH) shapes.push({ type: "text", x: MARGIN + inner, y: y + inner * 0.6, w: 2, h: tagH, text: tag, size: 12 * Math.max(scale, 0.7), bold: true, color: "1C2434", font: "sans" });
+    shapes.push({ type: "box", x: MARGIN, y, w: width, h, radius: 0.12, ...(s.fill ? { fill: s.fill.slice(1) } : { fill: "FFFFFF" }), line: (s.border ?? "#CBD5E1").slice(1), lineW: s.border ? 2.25 : 1, ...(s.marks?.length ? { marks: s.marks } : {}), first: s.lines[0]?.words[0]?.id });
+    if (sTag) shapes.push(sTag);
+    if (titleH) shapes.push(heading({ x: MARGIN + inner + shift, y: y + inner * 0.6, w: width - inner * 2 - shift, h: titleH, text: tag ? `${s.title} ${tag}` : s.title, italic: true, color: "334155", font: "serif" }, 15 * Math.max(scale, 0.7), 9));
+    else if (tagH && tag) shapes.push({ type: "text", x: MARGIN + inner + shift, y: y + inner * 0.6, w: 2, h: tagH, text: tag, size: 12 * Math.max(scale, 0.7), bold: true, color: "1C2434", font: "sans" });
     shapes.push(...body.shapes);
     y += h + (i < strophes.length - 1 ? 0.18 : 0);
   });
@@ -216,10 +258,11 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
     const uw = o.uniform
       ? Math.max(0, ...L.stanzas.flatMap((z) => z.strophes.flatMap((s) => s.lines.flatMap((l) => l.words.map((w) => naturalWidth(w, 1, o.show, ls))))))
       : 0;
-    const groups: { title: string; strophes: ViewStrophe[]; range: string }[] =
+    // `tags`: the stanza's labels, on its slide (or its first strophe's).
+    const groups: { title: string; strophes: ViewStrophe[]; range: string; tags?: string[] }[] =
       o.per === "stanza"
-        ? L.stanzas.map((z) => ({ title: z.title || `Stanza ${z.no}`, strophes: z.strophes, range: formatRange(z.strophes[0].from, z.strophes[z.strophes.length - 1].to, "sbl") }))
-        : L.stanzas.flatMap((z) => z.strophes.map((s) => ({ title: s.title ? s.title : s.range, strophes: [s], range: s.range })));
+        ? L.stanzas.map((z) => ({ title: z.title || `Stanza ${z.no}`, strophes: z.strophes, range: formatRange(z.strophes[0].from, z.strophes[z.strophes.length - 1].to, "sbl"), tags: z.tags }))
+        : L.stanzas.flatMap((z) => z.strophes.map((s, i) => ({ title: s.title ? s.title : s.range, strophes: [s], range: s.range, ...(i === 0 ? { tags: z.tags } : {}) })));
     groups.forEach((g) => {
       const withTitles = o.per === "stanza";
       const top = 1.35;
@@ -227,7 +270,7 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
       const reserve = (parts: ViewStrophe[]) => {
         const noteText = noteOf(parts).join(" ");
         const noteH = o.notes === "slide" && noteText ? noteLines(noteText, 16, SLIDE_W - MARGIN * 2) * 0.32 + 0.15 : 0;
-        const keyH = keyFor(L, parts).length ? 0.4 : 0;
+        const keyH = keyFor(L, parts).length || labelKeyFor(L, parts, g.tags).length ? 0.4 : 0;
         return SLIDE_H - MARGIN - keyH - noteH;
       };
       const fits = (parts: ViewStrophe[]) => layoutAt(parts, top, MIN_SCALE, o.show, withTitles, ls, uw).bottom <= reserve(parts);
@@ -265,6 +308,8 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
         const noteText = notes.join(" ");
         const onSlide = o.notes === "slide" && noteText;
         const key = keyFor(L, parts);
+        const labelKey = labelKeyFor(L, parts, pi === 0 ? g.tags : []);
+        const zTag = pi === 0 && g.tags?.length ? tagShape(g.tags, MARGIN, 0.45 + 0.2, 13) : null;
         const bottom = reserve(parts);
         const fitted = fitStrophes(parts, top, bottom, o.per === "stanza" ? 0.8 : 1, o.show, withTitles, ls, uw);
         const lines = parts.flatMap((s) => s.lines);
@@ -272,13 +317,14 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
         const base = o.per === "stanza" ? g.title : g.title.replace(/ \(.*\)$/, "");
         const of = pages.length > 1 ? ` (${pi + 1} of ${pages.length})` : "";
         const shapes: Shape[] = [
-          heading({ x: MARGIN, y: 0.45, w: SLIDE_W - MARGIN * 2 - 3.4, h: 0.65, text: base + of, bold: true, color: "1C2434", font: "sans", valign: "middle" }, 28, 14),
+          ...(zTag ? [zTag] : []),
+          heading({ x: MARGIN + (zTag ? zTag.w + 0.12 : 0), y: 0.45, w: SLIDE_W - MARGIN * 2 - 3.4 - (zTag ? zTag.w + 0.12 : 0), h: 0.65, text: base + of, bold: true, color: "1C2434", font: "sans", valign: "middle" }, 28, 14),
           heading({ x: SLIDE_W - MARGIN - 3.2, y: 0.45, w: 3.2, h: 0.65, text: `${L.name} · ${range}`, color: "64748B", font: "sans", align: "right", valign: "middle" }, 13, 9),
           ...fitted.shapes,
         ];
-        if (onSlide) shapes.push({ type: "text", x: MARGIN, y: fitted.bottom + 0.15, w: SLIDE_W - MARGIN * 2, h: Math.max(0.3, bottom - fitted.bottom + (SLIDE_H - MARGIN - (key.length ? 0.4 : 0) - bottom) - 0.15), text: noteText, size: 16, color: "334155", font: "serif" });
-        if (key.length) shapes.push(...keyShapes(key, SLIDE_H - MARGIN - 0.3));
-        slides.push({ label: base + of, shapes, speakerNotes: o.notes === "speaker" ? notes.join("\n\n") : "", scale: fitted.scale });
+        if (onSlide) shapes.push({ type: "text", x: MARGIN, y: fitted.bottom + 0.15, w: SLIDE_W - MARGIN * 2, h: Math.max(0.3, bottom - fitted.bottom + (SLIDE_H - MARGIN - (key.length || labelKey.length ? 0.4 : 0) - bottom) - 0.15), text: noteText, size: 16, color: "334155", font: "serif" });
+        if (key.length || labelKey.length) shapes.push(...keyShapes(key, SLIDE_H - MARGIN - 0.3, labelKey));
+        slides.push({ label: base + of, shapes, speakerNotes: o.notes === "speaker" ? notes.join("\n\n") : "", scale: fitted.scale, layer: L.id });
       });
     });
     if (L.note.length) {
@@ -335,6 +381,12 @@ export const slidesToPptx = async (slides: SlideSpec[], title: string, output: "
           ...(s.radius ? { rectRadius: s.radius } : {}),
           fill: s.fill ? { color: s.fill } : { type: "none" },
           line: s.line ? { color: s.line, width: s.lineW ?? 1 } : { type: "none" },
+        });
+      } else if (s.type === "tag") {
+        slide.addText(s.text, {
+          shape: pptx.ShapeType.roundRect, rectRadius: s.h / 2,
+          x: s.x, y: s.y, w: s.w, h: s.h, margin: 0, align: "center", valign: "middle",
+          fontFace: FACE.sans, fontSize: s.size, bold: true, color: "FFFFFF", fill: { color: "1C2434" }, line: { type: "none" },
         });
       } else if (s.type === "text") {
         slide.addText(s.text, {
@@ -415,6 +467,8 @@ const letterHtml = (s: WordShape) =>
 const shapeHtml = (s: Shape, hebrewCss: string = CSS_FONT.hebrew): string => {
   if (s.type === "box")
     return `<div style="${at(s)}background:${s.fill ? `#${s.fill}` : "transparent"};${s.line ? `border:${s.lineW ?? 1}pt solid #${s.line};` : ""}${s.radius ? `border-radius:${s.radius}in;` : ""}"></div>`;
+  if (s.type === "tag")
+    return `<div style="${at(s)}background:#1C2434;color:#fff;border-radius:${s.h / 2}in;display:flex;align-items:center;justify-content:center;font:700 ${s.size}pt Arial,sans-serif;white-space:nowrap">${escHtml(s.text)}</div>`;
   if (s.type === "text") {
     const justify = s.valign === "middle" ? "safe center" : s.valign === "bottom" ? "safe flex-end" : "flex-start";
     return `<div${s.rtl ? ' dir="rtl" lang="he"' : ""} style="${at(s)}display:flex;flex-direction:column;justify-content:${justify};overflow:hidden;white-space:pre-line;line-height:1.2;` +

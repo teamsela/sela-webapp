@@ -454,10 +454,33 @@ describe("notes, columns, indents and attribution", () => {
     expect(m.stanzas[0].strophes[0].lines[0].hebrew[0].marks).toEqual(["0/fill|#C5CAE9"]);
     const html = modelToHtml(m);
     expect(html).toContain('<span data-c="0/fill|#C5CAE9" style="background:#C5CAE9">');
-    expect(html).toContain('<tr data-c="0/sfill|#FFEAEA">');
+    expect(html).toContain('<tr data-c="0/sfill|#FFEAEA" data-sw=');
     // own colours off: only highlights
     const hl = buildExportModel({ passage: p, book: "psalms", stropheTitle: () => "", ownColours: false, highlights: new Map([[p.stanzaProps[0].strophes[0].lines[0].words[1].wordId, { fill: "#F8BBD0", source: "syntax" as const }]]), options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all" } });
     expect(hl.stanzas[0].strophes[0].color).toBeUndefined();
     expect(hl.lettered.map((e) => e.key)).toEqual(["syntax:fill|#F8BBD0"]);
+  });
+});
+
+describe("labels in the table", () => {
+  it("puts a word's label after it, a line's by its reference, and a key under the table", () => {
+    const p = passage();
+    const words = p.stanzaProps[0].strophes[0].lines.flatMap((l) => l.words);
+    const m = buildExportModel({
+      passage: p, book: "psalms", stropheTitle: () => "", options: DEFAULT_EXPORT_OPTIONS,
+      labelSource: { labels: { "0": [
+        { id: "a", text: "A", note: "The man", on: "words", words: [words[1].wordId] },
+        { id: "b", text: "B", on: "line", words: [words[0].wordId] },
+      ] } },
+    });
+    const line = m.stanzas[0].strophes[0].lines[0];
+    expect(line.tags).toEqual(["B"]);
+    expect(line.hebrew.some((x) => x.tags?.includes("A"))).toBe(true);
+    expect(m.labelKey).toEqual([{ text: "A", note: "The man" }]);
+    expect(modelToHtml(m)).toContain("Labels: ");
+    expect(modelToText(m)).toContain("[B]");
+    expect(documentXml(m)).toContain("[A]");
+    const off = buildExportModel({ passage: p, book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, labels: false }, labelSource: { labels: { "0": [{ id: "a", text: "A", on: "words", words: [words[1].wordId] }] } } });
+    expect(off.labelKey).toEqual([]);
   });
 });

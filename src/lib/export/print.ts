@@ -34,14 +34,19 @@ export const lettersHtml = (letters: string[] | undefined, style: LetterStyle = 
 /** The colours marking an element, for lighting them up in the preview while they are named. */
 const marksAttr = (marks: string[] | undefined) => (marks?.length ? ` data-c="${esc(marks.join(" "))}"` : "");
 
+/** The study's labels (A, B′ …): small dark tags. */
+export const tagsHtml = (tags: string[] | undefined, cls = "") =>
+  tags?.length ? `<span class="tg${cls ? " " + cls : ""}" dir="ltr">${esc(tags.join(" · "))}</span>` : "";
+
 const wordHtml = (w: WordBox, show: Shown, ls: LetterStyle, uniform: boolean) =>
   // An indent: empty boxes before the word, as in Sela.
   `<span class="w u ind" aria-hidden="true"></span>`.repeat(uniform ? w.indent ?? 0 : 0) +
-  `<span class="w${uniform ? " u" : ""}"${marksAttr(w.marks)} style="${w.fill ? `background:${w.fill};` : ""}${w.border ? `border:1.5px solid ${w.border};` : ""}color:${w.text}">` +
+  `<span class="w${uniform ? " u" : ""}" data-w="${w.id}"${marksAttr(w.marks)} style="${w.fill ? `background:${w.fill};` : ""}${w.border ? `border:1.5px solid ${w.border};` : ""}color:${w.text}">` +
   (w.verse !== undefined ? `<sup class="v">${w.verse}</sup>` : "") +
   (show !== "gloss" ? `<span class="h" lang="he" dir="rtl">${esc(w.hebrew)}${show === "hebrew" ? lettersHtml(w.letters, ls) : ""}</span>` : "") +
   // The gloss reads left to right inside the right-to-left line, so its letters follow it.
   (show !== "hebrew" ? `<span class="g" dir="ltr">${esc(w.gloss)}${lettersHtml(w.letters, ls)}</span>` : "") +
+  tagsHtml(w.tags, "on") +
   `</span>`;
 
 /** A key entry's sample: a swatch for a background, a ring for an outline, "Aa" for a text colour. */
@@ -54,22 +59,25 @@ export const swatchHtml = (k: Pick<KeyEntry, "kind" | "hex">) =>
 
 const stropheHtml = (s: ViewStrophe, show: Shown, margin: boolean, ls: LetterStyle, uniform: boolean) => {
   const box =
-    `<div class="box"${marksAttr(s.marks)} style="${s.fill ? `background:${s.fill};` : ""}${s.border ? `border-color:${s.border};` : ""}">` +
-    (s.title || s.letters?.length
-      ? `<div class="st">${s.title ? `${esc(s.title)} <span class="rg">(${esc(s.range)})</span>` : ""}${lettersHtml(s.letters, ls)}</div>`
+    `<div class="box" data-sw="${s.lines[0]?.words[0]?.id ?? ""}"${marksAttr(s.marks)} style="${s.fill ? `background:${s.fill};` : ""}${s.border ? `border-color:${s.border};` : ""}">` +
+    (s.title || s.letters?.length || s.tags?.length
+      ? `<div class="st">${tagsHtml(s.tags)}${s.title ? `${esc(s.title)} <span class="rg">(${esc(s.range)})</span>` : ""}${lettersHtml(s.letters, ls)}</div>`
       : "") +
-    s.lines.map((l) => `<div class="ln"><span class="ref">${esc(l.ref)}</span><div class="ws" dir="rtl">${l.words.map((w) => wordHtml(w, show, ls, uniform)).join("")}</div></div>`).join("") +
+    s.lines.map((l) => `<div class="ln" data-lw="${l.words[0]?.id ?? ""}"><span class="ref">${esc(l.ref)}${tagsHtml(l.tags)}</span><div class="ws" dir="rtl">${l.words.map((w) => wordHtml(w, show, ls, uniform)).join("")}</div></div>`).join("") +
     `</div>`;
   const note = s.note.length ? `<div class="note">${s.note.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : "";
   return `<div class="strophe ${margin && note ? "m" : ""}">${box}${note}</div>`;
 };
 
 const layerHtml = (L: ViewLayer, o: PrintOptions, margin: boolean) =>
-  `<section class="layer">` +
+  `<section class="layer" data-layer="${L.id}">` +
   `<h2><span class="lsw" style="background:${L.swatch}"></span>${esc(L.name)}</h2>` +
-  L.stanzas.map((z) => `<div class="stanza">${z.title ? `<h3>${esc(z.title)}</h3>` : ""}${z.strophes.map((s) => stropheHtml(s, o.show, margin, o.letterStyle ?? "sup", !!o.uniform)).join("")}</div>`).join("") +
+  L.stanzas.map((z) => `<div class="stanza" data-zw="${z.strophes[0]?.lines[0]?.words[0]?.id ?? ""}">${z.title || z.tags?.length ? `<h3>${tagsHtml(z.tags)}${esc(z.title)}</h3>` : ""}${z.strophes.map((s) => stropheHtml(s, o.show, margin, o.letterStyle ?? "sup", !!o.uniform)).join("")}</div>`).join("") +
   (L.key.length
     ? `<div class="key"><b>Key</b>${L.key.map((k) => `<span class="ke">${k.letter ? `<b class="kl">${esc(k.letter)}</b>` : (k.members ?? [k]).map(swatchHtml).join("")}${esc(k.label)}</span>`).join("")}</div>`
+    : "") +
+  (L.labelKey?.length
+    ? `<div class="key"><b>Labels</b>${L.labelKey.map((k) => `<span class="ke">${tagsHtml([k.text])}${esc(k.note)}</span>`).join("")}</div>`
     : "") +
   (L.note.length ? `<div class="lnote"><b>Layer notes.</b> ${L.note.map(esc).join("<br>")}</div>` : "") +
   `</section>`;
@@ -118,6 +126,9 @@ h3{font-size:10pt;margin:0 0 4pt;break-after:avoid}
 .kl{font:700 8pt Helvetica,Arial,sans-serif;min-width:8pt}
 .w.u{width:60pt;justify-content:center}.w.u .g{white-space:normal;text-align:center;overflow-wrap:anywhere}
 .w.ind{border-color:transparent;background:transparent}
+.tg{display:inline-block;padding:0 3.5pt;border-radius:6pt;background:#1C2434;color:#fff;font:700 6.5pt/9pt Helvetica,Arial,sans-serif;letter-spacing:.02em;white-space:nowrap;margin-inline-end:3pt;vertical-align:1pt;font-style:normal}
+.tg.on{position:absolute;top:-4.5pt;left:-4pt;margin:0;z-index:1}
+.ref .tg{display:block;width:max-content;margin:2pt 0 0}
 body[data-spot] .w:not(.lit),body[data-spot] .note,body[data-spot] .key,body[data-spot] .lnote{opacity:.22;transition:opacity .15s}
 body[data-spot=strophe] .w:not(.lit){opacity:1}
 body[data-spot=strophe] .box:not(.lit){opacity:.25}

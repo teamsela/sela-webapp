@@ -1,3 +1,4 @@
+import { hasLabels } from "@/lib/labels";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { FormatContext } from "../index";
@@ -12,6 +13,7 @@ import LayerPicker, { useContentSummary, type Exclude } from "./LayerPicker";
 import { withDrafts, type Drafts } from "./ColourNames";
 import { ColoursGroup, LayoutGroup, ShowGroup } from "./OptionGroups";
 import { applySpotlight } from "./spotlight";
+import { LABELLING_CSS, LabelLayer, pickAt, type LabelPick } from "./LabelPicker";
 
 /*
   Tables for a paper: one per chosen layer, with its stanzas, strophes and
@@ -49,15 +51,15 @@ const SPOT_CSS =
   ".sela-tp tr.lit td{color:#1C2434;background-image:linear-gradient(rgba(255,195,0,.22),rgba(255,195,0,.22))}";
 
 /** The tables as they will come out: the same HTML "Copy for Word" puts on the clipboard. */
-const Preview = ({ models, spot }: { models: ExportModel[]; spot: string | null }) => {
+const Preview = ({ models, spot, labelling = false, onLabel }: { models: ExportModel[]; spot: string | null; labelling?: boolean; onLabel?: (p: LabelPick | null) => void }) => {
   const root = useRef<HTMLDivElement>(null);
   const html = models.length ? modelToHtml(models) : "";
   useEffect(() => applySpotlight(root.current, spot), [spot, html]);
   return models.length ? (
     <>
-      <style>{SPOT_CSS}</style>
+      <style>{SPOT_CSS + (labelling ? LABELLING_CSS(".sela-tp") : "")}</style>
       {/* modelToHtml escapes all text it writes. */}
-      <div ref={root} className="sela-tp text-black" dangerouslySetInnerHTML={{ __html: html }} />
+      <div ref={root} className="sela-tp text-black" onClick={(e) => labelling && onLabel?.(pickAt(e.target as Element, e.clientX, e.clientY))} dangerouslySetInnerHTML={{ __html: html }} />
     </>
   ) : (
     <p className="text-sm text-body">Choose a layer to see its table.</p>
@@ -78,7 +80,7 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
   exclude: Exclude;
   setExclude: (f: (e: Exclude) => Exclude) => void;
 }) => {
-  const { ctxBibleData, ctxStudyNotes, ctxActiveLayerId, ctxLayers, ctxStudyBook, ctxWordsColorMap, ctxStudyMetadata, ctxBoxDisplayConfig } = useContext(FormatContext);
+  const { ctxBibleData, ctxStudyNotes, ctxActiveLayerId, ctxLayers, ctxStudyBook, ctxWordsColorMap, ctxStudyMetadata, ctxBoxDisplayConfig, ctxInViewMode } = useContext(FormatContext);
   const set = <K extends keyof TableState>(k: K, v: TableState[K]) => setOptions((o) => ({ ...o, [k]: v }));
   // The chosen layers, in the study's order (the layer open in Sela until the user picks).
   const layerIds = useMemo(
@@ -115,6 +117,7 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
           scope: String(layerId),
           labels,
           keySettings: ctxStudyMetadata.colorKey?.[String(layerId)],
+          labelSource: ctxStudyMetadata,
           exclude: exclude[String(layerId)],
           number: i + 1,
           notes: layerNotes(ctxStudyNotes, layerId),
@@ -167,6 +170,7 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
             stropheNotes={{ value: options.stropheNotes, set: (v) => set("stropheNotes", v) }}
             layerNotes={{ value: options.layerNotes, set: (v) => set("layerNotes", v) }}
             boxes={{ value: indents, set: (v) => set("indents", v), label: "Indents" }}
+            labels={hasLabels(ctxStudyMetadata) ? { value: options.labels !== false, set: (v) => set("labels", v) } : undefined}
           />
           <ColoursGroup
             group={group("colours")}
@@ -194,9 +198,13 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
         </>
       }
       preview={
-        <div className="mx-auto max-w-[680px] overflow-x-auto rounded-lg bg-white p-4 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5 sm:p-8">
-          <Preview models={models} spot={spot} />
-        </div>
+        <LabelLayer editable={!ctxInViewMode && models.length > 0}>
+          {(labelling, onLabel) => (
+            <div className="mx-auto max-w-[680px] overflow-x-auto rounded-lg bg-white p-4 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5 sm:p-8">
+              <Preview models={models} spot={spot} labelling={labelling} onLabel={onLabel} />
+            </div>
+          )}
+        </LabelLayer>
       }
       actions={
         <>

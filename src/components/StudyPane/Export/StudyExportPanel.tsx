@@ -1,3 +1,4 @@
+import { hasLabels } from "@/lib/labels";
 import { useContext, useEffect, useMemo, useState } from "react";
 
 import { FormatContext } from "../index";
@@ -11,6 +12,7 @@ import { Checks, Group, PanelLayout, Section, Segmented, Toggle, downloadBlob, f
 import { ColoursGroup, LayoutGroup, ShowGroup } from "./OptionGroups";
 import SlidePreview from "./SlidePreview";
 import PrintPreview from "./PrintPreview";
+import { LabelLayer } from "./LabelPicker";
 import LayerPicker, { useContentSummary, type Exclude } from "./LayerPicker";
 import ColourNames, { withDrafts, type Drafts } from "./ColourNames";
 
@@ -67,7 +69,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
 }) => {
   const {
     ctxBibleData, ctxStudyMetadata, ctxStudyNotes, ctxLayers, ctxActiveLayerId,
-    ctxWordsColorMap, ctxStudyBook, ctxBoxDisplayConfig,
+    ctxWordsColorMap, ctxStudyBook, ctxBoxDisplayConfig, ctxInViewMode,
   } = useContext(FormatContext);
   const uniform = state.uniform ?? ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes;
   // The colour being named, lit up in the preview.
@@ -119,7 +121,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
   // Naming a colour: show a slide it marks, if this one has none.
   useEffect(() => {
     if (!spot || output !== "slides") return;
-    const has = (i: number) => slides[i]?.shapes.some((sh) => sh.type !== "text" && sh.marks?.includes(spot));
+    const has = (i: number) => slides[i]?.shapes.some((sh) => (sh.type === "box" || sh.type === "word") && sh.marks?.includes(spot));
     if (has(slideIndex)) return;
     const i = slides.findIndex((_, k) => has(k));
     if (i >= 0) setState((s) => ({ ...s, slide: i }));
@@ -183,6 +185,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
         stropheNotes={{ value: state.stropheNotes, set: (v) => set("stropheNotes", v) }}
         layerNotes={{ value: state.layerNotes, set: (v) => set("layerNotes", v) }}
         boxes={{ value: uniform, set: (v) => set("uniform", v), label: "Uniform boxes & indents" }}
+        labels={hasLabels(metadata) ? { value: state.labels !== false, set: (v) => set("labels", v) } : undefined}
       />
       <ColoursGroup
         group={group("colours")}
@@ -244,12 +247,17 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
     </>
   );
 
-  const preview =
-    output === "print" ? (
-      <PrintPreview html={html} pageWidthIn={pageWidthIn} spot={spot} />
-    ) : (
-      <SlidePreview slides={slides} index={slideIndex} onPick={(i) => set("slide", i)} width={SLIDE_W} spot={spot} hebrewFont={state.hebrewFont} />
-    );
+  const preview = (
+    <LabelLayer editable={!ctxInViewMode && view.layers.length > 0}>
+      {(labelling, onLabel) =>
+        output === "print" ? (
+          <PrintPreview html={html} pageWidthIn={pageWidthIn} spot={spot} labelling={labelling} onPick={onLabel} />
+        ) : (
+          <SlidePreview slides={slides} index={slideIndex} onPick={(i) => set("slide", i)} width={SLIDE_W} spot={spot} hebrewFont={state.hebrewFont} labelling={labelling} onLabel={onLabel} />
+        )
+      }
+    </LabelLayer>
+  );
 
   return (
     <PanelLayout
