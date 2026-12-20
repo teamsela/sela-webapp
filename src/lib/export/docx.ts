@@ -1,4 +1,4 @@
-import { asList, stropheOutline, type Edges, type ExportColor, type ExportModel, type TextPart } from "./model";
+import { asList, columnsOf, indentText, stropheOutline, type Edges, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { zip } from "./zip";
 import { lettersText, type LetterStyle } from "./letters";
 
@@ -54,7 +54,8 @@ const runs = (parts: TextPart[], hebrew: boolean, borders: "box" | "underline", 
     .map((p, i) => {
       const space = i > 0 && !p.glue ? run(" ", rPr({ rtl: hebrew })) : "";
       const mark = p.verse ? run(p.verse, rPr({ superscript: true, rtl: hebrew })) : "";
-      return space + mark + (p.text ? run(p.text, rPr({ color: p.color, borders, rtl: hebrew })) : "") + letterRun(p.letters, style);
+      const indent = p.indent ? run(indentText(p.indent), rPr({ rtl: hebrew })) : "";
+      return space + indent + mark + (p.text ? run(p.text, rPr({ color: p.color, borders, rtl: hebrew })) : "") + letterRun(p.letters, style);
     })
     .join("");
 
@@ -110,8 +111,8 @@ export const documentXml = (input: ExportModel | ExportModel[]): string => {
 };
 
 const tableXml = (model: ExportModel, later: boolean): string => {
-  const gloss = model.options.gloss;
-  const widths = gloss ? [1300, 3900, PAGE_WIDTH - 1300 - 3900] : [1300, PAGE_WIDTH - 1300];
+  const { hebrew, gloss } = columnsOf(model.options);
+  const widths = hebrew && gloss ? [1300, 3900, PAGE_WIDTH - 1300 - 3900] : [1300, PAGE_WIDTH - 1300];
   const cols = widths.length;
 
   // A plain table for the publisher to restyle: plain caption, black text, horizontal rules only.
@@ -126,8 +127,8 @@ const tableXml = (model: ExportModel, later: boolean): string => {
   rows.push(
     row(
       cell(widths[0], para("SelaRef", run("Ref.", rPr({ bold: true }))), head) +
-        cell(widths[1], para("SelaGloss", run("Hebrew", rPr({ bold: true }))), head) +
-        (gloss ? cell(widths[2], para("SelaGloss", run("Gloss", rPr({ bold: true }))), head) : ""),
+        (hebrew ? cell(widths[1], para("SelaGloss", run("Hebrew", rPr({ bold: true }))), head) : "") +
+        (gloss ? cell(widths[cols - 1], para("SelaGloss", run("Gloss", rPr({ bold: true }))), head) : ""),
       true
     )
   );
@@ -148,11 +149,16 @@ const tableXml = (model: ExportModel, later: boolean): string => {
         rows.push(
           row(
             cell(widths[0], para("SelaRef", run(line.ref) + (!strophe.heading && li === 0 ? letterRun(strophe.letters, ls) : "")), at(0)) +
-              cell(widths[1], para("SelaHebrew", runs(line.hebrew, true, borders, ls)), at(1)) +
-              (gloss ? cell(widths[2], para("SelaGloss", runs(line.gloss, false, borders, ls)), at(2)) : "")
+              (hebrew ? cell(widths[1], para("SelaHebrew", runs(line.hebrew, true, borders, ls)), at(1)) : "") +
+              (gloss ? cell(widths[cols - 1], para("SelaGloss", runs(line.gloss, false, borders, ls)), at(cols - 1)) : "")
           )
         );
       });
+      // The strophe's note, in a row of its own under its lines.
+      if (strophe.note?.length)
+        rows.push(
+          row(cell(PAGE_WIDTH, strophe.note.map((p) => para("SelaNote", run(p))).join(""), { span: cols, fill, rules: outlineRules(edge, outline(strophe.lines.length, 0, 1)) }))
+        );
     });
   });
 
@@ -163,7 +169,10 @@ const tableXml = (model: ExportModel, later: boolean): string => {
     `<w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
     `<w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${rows.join("")}</w:tbl>`;
 
-  return caption + table + keyXml(model);
+  const layerNote = model.layerNote.length
+    ? para("SelaNote", run("Notes. ", rPr({ bold: true })) + model.layerNote.map((p, i) => (i ? run(" ") : "") + run(p)).join(""))
+    : "";
+  return caption + table + keyXml(model) + layerNote;
 };
 
 type StyleProps = { keepNext?: boolean; bidi?: boolean; before?: number; after?: number; rPr: string };

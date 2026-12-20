@@ -1,5 +1,5 @@
 import type { KeyEntry, Shown, StudyView, ViewLayer, ViewStrophe, WordBox } from "./study";
-import { GLOSS_CREDIT } from "./model";
+import { GLOSS_CREDIT, SELA_CREDIT } from "./model";
 import { lettersText, type LetterStyle } from "./letters";
 
 /*
@@ -19,6 +19,10 @@ export type PrintOptions = {
   hebrewFontUrl?: string;
   /** How colour letters are set (when the study's colours are shown as letters). */
   letterStyle?: LetterStyle;
+  /** Word boxes of one width, with the study's indents (as Sela's uniform boxes). */
+  uniform?: boolean;
+  /** "Prepared with Sela." in the footer. */
+  credit?: boolean;
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -27,8 +31,13 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export const lettersHtml = (letters: string[] | undefined, style: LetterStyle = "sup") =>
   letters?.length ? `<span class="lt ${style}" dir="ltr">${esc(lettersText(letters, style))}</span>` : "";
 
-const wordHtml = (w: WordBox, show: Shown, ls: LetterStyle) =>
-  `<span class="w" style="${w.fill ? `background:${w.fill};` : ""}${w.border ? `border:1.5px solid ${w.border};` : ""}color:${w.text}">` +
+/** The colours marking an element, for lighting them up in the preview while they are named. */
+const marksAttr = (marks: string[] | undefined) => (marks?.length ? ` data-c="${esc(marks.join(" "))}"` : "");
+
+const wordHtml = (w: WordBox, show: Shown, ls: LetterStyle, uniform: boolean) =>
+  // An indent: empty boxes before the word, as in Sela.
+  `<span class="w u ind" aria-hidden="true"></span>`.repeat(uniform ? w.indent ?? 0 : 0) +
+  `<span class="w${uniform ? " u" : ""}"${marksAttr(w.marks)} style="${w.fill ? `background:${w.fill};` : ""}${w.border ? `border:1.5px solid ${w.border};` : ""}color:${w.text}">` +
   (w.verse !== undefined ? `<sup class="v">${w.verse}</sup>` : "") +
   (show !== "gloss" ? `<span class="h" lang="he" dir="rtl">${esc(w.hebrew)}${show === "hebrew" ? lettersHtml(w.letters, ls) : ""}</span>` : "") +
   // The gloss reads left to right inside the right-to-left line, so its letters follow it.
@@ -43,13 +52,13 @@ export const swatchHtml = (k: Pick<KeyEntry, "kind" | "hex">) =>
       ? `<span class="sw" style="border:2px solid ${k.hex}"></span>`
       : `<span class="sw" style="background:${k.hex}"></span>`;
 
-const stropheHtml = (s: ViewStrophe, show: Shown, margin: boolean, ls: LetterStyle) => {
+const stropheHtml = (s: ViewStrophe, show: Shown, margin: boolean, ls: LetterStyle, uniform: boolean) => {
   const box =
-    `<div class="box" style="${s.fill ? `background:${s.fill};` : ""}${s.border ? `border-color:${s.border};` : ""}">` +
+    `<div class="box"${marksAttr(s.marks)} style="${s.fill ? `background:${s.fill};` : ""}${s.border ? `border-color:${s.border};` : ""}">` +
     (s.title || s.letters?.length
       ? `<div class="st">${s.title ? `${esc(s.title)} <span class="rg">(${esc(s.range)})</span>` : ""}${lettersHtml(s.letters, ls)}</div>`
       : "") +
-    s.lines.map((l) => `<div class="ln"><span class="ref">${esc(l.ref)}</span><div class="ws" dir="rtl">${l.words.map((w) => wordHtml(w, show, ls)).join("")}</div></div>`).join("") +
+    s.lines.map((l) => `<div class="ln"><span class="ref">${esc(l.ref)}</span><div class="ws" dir="rtl">${l.words.map((w) => wordHtml(w, show, ls, uniform)).join("")}</div></div>`).join("") +
     `</div>`;
   const note = s.note.length ? `<div class="note">${s.note.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : "";
   return `<div class="strophe ${margin && note ? "m" : ""}">${box}${note}</div>`;
@@ -58,7 +67,7 @@ const stropheHtml = (s: ViewStrophe, show: Shown, margin: boolean, ls: LetterSty
 const layerHtml = (L: ViewLayer, o: PrintOptions, margin: boolean) =>
   `<section class="layer">` +
   `<h2><span class="lsw" style="background:${L.swatch}"></span>${esc(L.name)}</h2>` +
-  L.stanzas.map((z) => `<div class="stanza">${z.title ? `<h3>${esc(z.title)}</h3>` : ""}${z.strophes.map((s) => stropheHtml(s, o.show, margin, o.letterStyle ?? "sup")).join("")}</div>`).join("") +
+  L.stanzas.map((z) => `<div class="stanza">${z.title ? `<h3>${esc(z.title)}</h3>` : ""}${z.strophes.map((s) => stropheHtml(s, o.show, margin, o.letterStyle ?? "sup", !!o.uniform)).join("")}</div>`).join("") +
   (L.key.length
     ? `<div class="key"><b>Key</b>${L.key.map((k) => `<span class="ke">${k.letter ? `<b class="kl">${esc(k.letter)}</b>` : swatchHtml(k)}${esc(k.label)}</span>`).join("")}</div>`
     : "") +
@@ -107,6 +116,13 @@ h3{font-size:10pt;margin:0 0 4pt;break-after:avoid}
 .lt.sup{vertical-align:super;font-size:0.7em}.lt.sub{vertical-align:sub;font-size:0.7em}
 .h .lt{font-size:6pt}
 .kl{font:700 8pt Helvetica,Arial,sans-serif;min-width:8pt}
+.w.u{width:60pt;justify-content:center}.w.u .g{white-space:normal;text-align:center;overflow-wrap:anywhere}
+.w.ind{border-color:transparent;background:transparent}
+body[data-spot] .w:not(.lit),body[data-spot] .note,body[data-spot] .key,body[data-spot] .lnote{opacity:.22;transition:opacity .15s}
+body[data-spot=strophe] .w:not(.lit){opacity:1}
+body[data-spot=strophe] .box:not(.lit){opacity:.25}
+.w.lit{box-shadow:0 0 0 2.5px #FFC300,0 0 0 6px rgba(255,195,0,.35)}
+.box.lit{box-shadow:0 0 0 3px #FFC300,0 0 0 8px rgba(255,195,0,.3)}
 .lnote{border-top:1px solid #E2E8F0;padding-top:4pt;font-size:9pt}
 @media screen{html{background:#F4F6FA radial-gradient(rgba(100,116,139,.16) 1px,transparent 1px) 0 0/16px 16px;min-height:100%}body{width:${pageW}in;min-height:${pageH}in;margin:16px auto;padding:0.6in;background:#fff;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.05),0 8px 24px -8px rgba(16,24,40,.18)}}
 footer{margin-top:14pt;border-top:1px solid #E2E8F0;padding-top:4pt;display:flex;justify-content:space-between;gap:12pt;font:7pt/1.3 Helvetica,Arial,sans-serif;color:#64748B}`;
@@ -114,7 +130,7 @@ footer{margin-top:14pt;border-top:1px solid #E2E8F0;padding-top:4pt;display:flex
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(o.title)}</title><style>${css}</style></head><body>` +
     `<header><span>${esc(o.title)}</span><span>${esc(view.passage)}</span></header>` +
     `<div class="layers">${view.layers.map((L) => layerHtml(L, o, margin)).join("")}</div>` +
-    `<footer><span>${o.show !== "hebrew" ? esc(GLOSS_CREDIT) : ""}</span><span>Made with Sela</span></footer>` +
+    `<footer><span>${o.show !== "hebrew" ? esc(GLOSS_CREDIT) : ""}</span><span>${o.credit ? SELA_CREDIT : ""}</span></footer>` +
     `</body></html>`
   );
 };

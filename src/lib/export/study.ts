@@ -34,6 +34,8 @@ export type StudyExportOptions = {
   letterStyle: LetterStyle;
   /** Strophes left out, by number (1, 2 …, counted through the layer), for each layer id. */
   exclude?: Record<string, number[]>;
+  /** Word boxes of one width, with the study's indents (Sela's uniform boxes). */
+  uniform?: boolean;
 };
 
 export const DEFAULT_STUDY_EXPORT_OPTIONS: Omit<StudyExportOptions, "layerIds"> = {
@@ -52,10 +54,11 @@ export const DEFAULT_STUDY_EXPORT_OPTIONS: Omit<StudyExportOptions, "layerIds"> 
 type Hex = string;
 
 /** `letters`: the colours' letters, when colours are shown as letters (then the box has no colours). */
-export type WordBox = { id: number; hebrew: string; gloss: string; fill?: Hex; border?: Hex; text: Hex; verse?: number; letters?: string[] };
+/** `marks`: the colours marking the word, as "scope/key"; `indent`: indent levels before it (uniform boxes). */
+export type WordBox = { id: number; hebrew: string; gloss: string; fill?: Hex; border?: Hex; text: Hex; verse?: number; letters?: string[]; marks?: string[]; indent?: number };
 export type ViewLine = { ref: string; from: RefPoint; to: RefPoint; words: WordBox[] };
 /** `no`: the strophe's number in its layer, kept when others are left out. */
-export type ViewStrophe = { no: number; title: string; note: string[]; fill?: Hex; border?: Hex; letters?: string[]; range: string; from: RefPoint; to: RefPoint; lines: ViewLine[] };
+export type ViewStrophe = { no: number; title: string; note: string[]; fill?: Hex; border?: Hex; letters?: string[]; marks?: string[]; range: string; from: RefPoint; to: RefPoint; lines: ViewLine[] };
 export type ViewStanza = { no: number; title: string; strophes: ViewStrophe[] };
 /** `letter`: set when colours are shown as letters. */
 export type KeyEntry = { key: string; kind: ColourKind; hex: Hex; label: string; letter?: string };
@@ -148,6 +151,15 @@ const stropheNote = (parsed: Partial<StudyNotes>, layerId: number, stropheId: nu
   return { title, body: paras.length && paras[0] === title ? paras.slice(1) : paras };
 };
 
+/** A layer's notes for the table: each strophe's note paragraphs (without its title), and the layer's note. */
+export const layerNotes = (notes: string, layerId: number) => {
+  const parsed = parseNotes(notes);
+  return {
+    strophe: (stropheId: number) => stropheNote(parsed, layerId, stropheId).body,
+    layer: noteParagraphs(parsed.layerNotes?.[String(layerId)] ?? (layerId === 0 ? parsed.main : undefined)),
+  };
+};
+
 /** The key a colour's name is stored under. */
 export const colourKey = (kind: ColourKind, h: Hex, source: "layer" | "highlight", highlightSource?: string) =>
   `${source === "highlight" ? `${highlightSource ?? "highlight"}:` : ""}${kind}|${h}`;
@@ -203,17 +215,23 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
         const own = options.colours ? w.metadata?.color : undefined;
         const c = wordColours(hl, own);
         const marked: string[] = [];
+        const ids: string[] = [];
         const record = (kind: ColourKind, m: { hex: Hex; hl: boolean } | undefined) => {
           if (!m) return;
           const where = m.hl ? inUse("highlights", kind, m.hex, "highlight", hl?.source) : inUse(scope, kind, m.hex, "layer");
           const letter = note(where, kind, m.hex);
           if (letter && !marked.includes(letter)) marked.push(letter);
+          const id = `${where.scope}/${where.key}`;
+          if (!ids.includes(id)) ids.push(id);
         };
         record("fill", c.fill);
         record("border", c.border);
         record("text", c.text);
         const newVerse = w.showVerseNum ? w.verse : undefined;
+        const indent = options.uniform ? Math.max(0, Math.min(3, w.metadata?.indent ?? 0)) : 0;
         const base = {
+          ...(ids.length ? { marks: ids } : {}),
+          ...(indent ? { indent } : {}),
           id: w.wordId,
           hebrew: applyVocalization(w.wlcWord || w.wordInformation?.hebrew || "", input.vocalization).trim(),
           gloss: (w.metadata?.glossOverride ?? w.gloss ?? "").trim(),
@@ -244,14 +262,17 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
             const sBorder = options.colours ? hex(s.metadata?.color?.border) : undefined;
             const fill = sFill && sFill !== "#FFFFFF" ? sFill : undefined;
             const border = sBorder && hasBorderColor(sBorder) ? sBorder : undefined;
-            const sLetters = [
-              fill ? note(inUse(scope, "sfill", fill, "layer"), "sfill", fill) : undefined,
-              border ? note(inUse(scope, "sborder", border, "layer"), "sborder", border) : undefined,
-            ].filter((l): l is string => !!l);
+            const sWhere = [
+              fill ? { where: inUse(scope, "sfill", fill, "layer"), kind: "sfill" as const, h: fill } : undefined,
+              border ? { where: inUse(scope, "sborder", border, "layer"), kind: "sborder" as const, h: border } : undefined,
+            ].filter((x): x is NonNullable<typeof x> => !!x);
+            const sLetters = sWhere.map((x) => note(x.where, x.kind, x.h)).filter((l): l is string => !!l);
+            const sMarks = sWhere.map((x) => `${x.where.scope}/${x.where.key}`);
             return {
               no,
               title: options.titles ? (n.title ? `Strophe ${no}: ${n.title}` : `Strophe ${no}`) : "",
               note: options.stropheNotes ? n.body : [],
+              ...(sMarks.length ? { marks: sMarks } : {}),
               ...(letters ? (sLetters.length ? { letters: sLetters } : {}) : { ...(fill ? { fill } : {}), ...(border ? { border } : {}) }),
               range,
               from: first,

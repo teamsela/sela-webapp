@@ -5,8 +5,7 @@ import { createPortal } from "react-dom";
 
 import type { StudyData } from "@/lib/data";
 
-import { DEFAULT_EXPORT_OPTIONS, type ExportOptions } from "@/lib/export/model";
-import TablePanel from "./TablePanel";
+import TablePanel, { DEFAULT_TABLE_STATE, type TableState } from "./TablePanel";
 import StudyExportPanel, { DEFAULT_STUDY_PANEL_STATE, type StudyPanelState } from "./StudyExportPanel";
 import type { Exclude } from "./LayerPicker";
 
@@ -34,7 +33,7 @@ export { exportFileName } from "./TablePanel";
 
 const ExportDialog = ({ study: studyData, onClose }: { study: StudyData; onClose: () => void }) => {
   const [output, setOutput] = useState<Output>("table");
-  const [tableOptions, setTableOptions] = useState<ExportOptions>(DEFAULT_EXPORT_OPTIONS);
+  const [tableOptions, setTableOptions] = useState<TableState>(DEFAULT_TABLE_STATE);
   const [study, setStudy] = useState<StudyPanelState>(DEFAULT_STUDY_PANEL_STATE);
   const [status, setStatus] = useState<string>("");
   // Shared by all three outputs: the strophes left out of each layer, and the table's layer.

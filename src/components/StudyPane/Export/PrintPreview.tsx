@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 
+import { applySpotlight } from "./spotlight";
+
 /*
   The print page at its real width (in an isolated frame, with the print
   styles), scaled down to fit the preview area.
 */
 
-const PrintPreview = ({ html, pageWidthIn }: { html: string; pageWidthIn: number }) => {
+const PrintPreview = ({ html, pageWidthIn, spot = null }: { html: string; pageWidthIn: number; spot?: string | null }) => {
   const box = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  // Light up the colour being named; again whenever the page reloads.
+  const spotRef = useRef(spot);
+  spotRef.current = spot;
+  useEffect(() => applySpotlight(frame.current?.contentDocument?.body ?? null, spot), [spot]);
   const [size, setSize] = useState({ w: 0, h: 0 });
   useEffect(() => {
     const el = box.current;
@@ -20,6 +27,8 @@ const PrintPreview = ({ html, pageWidthIn }: { html: string; pageWidthIn: number
   return (
     <div ref={box} className="relative h-full min-h-[480px] w-full overflow-hidden">
       <iframe
+        ref={frame}
+        onLoad={() => applySpotlight(frame.current?.contentDocument?.body ?? null, spotRef.current)}
         // Transparent around the page, so it sits on the panel's dotted canvas.
         title="Print preview"
         srcDoc={html}

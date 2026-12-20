@@ -221,8 +221,9 @@ describe("colours", () => {
   it("gives each coloured word its own run, in Hebrew and gloss, and skips default colours", () => {
     const line = make({ colours: "all" }).stanzas[0].strophes[0].lines[0];
     const c = { fill: "C5CAE9", border: "303F9F", text: "1A237E" };
-    expect(line.hebrew).toEqual([{ text: "אשרי", color: c }, { text: "האיש" }]);
-    expect(line.gloss).toEqual([{ text: "Blessed", color: c }, { text: "the man" }]);
+    const ids = ["0/fill|#C5CAE9", "0/border|#303F9F", "0/text|#1A237E"];
+    expect(line.hebrew).toEqual([{ text: "אשרי", color: c, marks: ids }, { text: "האיש" }]);
+    expect(line.gloss).toEqual([{ text: "Blessed", color: c, marks: ids }, { text: "the man" }]);
   });
 
   it("prefers the colours the passage shows (highlights) over the word's own", () => {
@@ -246,7 +247,7 @@ describe("colours", () => {
 
   it("copies coloured words as styled spans", () => {
     const html = modelToHtml(make({ colours: "all" }));
-    expect(html).toContain('<span style="background:#C5CAE9;color:#1A237E;border:1px solid #303F9F;padding:0 1px">אשרי</span> האיש');
+    expect(html).toContain('<span data-c="0/fill|#C5CAE9 0/border|#303F9F 0/text|#1A237E" style="background:#C5CAE9;color:#1A237E;border:1px solid #303F9F;padding:0 1px">אשרי</span> האיש');
     expect(html).toContain("border-top:2px solid #E0001B;");
   });
 
@@ -272,12 +273,12 @@ describe("plain table", () => {
     expect(xml).toContain('<w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/>');
     expect(xml).not.toContain("<w:b/></w:rPr><w:t xml:space=\"preserve\">Table 1.");
     expect(stylesXml()).not.toContain("<w:color ");
-    expect(m.notes).not.toContain("Made with Sela.");
+    expect(m.notes).not.toContain("Prepared with Sela.");
     expect(m.checks.some((c) => c.text.startsWith("Plain table"))).toBe(true);
   });
 
   it("adds the Sela line only when asked", () => {
-    expect(build({ credit: true }).notes).toContain("Made with Sela.");
+    expect(build({ credit: true }).notes).toContain("Prepared with Sela.");
   });
 
   it("copies the same plain table", () => {
@@ -320,13 +321,13 @@ describe("colours as letters", () => {
     const strophe = m.stanzas[0].strophes[0];
     expect(strophe.color).toBeUndefined();
     expect(strophe.letters).toEqual(["a"]);
-    expect(strophe.lines[0].hebrew).toEqual([{ text: "אשרי", letters: ["b", "c"] }, { text: "האיש", letters: ["b"] }]);
+    expect(strophe.lines[0].hebrew.map(({ marks: _m, ...p }) => p)).toEqual([{ text: "אשרי", letters: ["b", "c"] }, { text: "האיש", letters: ["b"] }]);
     expect(m.lettered.map((k) => [k.letter, k.label])).toEqual([["a", "strophe background colour"], ["b", "Places"], ["c", "text colour"]]);
     // Only named colours go in the key.
     expect(m.key.map((k) => [k.letter, k.label])).toEqual([["b", "Places"]]);
     expect(keyText(m)).toBe("Key: b Places.");
     expect(modelToHtml(m)).toContain("Key: <span style=\"white-space:nowrap\"><b>b</b> Places</span>");
-    expect(m.checks.some((c) => /2 unnamed letters are left out of the key/.test(c.text))).toBe(true);
+    expect(m.checks.some((c) => /2 letters have no name, so they stay out of the key/.test(c.text))).toBe(true);
   });
 
   it("leaves the key out when no colour has a name", () => {
@@ -379,11 +380,10 @@ describe("a key in colour", () => {
     expect(xml).toContain('<w:shd w:val="clear" w:color="auto" w:fill="C5CAE9"/></w:rPr><w:t xml:space="preserve">\u00a0\u00a0\u00a0\u00a0</w:t></w:r><w:r><w:t xml:space="preserve"> Places</w:t>');
   });
 
-  it("leaves the key out when asked, or when nothing is named", () => {
-    expect(keyText(make({ colourKey: false }))).toBe("");
+  it("leaves the key out when nothing is named", () => {
     const none = buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all" } });
     expect(keyText(none)).toBe("");
-    expect(none.checks.some((c) => /2 unnamed colours are left out of the key/.test(c.text))).toBe(true);
+    expect(none.checks.some((c) => /2 colours have no name, so they stay out of the key/.test(c.text))).toBe(true);
   });
 });
 
@@ -400,5 +400,63 @@ describe("several tables", () => {
     expect(xml.match(/<w:tbl>/g)).toHaveLength(2);
     expect(xml.match(/Westminster/g)).toHaveLength(1);
     expect(modelToText([a, b])).toMatch(/Table 1[\s\S]*Table 2[\s\S]*Westminster/);
+  });
+});
+
+describe("notes, columns, indents and attribution", () => {
+  const notes = { strophe: (id: number) => (id === 0 ? ["Walk, stand, sit."] : []), layer: ["Two ways side by side."] };
+  const make = (options: Partial<ExportOptions>, p = passage()) =>
+    buildExportModel({ passage: p, book: "psalms", stropheTitle: () => "", notes, options: { ...DEFAULT_EXPORT_OPTIONS, ...options } });
+
+  it("puts a strophe's note in a row under it, and the layer's note under the table", () => {
+    const m = make({ stropheNotes: true, layerNotes: true });
+    expect(m.stanzas[0].strophes[0].note).toEqual(["Walk, stand, sit."]);
+    expect(m.stanzas[1].strophes[0].note).toBeUndefined();
+    const html = modelToHtml(m);
+    expect(html).toContain('<td colspan="3" style="padding:3pt 5pt;vertical-align:top;font-size:9pt;">Walk, stand, sit.</td>');
+    expect(html).toContain("<i>Notes.</i> Two ways side by side.");
+    expect(documentXml(m)).toContain('<w:t xml:space="preserve">Walk, stand, sit.</w:t>');
+    expect(modelToText(m)).toContain("Notes. Two ways side by side.");
+    // off by default
+    expect(modelToHtml(make({}))).not.toContain("Walk, stand");
+  });
+
+  it("can leave out the Hebrew or the gloss column", () => {
+    const glossOnly = modelToHtml(make({ hebrew: false }));
+    expect(glossOnly).not.toContain(">Hebrew</th>");
+    expect(glossOnly).toContain(">Gloss</th>");
+    const hebrewOnly = documentXml(make({ gloss: false }));
+    expect(hebrewOnly).not.toContain(">Gloss<");
+    expect(hebrewOnly).toContain('<w:gridCol w:w="1300"/><w:gridCol w:w="8060"/>');
+  });
+
+  it("indents words as Sela's uniform boxes do, with em spaces", () => {
+    const p = passage();
+    p.stanzaProps[0].strophes[0].lines[1].words[0].metadata = { indent: 2 };
+    const m = make({ indents: true }, p);
+    expect(m.stanzas[0].strophes[0].lines[1].hebrew[0]).toMatchObject({ indent: 2 });
+    expect(modelToText(m)).toContain("1:1b–2a\t\u2003\u2003\u2003\u2003לא");
+    expect(modelToHtml(make({}, p))).not.toContain("\u2003");
+  });
+
+  it("attributes Sela only when asked, in a professional line", () => {
+    expect(make({ credit: true }).notes).toContain("Prepared with Sela.");
+    expect(make({}).notes.join(" ")).not.toContain("Sela.");
+  });
+
+  it("tags coloured words and strophes with their colours, for the preview's spotlight", () => {
+    const p = passage();
+    p.stanzaProps[0].strophes[0].metadata = { color: { fill: "#FFEAEA" } };
+    p.stanzaProps[0].strophes[0].lines[0].words[0].metadata = { color: { fill: "#C5CAE9" } };
+    const m = make({ colours: "all" }, p);
+    expect(m.stanzas[0].strophes[0].marks).toEqual(["0/sfill|#FFEAEA"]);
+    expect(m.stanzas[0].strophes[0].lines[0].hebrew[0].marks).toEqual(["0/fill|#C5CAE9"]);
+    const html = modelToHtml(m);
+    expect(html).toContain('<span data-c="0/fill|#C5CAE9" style="background:#C5CAE9">');
+    expect(html).toContain('<tr data-c="0/sfill|#FFEAEA">');
+    // own colours off: only highlights
+    const hl = buildExportModel({ passage: p, book: "psalms", stropheTitle: () => "", ownColours: false, highlights: new Map([[p.stanzaProps[0].strophes[0].lines[0].words[1].wordId, { fill: "#F8BBD0", source: "syntax" as const }]]), options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all" } });
+    expect(hl.stanzas[0].strophes[0].color).toBeUndefined();
+    expect(hl.lettered.map((e) => e.key)).toEqual(["syntax:fill|#F8BBD0"]);
   });
 });

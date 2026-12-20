@@ -1,6 +1,17 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 
 import { SLIDE_H, type Shape, type SlideSpec, type WordShape } from "@/lib/export/slides";
+import { applySpotlight } from "./spotlight";
+
+/** The colours marking a shape, for lighting it up while a colour is named. */
+const marksAttr = (marks: string[] | undefined) => (marks?.length ? { "data-c": marks.join(" ") } : {});
+
+// While a colour is named: the rest dims, and what it marks gets a yellow ring.
+const SPOT_CSS =
+  ".sela-slide [data-c]{transition:opacity .15s}" +
+  ".sela-slide[data-spot=word] .sw:not(.lit){opacity:.22}" +
+  ".sela-slide[data-spot=strophe] .sb:not(.lit){opacity:.3}" +
+  ".sela-slide .lit{box-shadow:0 0 0 .3cqw #FFC300,0 0 0 .8cqw rgba(255,195,0,.35)}";
 
 /*
   A slide drawn from the same layout as the PowerPoint file, scaled to the
@@ -43,6 +54,8 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
   if (s.type === "box")
     return (
       <div
+        className="sb"
+        {...marksAttr(s.marks)}
         style={{
           ...place(s, slideW),
           background: s.fill ? `#${s.fill}` : "transparent",
@@ -72,6 +85,8 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
     );
   return (
     <div
+      className="sw"
+      {...marksAttr(s.marks)}
       style={{
         ...place(s, slideW),
         background: s.fill ? `#${s.fill}` : "#FFFFFF",
@@ -100,8 +115,10 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
   );
 };
 
-const SlidePreview = ({ slides, index, onPick, width }: { slides: SlideSpec[]; index: number; onPick: (i: number) => void; width: number }) => {
+const SlidePreview = ({ slides, index, onPick, width, spot = null }: { slides: SlideSpec[]; index: number; onPick: (i: number) => void; width: number; spot?: string | null }) => {
   const slide = slides[index];
+  const canvas = useRef<HTMLDivElement>(null);
+  useEffect(() => applySpotlight(canvas.current, spot), [spot, slide]);
   if (!slide) return <p className="p-4 text-sm text-body dark:text-bodydark">Choose a layer to see the slides.</p>;
   return (
     <div className="flex flex-col gap-3">
@@ -115,7 +132,8 @@ const SlidePreview = ({ slides, index, onPick, width }: { slides: SlideSpec[]; i
         </div>
       </div>
       <div style={{ containerType: "inline-size" }} className="w-full">
-        <div className="relative w-full overflow-hidden rounded-lg bg-white shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5" style={{ aspectRatio: `${width} / ${SLIDE_H}` }}>
+        <style>{SPOT_CSS}</style>
+        <div ref={canvas} className="sela-slide relative w-full overflow-hidden rounded-lg bg-white shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5" style={{ aspectRatio: `${width} / ${SLIDE_H}` }}>
           {slide.shapes.map((s, i) => (
             <ShapeView key={i} s={s} slideW={width} />
           ))}

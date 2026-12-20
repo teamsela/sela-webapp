@@ -276,3 +276,23 @@ describe("choosing strophes", () => {
     expect(strophes.map((s) => [s.no, s.title])).toEqual([[2, "Strophe 2"]]);
   });
 });
+
+describe("uniform boxes, attribution and the spotlight", () => {
+  it("draws uniform boxes with the study's indents, and tags colours for the spotlight", () => {
+    const md = metadata();
+    md.words[102] = { ...md.words[102], indent: 1 };
+    const v = buildStudyView({ bibleData: bible(), metadata: md, notes, layers, activeLayerId: 0, highlights: new Map(), book: "psalms", passage: "", vocalization: "full",
+      options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, layerIds: [0], uniform: true } });
+    const w = v.layers[0].stanzas[0].strophes[0].lines[1].words[0];
+    expect(w).toMatchObject({ indent: 1, marks: ["0/fill|#E3E6F7"] });
+    const html = studyToPrintHtml(v, { paper: "letter", sideBySide: false, notesAt: "margin", show: "both", title: "T", uniform: true, credit: true });
+    expect(html).toContain('<span class="w u ind" aria-hidden="true"></span><span class="w u" data-c="0/fill|#E3E6F7"');
+    expect(html).toContain("Prepared with Sela.");
+    expect(studyToPrintHtml(v, { paper: "letter", sideBySide: false, notesAt: "margin", show: "both", title: "T" })).not.toContain("Prepared with Sela");
+    const slides = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "T", uniform: true, credit: true });
+    const words = slides[1].shapes.filter((s) => s.type === "word");
+    expect(new Set(words.map((s) => s.w.toFixed(4))).size).toBe(1);
+    expect(words.some((s) => s.type === "word" && s.marks?.includes("0/fill|#E3E6F7"))).toBe(true);
+    expect(slides[0].shapes.some((s) => s.type === "text" && s.text === "Prepared with Sela.")).toBe(true);
+  });
+});

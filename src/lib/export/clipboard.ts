@@ -1,4 +1,4 @@
-import { asList, keyText, stropheOutline, type ExportColor, type ExportModel, type TextPart } from "./model";
+import { asList, columnsOf, indentText, keyText, stropheOutline, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { lettersText, type LetterStyle } from "./letters";
 
 /*
@@ -38,13 +38,15 @@ const htmlParts = (parts: TextPart[], borders: "box" | "underline", style: Lette
   parts
     .map((p, i) => {
       const css = wordCss(p.color, borders);
-      const text = css ? `<span style="${css}">${esc(p.text)}</span>` : esc(p.text);
-      return `${i > 0 && !p.glue ? " " : ""}${p.verse ? `<sup>${esc(p.verse)}</sup>` : ""}${text}${lettersHtml(p.letters, style)}`;
+      // data-c: the colours marking the word, so the preview can light them up while they are named.
+      const c = p.marks?.length ? ` data-c="${esc(p.marks.join(" "))}"` : "";
+      const text = css || c ? `<span${c}${css ? ` style="${css}"` : ""}>${esc(p.text)}</span>` : esc(p.text);
+      return `${i > 0 && !p.glue ? " " : ""}${indentText(p.indent)}${p.verse ? `<sup>${esc(p.verse)}</sup>` : ""}${text}${lettersHtml(p.letters, style)}`;
     })
     .join("");
 
 const textParts = (parts: TextPart[]) =>
-  parts.map((p, i) => `${i > 0 && !p.glue ? " " : ""}${p.verse ? `[${p.verse}] ` : ""}${p.text}${p.letters?.length ? `(${p.letters.join(",")})` : ""}`).join("");
+  parts.map((p, i) => `${i > 0 && !p.glue ? " " : ""}${indentText(p.indent)}${p.verse ? `[${p.verse}] ` : ""}${p.text}${p.letters?.length ? `(${p.letters.join(",")})` : ""}`).join("");
 
 const HEBREW = `font-family:'SBL Hebrew','Sela SBL Hebrew','Times New Roman',serif;font-size:13pt;text-align:right;`;
 
@@ -74,15 +76,15 @@ export const modelToHtml = (input: ExportModel | ExportModel[]): string => {
 };
 
 const tableHtml = (model: ExportModel, later: boolean): string => {
-  const gloss = model.options.gloss;
-  const cols = gloss ? 3 : 2;
+  const { hebrew, gloss } = columnsOf(model.options);
+  const cols = 1 + (hebrew ? 1 : 0) + (gloss ? 1 : 0);
   const borders = model.options.wordBorders;
   const ls = model.options.letterStyle;
   // Black text, no shading, rules under the header and above later stanzas, top and bottom of the table.
   const CELL = "padding:3pt 5pt;vertical-align:top;";
   const HEAD = "border-bottom:1px solid #000;text-align:left;";
   const rows: string[] = [
-    `<tr><th style="${CELL}${HEAD}">Ref.</th><th style="${CELL}${HEAD}">Hebrew</th>${gloss ? `<th style="${CELL}${HEAD}">Gloss</th>` : ""}</tr>`,
+    `<tr><th style="${CELL}${HEAD}">Ref.</th>${hebrew ? `<th style="${CELL}${HEAD}">Hebrew</th>` : ""}${gloss ? `<th style="${CELL}${HEAD}">Gloss</th>` : ""}</tr>`,
   ];
   model.stanzas.forEach((stanza, zi) => {
     if (stanza.heading) {
@@ -101,24 +103,29 @@ const tableHtml = (model: ExportModel, later: boolean): string => {
             : "")
         );
       };
+      const sc = strophe.marks?.length ? ` data-c="${esc(strophe.marks.join(" "))}"` : "";
       if (strophe.heading)
-        rows.push(`<tr><td colspan="${cols}" style="${CELL}font-style:italic;${box(-1, 0, 1)}">${esc(strophe.heading)}${lettersHtml(strophe.letters, ls)}</td></tr>`);
+        rows.push(`<tr${sc}><td colspan="${cols}" style="${CELL}font-style:italic;${box(-1, 0, 1)}">${esc(strophe.heading)}${lettersHtml(strophe.letters, ls)}</td></tr>`);
       strophe.lines.forEach((line, li) => {
         rows.push(
           // Without a heading row, a strophe's letters go by its first line's reference.
-          `<tr><td style="${CELL}font-size:9pt;white-space:nowrap;${box(li, 0, cols)}">${esc(line.ref)}${!strophe.heading && li === 0 ? lettersHtml(strophe.letters, ls) : ""}</td>` +
-            `<td dir="rtl" lang="he" style="${CELL}${HEBREW}${box(li, 1, cols)}">${htmlParts(line.hebrew, borders, ls)}</td>` +
-            (gloss ? `<td style="${CELL}font-size:10pt;${box(li, 2, cols)}">${htmlParts(line.gloss, borders, ls)}</td>` : "") +
+          `<tr${sc}><td style="${CELL}font-size:9pt;white-space:nowrap;${box(li, 0, cols)}">${esc(line.ref)}${!strophe.heading && li === 0 ? lettersHtml(strophe.letters, ls) : ""}</td>` +
+            (hebrew ? `<td dir="rtl" lang="he" style="${CELL}${HEBREW}${box(li, 1, cols)}">${htmlParts(line.hebrew, borders, ls)}</td>` : "") +
+            (gloss ? `<td style="${CELL}font-size:10pt;${box(li, cols - 1, cols)}">${htmlParts(line.gloss, borders, ls)}</td>` : "") +
             `</tr>`
         );
       });
+      // The strophe's note, in a row of its own under its lines.
+      if (strophe.note?.length)
+        rows.push(`<tr${sc}><td colspan="${cols}" style="${CELL}font-size:9pt;${box(strophe.lines.length, 0, 1)}">${strophe.note.map(esc).join("<br>")}</td></tr>`);
     });
   });
   const table = "border-collapse:collapse;border-top:1.5px solid #000;border-bottom:1.5px solid #000;";
   return (
     `<p style="font-size:10pt;${later ? "margin-top:24pt;" : ""}">${esc(model.caption)}</p>` +
     `<table style="${table}width:100%;font-family:'Times New Roman',serif;">${rows.join("")}</table>` +
-    keyHtml(model)
+    keyHtml(model) +
+    (model.layerNote.length ? `<p style="font-size:9pt;"><i>Notes.</i> ${model.layerNote.map(esc).join("<br>")}</p>` : "")
   );
 };
 
@@ -135,15 +142,19 @@ const tableText = (model: ExportModel): string => {
     if (stanza.heading) out.push(stanza.heading);
     stanza.strophes.forEach((strophe) => {
       if (strophe.heading || strophe.letters?.length) out.push(`${strophe.heading}${strophe.letters?.length ? ` (${strophe.letters.join(",")})` : ""}`.trim());
+      const { hebrew, gloss } = columnsOf(model.options);
       strophe.lines.forEach((line) => {
-        const cells = [line.ref, textParts(line.hebrew)];
-        if (model.options.gloss) cells.push(textParts(line.gloss));
+        const cells = [line.ref];
+        if (hebrew) cells.push(textParts(line.hebrew));
+        if (gloss) cells.push(textParts(line.gloss));
         out.push(cells.join("\t"));
       });
+      if (strophe.note?.length) out.push(...strophe.note);
     });
   });
   const key = keyText(model);
   if (key) out.push(key);
+  if (model.layerNote.length) out.push(`Notes. ${model.layerNote.join(" ")}`);
   out.push("");
   return out.join("\n");
 };

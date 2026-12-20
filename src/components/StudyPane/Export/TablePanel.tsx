@@ -1,37 +1,75 @@
-import { useContext, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { FormatContext } from "../index";
+import { BoxDisplayStyle } from "@/lib/types";
 import { readStropheNoteTitle } from "@/lib/counter";
-import { buildExportModel, type ExportModel, type ExportOptions } from "@/lib/export/model";
-import { passageForLayer } from "@/lib/export/study";
+import { DEFAULT_EXPORT_OPTIONS, buildExportModel, type ExportModel, type ExportOptions } from "@/lib/export/model";
+import { layerNotes, passageForLayer, type Shown } from "@/lib/export/study";
 import { DOCX_MIME, modelToDocx } from "@/lib/export/docx";
 import { copyModel, modelToHtml } from "@/lib/export/clipboard";
-import { Checks, Group, LETTER_STYLES, PanelLayout, Section, Segmented, Toggle, downloadBlob, fileStem, primaryButton, secondaryButton, summaryOf, useAccordion } from "./controls";
+import { Checks, Group, PanelLayout, Section, Segmented, Toggle, downloadBlob, fileStem, primaryButton, secondaryButton, summaryOf, useAccordion } from "./controls";
 import LayerPicker, { useContentSummary, type Exclude } from "./LayerPicker";
-import ColourNames, { withDrafts, type Drafts } from "./ColourNames";
+import { withDrafts, type Drafts } from "./ColourNames";
+import { ColoursGroup, LayoutGroup, ShowGroup } from "./OptionGroups";
+import { applySpotlight } from "./spotlight";
 
 /*
-  The table for a paper: one layer's stanzas, strophes and lines (all, or the
-  strophes chosen), with references, Hebrew and (optionally) glosses. "Copy
-  for Word" pastes as a real table into Word, Google Docs or Pages;
-  "Download .docx" gives a Word file with named styles.
+  Tables for a paper: one per chosen layer, with its stanzas, strophes and
+  lines (all, or the strophes chosen), references, Hebrew and glosses, and
+  (when asked) notes and a key. "Copy for Word" pastes real tables into Word,
+  Google Docs or Pages; "Download .docx" gives a Word file with named styles.
+  The menu matches Print / PDF and Slides: Layers, Show, Colours, Layout.
 */
 
-/** The table as it will come out: the same HTML "Copy for Word" puts on the clipboard. */
-const Preview = ({ models }: { models: ExportModel[] }) =>
-  models.length ? (
-    // modelToHtml escapes all text it writes.
-    <div className="text-black" dangerouslySetInnerHTML={{ __html: modelToHtml(models) }} />
+/** The table's settings as the menu holds them (the model's options are worked out from them). */
+export type TableState = Omit<ExportOptions, "colours" | "indents" | "gloss" | "hebrew"> & {
+  words: Shown;
+  /** The study's own colours (strophes and words). */
+  ownColours: boolean;
+  /** Motif and syntax highlights. */
+  highlights: boolean;
+  /** null until the user picks: as the study is shown in Sela (indents with uniform boxes). */
+  indents: boolean | null;
+};
+
+export const DEFAULT_TABLE_STATE: TableState = {
+  ...DEFAULT_EXPORT_OPTIONS,
+  words: "both",
+  ownColours: false,
+  highlights: false,
+  indents: null,
+};
+
+// While a colour is named: the rest of the table fades, and what it marks gets a yellow ring.
+const SPOT_CSS =
+  ".sela-tp [data-c]{transition:opacity .15s}" +
+  ".sela-tp[data-spot] table{color:#CBD5E1}" +
+  ".sela-tp[data-spot=word] [data-c]:not(.lit){opacity:.35}" +
+  ".sela-tp span.lit{color:#1C2434;box-shadow:0 0 0 2px #FFC300,0 0 0 5px rgba(255,195,0,.35);border-radius:2px}" +
+  ".sela-tp tr.lit td{color:#1C2434;background-image:linear-gradient(rgba(255,195,0,.22),rgba(255,195,0,.22))}";
+
+/** The tables as they will come out: the same HTML "Copy for Word" puts on the clipboard. */
+const Preview = ({ models, spot }: { models: ExportModel[]; spot: string | null }) => {
+  const root = useRef<HTMLDivElement>(null);
+  const html = models.length ? modelToHtml(models) : "";
+  useEffect(() => applySpotlight(root.current, spot), [spot, html]);
+  return models.length ? (
+    <>
+      <style>{SPOT_CSS}</style>
+      {/* modelToHtml escapes all text it writes. */}
+      <div ref={root} className="sela-tp text-black" dangerouslySetInnerHTML={{ __html: html }} />
+    </>
   ) : (
     <p className="text-sm text-body">Choose a layer to see its table.</p>
   );
+};
 
 /** A file name from the passage reference: "Ps 1-1-6 structure.docx". */
 export const exportFileName = (passageRef: string) => `${fileStem(passageRef)} structure.docx`;
 
 const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, setLayerIds, exclude, setExclude }: {
-  options: ExportOptions;
-  setOptions: (f: (o: ExportOptions) => ExportOptions) => void;
+  options: TableState;
+  setOptions: (f: (o: TableState) => TableState) => void;
   setStatus: (s: string) => void;
   status: string;
   /** null until the user picks: the layer open in Sela. One table per layer. */
@@ -40,8 +78,8 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
   exclude: Exclude;
   setExclude: (f: (e: Exclude) => Exclude) => void;
 }) => {
-  const { ctxBibleData, ctxStudyNotes, ctxActiveLayerId, ctxLayers, ctxStudyBook, ctxWordsColorMap, ctxStudyMetadata } = useContext(FormatContext);
-  const set = <K extends keyof ExportOptions>(k: K, v: ExportOptions[K]) => setOptions((o) => ({ ...o, [k]: v }));
+  const { ctxBibleData, ctxStudyNotes, ctxActiveLayerId, ctxLayers, ctxStudyBook, ctxWordsColorMap, ctxStudyMetadata, ctxBoxDisplayConfig } = useContext(FormatContext);
+  const set = <K extends keyof TableState>(k: K, v: TableState[K]) => setOptions((o) => ({ ...o, [k]: v }));
   // The chosen layers, in the study's order (the layer open in Sela until the user picks).
   const layerIds = useMemo(
     () => ctxLayers.map((l) => l.id).filter((id) => (chosen ?? [ctxActiveLayerId]).includes(id)),
@@ -49,9 +87,18 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
   );
   const toggleLayer = (id: number) => setLayerIds(layerIds.includes(id) ? layerIds.filter((x) => x !== id) : [...layerIds, id]);
   const [drafts, setDrafts] = useState<Drafts>({});
-  const group = useAccordion("content");
+  const [spot, setSpot] = useState<string | null>(null);
+  const group = useAccordion("layers");
   const contentSummary = useContentSummary(layerIds, exclude);
   const labels = useMemo(() => withDrafts(ctxStudyMetadata, drafts).colorLabels, [ctxStudyMetadata, drafts]);
+  const indents = options.indents ?? ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes;
+  const coloured = options.ownColours || options.highlights;
+
+  // What the model is asked for, from the menu's settings.
+  const exportOptions: ExportOptions = useMemo(() => {
+    const { words, ownColours: _o, highlights: _h, indents: _i, ...rest } = options;
+    return { ...rest, colours: coloured ? "all" : "off", indents, gloss: words !== "hebrew", hebrew: words !== "gloss" };
+  }, [options, coloured, indents]);
 
   // One table per chosen layer: Table 1, Table 2 …
   const models = useMemo(
@@ -63,15 +110,17 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
           layerName: ctxLayers.length > 1 ? ctxLayers.find((l) => l.id === layerId)?.name : undefined,
           stropheTitle: (id) => readStropheNoteTitle(ctxStudyNotes, layerId, id),
           // As the word blocks show them: each colour from the highlight if it sets it, else the layer's own.
-          highlights: ctxWordsColorMap,
+          highlights: options.highlights ? ctxWordsColorMap : new Map(),
+          ownColours: options.ownColours,
           scope: String(layerId),
           labels,
           exclude: exclude[String(layerId)],
           number: i + 1,
-          options,
+          notes: layerNotes(ctxStudyNotes, layerId),
+          options: exportOptions,
         })
       ),
-    [layerIds, ctxBibleData, ctxStudyMetadata, ctxActiveLayerId, ctxStudyBook, ctxLayers, ctxStudyNotes, ctxWordsColorMap, labels, exclude, options]
+    [layerIds, ctxBibleData, ctxStudyMetadata, ctxActiveLayerId, ctxStudyBook, ctxLayers, ctxStudyNotes, ctxWordsColorMap, options.highlights, options.ownColours, labels, exclude, exportOptions]
   );
   // Every colour the tables use, once, for naming (with its letter when there is one table).
   const toName = useMemo(() => {
@@ -105,79 +154,47 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
       status={status}
       options={
         <>
-          <Group {...group("content")} icon="content" label="Content" summary={contentSummary}>
+          <Group {...group("layers")} icon="content" label="Layers" summary={contentSummary}>
             <LayerPicker multiple selected={layerIds} onToggle={toggleLayer} exclude={exclude} setExclude={setExclude} />
             {layerIds.length > 1 && <span className="text-xs text-body dark:text-bodydark">One table per layer.</span>}
           </Group>
-          <Group
-            {...group("text")}
-            icon="text"
-            label="Text"
-            summary={summaryOf(
-              options.style === "sbl" ? "SBL" : "Sage",
-              options.pointed ? "Pointed" : "Unpointed",
-              options.gloss && "Gloss",
-              (options.stanzaTitles || options.stropheTitles) && "Titles"
-            )}
+          <ShowGroup
+            group={group("show")}
+            words={{ value: options.words, set: (v) => set("words", v) }}
+            pointed={{ value: options.pointed, set: (v) => set("pointed", v) }}
+            titles={{ value: options.stanzaTitles || options.stropheTitles, set: (v) => setOptions((o) => ({ ...o, stanzaTitles: v, stropheTitles: v })) }}
+            stropheNotes={{ value: options.stropheNotes, set: (v) => set("stropheNotes", v) }}
+            layerNotes={{ value: options.layerNotes, set: (v) => set("layerNotes", v) }}
+            boxes={{ value: indents, set: (v) => set("indents", v), label: "Indents" }}
+          />
+          <ColoursGroup
+            group={group("colours")}
+            colours={{ value: options.ownColours, set: (v) => set("ownColours", v) }}
+            highlights={{ value: options.highlights, set: (v) => set("highlights", v) }}
+            marks={{ value: options.marks, set: (v) => set("marks", v) }}
+            letterStyle={{ value: options.letterStyle, set: (v) => set("letterStyle", v) }}
+            wordBorders={{ value: options.wordBorders, set: (v) => set("wordBorders", v) }}
+            names={{ colours: toName, drafts, setDrafts, onSpot: setSpot }}
+            keyed={models.some((m) => m.key.length > 0)}
+          />
+          <LayoutGroup
+            group={group("layout")}
+            credit={{ value: options.credit, set: (v) => set("credit", v) }}
+            summary={summaryOf(options.style === "sbl" ? "SBL references" : "Sage references", options.stanzaTitles && options.untitledStanzas === "numbered" && "Stanzas numbered")}
           >
             <Section label="References">
               <Segmented label="References" value={options.style} onChange={(v) => set("style", v)} options={[{ value: "sbl", label: "SBL  Ps 1:1" }, { value: "sage", label: "Sage  Ps. 1.1" }]} />
             </Section>
-            <div className="flex flex-col">
-              <Toggle label="Vowel points" checked={options.pointed} onChange={(v) => set("pointed", v)} />
-              <Toggle label="Gloss column" checked={options.gloss} onChange={(v) => set("gloss", v)} />
-              <Toggle label="Stanza titles" checked={options.stanzaTitles} onChange={(v) => set("stanzaTitles", v)} />
-              {options.stanzaTitles && (
-                <div className="ml-6.5">
-                  <Toggle label="Number untitled stanzas" checked={options.untitledStanzas === "numbered"} onChange={(v) => set("untitledStanzas", v ? "numbered" : "none")} />
-                </div>
-              )}
-              <Toggle label="Strophe titles" checked={options.stropheTitles} onChange={(v) => set("stropheTitles", v)} />
-              <Toggle label="“Made with Sela.” line" checked={options.credit} onChange={(v) => set("credit", v)} />
-            </div>
-          </Group>
-          <Group
-            {...group("colours")}
-            icon="colours"
-            label="Colours"
-            summary={
-              options.colours === "off"
-                ? "Off"
-                : summaryOf(options.colours === "all" ? "Strophes and words" : "Strophes", options.marks === "letters" ? "as letters" : "in colour", (options.marks === "letters" || options.colourKey) && "key")
-            }
-          >
-            <Segmented label="Colours" value={options.colours} onChange={(v) => set("colours", v)} options={[{ value: "off", label: "Off" }, { value: "strophes", label: "Strophes" }, { value: "all", label: "+ Words" }]} />
-            {options.colours !== "off" && (
-              <Section label="Show as">
-                <Segmented label="Show colours as" value={options.marks} onChange={(v) => set("marks", v)} options={[{ value: "colour", label: "Colour" }, { value: "letters", label: "Letters" }]} />
-              </Section>
+            {options.stanzaTitles && (
+              <Toggle label="Number untitled stanzas" checked={options.untitledStanzas === "numbered"} onChange={(v) => set("untitledStanzas", v ? "numbered" : "none")} />
             )}
-            {options.colours !== "off" && options.marks === "letters" && (
-              <Segmented label="Letters" value={options.letterStyle} onChange={(v) => set("letterStyle", v)} options={LETTER_STYLES} />
-            )}
-            {options.colours === "all" && options.marks === "colour" && (
-              <Section label="Word outlines">
-                <Segmented label="Word outlines" value={options.wordBorders} onChange={(v) => set("wordBorders", v)} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }]} />
-              </Section>
-            )}
-            {options.colours !== "off" && (
-              <Section label="Key">
-                {options.marks === "colour" && <Toggle label="Show a key" checked={options.colourKey} onChange={(v) => set("colourKey", v)} />}
-                {(options.marks === "letters" || options.colourKey) && (
-                  <>
-                    <ColourNames colours={toName} drafts={drafts} setDrafts={setDrafts} />
-                    <span className="text-xs text-body dark:text-bodydark">Named colours go in the key under each table.</span>
-                  </>
-                )}
-              </Section>
-            )}
-          </Group>
+          </LayoutGroup>
           <Checks checks={checks} />
         </>
       }
       preview={
         <div className="mx-auto max-w-[680px] overflow-x-auto rounded-lg bg-white p-4 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5 sm:p-8">
-          <Preview models={models} />
+          <Preview models={models} spot={spot} />
         </div>
       }
       actions={

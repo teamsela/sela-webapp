@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 
 import { FormatContext } from "../index";
 import type { StudyMetadata } from "@/lib/data";
@@ -33,12 +33,16 @@ const Swatch = ({ c }: { c: Pick<ColourMark, "kind" | "hex"> }) =>
     <span aria-hidden="true" className="h-4 w-7 shrink-0 rounded-sm border border-bodydark2" style={{ background: c.hex }} />
   );
 
-const ColourNames = ({ colours, drafts, setDrafts }: {
+const ColourNames = ({ colours, drafts, setDrafts, onSpot }: {
   /** The colours to name; `letter` shows beside the colour when colours are letters. */
   colours: (ColourMark & { letter?: string })[];
   drafts: Drafts;
   setDrafts: (f: (d: Drafts) => Drafts) => void;
+  /** The colour being named (hovered or typed into), as "scope/key", so the preview can light it up; null when none. */
+  onSpot?: (id: string | null) => void;
 }) => {
+  // Typing wins over hovering: a hovered row lights up only while no box has focus.
+  const [focused, setFocused] = useState<string | null>(null);
   const { ctxStudyMetadata, ctxSetStudyMetadata, ctxLayers, ctxStudyId, ctxInViewMode } = useContext(FormatContext);
   const idOf = (c: ColourMark) => `${c.scope}/${c.key}`;
   const labelOf = (c: ColourMark) => drafts[idOf(c)] ?? ctxStudyMetadata.colorLabels?.[c.scope]?.[c.key] ?? "";
@@ -70,7 +74,12 @@ const ColourNames = ({ colours, drafts, setDrafts }: {
         <div key={scope} className="flex flex-col gap-1.5">
           {groups.length > 1 && <span className="pt-1 text-xs font-semibold text-black dark:text-white">{name(scope)}</span>}
           {cs.map((c) => (
-            <div key={c.key} className="flex items-center gap-2">
+            <div
+              key={c.key}
+              className="flex items-center gap-2"
+              onMouseEnter={() => !focused && onSpot?.(idOf(c))}
+              onMouseLeave={() => !focused && onSpot?.(null)}
+            >
               {c.letter && <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-gray-2 text-xs font-bold text-black ring-1 ring-inset ring-stroke dark:bg-meta-4 dark:text-white dark:ring-strokedark">{c.letter}</span>}
               <Swatch c={c} />
               <input
@@ -80,7 +89,15 @@ const ColourNames = ({ colours, drafts, setDrafts }: {
                 aria-label={`Name for the ${COLOUR_KIND_NAMES[c.kind].toLowerCase()} colour ${c.hex} (${name(scope)})`}
                 readOnly={ctxInViewMode}
                 onChange={(e) => setDrafts((d) => ({ ...d, [idOf(c)]: e.target.value }))}
-                onBlur={() => save(c)}
+                onFocus={() => {
+                  setFocused(idOf(c));
+                  onSpot?.(idOf(c));
+                }}
+                onBlur={() => {
+                  save(c);
+                  setFocused(null);
+                  onSpot?.(null);
+                }}
                 onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
                 className="h-8 min-w-0 flex-1 rounded-md bg-white px-2.5 text-sm text-black outline-none ring-1 ring-inset ring-stroke transition placeholder:text-bodydark2 focus:ring-2 focus:ring-primary/50 dark:bg-form-input dark:text-white dark:ring-form-strokedark"
               />
@@ -88,6 +105,7 @@ const ColourNames = ({ colours, drafts, setDrafts }: {
           ))}
         </div>
       ))}
+      <span className="text-xs text-body dark:text-bodydark">Name a colour to put it in the key. The preview lights up what you are naming.</span>
       {ctxInViewMode && <span className="text-xs text-body dark:text-bodydark">Only the study’s owner can name colours.</span>}
     </div>
   );

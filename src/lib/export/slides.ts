@@ -1,5 +1,5 @@
 import type { KeyEntry, Shown, StudyView, ViewLayer, ViewStrophe, WordBox } from "./study";
-import { GLOSS_CREDIT } from "./model";
+import { GLOSS_CREDIT, SELA_CREDIT } from "./model";
 import { formatRange } from "./references";
 import { lettersText, type LetterStyle } from "./letters";
 
@@ -15,7 +15,13 @@ export const SLIDE_W = 13.333;
 export const SLIDE_H = 7.5;
 const MARGIN = 0.6;
 
-export type SlideOptions = { per: "strophe" | "stanza"; notes: "speaker" | "slide"; show: Shown; title: string; letterStyle?: LetterStyle };
+export type SlideOptions = {
+  per: "strophe" | "stanza"; notes: "speaker" | "slide"; show: Shown; title: string; letterStyle?: LetterStyle;
+  /** Word boxes of one width, with the study's indents (as Sela's uniform boxes). */
+  uniform?: boolean;
+  /** "Prepared with Sela." on the title slide. */
+  credit?: boolean;
+};
 
 export type Font = "hebrew" | "serif" | "sans";
 export type TextShape = {
@@ -23,12 +29,14 @@ export type TextShape = {
   text: string; size: number; color: string; font: Font;
   bold?: boolean; italic?: boolean; align?: "left" | "center" | "right"; valign?: "top" | "middle" | "bottom"; rtl?: boolean;
 };
-export type BoxShape = { type: "box"; x: number; y: number; w: number; h: number; fill?: string; line?: string; lineW?: number; radius?: number };
+/** `marks` (on boxes and words): the colours marking it, as "scope/key", for lighting them up in the preview. */
+export type BoxShape = { type: "box"; x: number; y: number; w: number; h: number; fill?: string; line?: string; lineW?: number; radius?: number; marks?: string[] };
 export type WordShape = {
   type: "word"; x: number; y: number; w: number; h: number;
   hebrew?: string; gloss?: string; hebSize: number; glossSize: number; fill?: string; line?: string; lineW: number; color: string; verse?: number;
   /** Colour letters, after the gloss (or the Hebrew, when there is no gloss). */
   letters?: string; letterStyle?: LetterStyle;
+  marks?: string[];
 };
 export type Shape = TextShape | BoxShape | WordShape;
 /** `scale` is how far a strophe slide's words were shrunk to fit (1 = full size). */
@@ -68,7 +76,15 @@ const heading = (shape: Omit<TextShape, "type" | "size">, max: number, min: numb
 type Placed = { shapes: Shape[]; height: number };
 
 /** A strophe's lines as word boxes, right to left, wrapping inside `width`; scale 1 = 28 pt Hebrew. */
-const layoutLines = (s: ViewStrophe, x: number, y: number, width: number, scale: number, show: Shown, ls: LetterStyle): Placed => {
+/** A word box's natural width at a scale, in inches. */
+const naturalWidth = (w: WordBox, scale: number, show: Shown, ls: LetterStyle) => {
+  const heb = 28 * scale, gl = 13 * scale, pad = 0.13 * scale;
+  const lt = w.letters?.length ? latinWidth(lettersText(w.letters, ls), gl * (ls === "paren" ? 0.85 : 0.7)) + 0.04 : 0;
+  return Math.max(show !== "gloss" ? hebrewWidth(w.hebrew, heb) + (show === "hebrew" ? lt : 0) : 0, show !== "hebrew" ? latinWidth(w.gloss, gl) + lt : 0) + pad * 2;
+};
+
+/** `uw`: with uniform boxes, every box's width at scale 1 (0 for natural widths). */
+const layoutLines = (s: ViewStrophe, x: number, y: number, width: number, scale: number, show: Shown, ls: LetterStyle, uw = 0): Placed => {
   const heb = 28 * scale, gl = 13 * scale;
   const pad = 0.13 * scale, gap = 0.1 * scale, lineGap = 0.16 * scale;
   const hH = show !== "gloss" ? (heb * 1.3) / 72 : 0;
@@ -82,8 +98,9 @@ const layoutLines = (s: ViewStrophe, x: number, y: number, width: number, scale:
     let right = x + width;
     const left = x + refW;
     ln.words.forEach((w) => {
-      const lt = w.letters?.length ? latinWidth(lettersText(w.letters, ls), gl * (ls === "paren" ? 0.85 : 0.7)) + 0.04 : 0;
-      const ww = Math.max(show !== "gloss" ? hebrewWidth(w.hebrew, heb) + (show === "hebrew" ? lt : 0) : 0, show !== "hebrew" ? latinWidth(w.gloss, gl) + lt : 0) + pad * 2;
+      const ww = uw ? uw * scale : naturalWidth(w, scale, show, ls);
+      // An indent: empty box widths before the word (to its right), as in Sela.
+      if (uw && w.indent) right -= (ww + gap) * w.indent;
       if (right - ww < left && right < x + width) {
         right = x + width;
         cy += boxH + gap;
@@ -107,6 +124,7 @@ const wordShape = (w: WordBox, x: number, y: number, ww: number, h: number, heb:
   color: w.text.slice(1),
   ...(w.verse !== undefined ? { verse: w.verse } : {}),
   ...(w.letters?.length ? { letters: lettersText(w.letters, ls), letterStyle: ls } : {}),
+  ...(w.marks?.length ? { marks: w.marks } : {}),
 });
 
 const keyShapes = (key: KeyEntry[], y: number): Shape[] => {
@@ -144,7 +162,7 @@ const keyFor = (L: ViewLayer, strophes: ViewStrophe[]): KeyEntry[] => {
 const MIN_SCALE = 0.7;
 
 /** Strophes stacked in a box each, at one scale. */
-const layoutAt = (strophes: ViewStrophe[], top: number, scale: number, show: Shown, withTitles: boolean, ls: LetterStyle = "sup") => {
+const layoutAt = (strophes: ViewStrophe[], top: number, scale: number, show: Shown, withTitles: boolean, ls: LetterStyle = "sup", uw = 0) => {
   const width = SLIDE_W - MARGIN * 2;
   const shapes: Shape[] = [];
   let y = top;
@@ -154,9 +172,9 @@ const layoutAt = (strophes: ViewStrophe[], top: number, scale: number, show: Sho
     // A strophe's colour letters: after its title, or on their own above its lines.
     const tag = s.letters?.length ? lettersText(s.letters, "paren") : "";
     const tagH = tag && !titleH ? 0.26 * Math.max(scale, 0.7) : 0;
-    const body = layoutLines(s, MARGIN + inner, y + inner + titleH + tagH, width - inner * 2, scale, show, ls);
+    const body = layoutLines(s, MARGIN + inner, y + inner + titleH + tagH, width - inner * 2, scale, show, ls, uw);
     const h = body.height + inner * 2 + titleH + tagH;
-    shapes.push({ type: "box", x: MARGIN, y, w: width, h, radius: 0.12, ...(s.fill ? { fill: s.fill.slice(1) } : { fill: "FFFFFF" }), line: (s.border ?? "#CBD5E1").slice(1), lineW: s.border ? 2.25 : 1 });
+    shapes.push({ type: "box", x: MARGIN, y, w: width, h, radius: 0.12, ...(s.fill ? { fill: s.fill.slice(1) } : { fill: "FFFFFF" }), line: (s.border ?? "#CBD5E1").slice(1), lineW: s.border ? 2.25 : 1, ...(s.marks?.length ? { marks: s.marks } : {}) });
     if (titleH) shapes.push(heading({ x: MARGIN + inner, y: y + inner * 0.6, w: width - inner * 2, h: titleH, text: tag ? `${s.title} ${tag}` : s.title, italic: true, color: "334155", font: "serif" }, 15 * Math.max(scale, 0.7), 9));
     else if (tagH) shapes.push({ type: "text", x: MARGIN + inner, y: y + inner * 0.6, w: 2, h: tagH, text: tag, size: 12 * Math.max(scale, 0.7), bold: true, color: "1C2434", font: "sans" });
     shapes.push(...body.shapes);
@@ -166,9 +184,9 @@ const layoutAt = (strophes: ViewStrophe[], top: number, scale: number, show: Sho
 };
 
 /** The largest scale (from `start` down) at which the strophes fit between `top` and `bottom`. */
-const fitStrophes = (strophes: ViewStrophe[], top: number, bottom: number, start: number, show: Shown, withTitles: boolean, ls: LetterStyle): { shapes: Shape[]; bottom: number; scale: number } => {
+const fitStrophes = (strophes: ViewStrophe[], top: number, bottom: number, start: number, show: Shown, withTitles: boolean, ls: LetterStyle, uw = 0): { shapes: Shape[]; bottom: number; scale: number } => {
   for (let scale = start; ; scale *= 0.94) {
-    const laid = layoutAt(strophes, top, scale, show, withTitles, ls);
+    const laid = layoutAt(strophes, top, scale, show, withTitles, ls, uw);
     if (laid.bottom <= bottom || scale < 0.3) return { ...laid, scale };
   }
 };
@@ -188,11 +206,16 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
         : []),
       heading({ x: MARGIN, y: 3.0, w: SLIDE_W - MARGIN * 2, h: 1.0, text: o.title, bold: true, color: "1C2434", font: "sans" }, 40, 20),
       heading({ x: MARGIN, y: 4.05, w: SLIDE_W - MARGIN * 2, h: 0.5, text: `${view.passage} · ${view.layers.map((l) => l.name).join(" and ")}`, color: "64748B", font: "sans" }, 18, 11),
-      ...(o.show !== "hebrew" ? [{ type: "text", x: MARGIN, y: SLIDE_H - 0.55, w: SLIDE_W - MARGIN * 2, h: 0.3, text: GLOSS_CREDIT, size: 10, color: "94A3B8", font: "sans" } as TextShape] : []),
+      ...(o.show !== "hebrew" ? [{ type: "text", x: MARGIN, y: SLIDE_H - 0.55, w: SLIDE_W - MARGIN * 2 - 2.6, h: 0.3, text: GLOSS_CREDIT, size: 10, color: "94A3B8", font: "sans" } as TextShape] : []),
+      ...(o.credit ? [{ type: "text", x: SLIDE_W - MARGIN - 2.5, y: SLIDE_H - 0.55, w: 2.5, h: 0.3, text: SELA_CREDIT, size: 10, color: "94A3B8", font: "sans", align: "right" } as TextShape] : []),
     ],
   });
 
   view.layers.forEach((L) => {
+    // Uniform boxes: one width for the whole layer, its widest word's, as Sela sizes boxes alike.
+    const uw = o.uniform
+      ? Math.max(0, ...L.stanzas.flatMap((z) => z.strophes.flatMap((s) => s.lines.flatMap((l) => l.words.map((w) => naturalWidth(w, 1, o.show, ls))))))
+      : 0;
     const groups: { title: string; strophes: ViewStrophe[]; range: string }[] =
       o.per === "stanza"
         ? L.stanzas.map((z) => ({ title: z.title || `Stanza ${z.no}`, strophes: z.strophes, range: formatRange(z.strophes[0].from, z.strophes[z.strophes.length - 1].to, "sbl") }))
@@ -207,7 +230,7 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
         const keyH = keyFor(L, parts).length ? 0.4 : 0;
         return SLIDE_H - MARGIN - keyH - noteH;
       };
-      const fits = (parts: ViewStrophe[]) => layoutAt(parts, top, MIN_SCALE, o.show, withTitles, ls).bottom <= reserve(parts);
+      const fits = (parts: ViewStrophe[]) => layoutAt(parts, top, MIN_SCALE, o.show, withTitles, ls, uw).bottom <= reserve(parts);
 
       // A strophe too long for one slide at a readable size goes on over
       // several, by whole lines; its note stays with the first part.
@@ -243,7 +266,7 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
         const onSlide = o.notes === "slide" && noteText;
         const key = keyFor(L, parts);
         const bottom = reserve(parts);
-        const fitted = fitStrophes(parts, top, bottom, o.per === "stanza" ? 0.8 : 1, o.show, withTitles, ls);
+        const fitted = fitStrophes(parts, top, bottom, o.per === "stanza" ? 0.8 : 1, o.show, withTitles, ls, uw);
         const lines = parts.flatMap((s) => s.lines);
         const range = formatRange(lines[0].from, lines[lines.length - 1].to, "sbl");
         const base = o.per === "stanza" ? g.title : g.title.replace(/ \(.*\)$/, "");

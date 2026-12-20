@@ -15,12 +15,20 @@ import { colourKey, wordColours } from "./study";
 
 export type ExportOptions = {
   style: RefStyle;
-  /** A "Made with Sela." line under the table. */
+  /** A "Prepared with Sela." line under the table (attribution). */
   credit: boolean;
   /** Vowel points on the Hebrew (cantillation is always left out). */
   pointed: boolean;
   /** A gloss column (the Discovery Bible glosses Sela shows, with any edits the user made). */
   gloss: boolean;
+  /** A Hebrew column (with a gloss column, at least one of the two). */
+  hebrew: boolean;
+  /** Each strophe's note, in a row under its lines. */
+  stropheNotes: boolean;
+  /** The layer's note, under the table. */
+  layerNotes: boolean;
+  /** Words indented as in Sela's uniform boxes, by em spaces before them. */
+  indents: boolean;
   stanzaTitles: boolean;
   stropheTitles: boolean;
   /** A stanza with no title: "Stanza 2", or no heading. */
@@ -32,8 +40,6 @@ export type ExportOptions = {
   /** Colours drawn as they are, or replaced by letters (for black-and-white printing). */
   marks: "colour" | "letters";
   letterStyle: LetterStyle;
-  /** In colour, a key under the table naming the colours (with letters there is always one). */
-  colourKey: boolean;
 };
 
 export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
@@ -41,6 +47,10 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   credit: false,
   pointed: false,
   gloss: true,
+  hebrew: true,
+  stropheNotes: false,
+  layerNotes: false,
+  indents: false,
   stanzaTitles: true,
   stropheTitles: true,
   untitledStanzas: "numbered",
@@ -48,7 +58,6 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   wordBorders: "box",
   marks: "colour",
   letterStyle: "sup",
-  colourKey: true,
 };
 
 /** A colour as six hex digits, upper case, no "#" (as Word writes them). */
@@ -62,10 +71,16 @@ export type ExportColor = { fill?: Hex; border?: Hex; text?: Hex };
   (shown raised); `glue` joins it to the run before with no space (after a
   maqaf); `color` is the word's own colours (one word per coloured run).
 */
-export type TextPart = { text: string; verse?: string; glue?: boolean; color?: ExportColor; letters?: string[] };
+export type TextPart = {
+  text: string; verse?: string; glue?: boolean; color?: ExportColor; letters?: string[];
+  /** The colours that mark this word, as "scope/key" (to light them up while naming them). */
+  marks?: string[];
+  /** Indent levels before this word (Sela's uniform boxes). */
+  indent?: number;
+};
 
 export type ExportLine = { ref: string; crossesVerse: boolean; hebrew: TextPart[]; gloss: TextPart[] };
-export type ExportStrophe = { heading: string; title: string; lines: ExportLine[]; color?: ExportColor; letters?: string[] };
+export type ExportStrophe = { heading: string; title: string; lines: ExportLine[]; color?: ExportColor; letters?: string[]; marks?: string[]; note?: string[] };
 export type ExportStanza = { heading: string; strophes: ExportStrophe[] };
 export type Edges = { top?: boolean; left?: boolean; bottom?: boolean; right?: boolean };
 
@@ -76,7 +91,8 @@ export type Edges = { top?: boolean; left?: boolean; bottom?: boolean; right?: b
 */
 export const stropheOutline = (strophe: ExportStrophe) => {
   const first = strophe.heading ? -1 : 0;
-  const last = strophe.lines.length - 1;
+  // The note row, if any, is the strophe's last.
+  const last = strophe.lines.length - 1 + (strophe.note?.length ? 1 : 0);
   return (rowIndex: number, col: number, cols: number): Edges => ({
     top: rowIndex === first,
     bottom: rowIndex === last,
@@ -102,6 +118,8 @@ export type ExportModel = {
   key: Lettered[];
   /** Whether the table shows colours as letters (else in colour). */
   asLetters: boolean;
+  /** The layer's note, under the table (when asked for). */
+  layerNote: string[];
 };
 
 export type ExportInput = {
@@ -125,7 +143,14 @@ export type ExportInput = {
   exclude?: number[];
   /** The table's number in the document ("Table 2."), when there are several. */
   number?: number;
+  /** The study's own colours (strophes and words); false keeps only the highlights. */
+  ownColours?: boolean;
+  /** A strophe's note paragraphs (without its title), and the layer's note. */
+  notes?: { strophe: (stropheId: number) => string[]; layer: string[] };
 };
+
+/** The attribution line, when the user chooses to credit Sela. */
+export const SELA_CREDIT = "Prepared with Sela.";
 
 export const GLOSS_CREDIT = "English glosses: Discovery Bible, ©2023 HELPS Ministries Inc. Used by permission.";
 
@@ -165,13 +190,14 @@ const glossOf = (w: WordProps) => (w.metadata?.glossOverride ?? w.gloss ?? "").t
   word keeps its own highlight and border. Hebrew words joined by maqaf take
   no space between them.
 */
-type Marks = { color?: ExportColor; letters?: string[] };
+type Marks = { color?: ExportColor; letters?: string[]; marks?: string[] };
 
 const partsOf = (
   words: WordProps[],
   text: (w: WordProps) => string,
   hebrew: boolean,
-  marksOf: (w: WordProps) => Marks
+  marksOf: (w: WordProps) => Marks,
+  indentOf: (w: WordProps) => number
 ): TextPart[] => {
   const parts: TextPart[] = [];
   words.forEach((w, i) => {
@@ -179,58 +205,65 @@ const partsOf = (
     const prev = words[i - 1];
     const newVerse = prev && (prev.verse !== w.verse || prev.chapter !== w.chapter);
     const verse = newVerse ? (prev.chapter !== w.chapter ? `${w.chapter}:${w.verse}` : String(w.verse)) : undefined;
-    const { color: c, letters } = marksOf(w);
-    const marked = !!c || !!letters?.length;
+    const { color: c, letters, marks } = marksOf(w);
+    const indent = indentOf(w);
+    const marked = !!c || !!letters?.length || !!marks?.length || !!indent;
     const last = parts[parts.length - 1];
-    if (last && !verse && !marked && !last.color && !last.letters) {
+    if (last && !verse && !marked && !last.color && !last.letters && !last.marks) {
       if (!t) return;
       last.text += (hebrew && last.text.endsWith(MAQAF)) || !last.text ? t : ` ${t}`;
       return;
     }
     if (!t && !verse) return;
     const glue = !!last && hebrew && last.text.endsWith(MAQAF);
-    parts.push({ text: t, ...(verse ? { verse } : {}), ...(glue ? { glue } : {}), ...(c ? { color: c } : {}), ...(letters?.length ? { letters } : {}) });
+    parts.push({
+      text: t, ...(verse ? { verse } : {}), ...(glue ? { glue } : {}), ...(c ? { color: c } : {}),
+      ...(letters?.length ? { letters } : {}), ...(marks?.length ? { marks } : {}), ...(indent ? { indent } : {}),
+    });
   });
   return parts.filter((p) => p.text || p.verse);
 };
 
-export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordColor, options, highlights, scope = "0", labels, exclude, number = 1 }: ExportInput): ExportModel => {
+export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordColor, options, highlights, scope = "0", labels, exclude, number = 1, ownColours = true, notes: noteSource }: ExportInput): ExportModel => {
   const { style } = options;
   const { colours } = options;
   const asLetters = colours !== "off" && options.marks === "letters";
   const letters = lettering(labels);
-  const mark = (kind: ColourKind, hex: string, fromHl: boolean, hlSource?: string) =>
-    letters.of({ scope: fromHl ? "highlights" : scope, key: colourKey(kind, hex, fromHl ? "highlight" : "layer", hlSource), kind, hex });
-  const lettersOfWord = (w: WordProps): string[] => {
+  /** A colour's letter, and its id ("scope/key", where its name is stored). */
+  const mark = (kind: ColourKind, hex: string, fromHl: boolean, hlSource?: string) => {
+    const where = { scope: fromHl ? "highlights" : scope, key: colourKey(kind, hex, fromHl ? "highlight" : "layer", hlSource) };
+    return { letter: letters.of({ ...where, kind, hex }), id: `${where.scope}/${where.key}` };
+  };
+  const ownOf = (w: WordProps) => (ownColours ? w.metadata?.color : undefined);
+  const marksOfWord = (w: WordProps): Marks => {
+    if (colours !== "all") return {};
+    // As the passage shows them: each of fill, border and text from the highlight if it sets it, else the word's own.
     const hl = highlights?.get(w.wordId);
-    const c = wordColours(hl, w.metadata?.color);
-    const out: string[] = [];
+    const c = wordColours(hl, ownOf(w));
+    // Every colour gets a letter, shown or not: the key is built from them.
+    const ls: string[] = [];
+    const ids: string[] = [];
     (["fill", "border", "text"] as const).forEach((k) => {
       const m = c[k];
       if (!m) return;
-      const l = mark(k, m.hex, m.hl, hl?.source);
-      if (!out.includes(l)) out.push(l);
+      const { letter, id } = mark(k, m.hex, m.hl, hl?.source);
+      if (!ls.includes(letter)) ls.push(letter);
+      if (!ids.includes(id)) ids.push(id);
     });
-    return out;
-  };
-  const marksOfWord = (w: WordProps): Marks => {
-    if (colours !== "all") return {};
-    // Every colour gets a letter, shown or not: the key is built from them.
-    const ls = lettersOfWord(w);
-    if (asLetters) return { letters: ls };
-    // As the passage shows them: each of fill, border and text from the highlight if it sets it, else the word's own.
-    if (highlights) {
-      const c = wordColours(highlights.get(w.wordId), w.metadata?.color);
+    const marks = ids.length ? { marks: ids } : {};
+    if (asLetters) return { letters: ls, ...marks };
+    if (highlights || !wordColor) {
       const color: ExportColor = {
         ...(c.fill ? { fill: c.fill.hex.slice(1) } : {}),
         ...(c.border ? { border: c.border.hex.slice(1) } : {}),
         ...(c.text ? { text: c.text.hex.slice(1) } : {}),
       };
-      return Object.keys(color).length ? { color } : {};
+      return Object.keys(color).length ? { color, ...marks } : marks;
     }
-    const color = exportColor(wordColor ? wordColor(w.wordId) ?? w.metadata?.color : w.metadata?.color);
-    return color ? { color } : {};
+    const color = exportColor(wordColor(w.wordId) ?? ownOf(w));
+    return color ? { color, ...marks } : marks;
   };
+  const indentOf = (w: WordProps) => (options.indents ? Math.max(0, Math.min(3, w.metadata?.indent ?? 0)) : 0);
   // The words' marks, worked out once per word in reading order (so letters go a, b, c down the page).
   const marksCache = new Map<number, Marks>();
   const marksOf = (w: WordProps) => {
@@ -272,10 +305,9 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
         if (title.includes(" | ")) merged.push(title);
         const own = strophe.lines.filter((l) => l.words.length > 0);
         // A strophe's own colours come before its words' (for the order of letters).
-        const sc = colours === "off" ? undefined : exportColor(strophe.metadata?.color);
-        const sLetters = sc
-          ? [sc.fill ? mark("sfill", "#" + sc.fill, false) : "", sc.border ? mark("sborder", "#" + sc.border, false) : ""].filter(Boolean)
-          : [];
+        const sc = colours === "off" || !ownColours ? undefined : exportColor(strophe.metadata?.color);
+        const sMarks = sc ? [sc.fill ? mark("sfill", "#" + sc.fill, false) : null, sc.border ? mark("sborder", "#" + sc.border, false) : null].filter((m): m is { letter: string; id: string } => !!m) : [];
+        const sLetters = sMarks.map((m) => m.letter);
         const exportLines: ExportLine[] = own.map((l) => {
           const p = pointsOf.get(l)!;
           const crossesVerse = p.start.verse !== p.end.verse || p.start.chapter !== p.end.chapter;
@@ -283,14 +315,20 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
           return {
             ref: formatRange(p.start, p.end, style),
             crossesVerse,
-            hebrew: partsOf(l.words, (w) => hebrewOf(w, options.pointed), true, marksOf),
-            gloss: options.gloss ? partsOf(l.words, glossOf, false, marksOf) : [],
+            hebrew: options.hebrew || !options.gloss ? partsOf(l.words, (w) => hebrewOf(w, options.pointed), true, marksOf, indentOf) : [],
+            gloss: options.gloss ? partsOf(l.words, glossOf, false, marksOf, options.hebrew ? () => 0 : indentOf) : [],
           };
         });
         const range = formatVerses(pointsOf.get(own[0])!.start, pointsOf.get(own[own.length - 1])!.end, style);
         const heading = options.stropheTitles ? `Strophe ${no}${title ? `: ${title}` : ""} (${range})` : "";
         colouredWords += own.reduce((k, l) => k + l.words.filter((w) => marksOf(w).color).length, 0);
-        return { heading, title, lines: exportLines, ...(sc && !asLetters ? { color: sc } : {}), ...(asLetters && sLetters.length ? { letters: sLetters } : {}) };
+        return { heading, title, lines: exportLines, ...(sc && !asLetters ? { color: sc } : {}), ...(asLetters && sLetters.length ? { letters: sLetters } : {}),
+          ...(sMarks.length ? { marks: sMarks.map((m) => m.id) } : {}),
+          ...(options.stropheNotes && noteSource ? (() => {
+            const note = noteSource.strophe(strophe.stropheId);
+            return note.length ? { note } : {};
+          })() : {}),
+        };
       });
     const all = strophes.length
       ? stanza.strophes.flatMap((s) => s.lines).filter((l) => l.words.length > 0 && kept.includes(l))
@@ -315,11 +353,10 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   }
   const lettered = colours !== "off" ? letters.entries() : [];
   const named = (e: Lettered) => !!labels?.[e.scope]?.[e.key]?.trim();
-  // Unnamed colours stay out of the key; with none named, there is no key.
-  const keyed = asLetters || options.colourKey;
-  const key = keyed ? lettered.filter(named) : [];
-  const unnamed = keyed ? lettered.length - key.length : 0;
-  if (unnamed) checks.push({ ok: false, text: `${unnamed} unnamed ${asLetters ? (unnamed === 1 ? "letter is" : "letters are") : unnamed === 1 ? "colour is" : "colours are"} left out of the key` });
+  // The key holds the colours given a name; with none named, there is no key.
+  const key = lettered.filter(named);
+  const unnamed = lettered.length - key.length;
+  if (unnamed) checks.push({ ok: false, text: `${unnamed} ${asLetters ? (unnamed === 1 ? "letter has" : "letters have") : unnamed === 1 ? "colour has" : "colours have"} no name, so ${unnamed === 1 ? "it stays" : "they stay"} out of the key` });
   if (!asLetters && colours !== "off") {
     checks.push({ ok: false, text: "Most journals print in black and white: try showing colours as letters" });
     if (colouredWords && options.wordBorders === "box") {
@@ -331,7 +368,7 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   const notes = [
     `Hebrew: Westminster Leningrad Codex, ${options.pointed ? "with vowel points" : "unpointed"}. Lines are lettered within each verse as divided here; a raised number marks where a verse begins mid-line.`,
     ...(options.gloss ? [GLOSS_CREDIT] : []),
-    ...(options.credit ? ["Made with Sela."] : []),
+    ...(options.credit ? [SELA_CREDIT] : []),
   ];
 
   return {
@@ -344,6 +381,7 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
     lettered,
     key,
     asLetters,
+    layerNote: options.layerNotes ? noteSource?.layer ?? [] : [],
   };
 };
 
@@ -352,6 +390,12 @@ export const keyText = (model: ExportModel) =>
   model.key.length
     ? `Key: ${model.asLetters ? keyLine(model.key) : model.key.map((k) => `${k.label} (${COLOUR_KIND_NAMES[k.kind].toLowerCase()})`).join("; ")}.`
     : "";
+
+/** Indent levels as em spaces (two a level), which no viewer collapses. */
+export const indentText = (n: number | undefined) => (n ? "\u2003\u2003".repeat(n) : "");
+
+/** Which columns the table has: Hebrew unless only the gloss is asked for. */
+export const columnsOf = (o: ExportOptions) => ({ hebrew: o.hebrew || !o.gloss, gloss: o.gloss });
 
 /** One table or several (one per layer). */
 export const asList = (m: ExportModel | ExportModel[]): ExportModel[] => (Array.isArray(m) ? m : [m]);
