@@ -1,4 +1,4 @@
-import { asList, columnsOf, indentText, stropheOutline, type Edges, type ExportColor, type ExportModel, type TextPart } from "./model";
+import { asList, columnsOf, hebrewFontName, indentText, stropheOutline, type Edges, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { zip } from "./zip";
 import { lettersText, type LetterStyle } from "./letters";
 
@@ -7,11 +7,11 @@ import { lettersText, type LetterStyle } from "./letters";
   are stanza and strophe headings and the passage's lines, with notes under
   it. Hebrew is real text in right-to-left paragraphs, in the "Sela Hebrew"
   style (SBL Hebrew, named not embedded: it is free to install from SBL, and
-  its licence allows embedding only in non-commercial documents). Change a
-  style in Word to restyle every cell that uses it.
+  its licence allows embedding only in non-commercial documents; or Noto
+  Serif Hebrew, for Google Docs). The font is also named on each Hebrew run,
+  as Google Docs reads fonts from runs rather than styles. Change a style in
+  Word to restyle every cell that uses it.
 */
-
-const HEBREW_FONT = "SBL Hebrew";
 const PAGE_WIDTH = 9360; // twips: US Letter less 1-inch margins
 
 const esc = (s: string) =>
@@ -20,10 +20,11 @@ const esc = (s: string) =>
 const run = (text: string, rPr = "") =>
   `<w:r>${rPr ? `<w:rPr>${rPr}</w:rPr>` : ""}<w:t xml:space="preserve">${esc(text)}</w:t></w:r>`;
 
-type RunProps = { latin?: boolean; bold?: boolean; color?: ExportColor; borders?: "box" | "underline"; superscript?: boolean; subscript?: boolean; rtl?: boolean };
+type RunProps = { hebrewFont?: string; latin?: boolean; bold?: boolean; color?: ExportColor; borders?: "box" | "underline"; superscript?: boolean; subscript?: boolean; rtl?: boolean };
 
 /** Run properties, in the order Word's schema requires. */
-const rPr = ({ latin, bold, color, borders = "box", superscript, subscript, rtl }: RunProps) =>
+const rPr = ({ hebrewFont, latin, bold, color, borders = "box", superscript, subscript, rtl }: RunProps) =>
+  (hebrewFont ? `<w:rFonts w:ascii="${hebrewFont}" w:hAnsi="${hebrewFont}" w:cs="${hebrewFont}" w:hint="cs"/>` : "") +
   (latin ? `<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>` : "") +
   (bold ? "<w:b/>" : "") +
   (color?.text ? `<w:color w:val="${color.text}"/>` : "") +
@@ -49,13 +50,13 @@ const letterRun = (letters: string[] | undefined, style: LetterStyle) =>
     ? run(`${style === "paren" ? "\u00a0" : ""}\u202a${lettersText(letters, style)}\u202c`, rPr({ latin: true, superscript: style === "sup", subscript: style === "sub" }))
     : "";
 
-const runs = (parts: TextPart[], hebrew: boolean, borders: "box" | "underline", style: LetterStyle) =>
+const runs = (parts: TextPart[], hebrew: boolean, borders: "box" | "underline", style: LetterStyle, font = "") =>
   parts
     .map((p, i) => {
       const space = i > 0 && !p.glue ? run(" ", rPr({ rtl: hebrew })) : "";
       const mark = p.verse ? run(p.verse, rPr({ superscript: true, rtl: hebrew })) : "";
       const indent = p.indent ? run(indentText(p.indent), rPr({ rtl: hebrew })) : "";
-      return space + indent + mark + (p.text ? run(p.text, rPr({ color: p.color, borders, rtl: hebrew })) : "") + letterRun(p.letters, style);
+      return space + indent + mark + (p.text ? run(p.text, rPr({ hebrewFont: hebrew ? font : undefined, color: p.color, borders, rtl: hebrew })) : "") + letterRun(p.letters, style);
     })
     .join("");
 
@@ -152,7 +153,7 @@ const tableXml = (model: ExportModel, later: boolean): string => {
         rows.push(
           row(
             cell(widths[0], para("SelaRef", run(line.ref) + (!strophe.heading && li === 0 ? letterRun(strophe.letters, ls) : "")), at(0)) +
-              (hebrew ? cell(widths[1], para("SelaHebrew", runs(line.hebrew, true, borders, ls)), at(1)) : "") +
+              (hebrew ? cell(widths[1], para("SelaHebrew", runs(line.hebrew, true, borders, ls, hebrewFontName(model.options))), at(1)) : "") +
               (gloss ? cell(widths[cols - 1], para("SelaGloss", runs(line.gloss, false, borders, ls)), at(cols - 1)) : "")
           )
         );
@@ -188,7 +189,7 @@ const style = (id: string, name: string, { keepNext, bidi, before = 0, after = 0
 const size = (half: number, cs = half) => `<w:sz w:val="${half}"/><w:szCs w:val="${cs}"/>`;
 
 /** The document's styles; all text black. */
-export const stylesXml = (): string =>
+export const stylesXml = (HEBREW_FONT = "SBL Hebrew"): string =>
   `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
   `<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">` +
   `<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="${HEBREW_FONT}"/>` +
@@ -246,7 +247,7 @@ export const modelToDocx = (input: ExportModel | ExportModel[], date = new Date(
       { name: "docProps/core.xml", data: coreXml(asList(input)[0].caption, date) },
       { name: "word/document.xml", data: documentXml(input) },
       { name: "word/_rels/document.xml.rels", data: DOC_RELS },
-      { name: "word/styles.xml", data: stylesXml() },
+      { name: "word/styles.xml", data: stylesXml(hebrewFontName(asList(input)[0]?.options ?? {})) },
     ],
     date
   );

@@ -485,3 +485,14 @@ describe("figure PNG resolution", () => {
     expect(out.length).toBe(png.length + 21);
   });
 });
+
+describe("the table's Hebrew font", () => {
+  it("names SBL Hebrew by default and Noto Serif Hebrew for Google Docs, in the style and on each Hebrew run", async () => {
+    const { modelToHtml } = await import("./clipboard");
+    const m = (hebrewFont?: "sbl" | "noto") => buildExportModel({ passage: passage(), book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, ...(hebrewFont ? { hebrewFont } : {}) } });
+    expect(documentXml(m())).toContain('<w:rFonts w:ascii="SBL Hebrew" w:hAnsi="SBL Hebrew" w:cs="SBL Hebrew" w:hint="cs"/>');
+    expect(documentXml(m("noto"))).toContain('w:cs="Noto Serif Hebrew" w:hint="cs"');
+    expect(stylesXml("Noto Serif Hebrew")).toContain('w:cs="Noto Serif Hebrew"');
+    expect(modelToHtml(m("noto"))).toContain("font-family:'Noto Serif Hebrew'");
+  });
+});

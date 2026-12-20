@@ -42,7 +42,15 @@ export type ExportOptions = {
   /** Colours drawn as they are, or replaced by letters (for black-and-white printing). */
   marks: "colour" | "letters";
   letterStyle: LetterStyle;
+  /**
+    The Hebrew font the file names: SBL Hebrew (Word, Pages, LibreOffice, once
+    installed) or Noto Serif Hebrew (Google Docs, which offers only Google Fonts).
+  */
+  hebrewFont?: "sbl" | "noto";
 };
+
+/** The Hebrew font's name, as the files name it. */
+export const hebrewFontName = (o: Pick<ExportOptions, "hebrewFont">) => (o.hebrewFont === "noto" ? "Noto Serif Hebrew" : "SBL Hebrew");
 
 export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   style: "sbl",
@@ -60,6 +68,7 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   wordBorders: "box",
   marks: "colour",
   letterStyle: "sup",
+  hebrewFont: "sbl",
 };
 
 /** A colour as six hex digits, upper case, no "#" (as Word writes them). */

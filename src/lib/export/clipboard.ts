@@ -1,4 +1,4 @@
-import { asList, columnsOf, indentText, keyText, stropheOutline, type ExportColor, type ExportModel, type TextPart } from "./model";
+import { asList, columnsOf, hebrewFontName, indentText, keyText, stropheOutline, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { lettersText, type LetterStyle } from "./letters";
 
 /*
@@ -51,7 +51,11 @@ const htmlParts = (parts: TextPart[], borders: "box" | "underline", style: Lette
 const textParts = (parts: TextPart[]) =>
   parts.map((p, i) => `${i > 0 && !p.glue ? " " : ""}${indentText(p.indent)}${p.verse ? `[${p.verse}] ` : ""}${p.text}${p.letters?.length ? `(${p.letters.join(",")})` : ""}`).join("");
 
-const HEBREW = `font-family:'SBL Hebrew','Sela SBL Hebrew','Times New Roman',serif;font-size:13pt;text-align:right;`;
+/** A Hebrew cell: the chosen font (as installed, then Sela's copy in the preview). */
+const hebrewCss = (o: ExportModel["options"]) => {
+  const f = hebrewFontName(o);
+  return `font-family:'${f}','Sela ${f}','Times New Roman',serif;font-size:13pt;text-align:right;`;
+};
 
 /** A key entry's sample: a shaded box, an outlined box (or, for words, an underline when outlines are underlines), or "Aa" in the text colour. */
 const swatchHtml = (k: { kind: ExportModel["key"][number]["kind"]; hex: string }, borders: "box" | "underline") => {
@@ -115,7 +119,7 @@ const tableHtml = (model: ExportModel, later: boolean): string => {
         rows.push(
           // Without a heading row, a strophe's letters go by its first line's reference.
           `<tr${sc}><td style="${CELL}font-size:9pt;white-space:nowrap;${box(li, 0, cols)}">${esc(line.ref)}${!strophe.heading && li === 0 ? lettersHtml(strophe.letters, ls) : ""}</td>` +
-            (hebrew ? `<td dir="rtl" lang="he" style="${CELL}${HEBREW}${box(li, 1, cols)}">${htmlParts(line.hebrew, borders, ls)}</td>` : "") +
+            (hebrew ? `<td dir="rtl" lang="he" style="${CELL}${hebrewCss(model.options)}${box(li, 1, cols)}">${htmlParts(line.hebrew, borders, ls)}</td>` : "") +
             (gloss ? `<td style="${CELL}font-size:10pt;${box(li, cols - 1, cols)}">${htmlParts(line.gloss, borders, ls)}</td>` : "") +
             `</tr>`
         );

@@ -12,6 +12,7 @@ import LayerPicker, { useContentSummary, type Exclude } from "./LayerPicker";
 import { withDrafts, type Drafts } from "./ColourNames";
 import { ColoursGroup, LayoutGroup, ShowGroup } from "./OptionGroups";
 import { revealSpot, spotStyle } from "./spotlight";
+import { SBL_HEBREW_URL, hebrewFontFace } from "@/lib/export/slides";
 
 /*
   Tables for a paper: one per chosen layer, with its stanzas, strophes and
@@ -58,7 +59,7 @@ const Preview = ({ models, spot }: { models: ExportModel[]; spot: string | null 
   useEffect(() => revealSpot(root.current, spot), [spot]);
   return models.length ? (
     <>
-      <style>{spotCss(spot)}</style>
+      <style>{spotCss(spot) + (typeof window !== "undefined" ? hebrewFontFace(models[0]?.options.hebrewFont ?? "sbl", window.location.origin) : "")}</style>
       {/* modelToHtml escapes all text it writes. */}
       <div ref={root} className="sela-tp text-black" dangerouslySetInnerHTML={{ __html: html }} />
     </>
@@ -187,8 +188,21 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
           <LayoutGroup
             group={group("layout")}
             credit={{ value: options.credit, set: (v) => set("credit", v) }}
-            summary={summaryOf(options.style === "sbl" ? "SBL references" : "Sage references", options.stanzaTitles && options.untitledStanzas === "numbered" && "Stanzas numbered")}
+            summary={summaryOf(options.style === "sbl" ? "SBL references" : "Sage references", options.stanzaTitles && options.untitledStanzas === "numbered" && "Stanzas numbered", options.hebrewFont === "noto" ? "Noto Serif Hebrew" : "SBL Hebrew")}
           >
+            <Section label="Hebrew font">
+              <Segmented label="Hebrew font" value={options.hebrewFont ?? "sbl"} onChange={(v) => set("hebrewFont", v)} options={[{ value: "sbl", label: "SBL Hebrew" }, { value: "noto", label: "Noto Serif Hebrew" }]} />
+              <span className="text-xs leading-snug text-body dark:text-bodydark">
+                {options.hebrewFont === "noto" ? (
+                  "For Google Docs, which has this font built in (it can't use SBL Hebrew)."
+                ) : (
+                  <>
+                    For Word, Pages and LibreOffice. Install the font on the computer that opens the file:{" "}
+                    <a href={SBL_HEBREW_URL} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">get SBL Hebrew</a> (free).
+                  </>
+                )}
+              </span>
+            </Section>
             <Section label="References">
               <Segmented label="References" value={options.style} onChange={(v) => set("style", v)} options={[{ value: "sbl", label: "SBL  Ps 1:1" }, { value: "sage", label: "Sage  Ps. 1.1" }]} />
             </Section>
