@@ -240,6 +240,19 @@ describe("colours", () => {
     expect(under).not.toContain("<w:bdr ");
   });
 
+  it("underlines outlined words in the copied table, and its key shows an underline too", () => {
+    const labels = { "0": { "border|#303F9F": "Outlined", "fill|#C5CAE9": "Shaded" } };
+    const m = (wordBorders: "box" | "underline") =>
+      buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", labels, keySettings: { apart: ["0/fill|#C5CAE9", "0/border|#303F9F", "0/text|#1A237E"] }, options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all", wordBorders } });
+    const box = modelToHtml(m("box"));
+    expect(box).toContain("border:1px solid #303F9F");
+    const under = modelToHtml(m("underline"));
+    expect(under).toContain("text-decoration-line:underline");
+    expect(under).toContain("-webkit-text-decoration-color:#303F9F");
+    expect(under).not.toContain("border:1px solid #303F9F");
+    expect(under).toMatch(/text-decoration-color:#303F9F[^"]*;margin-right:4px">abc<\/span>Outlined/);
+  });
+
   it("shades and outlines a coloured strophe's rows in the Word file", () => {
     const xml = documentXml(make({ colours: "strophes" }));
     expect(xml).toContain('<w:top w:val="single" w:sz="12" w:space="0" w:color="E0001B"/>');

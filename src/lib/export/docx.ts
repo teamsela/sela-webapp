@@ -91,6 +91,8 @@ const keyXml = (model: ExportModel) => {
     const hex = k.hex.replace("#", "").toUpperCase();
     if (model.asLetters) return run(k.letter, rPr({ latin: true, bold: true }));
     if (k.kind === "text") return run("Aa", rPr({ bold: true, color: { text: hex } }));
+    // A word outline shown as an underline: an underlined sample.
+    if (k.kind === "border" && model.options.wordBorders === "underline") return run("abc", rPr({ latin: true, color: { border: hex }, borders: "underline" }));
     // A short run of spaces, shaded or boxed in the colour.
     return run("\u00a0\u00a0\u00a0\u00a0", rPr({ color: k.kind === "border" || k.kind === "sborder" ? { border: hex } : { fill: hex } }));
   };

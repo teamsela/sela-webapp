@@ -126,6 +126,8 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
       ),
     [layerIds, ctxBibleData, ctxStudyMetadata, ctxActiveLayerId, ctxStudyBook, ctxLayers, ctxStudyNotes, ctxWordsColorMap, options.highlights, options.ownColours, labels, exclude, exportOptions]
   );
+  // Whether any word in the tables has an outline colour.
+  const outlined = models.some((m) => m.stanzas.some((z) => z.strophes.some((st) => st.lines.some((l) => [...l.hebrew, ...l.gloss].some((p) => p.color?.border)))));
   // Every colour the tables use, once, for naming (with its letter when there is one table).
   const toName = useMemo(() => {
     const seen = new Set<string>();
@@ -177,7 +179,8 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
             highlights={{ value: options.highlights, set: (v) => set("highlights", v) }}
             marks={{ value: options.marks, set: (v) => set("marks", v) }}
             letterStyle={{ value: options.letterStyle, set: (v) => set("letterStyle", v) }}
-            wordBorders={{ value: options.wordBorders, set: (v) => set("wordBorders", v) }}
+            // Only when some word has an outline colour (else the choice changes nothing).
+            wordBorders={outlined ? { value: options.wordBorders, set: (v) => set("wordBorders", v) } : undefined}
             names={{ colours: toName, drafts, setDrafts, onSpot: setSpot }}
             keyed={models.some((m) => m.key.length > 0)}
           />
