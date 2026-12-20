@@ -59,7 +59,7 @@ const Preview = ({ models, spot }: { models: ExportModel[]; spot: string | null 
   useEffect(() => revealSpot(root.current, spot), [spot]);
   return models.length ? (
     <>
-      <style>{spotCss(spot) + (typeof window !== "undefined" ? hebrewFontFace(models[0]?.options.hebrewFont ?? "sbl", window.location.origin) : "")}</style>
+      <style>{spotCss(spot) + (typeof window !== "undefined" ? hebrewFontFace(models[0]?.options.app === "gdocs" ? "noto" : "sbl", window.location.origin) : "")}</style>
       {/* modelToHtml escapes all text it writes. */}
       <div ref={root} className="sela-tp text-black" dangerouslySetInnerHTML={{ __html: html }} />
     </>
@@ -181,23 +181,23 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
             marks={{ value: options.marks, set: (v) => set("marks", v) }}
             letterStyle={{ value: options.letterStyle, set: (v) => set("letterStyle", v) }}
             // Only when some word has an outline colour (else the choice changes nothing).
-            wordBorders={outlined ? { value: options.wordBorders, set: (v) => set("wordBorders", v) } : undefined}
+            wordBorders={outlined && options.app !== "gdocs" ? { value: options.wordBorders, set: (v) => set("wordBorders", v) } : undefined}
             names={{ colours: toName, drafts, setDrafts, onSpot: setSpot }}
             keyed={models.some((m) => m.key.length > 0)}
           />
           <LayoutGroup
             group={group("layout")}
             credit={{ value: options.credit, set: (v) => set("credit", v) }}
-            summary={summaryOf(options.style === "sbl" ? "SBL references" : "Sage references", options.stanzaTitles && options.untitledStanzas === "numbered" && "Stanzas numbered", options.hebrewFont === "noto" ? "Noto Serif Hebrew" : "SBL Hebrew")}
+            summary={summaryOf(options.style === "sbl" ? "SBL references" : "Sage references", options.stanzaTitles && options.untitledStanzas === "numbered" && "Stanzas numbered", options.app === "gdocs" ? "For Google Docs" : "For Word")}
           >
-            <Section label="Hebrew font">
-              <Segmented label="Hebrew font" value={options.hebrewFont ?? "sbl"} onChange={(v) => set("hebrewFont", v)} options={[{ value: "sbl", label: "SBL Hebrew" }, { value: "noto", label: "Noto Serif Hebrew" }]} />
+            <Section label="Made for">
+              <Segmented label="Made for" value={options.app ?? "word"} onChange={(v) => set("app", v)} options={[{ value: "word", label: "Word, Pages" }, { value: "gdocs", label: "Google Docs" }]} />
               <span className="text-xs leading-snug text-body dark:text-bodydark">
-                {options.hebrewFont === "noto" ? (
-                  "For Google Docs, which has this font built in (it can't use SBL Hebrew)."
+                {options.app === "gdocs" ? (
+                  "Hebrew in Noto Serif Hebrew, which Google Docs has. Google Docs has no word boxes and underlines in the text's colour, so outlined words are underlined in their outline's colour."
                 ) : (
                   <>
-                    For Word, Pages and LibreOffice. Install the font on the computer that opens the file:{" "}
+                    Also LibreOffice. Hebrew in SBL Hebrew: install it on the computer that opens the file,{" "}
                     <a href={SBL_HEBREW_URL} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">get SBL Hebrew</a> (free).
                   </>
                 )}

@@ -240,6 +240,16 @@ describe("colours", () => {
     expect(under).not.toContain("<w:bdr ");
   });
 
+  it("for Google Docs, underlines outlined words in their text, coloured as the outline", () => {
+    const m = buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all", app: "gdocs" } });
+    expect(m.options.wordBorders).toBe("underline");
+    expect(m.stanzas[0].strophes[0].lines[0].hebrew[0].color).toEqual({ fill: "C5CAE9", border: "303F9F", text: "303F9F" });
+    expect(m.checks.some((c) => /text takes the outline's colour/.test(c.text))).toBe(true);
+    const xml = documentXml(m);
+    expect(xml).toContain('<w:color w:val="303F9F"/><w:u w:val="thick" w:color="303F9F"/>');
+    expect(modelToHtml(m)).toContain("color:#303F9F;text-decoration-line:underline");
+  });
+
   it("underlines outlined words in the copied table, and its key shows an underline too", () => {
     const labels = { "0": { "border|#303F9F": "Outlined", "fill|#C5CAE9": "Shaded" } };
     const m = (wordBorders: "box" | "underline") =>
@@ -489,7 +499,7 @@ describe("figure PNG resolution", () => {
 describe("the table's Hebrew font", () => {
   it("names SBL Hebrew by default and Noto Serif Hebrew for Google Docs, in the style and on each Hebrew run", async () => {
     const { modelToHtml } = await import("./clipboard");
-    const m = (hebrewFont?: "sbl" | "noto") => buildExportModel({ passage: passage(), book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, ...(hebrewFont ? { hebrewFont } : {}) } });
+    const m = (font?: "sbl" | "noto") => buildExportModel({ passage: passage(), book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, ...(font === "noto" ? { app: "gdocs" as const } : {}) } });
     expect(documentXml(m())).toContain('<w:rFonts w:ascii="SBL Hebrew" w:hAnsi="SBL Hebrew" w:cs="SBL Hebrew" w:hint="cs"/>');
     expect(documentXml(m("noto"))).toContain('w:cs="Noto Serif Hebrew" w:hint="cs"');
     expect(stylesXml("Noto Serif Hebrew")).toContain('w:cs="Noto Serif Hebrew"');

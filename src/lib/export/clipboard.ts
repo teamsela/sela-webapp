@@ -58,12 +58,12 @@ const hebrewCss = (o: ExportModel["options"]) => {
 };
 
 /** A key entry's sample: a shaded box, an outlined box (or, for words, an underline when outlines are underlines), or "Aa" in the text colour. */
-const swatchHtml = (k: { kind: ExportModel["key"][number]["kind"]; hex: string }, borders: "box" | "underline") => {
+const swatchHtml = (k: { kind: ExportModel["key"][number]["kind"]; hex: string }, borders: "box" | "underline", app?: "word" | "gdocs") => {
   const box = "display:inline-block;width:1.6em;height:0.85em;vertical-align:-0.1em;margin-right:4px;";
   return k.kind === "text"
     ? `<b style="color:${k.hex};margin-right:4px">Aa</b>`
     : k.kind === "border" && borders === "underline"
-      ? `<span style="${wordCss({ border: k.hex.replace("#", "") }, "underline")};margin-right:4px">abc</span>`
+      ? `<span style="${wordCss({ border: k.hex.replace("#", ""), ...(app === "gdocs" ? { text: k.hex.replace("#", "") } : {}) }, "underline")};margin-right:4px">abc</span>`
       : k.kind === "border" || k.kind === "sborder"
       ? `<span style="${box}border:${k.kind === "sborder" ? 2 : 1}px solid ${k.hex}">&nbsp;</span>`
       : `<span style="${box}background:${k.hex};border:1px solid #94A3B8">&nbsp;</span>`;
@@ -73,7 +73,7 @@ const swatchHtml = (k: { kind: ExportModel["key"][number]["kind"]; hex: string }
 const keyHtml = (model: ExportModel) =>
   model.key.length
     ? `<p style="font-size:9pt;">Key: ${model.key
-        .map((k) => `<span style="white-space:nowrap">${model.asLetters ? `<b>${esc(k.letter)}</b> ` : (k.members ?? [k]).map((m) => swatchHtml(m, model.options.wordBorders)).join("")}${esc(k.label)}</span>`)
+        .map((k) => `<span style="white-space:nowrap">${model.asLetters ? `<b>${esc(k.letter)}</b> ` : (k.members ?? [k]).map((m) => swatchHtml(m, model.options.wordBorders, model.options.app)).join("")}${esc(k.label)}</span>`)
         .join("; ")}</p>`
     : "";
 
