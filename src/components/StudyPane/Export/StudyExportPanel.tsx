@@ -13,6 +13,9 @@ import { ColoursGroup, LayoutGroup, ShowGroup } from "./OptionGroups";
 import SlidePreview from "./SlidePreview";
 import PrintPreview from "./PrintPreview";
 import { LabelLayer } from "./LabelPicker";
+import FigurePreview, { useFigureMeasure } from "./FigurePreview";
+import { FIGURE_WIDTHS, buildFigure, figureToPrintHtml, figureToSvg } from "@/lib/export/figure";
+import { embeddedFontFace, svgToPng } from "@/lib/export/figureFiles";
 import LayerPicker, { useContentSummary, type Exclude } from "./LayerPicker";
 import ColourNames, { withDrafts, type Drafts } from "./ColourNames";
 
@@ -40,6 +43,16 @@ export type StudyPanelState = Omit<StudyExportOptions, "layerIds" | "exclude" | 
   /** The slides' Hebrew font: SBL Hebrew (Keynote, PowerPoint) or Noto Serif Hebrew (Google Slides). */
   hebrewFont: HebrewFont;
   slide: number;
+  /** The figure: its width (a journal column, a page, or wider), type size, and what it draws. */
+  figWidth: keyof typeof FIGURE_WIDTHS;
+  figSize: "small" | "medium" | "large";
+  figBoxes: boolean;
+  figRefs: boolean;
+  figGrey: boolean;
+  figOutline: boolean;
+  /** The caption; null until the user edits it ("Figure 1. The structure of …"). */
+  figCaption: string | null;
+  figDpi: 300 | 600;
 };
 
 export const DEFAULT_STUDY_PANEL_STATE: StudyPanelState = {
@@ -55,11 +68,21 @@ export const DEFAULT_STUDY_PANEL_STATE: StudyPanelState = {
   notes: "speaker",
   hebrewFont: "sbl",
   slide: 0,
+  figWidth: "page",
+  figSize: "medium",
+  figBoxes: true,
+  figRefs: true,
+  figGrey: false,
+  figOutline: false,
+  figCaption: null,
+  figDpi: 600,
 };
+
+const FIG_SIZES = { small: 11, medium: 14, large: 18 } as const;
 
 const StudyExportPanel = ({ study, output, state, setState, status, setStatus, exclude, setExclude }: {
   study: StudyData;
-  output: "print" | "slides";
+  output: "print" | "slides" | "figure";
   state: StudyPanelState;
   setState: (f: (s: StudyPanelState) => StudyPanelState) => void;
   status: string;
@@ -117,6 +140,46 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
     () => (output === "slides" ? buildSlides(view, { per: state.per, notes: state.notes, show: state.show, title, letterStyle: state.letterStyle, uniform, credit: state.credit }) : []),
     [output, view, state.per, state.notes, state.show, state.letterStyle, uniform, state.credit, title]
   );
+  // The figure, measured in its real fonts once they have loaded.
+  const measure = useFigureMeasure(state.hebrewFont);
+  const caption = state.figCaption ?? `Figure 1. The structure of ${passage}${view.layers.length === 1 && ctxLayers.length > 1 ? ` (${view.layers[0].name})` : ""}.`;
+  const figure = useMemo(
+    () =>
+      output === "figure"
+        ? buildFigure(view, {
+            width: FIGURE_WIDTHS[state.figWidth], show: state.show, size: FIG_SIZES[state.figSize], refs: state.figRefs, boxes: state.figBoxes,
+            titles: state.titles, uniform, grey: state.figGrey, outline: state.figOutline, sideBySide: state.sideBySide, letterStyle: state.letterStyle,
+            caption, credit: state.credit, measure,
+          })
+        : null,
+    [output, view, state.figWidth, state.show, state.figSize, state.figRefs, state.figBoxes, state.titles, uniform, state.figGrey, state.figOutline, state.sideBySide, state.letterStyle, caption, state.credit, measure]
+  );
+  const figureSvg = useMemo(() => (figure ? figureToSvg(figure, { data: true, hebrewFont: state.hebrewFont }) : ""), [figure, state.hebrewFont]);
+  /** The figure's file: the SVG carrying its Hebrew font. */
+  const figureFile = async () => {
+    const face = await embeddedFontFace(state.hebrewFont, window.location.origin);
+    return figureToSvg(figure!, { fontFace: face, title, hebrewFont: state.hebrewFont });
+  };
+  const figureAction = async (what: "svg" | "png" | "pdf" | "copy") => {
+    if (!figure) return;
+    setBusy(true);
+    try {
+      const svg = await figureFile();
+      const stem = `${fileStem(title)} figure`;
+      if (what === "svg") downloadBlob(new Blob([svg], { type: "image/svg+xml" }), `${stem}.svg`);
+      else if (what === "pdf") await printHtml(figureToPrintHtml(svg, figure, title));
+      else {
+        const png = await svgToPng(svg, figure.width, figure.height, what === "copy" ? 300 : state.figDpi);
+        if (what === "png") downloadBlob(png, `${stem} ${state.figDpi}dpi.png`);
+        else await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+      }
+      setStatus(what === "copy" ? "Copied. Paste it into Word, Pages or Google Docs." : what === "pdf" ? "" : "Downloaded.");
+    } catch {
+      setStatus(what === "copy" ? "Couldn't copy the picture here. Try Download PNG." : "Couldn't make the figure. Please try again.");
+    }
+    setBusy(false);
+  };
+
   const slideIndex = Math.min(state.slide, Math.max(0, slides.length - 1));
   // Naming a colour: show a slide it marks, if this one has none.
   useEffect(() => {
@@ -182,8 +245,8 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
         words={{ value: state.show, set: (v) => set("show", v) }}
         pointed={{ value: state.pointed, set: (v) => set("pointed", v) }}
         titles={{ value: state.titles, set: (v) => set("titles", v) }}
-        stropheNotes={{ value: state.stropheNotes, set: (v) => set("stropheNotes", v) }}
-        layerNotes={{ value: state.layerNotes, set: (v) => set("layerNotes", v) }}
+        stropheNotes={output === "figure" ? undefined : { value: state.stropheNotes, set: (v) => set("stropheNotes", v) }}
+        layerNotes={output === "figure" ? undefined : { value: state.layerNotes, set: (v) => set("layerNotes", v) }}
         boxes={{ value: uniform, set: (v) => set("uniform", v), label: "Uniform boxes & indents" }}
         labels={hasLabels(metadata) ? { value: state.labels !== false, set: (v) => set("labels", v) } : undefined}
       />
@@ -200,12 +263,55 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
         group={group("layout")}
         credit={{ value: state.credit, set: (v) => set("credit", v) }}
         summary={
-          output === "print"
+          output === "figure"
+            ? summaryOf(
+                { column: "Column width", page: "Page width", wide: "Wide" }[state.figWidth],
+                { small: "Small type", medium: "Medium type", large: "Large type" }[state.figSize],
+                state.figGrey && "Greys",
+                state.figOutline && "Outline margin"
+              )
+            : output === "print"
             ? summaryOf(state.paper === "a4" ? "A4" : "Letter", view.layers.length > 1 && state.sideBySide && "Side by side", state.stropheNotes && (state.notesAt === "margin" ? "Notes in margin" : "Notes below"))
             : summaryOf(state.per === "strophe" ? "A slide per strophe" : "A slide per stanza", state.stropheNotes && (state.notes === "speaker" ? "Speaker notes" : "Notes on slide"), HEBREW_FONTS[state.hebrewFont].name)
         }
       >
-        {output === "print" ? (
+        {output === "figure" ? (
+          <>
+            <Section label="Width">
+              <Segmented label="Width" value={state.figWidth} onChange={(v) => set("figWidth", v)} options={[{ value: "column", label: "Column" }, { value: "page", label: "Page" }, { value: "wide", label: "Wide" }]} />
+              <span className="text-xs leading-snug text-body dark:text-bodydark">
+                {{ column: "3.5 in (8.9 cm): one column of a two-column journal", page: "6.5 in (16.5 cm): the text width of most journals and books", wide: "9 in (22.9 cm): landscape, or a poster" }[state.figWidth]}
+              </span>
+            </Section>
+            <Section label="Type size">
+              <Segmented label="Type size" value={state.figSize} onChange={(v) => set("figSize", v)} options={[{ value: "small", label: "Small" }, { value: "medium", label: "Medium" }, { value: "large", label: "Large" }]} />
+            </Section>
+            <div className="flex flex-col">
+              <Toggle label="Strophe boxes" hint="Off: rules between strophes" checked={state.figBoxes} onChange={(v) => set("figBoxes", v)} />
+              <Toggle label="Line references" checked={state.figRefs} onChange={(v) => set("figRefs", v)} />
+              <Toggle label="Colours as greys" hint="For printing in black and white" checked={state.figGrey} onChange={(v) => set("figGrey", v)} />
+              {hasLabels(metadata) && <Toggle label="Labels as an outline" hint="Line and strophe labels in a margin, indented A, B, C … B′, A′" checked={state.figOutline} onChange={(v) => set("figOutline", v)} />}
+              {view.layers.length > 1 && <Toggle label="Layers side by side" checked={state.sideBySide} onChange={(v) => set("sideBySide", v)} />}
+            </div>
+            <Section label="Caption">
+              <textarea
+                aria-label="Caption"
+                rows={2}
+                value={caption}
+                onChange={(e) => set("figCaption", e.target.value)}
+                placeholder="No caption"
+                className="w-full resize-y rounded-lg bg-white px-2.5 py-1.5 text-sm text-black outline-none ring-1 ring-inset ring-stroke focus:ring-2 focus:ring-primary/50 dark:bg-meta-4 dark:text-white dark:ring-strokedark"
+              />
+              <span className="text-xs leading-snug text-body dark:text-bodydark">Clear it to leave the caption to the paper.</span>
+            </Section>
+            <Section label="Hebrew font">
+              <Segmented label="Hebrew font" value={state.hebrewFont} onChange={(v) => set("hebrewFont", v)} options={[{ value: "sbl", label: "SBL Hebrew" }, { value: "noto", label: "Noto Serif Hebrew" }]} />
+            </Section>
+            <Section label="PNG resolution">
+              <Segmented label="PNG resolution" value={String(state.figDpi) as "300" | "600"} onChange={(v) => set("figDpi", Number(v) as 300 | 600)} options={[{ value: "300", label: "300 dpi" }, { value: "600", label: "600 dpi" }]} />
+            </Section>
+          </>
+        ) : output === "print" ? (
           <>
             <Section label="Paper">
               <Segmented label="Paper" value={state.paper} onChange={(v) => set("paper", v)} options={[{ value: "letter", label: "Letter" }, { value: "a4", label: "A4" }]} />
@@ -250,7 +356,9 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
   const preview = (
     <LabelLayer editable={!ctxInViewMode && view.layers.length > 0}>
       {(labelling, onLabel) =>
-        output === "print" ? (
+        output === "figure" ? (
+          <FigurePreview svg={figureSvg} width={figure?.width ?? 468} spot={spot} labelling={labelling} onLabel={onLabel} />
+        ) : output === "print" ? (
           <PrintPreview html={html} pageWidthIn={pageWidthIn} spot={spot} labelling={labelling} onPick={onLabel} />
         ) : (
           <SlidePreview slides={slides} index={slideIndex} onPick={(i) => set("slide", i)} width={SLIDE_W} spot={spot} hebrewFont={state.hebrewFont} labelling={labelling} onLabel={onLabel} />
@@ -265,7 +373,22 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
       options={options}
       preview={preview}
       actions={
-        output === "print" ? (
+        output === "figure" ? (
+          <>
+            <button type="button" onClick={() => figureAction("copy")} disabled={busy || !view.layers.length} className={secondaryButton} title="A picture to paste into Word, Pages or Google Docs">
+              Copy image
+            </button>
+            <button type="button" onClick={() => figureAction("pdf")} disabled={busy || !view.layers.length} className={secondaryButton} title="Vector PDF at the figure's size (choose “Save as PDF”)">
+              PDF
+            </button>
+            <button type="button" onClick={() => figureAction("png")} disabled={busy || !view.layers.length} className={secondaryButton}>
+              PNG
+            </button>
+            <button type="button" onClick={() => figureAction("svg")} disabled={busy || !view.layers.length} className={primaryButton} title="Vector, editable in Illustrator, Inkscape or Affinity">
+              {busy ? "Making figure…" : "Download SVG"}
+            </button>
+          </>
+        ) : output === "print" ? (
           <button type="button" onClick={print} disabled={busy || !view.layers.length} className={primaryButton} title="Choose “Save as PDF” in the print window for a PDF">
             Print or save as PDF
           </button>

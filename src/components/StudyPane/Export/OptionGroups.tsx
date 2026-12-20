@@ -25,8 +25,9 @@ export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNo
   words: Setting<Shown>;
   pointed: Setting<boolean>;
   titles: Setting<boolean>;
-  stropheNotes: Setting<boolean>;
-  layerNotes: Setting<boolean>;
+  /** Notes (not for a figure). */
+  stropheNotes?: Setting<boolean>;
+  layerNotes?: Setting<boolean>;
   /** Uniform boxes and indents (in the table, indents only). */
   boxes: Setting<boolean> & { label: string };
   /** The study's labels (A, B′ …); only when it has some. */
@@ -40,7 +41,7 @@ export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNo
       SHOW.find((o) => o.value === words.value)?.label,
       pointed.value ? "Pointed" : "Unpointed",
       titles.value && "Titles",
-      (stropheNotes.value || layerNotes.value) && "Notes",
+      (stropheNotes?.value || layerNotes?.value) && "Notes",
       boxes.value && boxes.label,
       labels?.value && "Labels"
     )}
@@ -49,8 +50,8 @@ export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNo
     <div className="flex flex-col">
       <Toggle label="Vowel points" checked={pointed.value} onChange={pointed.set} />
       <Toggle label="Titles" checked={titles.value} onChange={titles.set} />
-      <Toggle label="Strophe notes" checked={stropheNotes.value} onChange={stropheNotes.set} />
-      <Toggle label="Layer notes" checked={layerNotes.value} onChange={layerNotes.set} />
+      {stropheNotes && <Toggle label="Strophe notes" checked={stropheNotes.value} onChange={stropheNotes.set} />}
+      {layerNotes && <Toggle label="Layer notes" checked={layerNotes.value} onChange={layerNotes.set} />}
       <Toggle label={boxes.label} checked={boxes.value} onChange={boxes.set} />
       {labels && <Toggle label="Labels" hint="The study’s labels (A, B′ …), with a key of those that say what they mark" checked={labels.value} onChange={labels.set} />}
     </div>

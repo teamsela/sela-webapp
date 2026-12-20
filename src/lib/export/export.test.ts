@@ -484,3 +484,14 @@ describe("labels in the table", () => {
     expect(off.labelKey).toEqual([]);
   });
 });
+
+describe("figure PNG resolution", () => {
+  it("adds a pHYs chunk after the header", async () => {
+    const { withDpi } = await import("./figureFiles");
+    const png = new Uint8Array(33 + 12);
+    const out = withDpi(png, 600);
+    expect(String.fromCharCode(...out.slice(37, 41))).toBe("pHYs");
+    expect(new DataView(out.buffer).getUint32(41)).toBe(23622);
+    expect(out.length).toBe(png.length + 21);
+  });
+});

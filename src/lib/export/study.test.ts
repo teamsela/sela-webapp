@@ -359,3 +359,58 @@ describe("labels in the exports", () => {
     expect(xml).toContain("<a:t>Inclusio</a:t>");
   });
 });
+
+describe("figure", () => {
+  const fig = async (opts: Partial<import("./figure").FigureOptions> = {}, vopts: Partial<StudyExportOptions> = {}, meta?: StudyMetadata) => {
+    const { buildFigure } = await import("./figure");
+    const v = buildStudyView({
+      bibleData: bible(), metadata: meta ?? metadata(), notes, layers, activeLayerId: 0, highlights: new Map(),
+      book: "psalms", passage: "Ps 1:1–2", vocalization: "full", options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, layerIds: [0], ...vopts },
+    });
+    return buildFigure(v, { width: 468, show: "both", size: 14, refs: true, boxes: true, titles: true, uniform: false, grey: false, outline: false, sideBySide: false, letterStyle: "sup", caption: "Figure 1. The structure of Ps 1:1–2.", credit: false, ...opts });
+  };
+  type It = import("./figure").FigureItem;
+  const flat = (items: It[]): It[] => items.flatMap((i) => (i.t === "group" ? flat(i.items) : [i]));
+  const words = (items: It[]): It[] => items.flatMap((i) => (i.t === "group" ? (i.data.w !== undefined ? [i] : words(i.items)) : []));
+  const boxOf = (g: It) => (g.t === "group" ? (g.items[0] as Extract<It, { t: "rect" }>) : null)!;
+
+  it("lays out every word right to left in the width, with the study's colours, and a caption", async () => {
+    const f = await fig();
+    const ws = words(f.items);
+    expect(ws).toHaveLength(8);
+    const all = flat(f.items);
+    expect(Math.max(...all.filter((i): i is Extract<It, { t: "rect" }> => i.t === "rect").map((r) => r.x + r.w))).toBeLessThanOrEqual(f.width);
+    // In a line, each word to the left of the one before.
+    const [a, b] = ws.map(boxOf);
+    expect(b.x).toBeLessThan(a.x);
+    expect(ws.map(boxOf).some((r) => r.fill === "#E3E6F7")).toBe(true);
+    expect(all.some((i) => i.t === "text" && i.text === "Figure 1." && i.bold)).toBe(true);
+  });
+
+  it("makes boxes one width with indents, greys colours, and can set the labels in an indented margin", async () => {
+    const meta = { ...metadata(), labels: { "0": [{ id: "a", text: "A", on: "line" as const, words: [100] }, { id: "b", text: "B", on: "line" as const, words: [102] }, { id: "c", text: "A′", note: "Torah", on: "line" as const, words: [105] }] } };
+    meta.words[103] = { ...(meta.words[103] ?? {}), indent: 2 };
+    const f = await fig({ uniform: true, grey: true, outline: true }, { uniform: true }, meta);
+    const ws = words(f.items).map(boxOf);
+    expect(new Set(ws.map((r) => Math.round(r.w))).size).toBe(1);
+    expect(ws.some((r) => r.fill === "#E3E6F7")).toBe(false);
+    const tags = flat(f.items).filter((i): i is Extract<It, { t: "tag" }> => i.t === "tag");
+    const x = (t: string) => tags.find((g) => g.text === t)!.x;
+    expect(x("B")).toBeGreaterThan(x("A"));
+    expect(x("A′")).toBe(x("A"));
+    expect(tags.filter((g) => g.text === "A′")).toHaveLength(2); // in the margin and in the key
+  });
+
+  it("puts layers side by side, and writes an SVG with the Hebrew and the figure's size", async () => {
+    const { figureToSvg } = await import("./figure");
+    const f = await fig({ sideBySide: true }, { layerIds: [0, 1] });
+    const layerGroups = (f.items[0] as Extract<It, { t: "group" }>).items.filter((i) => i.t === "group" && i.data.layer !== undefined);
+    expect(layerGroups).toHaveLength(2);
+    const svg = figureToSvg(f, { data: false });
+    expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" width="[\d.]+pt"/);
+    expect(svg).toContain('direction="rtl"');
+    expect(svg).toContain("Main reading");
+    expect(svg).not.toContain("data-w");
+    expect(figureToSvg(f, { data: true })).toContain('data-w="100"');
+  });
+});

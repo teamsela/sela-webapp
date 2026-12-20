@@ -15,18 +15,20 @@ import type { Exclude } from "./LayerPicker";
   the window is open.
 */
 
-type Output = "table" | "print" | "slides";
+type Output = "table" | "print" | "slides" | "figure";
 
 const OUTPUTS: { id: Output; label: string; hint: string }[] = [
   { id: "table", label: "Table", hint: "A table for a paper or book (Word, Google Docs)" },
   { id: "print", label: "Print / PDF", hint: "The study as it looks in Sela" },
   { id: "slides", label: "Slides", hint: "A PowerPoint deck" },
+  { id: "figure", label: "Figure", hint: "A picture of the study for a paper or book (SVG, PNG, PDF)" },
 ];
 
 const TAB_ICONS: Record<Output, React.ReactNode> = {
   table: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 10v10" /></>,
   print: <><path d="M7 9V3h10v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7z" /></>,
   slides: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M12 16v4M8 20h8" /></>,
+  figure: <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 8h4M7 12h10M7 16h7" /></>,
 };
 
 export { exportFileName } from "./TablePanel";
