@@ -19,5 +19,28 @@ export const applySpotlight = (root: HTMLElement | null, id: string | null) => {
   });
   if (id) root.setAttribute("data-spot", spotKind(id));
   else root.removeAttribute("data-spot");
-  (first as Element | null)?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  if (first) reveal(first, root);
+};
+
+/**
+  Scrolls the preview (only: never the options beside it or the page) so
+  `el` is in view, if it isn't already.
+*/
+const reveal = (el: Element, root: HTMLElement) => {
+  const doc = root.ownerDocument;
+  const r = el.getBoundingClientRect();
+  // A page in a frame (the print preview): scroll the frame's own page.
+  if (doc !== document) {
+    const win = doc.defaultView;
+    if (win && (r.top < 0 || r.bottom > win.innerHeight)) win.scrollBy({ top: r.top - win.innerHeight / 3, behavior: "smooth" });
+    return;
+  }
+  let box: HTMLElement | null = root;
+  while (box && !(box.scrollHeight > box.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+  if (!box || box === document.scrollingElement || box === document.body) return;
+  // On a narrow screen the options and the preview scroll together: leave the box being typed in where it is.
+  if (document.activeElement && box.contains(document.activeElement) && !root.contains(document.activeElement)) return;
+  const b = box.getBoundingClientRect();
+  if (r.top >= b.top && r.bottom <= b.bottom) return;
+  box.scrollBy({ top: r.top - b.top - b.height / 3, behavior: "smooth" });
 };

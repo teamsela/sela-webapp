@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 
 import { FormatContext } from "../index";
 import type { StudyMetadata } from "@/lib/data";
@@ -42,8 +42,17 @@ const ColourNames = ({ colours, drafts, setDrafts, onSpot }: {
   /** The colour being named (hovered or typed into), as "scope/key", so the preview can light it up; null when none. */
   onSpot?: (id: string | null) => void;
 }) => {
-  // Typing wins over hovering: a hovered row lights up only while no box has focus.
+  // The colour lit up in the preview: the one whose box has focus (it stays lit while it is named,
+  // wherever the pointer goes), else the row under the pointer. Worked out from both after each
+  // change, so the order the browser sends focus and pointer events in doesn't matter.
   const [focused, setFocused] = useState<string | null>(null);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const lit = focused ?? hovered;
+  const spotRef = useRef(onSpot);
+  spotRef.current = onSpot;
+  useEffect(() => spotRef.current?.(lit), [lit]);
+  // Nothing stays lit once the names are closed.
+  useEffect(() => () => spotRef.current?.(null), []);
   const { ctxStudyMetadata, ctxSetStudyMetadata, ctxLayers, ctxStudyId, ctxInViewMode } = useContext(FormatContext);
   const idOf = (c: ColourMark) => `${c.scope}/${c.key}`;
   const labelOf = (c: ColourMark) => drafts[idOf(c)] ?? ctxStudyMetadata.colorLabels?.[c.scope]?.[c.key] ?? "";
@@ -78,8 +87,8 @@ const ColourNames = ({ colours, drafts, setDrafts, onSpot }: {
             <div
               key={c.key}
               className="flex items-center gap-2"
-              onMouseEnter={() => !focused && onSpot?.(idOf(c))}
-              onMouseLeave={() => !focused && onSpot?.(null)}
+              onMouseEnter={() => setHovered(idOf(c))}
+              onMouseLeave={() => setHovered((h) => (h === idOf(c) ? null : h))}
             >
               {c.letter && <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-gray-2 text-xs font-bold text-black ring-1 ring-inset ring-stroke dark:bg-meta-4 dark:text-white dark:ring-strokedark">{c.letter}</span>}
               {/* A combined legend entry shows each of its colours. */}
@@ -95,14 +104,10 @@ const ColourNames = ({ colours, drafts, setDrafts, onSpot }: {
                 aria-label={`Name for the ${COLOUR_KIND_NAMES[c.kind].toLowerCase()} colour ${c.hex} (${name(scope)})`}
                 readOnly={ctxInViewMode}
                 onChange={(e) => setDrafts((d) => ({ ...d, [idOf(c)]: e.target.value }))}
-                onFocus={() => {
-                  setFocused(idOf(c));
-                  onSpot?.(idOf(c));
-                }}
+                onFocus={() => setFocused(idOf(c))}
                 onBlur={() => {
                   save(c);
-                  setFocused(null);
-                  onSpot?.(null);
+                  setFocused((f) => (f === idOf(c) ? null : f));
                 }}
                 onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
                 className="h-8 min-w-0 flex-1 rounded-md bg-white px-2.5 text-sm text-black outline-none ring-1 ring-inset ring-stroke transition placeholder:text-bodydark2 focus:ring-2 focus:ring-primary/50 dark:bg-form-input dark:text-white dark:ring-form-strokedark"
