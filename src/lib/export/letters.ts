@@ -32,7 +32,8 @@ export const letterName = (n: number): string => {
   return s;
 };
 
-export type Lettered = ColourMark & { letter: string; label: string };
+/** `members`: every colour of a combined legend entry (the first is kind/hex). */
+export type Lettered = ColourMark & { letter: string; label: string; members?: { kind: ColourKind; hex: string }[] };
 
 /**
   Hands out letters as colours are met, and names them: the name the user

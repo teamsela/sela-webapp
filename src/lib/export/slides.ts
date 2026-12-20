@@ -133,29 +133,29 @@ const keyShapes = (key: KeyEntry[], y: number): Shape[] => {
   key.forEach((k) => {
     const labelW = latinWidth(k.label, 12) + 0.15;
     if (k.letter) shapes.push({ type: "text", x, y, w: 0.35, h: 0.28, text: k.letter, size: 13, bold: true, color: "1C2434", font: "sans", valign: "middle", align: "center" });
-    else if (k.kind === "text") shapes.push({ type: "text", x, y, w: 0.35, h: 0.28, text: "Aa", size: 12, bold: true, color: k.hex.slice(1), font: "sans", valign: "middle" });
-    else shapes.push({ type: "box", x, y: y + 0.05, w: 0.3, h: 0.18, radius: 0.03, ...(k.kind === "border" || k.kind === "sborder" ? { line: k.hex.slice(1), lineW: 2 } : { fill: k.hex.slice(1), line: "94A3B8", lineW: 0.75 }) });
-    shapes.push({ type: "text", x: x + 0.38, y, w: labelW, h: 0.28, text: k.label, size: 12, color: "334155", font: "sans", valign: "middle" });
-    x += 0.38 + labelW + 0.25;
+    else {
+      // A combined entry shows a sample of each of its colours.
+      (k.members ?? [k]).forEach((m, i) => {
+        const mx = x + i * 0.38;
+        if (m.kind === "text") shapes.push({ type: "text", x: mx, y, w: 0.35, h: 0.28, text: "Aa", size: 12, bold: true, color: m.hex.slice(1), font: "sans", valign: "middle" });
+        else shapes.push({ type: "box", x: mx, y: y + 0.05, w: 0.3, h: 0.18, radius: 0.03, ...(m.kind === "border" || m.kind === "sborder" ? { line: m.hex.slice(1), lineW: 2 } : { fill: m.hex.slice(1), line: "94A3B8", lineW: 0.75 }) });
+      });
+    }
+    const sw = k.letter ? 0.38 : 0.38 * (k.members?.length ?? 1);
+    shapes.push({ type: "text", x: x + sw, y, w: labelW, h: 0.28, text: k.label, size: 12, color: "334155", font: "sans", valign: "middle" });
+    x += sw + labelW + 0.25;
   });
   return shapes;
 };
 
 const keyFor = (L: ViewLayer, strophes: ViewStrophe[]): KeyEntry[] => {
-  // only the colours these strophes use
+  // only the entries these strophes use (by the legend entries marking them)
   const used = new Set<string>();
   strophes.forEach((s) => {
-    s.letters?.forEach((l) => used.add(`letter|${l}`));
-    if (s.fill) used.add(`sfill|${s.fill}`);
-    if (s.border) used.add(`sborder|${s.border}`);
-    s.lines.forEach((l) => l.words.forEach((w) => {
-      if (w.fill) used.add(`fill|${w.fill}`);
-      if (w.border) used.add(`border|${w.border}`);
-      used.add(`text|${w.text}`);
-      w.letters?.forEach((l) => used.add(`letter|${l}`));
-    }));
+    s.marks?.forEach((m) => used.add(m));
+    s.lines.forEach((l) => l.words.forEach((w) => w.marks?.forEach((m) => used.add(m))));
   });
-  return L.key.filter((k) => used.has(k.letter ? `letter|${k.letter}` : `${k.kind}|${k.hex}`));
+  return L.key.filter((k) => used.has(k.key));
 };
 
 /** Smallest scale before a strophe goes on to another slide (about 20 pt Hebrew, 9 pt gloss). */

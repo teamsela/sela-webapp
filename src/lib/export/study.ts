@@ -2,12 +2,13 @@ import type { ColorData, LayerDef, PassageProps, StudyMetadata, WordProps } from
 import type { StropheNote, StudyNotes } from "@/lib/types";
 import { toRichDoc, type RichNode } from "@/lib/richText";
 import { applyVocalization, type Vocalization } from "@/lib/vocalization";
-import { CLEAR_SWATCH, DEFAULT_TEXT_COLOR, hasBorderColor } from "@/lib/colors";
+import { DEFAULT_TEXT_COLOR, hasBorderColor } from "@/lib/colors";
+import { buildKey, colourKey, colourUsage, entryOfColour, hexOf, wordColours, type KeyEntry as LegendEntry } from "@/lib/colourKey";
 import { mergeData } from "@/lib/utils";
 import { bookAbbreviation, formatRange, letterLines, type RefPoint } from "./references";
 import { COLOUR_KIND_NAMES, lettering, type ColourKind, type LetterStyle } from "./letters";
 
-export { COLOUR_KIND_NAMES, type ColourKind };
+export { COLOUR_KIND_NAMES, colourKey, wordColours, type ColourKind };
 
 /*
   The study as it looks in Sela, for the print/PDF and slide exports: for
@@ -60,13 +61,16 @@ export type ViewLine = { ref: string; from: RefPoint; to: RefPoint; words: WordB
 /** `no`: the strophe's number in its layer, kept when others are left out. */
 export type ViewStrophe = { no: number; title: string; note: string[]; fill?: Hex; border?: Hex; letters?: string[]; marks?: string[]; range: string; from: RefPoint; to: RefPoint; lines: ViewLine[] };
 export type ViewStanza = { no: number; title: string; strophes: ViewStrophe[] };
-/** `letter`: set when colours are shown as letters. */
-export type KeyEntry = { key: string; kind: ColourKind; hex: Hex; label: string; letter?: string };
+/** `letter`: set when colours are shown as letters; `members`: every colour of a combined entry (the first is kind/hex). */
+export type KeyEntry = { key: string; kind: ColourKind; hex: Hex; label: string; letter?: string; members?: { kind: ColourKind; hex: Hex }[] };
 export type ViewLayer = { id: number; name: string; swatch: Hex; note: string[]; stanzas: ViewStanza[]; key: KeyEntry[] };
 
 
-/** A colour in use, to be named: where its name is stored, and what it colours. */
-export type ColourInUse = { scope: string; key: string; kind: ColourKind; hex: Hex; source: "layer" | "highlight" };
+/**
+  An entry of the legend in use, to be named: where its name is stored, what
+  its first colour colours, and all its colours (one, or several combined).
+*/
+export type ColourInUse = { scope: string; key: string; kind: ColourKind; hex: Hex; source: "layer" | "highlight"; members: { kind: ColourKind; hex: Hex }[] };
 
 /** `letters`: with colours as letters, each colour's letter by "scope/key" (named or not). */
 export type StudyView = { book: string; passage: string; layers: ViewLayer[]; colours: ColourInUse[]; letters: Record<string, string> };
@@ -85,32 +89,7 @@ export type StudyViewInput = {
   options: StudyExportOptions;
 };
 
-const hex = (c: string | undefined | null): Hex | undefined => {
-  if (!c || c === CLEAR_SWATCH) return undefined;
-  const m = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i.exec(c.trim());
-  if (!m) return undefined;
-  const h = m[1].length === 3 ? m[1].replace(/./g, (d) => d + d) : m[1];
-  return "#" + h.toUpperCase();
-};
-
-/**
-  A word's colours as the passage shows them: each of fill, border and text
-  from its Smart Highlight if the highlight sets it, else the word's own.
-  Only real colours: no white fill, no resting border, no default text.
-  `hl` marks a colour taken from the highlight.
-*/
-export const wordColours = (hl: ColorData | undefined, own: ColorData | undefined) => {
-  const pick = (k: "fill" | "border" | "text") => {
-    if (hl && hl[k] !== undefined) return { h: hex(hl[k]), hl: true };
-    return { h: hex(own?.[k]), hl: false };
-  };
-  const f = pick("fill"), b = pick("border"), t = pick("text");
-  return {
-    fill: f.h && f.h !== "#FFFFFF" ? { hex: f.h, hl: f.hl } : undefined,
-    border: b.h && hasBorderColor(b.h) ? { hex: b.h, hl: b.hl } : undefined,
-    text: t.h && t.h !== DEFAULT_TEXT_COLOR.toUpperCase() ? { hex: t.h, hl: t.hl } : undefined,
-  };
-};
+const hex = hexOf;
 
 /** A note's paragraphs as plain text. */
 export const noteParagraphs = (value: unknown): string[] => {
@@ -160,10 +139,6 @@ export const layerNotes = (notes: string, layerId: number) => {
   };
 };
 
-/** The key a colour's name is stored under. */
-export const colourKey = (kind: ColourKind, h: Hex, source: "layer" | "highlight", highlightSource?: string) =>
-  `${source === "highlight" ? `${highlightSource ?? "highlight"}:` : ""}${kind}|${h}`;
-
 /** The passage as one layer divides it (and colours it). */
 export const passageForLayer = (bibleData: WordProps[], metadata: StudyMetadata, layerId: number, activeLayerId: number): PassageProps => {
   const words = layerId === activeLayerId ? metadata.words : metadata.layerWordMaps?.[String(layerId)] ?? {};
@@ -177,18 +152,9 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
   const parsed = parseNotes(input.notes);
   const labels = metadata.colorLabels ?? {};
   const letters = options.marks === "letters" ? lettering(labels) : null;
-  const usedBy = new Map<number, { scope: string; key: string; kind: ColourKind; hex: Hex }[]>();
+  const usedBy = new Map<number, LegendEntry[]>();
   const colours: ColourInUse[] = [];
   const seen = new Set<string>();
-  const inUse = (scope: string, kind: ColourKind, h: Hex, source: "layer" | "highlight", hlSource?: string) => {
-    const key = colourKey(kind, h, source, hlSource);
-    const id = `${scope}/${key}`;
-    if (!seen.has(id)) {
-      seen.add(id);
-      colours.push({ scope, key, kind, hex: h, source });
-    }
-    return { scope, key };
-  };
 
   const view: ViewLayer[] = options.layerIds
     .map((id) => layers.find((l) => l.id === id))
@@ -196,10 +162,24 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
     .map((layer) => {
       const scope = String(layer.id);
       const passage = passageForLayer(bibleData, metadata, layer.id, activeLayerId);
-      const used: { scope: string; key: string; kind: ColourKind; hex: Hex }[] = [];
-      const note = (k: { scope: string; key: string }, kind: ColourKind, h: Hex) => {
-        used.push({ ...k, kind, hex: h });
-        return letters?.of({ ...k, kind, hex: h });
+      // The legend's entries for this layer: what its colours mean, as the study's legend groups them.
+      const entries = buildKey(
+        colourUsage(passage, layer.id, highlights, { own: options.colours, smart: options.highlights }),
+        metadata.colorKey?.[scope],
+        labels
+      );
+      const entryOf = entryOfColour(entries);
+      const used: LegendEntry[] = [];
+      /** A colour's entry (none if left out of the key): its id and, as letters, its letter. */
+      const note = (scopeOf: string, key: string) => {
+        const e = entryOf.get(`${scopeOf}/${key}`);
+        if (!e || e.out) return null;
+        if (!used.includes(e)) used.push(e);
+        if (!seen.has(e.id)) {
+          seen.add(e.id);
+          colours.push({ scope: e.scope, key: e.key, kind: e.members[0].kind, hex: e.members[0].hex, source: e.scope === "highlights" ? "highlight" : "layer", members: e.members.map((m) => ({ kind: m.kind, hex: m.hex })) });
+        }
+        return { id: e.id, letter: letters?.of({ scope: e.scope, key: e.key, kind: e.members[0].kind, hex: e.members[0].hex }) };
       };
       const excluded = new Set(options.exclude?.[scope] ?? []);
 
@@ -218,11 +198,10 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
         const ids: string[] = [];
         const record = (kind: ColourKind, m: { hex: Hex; hl: boolean } | undefined) => {
           if (!m) return;
-          const where = m.hl ? inUse("highlights", kind, m.hex, "highlight", hl?.source) : inUse(scope, kind, m.hex, "layer");
-          const letter = note(where, kind, m.hex);
-          if (letter && !marked.includes(letter)) marked.push(letter);
-          const id = `${where.scope}/${where.key}`;
-          if (!ids.includes(id)) ids.push(id);
+          const n = m.hl ? note("highlights", colourKey(kind, m.hex, "highlight", hl?.source)) : note(scope, colourKey(kind, m.hex, "layer"));
+          if (!n) return;
+          if (n.letter && !marked.includes(n.letter)) marked.push(n.letter);
+          if (!ids.includes(n.id)) ids.push(n.id);
         };
         record("fill", c.fill);
         record("border", c.border);
@@ -262,12 +241,12 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
             const sBorder = options.colours ? hex(s.metadata?.color?.border) : undefined;
             const fill = sFill && sFill !== "#FFFFFF" ? sFill : undefined;
             const border = sBorder && hasBorderColor(sBorder) ? sBorder : undefined;
-            const sWhere = [
-              fill ? { where: inUse(scope, "sfill", fill, "layer"), kind: "sfill" as const, h: fill } : undefined,
-              border ? { where: inUse(scope, "sborder", border, "layer"), kind: "sborder" as const, h: border } : undefined,
+            const sNotes = [
+              fill ? note(scope, colourKey("sfill", fill, "layer")) : null,
+              border ? note(scope, colourKey("sborder", border, "layer")) : null,
             ].filter((x): x is NonNullable<typeof x> => !!x);
-            const sLetters = sWhere.map((x) => note(x.where, x.kind, x.h)).filter((l): l is string => !!l);
-            const sMarks = sWhere.map((x) => `${x.where.scope}/${x.where.key}`);
+            const sLetters = [...new Set(sNotes.map((x) => x.letter).filter((l): l is string => !!l))];
+            const sMarks = [...new Set(sNotes.map((x) => x.id))];
             return {
               no,
               title: options.titles ? (n.title ? `Strophe ${no}: ${n.title}` : `Strophe ${no}`) : "",
@@ -292,14 +271,9 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
       // With letters the key is made once every layer has handed out its letters.
       if (letters) usedBy.set(layer.id, used);
       else if (options.colourKey) {
-        const done = new Set<string>();
-        used.forEach((u) => {
-          const label = (labels[u.scope]?.[u.key] ?? "").trim();
-          const id = `${u.scope}/${u.key}`;
-          if (label && !done.has(id)) {
-            done.add(id);
-            key.push({ key: id, kind: u.kind, hex: u.hex, label });
-          }
+        // Only named entries go in the key.
+        used.forEach((e) => {
+          if (e.label) key.push({ key: e.id, kind: e.members[0].kind, hex: e.members[0].hex, label: e.label, members: e.members.map((m) => ({ kind: m.kind, hex: m.hex })) });
         });
       }
       return { id: layer.id, name: layer.name, swatch: hex(layer.fill) ?? "#3C50E0", note: layerNote, stanzas: stanzas.filter((z) => z.strophes.length), key };
@@ -307,17 +281,12 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
 
   if (letters) {
     // Every colour a layer uses, by letter, named or not.
-    const named = new Map(letters.entries().map((e) => [`${e.scope}/${e.key}`, e]));
+    const lettered = new Map(letters.entries().map((e) => [`${e.scope}/${e.key}`, e]));
     view.forEach((L) => {
-      const done = new Set<string>();
-      (usedBy.get(L.id) ?? []).forEach((u) => {
-        const id = `${u.scope}/${u.key}`;
-        const e = named.get(id);
-        // Only named colours go in the key.
-        if (e && !done.has(id) && (labels[u.scope]?.[u.key] ?? "").trim()) {
-          done.add(id);
-          L.key.push({ key: id, kind: u.kind, hex: u.hex, label: e.label, letter: e.letter });
-        }
+      (usedBy.get(L.id) ?? []).forEach((e) => {
+        const l = lettered.get(e.id);
+        // Only named entries go in the key.
+        if (l && e.label) L.key.push({ key: e.id, kind: e.members[0].kind, hex: e.members[0].hex, label: e.label, letter: l.letter, members: e.members.map((m) => ({ kind: m.kind, hex: m.hex })) });
       });
       L.key.sort((a, b) => a.letter!.length - b.letter!.length || a.letter!.localeCompare(b.letter!));
     });

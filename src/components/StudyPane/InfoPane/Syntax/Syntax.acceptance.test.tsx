@@ -323,6 +323,8 @@ function Harness({
     ctxAccentBorderWordIds: [],
     ctxSetAccentBorderWordIds: noop,
     ctxBibleData: [],
+    ctxLegendOn: false,
+    ctxSetLegendOn: () => {},
   };
 
   useLayoutEffect(() => onContext(context));

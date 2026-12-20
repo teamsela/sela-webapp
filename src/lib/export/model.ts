@@ -4,6 +4,8 @@ import { applyVocalization } from "@/lib/vocalization";
 import { RefPoint, RefStyle, bookAbbreviation, formatRange, formatVerses, letterLines } from "./references";
 import { COLOUR_KIND_NAMES, keyLine, lettering, type ColourKind, type LetterStyle, type Lettered } from "./letters";
 import { colourKey, wordColours } from "./study";
+import { buildKey, colourUsage, entryOfColour } from "@/lib/colourKey";
+import type { ColourKeySettings } from "@/lib/data";
 
 /*
   What an export contains, independent of the file it becomes: the passage's
@@ -137,6 +139,8 @@ export type ExportInput = {
   highlights?: Map<number, ColorData>;
   /** The layer's id, as a string: where its colour names are stored. */
   scope?: string;
+  /** The layer's legend settings (metadata.colorKey): colours left out, kept in, combined. */
+  keySettings?: ColourKeySettings;
   /** The study's colour names (metadata.colorLabels). */
   labels?: Record<string, Record<string, string>>;
   /** Strophes left out, by number (1, 2 …, counted through the passage). */
@@ -224,15 +228,23 @@ const partsOf = (
   return parts.filter((p) => p.text || p.verse);
 };
 
-export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordColor, options, highlights, scope = "0", labels, exclude, number = 1, ownColours = true, notes: noteSource }: ExportInput): ExportModel => {
+export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordColor, options, highlights, scope = "0", labels, exclude, number = 1, ownColours = true, notes: noteSource, keySettings }: ExportInput): ExportModel => {
   const { style } = options;
   const { colours } = options;
   const asLetters = colours !== "off" && options.marks === "letters";
   const letters = lettering(labels);
-  /** A colour's letter, and its id ("scope/key", where its name is stored). */
+  // The legend's entries: what the colours mean, as the study's legend groups them.
+  const entries = buildKey(
+    colourUsage(passage, Number(scope), highlights, { own: ownColours && colours !== "off", smart: !!highlights }),
+    keySettings,
+    labels
+  );
+  const entryOf = entryOfColour(entries);
+  /** A colour's entry: its letter and id ("scope/key" of the colour naming it); none if left out of the key. */
   const mark = (kind: ColourKind, hex: string, fromHl: boolean, hlSource?: string) => {
-    const where = { scope: fromHl ? "highlights" : scope, key: colourKey(kind, hex, fromHl ? "highlight" : "layer", hlSource) };
-    return { letter: letters.of({ ...where, kind, hex }), id: `${where.scope}/${where.key}` };
+    const e = entryOf.get(`${fromHl ? "highlights" : scope}/${colourKey(kind, hex, fromHl ? "highlight" : "layer", hlSource)}`);
+    if (!e || e.out) return null;
+    return { letter: letters.of({ scope: e.scope, key: e.key, kind: e.members[0].kind, hex: e.members[0].hex }), id: e.id };
   };
   const ownOf = (w: WordProps) => (ownColours ? w.metadata?.color : undefined);
   const marksOfWord = (w: WordProps): Marks => {
@@ -246,7 +258,9 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
     (["fill", "border", "text"] as const).forEach((k) => {
       const m = c[k];
       if (!m) return;
-      const { letter, id } = mark(k, m.hex, m.hl, hl?.source);
+      const got = mark(k, m.hex, m.hl, hl?.source);
+      if (!got) return;
+      const { letter, id } = got;
       if (!ls.includes(letter)) ls.push(letter);
       if (!ids.includes(id)) ids.push(id);
     });
@@ -306,7 +320,7 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
         const own = strophe.lines.filter((l) => l.words.length > 0);
         // A strophe's own colours come before its words' (for the order of letters).
         const sc = colours === "off" || !ownColours ? undefined : exportColor(strophe.metadata?.color);
-        const sMarks = sc ? [sc.fill ? mark("sfill", "#" + sc.fill, false) : null, sc.border ? mark("sborder", "#" + sc.border, false) : null].filter((m): m is { letter: string; id: string } => !!m) : [];
+        const sMarks = sc ? [sc.fill ? mark("sfill", "#" + sc.fill, false) : null, sc.border ? mark("sborder", "#" + sc.border, false) : null].filter((m): m is { letter: string; id: string } => !!m).filter((m, i, all) => all.findIndex((x) => x.id === m.id) === i) : [];
         const sLetters = sMarks.map((m) => m.letter);
         const exportLines: ExportLine[] = own.map((l) => {
           const p = pointsOf.get(l)!;
@@ -351,8 +365,15 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   if (colours === "off") {
     checks.push({ ok: true, text: "Plain table (black text, no shading, horizontal rules only), ready for the publisher's house style" });
   }
-  const lettered = colours !== "off" ? letters.entries() : [];
-  const named = (e: Lettered) => !!labels?.[e.scope]?.[e.key]?.trim();
+  // Each letter with its entry's name (which may come from any of its colours) and colours.
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const lettered: Lettered[] = colours !== "off"
+    ? letters.entries().map((l) => {
+        const e = byId.get(`${l.scope}/${l.key}`);
+        return e ? { ...l, label: e.label || l.label, members: e.members.map((m) => ({ kind: m.kind, hex: m.hex })) } : l;
+      })
+    : [];
+  const named = (e: Lettered) => !!byId.get(`${e.scope}/${e.key}`)?.label;
   // The key holds the colours given a name; with none named, there is no key.
   const key = lettered.filter(named);
   const unnamed = lettered.length - key.length;

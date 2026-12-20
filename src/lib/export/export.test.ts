@@ -221,7 +221,8 @@ describe("colours", () => {
   it("gives each coloured word its own run, in Hebrew and gloss, and skips default colours", () => {
     const line = make({ colours: "all" }).stanzas[0].strophes[0].lines[0];
     const c = { fill: "C5CAE9", border: "303F9F", text: "1A237E" };
-    const ids = ["0/fill|#C5CAE9", "0/border|#303F9F", "0/text|#1A237E"];
+    // The three colours always go together: one legend entry.
+    const ids = ["0/fill|#C5CAE9"];
     expect(line.hebrew).toEqual([{ text: "אשרי", color: c, marks: ids }, { text: "האיש" }]);
     expect(line.gloss).toEqual([{ text: "Blessed", color: c, marks: ids }, { text: "the man" }]);
   });
@@ -247,7 +248,7 @@ describe("colours", () => {
 
   it("copies coloured words as styled spans", () => {
     const html = modelToHtml(make({ colours: "all" }));
-    expect(html).toContain('<span data-c="0/fill|#C5CAE9 0/border|#303F9F 0/text|#1A237E" style="background:#C5CAE9;color:#1A237E;border:1px solid #303F9F;padding:0 1px">אשרי</span> האיש');
+    expect(html).toContain('<span data-c="0/fill|#C5CAE9" style="background:#C5CAE9;color:#1A237E;border:1px solid #303F9F;padding:0 1px">אשרי</span> האיש');
     expect(html).toContain("border-top:2px solid #E0001B;");
   });
 

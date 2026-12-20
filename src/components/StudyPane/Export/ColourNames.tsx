@@ -24,7 +24,8 @@ export const withDrafts = (metadata: StudyMetadata, drafts: Drafts): StudyMetada
   return { ...metadata, colorLabels: labels };
 };
 
-const Swatch = ({ c }: { c: Pick<ColourMark, "kind" | "hex"> }) =>
+/** A sample of a colour: a shaded box, an outlined box, or "Aa" in the text colour. */
+export const Swatch = ({ c }: { c: Pick<ColourMark, "kind" | "hex"> }) =>
   c.kind === "text" ? (
     <span aria-hidden="true" className="w-7 shrink-0 text-center text-xs font-bold" style={{ color: c.hex }}>Aa</span>
   ) : c.kind === "border" || c.kind === "sborder" ? (
@@ -35,7 +36,7 @@ const Swatch = ({ c }: { c: Pick<ColourMark, "kind" | "hex"> }) =>
 
 const ColourNames = ({ colours, drafts, setDrafts, onSpot }: {
   /** The colours to name; `letter` shows beside the colour when colours are letters. */
-  colours: (ColourMark & { letter?: string })[];
+  colours: (ColourMark & { letter?: string; members?: Pick<ColourMark, "kind" | "hex">[] })[];
   drafts: Drafts;
   setDrafts: (f: (d: Drafts) => Drafts) => void;
   /** The colour being named (hovered or typed into), as "scope/key", so the preview can light it up; null when none. */
@@ -81,7 +82,12 @@ const ColourNames = ({ colours, drafts, setDrafts, onSpot }: {
               onMouseLeave={() => !focused && onSpot?.(null)}
             >
               {c.letter && <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-gray-2 text-xs font-bold text-black ring-1 ring-inset ring-stroke dark:bg-meta-4 dark:text-white dark:ring-strokedark">{c.letter}</span>}
-              <Swatch c={c} />
+              {/* A combined legend entry shows each of its colours. */}
+              <span className="flex shrink-0 gap-1">
+                {(c.members ?? [c]).map((m, i) => (
+                  <Swatch key={i} c={m} />
+                ))}
+              </span>
               <input
                 type="text"
                 value={labelOf(c)}
@@ -105,7 +111,7 @@ const ColourNames = ({ colours, drafts, setDrafts, onSpot }: {
           ))}
         </div>
       ))}
-      <span className="text-xs text-body dark:text-bodydark">Name a colour to put it in the key. The preview lights up what you are naming.</span>
+      <span className="text-xs text-body dark:text-bodydark">Name a colour to put it in the key. The preview lights up what you are naming. Combine or leave out colours in the study&rsquo;s Legend.</span>
       {ctxInViewMode && <span className="text-xs text-body dark:text-bodydark">Only the study’s owner can name colours.</span>}
     </div>
   );

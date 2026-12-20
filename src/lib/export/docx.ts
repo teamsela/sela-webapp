@@ -86,7 +86,8 @@ const row = (cells: string, header = false) =>
 /** The key under a table: each named colour as a letter or a sample of the colour, then its name. */
 const keyXml = (model: ExportModel) => {
   if (!model.key.length) return "";
-  const sample = (k: ExportModel["key"][number]) => {
+  const sample = (k: ExportModel["key"][number]): string => {
+    if (!model.asLetters && k.members && k.members.length > 1) return k.members.map((m) => sample({ ...k, ...m, members: undefined })).join("");
     const hex = k.hex.replace("#", "").toUpperCase();
     if (model.asLetters) return run(k.letter, rPr({ latin: true, bold: true }));
     if (k.kind === "text") return run("Aa", rPr({ bold: true, color: { text: hex } }));

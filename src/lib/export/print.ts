@@ -69,7 +69,7 @@ const layerHtml = (L: ViewLayer, o: PrintOptions, margin: boolean) =>
   `<h2><span class="lsw" style="background:${L.swatch}"></span>${esc(L.name)}</h2>` +
   L.stanzas.map((z) => `<div class="stanza">${z.title ? `<h3>${esc(z.title)}</h3>` : ""}${z.strophes.map((s) => stropheHtml(s, o.show, margin, o.letterStyle ?? "sup", !!o.uniform)).join("")}</div>`).join("") +
   (L.key.length
-    ? `<div class="key"><b>Key</b>${L.key.map((k) => `<span class="ke">${k.letter ? `<b class="kl">${esc(k.letter)}</b>` : swatchHtml(k)}${esc(k.label)}</span>`).join("")}</div>`
+    ? `<div class="key"><b>Key</b>${L.key.map((k) => `<span class="ke">${k.letter ? `<b class="kl">${esc(k.letter)}</b>` : (k.members ?? [k]).map(swatchHtml).join("")}${esc(k.label)}</span>`).join("")}</div>`
     : "") +
   (L.note.length ? `<div class="lnote"><b>Layer notes.</b> ${L.note.map(esc).join("<br>")}</div>` : "") +
   `</section>`;

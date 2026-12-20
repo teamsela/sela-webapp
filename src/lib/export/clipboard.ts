@@ -51,7 +51,7 @@ const textParts = (parts: TextPart[]) =>
 const HEBREW = `font-family:'SBL Hebrew','Sela SBL Hebrew','Times New Roman',serif;font-size:13pt;text-align:right;`;
 
 /** A key entry's sample: a shaded box, an outlined box, or "Aa" in the text colour. */
-const swatchHtml = (k: ExportModel["key"][number]) => {
+const swatchHtml = (k: { kind: ExportModel["key"][number]["kind"]; hex: string }) => {
   const box = "display:inline-block;width:1.6em;height:0.85em;vertical-align:-0.1em;margin-right:4px;";
   return k.kind === "text"
     ? `<b style="color:${k.hex};margin-right:4px">Aa</b>`
@@ -64,7 +64,7 @@ const swatchHtml = (k: ExportModel["key"][number]) => {
 const keyHtml = (model: ExportModel) =>
   model.key.length
     ? `<p style="font-size:9pt;">Key: ${model.key
-        .map((k) => `<span style="white-space:nowrap">${model.asLetters ? `<b>${esc(k.letter)}</b> ` : swatchHtml(k)}${esc(k.label)}</span>`)
+        .map((k) => `<span style="white-space:nowrap">${model.asLetters ? `<b>${esc(k.letter)}</b> ` : (k.members ?? [k]).map(swatchHtml).join("")}${esc(k.label)}</span>`)
         .join("; ")}</p>`
     : "";
 

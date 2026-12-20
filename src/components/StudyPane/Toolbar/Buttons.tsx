@@ -1,6 +1,6 @@
 "use client";
 
-import { LuUndo2, LuRedo2, LuNotebookPen, LuPaintBucket, LuRemoveFormatting, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
+import { LuUndo2, LuRedo2, LuNotebookPen, LuSwatchBook, LuPaintBucket, LuRemoveFormatting, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
 import { CgEreader } from "react-icons/cg";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
 import { BorderColorIcon, FontColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
@@ -886,6 +886,24 @@ export const StropheNoteBtn = () => {
     </div>
   )
 }
+
+/** Shows or hides the floating legend: what the study's colours mean. */
+export const LegendBtn = () => {
+  const { ctxLegendOn, ctxSetLegendOn } = useContext(FormatContext);
+  return (
+    <div className="pl-2">
+      <button
+        className={`${ctxLegendOn ? 'bg-white' : ''} py-2 px-2 rounded-[5px] bg-[#F2F2F2] border-[2px] border-[#D9D9D9] top-0 w-full h-[40px] place-content-around items-center`}
+        onClick={() => ctxSetLegendOn(!ctxLegendOn)}
+        aria-label="Legend"
+        aria-pressed={ctxLegendOn}
+        title="Legend: name what the colours mean"
+      >
+        <LuSwatchBook />
+      </button>
+    </div>
+  );
+};
 
 export const ReadmeBtn = () => {
   const { ctxReadmeBtnOn, ctxSetReadmeBtnOn } = useContext(FormatContext)

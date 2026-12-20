@@ -84,11 +84,11 @@ describe("study view", () => {
     expect(v.layers[0].key.map((k) => k.label)).toContain("Verbs");
   });
 
-  it("lists the colours in use, and keys only the named ones", () => {
+  it("lists the legend's entries in use, and keys only the named ones", () => {
     const v = view();
-    expect(v.colours.map((c) => `${c.scope}/${c.key}`)).toEqual(
-      expect.arrayContaining(["0/fill|#E3E6F7", "0/border|#C2185B", "0/text|#B42318", "0/sfill|#EEF4FF", "0/sborder|#3C50E0"])
-    );
+    // Colours that always go together are one entry (a named colour names it).
+    expect(v.colours.map((c) => `${c.scope}/${c.key}`)).toEqual(["0/fill|#E3E6F7", "0/border|#C2185B", "0/sborder|#3C50E0"]);
+    expect(v.colours[1].members.map((m) => m.kind)).toEqual(["border", "text"]);
     expect(v.layers[0].key.map((k) => k.label)).toEqual(["Places", "The way chosen"]);
     expect(view({ colourKey: false }).layers[0].key).toEqual([]);
   });
@@ -249,23 +249,24 @@ describe("colours as letters", () => {
     const ws = s1.lines.flatMap((l) => l.words);
     expect(ws.every((w) => !w.fill && !w.border)).toBe(true);
     expect(ws.find((w) => w.id === 102)!.letters).toEqual(["a"]);
-    expect(ws.find((w) => w.id === 104)!.letters).toEqual(["b", "c"]);
-    expect(s2.letters).toEqual(["d", "e"]);
+    // A border and text colour that always go together: one entry, one letter.
+    expect(ws.find((w) => w.id === 104)!.letters).toEqual(["b"]);
+    expect(s2.letters).toEqual(["c"]);
     expect(s2.fill).toBeUndefined();
-    // The key: named colours only; every colour still has its letter.
-    expect(L.key.map((k) => `${k.letter} ${k.label}`)).toEqual(["a Places", "e The way chosen"]);
-    expect(Object.values(v.letters).sort()).toEqual(["a", "b", "c", "d", "e"]);
+    // The key: named entries only; every entry still has its letter.
+    expect(L.key.map((k) => `${k.letter} ${k.label}`)).toEqual(["a Places", "c The way chosen"]);
+    expect(Object.values(v.letters).sort()).toEqual(["a", "b", "c"]);
   });
 
   it("sets the letters in the print page and on the slides", () => {
     const v = view({ marks: "letters" });
     const html = studyToPrintHtml(v, { paper: "letter", sideBySide: false, notesAt: "margin", show: "both", title: "T", letterStyle: "sub" });
-    expect(html).toContain('<span class="lt sub" dir="ltr">b,c</span>');
+    expect(html).toContain('<span class="lt sub" dir="ltr">b</span>');
     expect(html).toContain('<b class="kl">a</b>Places');
     const slides = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "T", letterStyle: "paren" });
     const word = slides[1].shapes.find((s) => s.type === "word" && s.letters);
     expect(word && word.type === "word" && word.letters).toBe("(a)");
-    expect(slides[2].shapes.some((s) => s.type === "text" && s.text === "(d,e)")).toBe(true);
+    expect(slides[2].shapes.some((s) => s.type === "text" && s.text === "(c)")).toBe(true);
   });
 });
 
