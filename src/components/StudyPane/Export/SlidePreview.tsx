@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 
-import { SLIDE_H, type Shape, type SlideSpec, type WordShape } from "@/lib/export/slides";
+import { HEBREW_FONTS, SLIDE_H, hebrewFontFace, type HebrewFont, type Shape, type SlideSpec, type WordShape } from "@/lib/export/slides";
 import { applySpotlight } from "./spotlight";
 
 /** The colours marking a shape, for lighting it up while a colour is named. */
@@ -19,7 +19,8 @@ const SPOT_CSS =
 */
 
 const FONT = {
-  hebrew: "'Sela SBL Hebrew', 'SBL Hebrew', 'Times New Roman', serif",
+  // The deck's Hebrew font, set on the slide by a CSS variable (SBL Hebrew or Noto Serif Hebrew).
+  hebrew: "var(--sela-slide-hebrew)",
   serif: "'Times New Roman', Georgia, serif",
   sans: "Arial, Helvetica, sans-serif",
 };
@@ -115,7 +116,7 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
   );
 };
 
-const SlidePreview = ({ slides, index, onPick, width, spot = null }: { slides: SlideSpec[]; index: number; onPick: (i: number) => void; width: number; spot?: string | null }) => {
+const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = "sbl" }: { slides: SlideSpec[]; index: number; onPick: (i: number) => void; width: number; spot?: string | null; hebrewFont?: HebrewFont }) => {
   const slide = slides[index];
   const canvas = useRef<HTMLDivElement>(null);
   useEffect(() => applySpotlight(canvas.current, spot), [spot, slide]);
@@ -132,8 +133,8 @@ const SlidePreview = ({ slides, index, onPick, width, spot = null }: { slides: S
         </div>
       </div>
       <div style={{ containerType: "inline-size" }} className="w-full">
-        <style>{SPOT_CSS}</style>
-        <div ref={canvas} className="sela-slide relative w-full overflow-hidden rounded-lg bg-white shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5" style={{ aspectRatio: `${width} / ${SLIDE_H}` }}>
+        <style>{SPOT_CSS + (typeof window !== "undefined" ? hebrewFontFace(hebrewFont, window.location.origin) : "")}</style>
+        <div ref={canvas} className="sela-slide relative w-full overflow-hidden rounded-lg bg-white shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5" style={{ aspectRatio: `${width} / ${SLIDE_H}`, ["--sela-slide-hebrew" as string]: HEBREW_FONTS[hebrewFont].css }}>
           {slide.shapes.map((s, i) => (
             <ShapeView key={i} s={s} slideW={width} />
           ))}

@@ -6,7 +6,7 @@ import { useUserPreferences } from "@/components/Settings/UserPreferencesProvide
 import { BoxDisplayStyle } from "@/lib/types";
 import { DEFAULT_STUDY_EXPORT_OPTIONS, buildStudyView, type StudyExportOptions } from "@/lib/export/study";
 import { printHtml, studyToPrintHtml } from "@/lib/export/print";
-import { PPTX_MIME, SLIDE_W, buildSlides, slidesToHtml, slidesToPptx } from "@/lib/export/slides";
+import { HEBREW_FONTS, PPTX_MIME, SBL_HEBREW_URL, SLIDE_W, buildSlides, slidesToHtml, slidesToPptx, type HebrewFont } from "@/lib/export/slides";
 import { Checks, Group, PanelLayout, Section, Segmented, Toggle, downloadBlob, fileStem, primaryButton, secondaryButton, summaryOf, useAccordion } from "./controls";
 import { ColoursGroup, LayoutGroup, ShowGroup } from "./OptionGroups";
 import SlidePreview from "./SlidePreview";
@@ -35,6 +35,8 @@ export type StudyPanelState = Omit<StudyExportOptions, "layerIds" | "exclude" | 
   notesAt: "margin" | "below";
   per: "strophe" | "stanza";
   notes: "speaker" | "slide";
+  /** The slides' Hebrew font: SBL Hebrew (Keynote, PowerPoint) or Noto Serif Hebrew (Google Slides). */
+  hebrewFont: HebrewFont;
   slide: number;
 };
 
@@ -49,6 +51,7 @@ export const DEFAULT_STUDY_PANEL_STATE: StudyPanelState = {
   notesAt: "margin",
   per: "strophe",
   notes: "speaker",
+  hebrewFont: "sbl",
   slide: 0,
 };
 
@@ -152,13 +155,13 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
   };
   const printSlides = async () => {
     setBusy(true);
-    await printHtml(slidesToHtml(slides, title, `${window.location.origin}/fonts/SBL_BLit.ttf`));
+    await printHtml(slidesToHtml(slides, title, window.location.origin, state.hebrewFont));
     setBusy(false);
   };
   const downloadPptx = async () => {
     setBusy(true);
     try {
-      const blob = (await slidesToPptx(slides, title)) as Blob;
+      const blob = (await slidesToPptx(slides, title, "blob", state.hebrewFont)) as Blob;
       downloadBlob(new Blob([blob], { type: PPTX_MIME }), `${fileStem(title)}.pptx`);
       setStatus("Downloaded.");
     } catch {
@@ -196,7 +199,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
         summary={
           output === "print"
             ? summaryOf(state.paper === "a4" ? "A4" : "Letter", view.layers.length > 1 && state.sideBySide && "Side by side", state.stropheNotes && (state.notesAt === "margin" ? "Notes in margin" : "Notes below"))
-            : summaryOf(state.per === "strophe" ? "A slide per strophe" : "A slide per stanza", state.stropheNotes && (state.notes === "speaker" ? "Speaker notes" : "Notes on slide"))
+            : summaryOf(state.per === "strophe" ? "A slide per strophe" : "A slide per stanza", state.stropheNotes && (state.notes === "speaker" ? "Speaker notes" : "Notes on slide"), HEBREW_FONTS[state.hebrewFont].name)
         }
       >
         {output === "print" ? (
@@ -221,6 +224,19 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
                 <Segmented label="Strophe notes" value={state.notes} onChange={(v) => set("notes", v)} options={[{ value: "speaker", label: "Speaker notes" }, { value: "slide", label: "On the slide" }]} />
               </Section>
             )}
+            <Section label="Hebrew font">
+              <Segmented label="Hebrew font" value={state.hebrewFont} onChange={(v) => set("hebrewFont", v)} options={[{ value: "sbl", label: "SBL Hebrew" }, { value: "noto", label: "Noto Serif Hebrew" }]} />
+              <span className="text-xs leading-snug text-body dark:text-bodydark">
+                {state.hebrewFont === "sbl" ? (
+                  <>
+                    For Keynote and PowerPoint. Install the font on the computer that opens the deck:{" "}
+                    <a href={SBL_HEBREW_URL} target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">get SBL Hebrew</a> (free).
+                  </>
+                ) : (
+                  "For Google Slides, which has this font built in (it can't use SBL Hebrew)."
+                )}
+              </span>
+            </Section>
           </>
         )}
       </LayoutGroup>
@@ -232,7 +248,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
     output === "print" ? (
       <PrintPreview html={html} pageWidthIn={pageWidthIn} spot={spot} />
     ) : (
-      <SlidePreview slides={slides} index={slideIndex} onPick={(i) => set("slide", i)} width={SLIDE_W} spot={spot} />
+      <SlidePreview slides={slides} index={slideIndex} onPick={(i) => set("slide", i)} width={SLIDE_W} spot={spot} hebrewFont={state.hebrewFont} />
     );
 
   return (

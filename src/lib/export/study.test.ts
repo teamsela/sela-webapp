@@ -297,3 +297,22 @@ describe("uniform boxes, attribution and the spotlight", () => {
     expect(slides[0].shapes.some((s) => s.type === "text" && s.text === "Prepared with Sela.")).toBe(true);
   });
 });
+
+describe("the slides' Hebrew font", () => {
+  it("names SBL Hebrew by default, or Noto Serif Hebrew for Google Slides", async () => {
+    const slides = buildSlides(view(), { per: "strophe", notes: "speaker", show: "both", title: "T" });
+    const read = async (font?: "sbl" | "noto") => {
+      const buf = (await slidesToPptx(slides, "T", "nodebuffer", font)) as Buffer;
+      const JSZip = (await import("jszip")).default;
+      const zip = await JSZip.loadAsync(buf);
+      return zip.file("ppt/slides/slide2.xml")!.async("string");
+    };
+    expect(await read()).toContain('typeface="SBL Hebrew"');
+    const noto = await read("noto");
+    expect(noto).toContain('typeface="Noto Serif Hebrew"');
+    expect(noto).not.toContain('typeface="SBL Hebrew"');
+    const html = slidesToHtml(slides, "T", "https://sela.test", "noto");
+    expect(html).toContain("url('https://sela.test/fonts/NotoSerifHebrew-Regular.woff2') format('woff2')");
+    expect(html).toContain("font-family:'Sela Noto Serif Hebrew','Noto Serif Hebrew'");
+  });
+});

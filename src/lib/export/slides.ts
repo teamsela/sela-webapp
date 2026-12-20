@@ -295,10 +295,31 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
   return slides;
 };
 
-const FACE: Record<Font, string> = { hebrew: "SBL Hebrew", serif: "Times New Roman", sans: "Arial" };
+/**
+  The Hebrew font the deck names. PowerPoint, Keynote and Google Slides
+  don't use fonts carried in a .pptx: SBL Hebrew shows only where it is
+  installed (Keynote and PowerPoint, once downloaded from the SBL), and
+  Google Slides offers only Google Fonts, so Noto Serif Hebrew (a Google
+  Font with every vowel point and accent) is the choice for Google Slides.
+  The preview and the slides PDF use the same font from Sela's own copy.
+*/
+export type HebrewFont = "sbl" | "noto";
+export const HEBREW_FONTS: Record<HebrewFont, { name: string; css: string; file: string; format: string; local: string[] }> = {
+  sbl: { name: "SBL Hebrew", css: "'Sela SBL Hebrew','SBL Hebrew','Times New Roman',serif", file: "/fonts/SBL_BLit.ttf", format: "truetype", local: ["SBL Hebrew", "SBLHebrew", "SBL BibLit"] },
+  noto: { name: "Noto Serif Hebrew", css: "'Sela Noto Serif Hebrew','Noto Serif Hebrew','Times New Roman',serif", file: "/fonts/NotoSerifHebrew-Regular.woff2", format: "woff2", local: ["Noto Serif Hebrew", "NotoSerifHebrew-Regular"] },
+};
+/** The @font-face for a Hebrew font, from Sela's own copy at `origin` (installed copies first). */
+export const hebrewFontFace = (f: HebrewFont, origin: string) => {
+  const h = HEBREW_FONTS[f];
+  return `@font-face{font-family:'Sela ${h.name}';src:${h.local.map((l) => `local('${l}')`).join(",")},url('${origin}${h.file}') format('${h.format}');unicode-range:U+0590-05FF,U+FB1D-FB4F;}`;
+};
+/** Where to get SBL Hebrew (free for non-commercial use). */
+export const SBL_HEBREW_URL = "https://sbl-site.org/educational/BiblicalFonts_SBLHebrew.aspx";
+
 
 /** The deck as a PowerPoint file. */
-export const slidesToPptx = async (slides: SlideSpec[], title: string, output: "blob" | "nodebuffer" = "blob") => {
+export const slidesToPptx = async (slides: SlideSpec[], title: string, output: "blob" | "nodebuffer" = "blob", hebrewFont: HebrewFont = "sbl") => {
+  const FACE: Record<Font, string> = { hebrew: HEBREW_FONTS[hebrewFont].name, serif: "Times New Roman", sans: "Arial" };
   const { default: PptxGenJS } = await import("pptxgenjs");
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE"; // 13.333 x 7.5 in
@@ -376,7 +397,7 @@ export const uniqueShapeIds = async (file: ArrayBuffer | Uint8Array, output: "bl
 export const PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 
 const CSS_FONT: Record<Font, string> = {
-  hebrew: "'Sela SBL Hebrew','SBL Hebrew','Times New Roman',serif",
+  hebrew: HEBREW_FONTS.sbl.css,
   serif: "'Times New Roman',Georgia,serif",
   sans: "Arial,Helvetica,sans-serif",
 };
@@ -391,18 +412,18 @@ const letterHtml = (s: WordShape) =>
     ? `<span dir="ltr" style="unicode-bidi:isolate;font:700 ${s.glossSize * (s.letterStyle === "paren" ? 0.85 : 0.7)}pt Arial,sans-serif;color:#1C2434;margin-left:1pt;${s.letterStyle === "sup" ? "vertical-align:super;" : s.letterStyle === "sub" ? "vertical-align:sub;" : ""}">${escHtml(s.letters)}</span>`
     : "";
 
-const shapeHtml = (s: Shape): string => {
+const shapeHtml = (s: Shape, hebrewCss: string = CSS_FONT.hebrew): string => {
   if (s.type === "box")
     return `<div style="${at(s)}background:${s.fill ? `#${s.fill}` : "transparent"};${s.line ? `border:${s.lineW ?? 1}pt solid #${s.line};` : ""}${s.radius ? `border-radius:${s.radius}in;` : ""}"></div>`;
   if (s.type === "text") {
     const justify = s.valign === "middle" ? "safe center" : s.valign === "bottom" ? "safe flex-end" : "flex-start";
     return `<div${s.rtl ? ' dir="rtl" lang="he"' : ""} style="${at(s)}display:flex;flex-direction:column;justify-content:${justify};overflow:hidden;white-space:pre-line;line-height:1.2;` +
-      `font-family:${CSS_FONT[s.font]};font-size:${s.size}pt;color:#${s.color};${s.bold ? "font-weight:700;" : ""}${s.italic ? "font-style:italic;" : ""}text-align:${s.align ?? (s.rtl ? "right" : "left")}">${escHtml(s.text)}</div>`;
+      `font-family:${s.font === "hebrew" ? hebrewCss : CSS_FONT[s.font]};font-size:${s.size}pt;color:#${s.color};${s.bold ? "font-weight:700;" : ""}${s.italic ? "font-style:italic;" : ""}text-align:${s.align ?? (s.rtl ? "right" : "left")}">${escHtml(s.text)}</div>`;
   }
   return `<div style="${at(s)}background:${s.fill ? `#${s.fill}` : "#FFFFFF"};${s.line ? `border:${s.lineW}pt solid #${s.line};` : ""}border-radius:0.06in;color:#${s.color};` +
     `display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2">` +
     (s.verse !== undefined ? `<span style="position:absolute;right:0.03in;top:-0.13in;font:${Math.max(7, s.glossSize * 0.7)}pt Arial,sans-serif;color:#64748B">${s.verse}</span>` : "") +
-    (s.hebrew !== undefined ? `<span dir="rtl" lang="he" style="font-family:${CSS_FONT.hebrew};font-size:${s.hebSize}pt;white-space:nowrap">${escHtml(s.hebrew)}${s.gloss === undefined ? letterHtml(s) : ""}</span>` : "") +
+    (s.hebrew !== undefined ? `<span dir="rtl" lang="he" style="font-family:${hebrewCss};font-size:${s.hebSize}pt;white-space:nowrap">${escHtml(s.hebrew)}${s.gloss === undefined ? letterHtml(s) : ""}</span>` : "") +
     (s.gloss !== undefined ? `<span style="font-family:${CSS_FONT.serif};font-size:${s.glossSize}pt;white-space:nowrap">${escHtml(s.gloss)}${letterHtml(s)}</span>` : "") +
     `</div>`;
 };
@@ -412,17 +433,16 @@ const shapeHtml = (s: Shape): string => {
   "Save as PDF": a copy that looks the same in every viewer (the text can't
   be edited as slides, and speaker notes are left out).
 */
-export const slidesToHtml = (slides: SlideSpec[], title: string, hebrewFontUrl?: string): string => {
-  const font = hebrewFontUrl
-    ? `@font-face{font-family:'Sela SBL Hebrew';src:local('SBL Hebrew'),local('SBLHebrew'),local('SBL BibLit'),url('${hebrewFontUrl}') format('truetype');unicode-range:U+0590-05FF,U+FB1D-FB4F;}`
-    : "";
+export const slidesToHtml = (slides: SlideSpec[], title: string, fontOrigin?: string, hebrewFont: HebrewFont = "sbl"): string => {
+  const font = fontOrigin ? hebrewFontFace(hebrewFont, fontOrigin) : "";
+  const hebrewCss = HEBREW_FONTS[hebrewFont].css;
   return (
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escHtml(title)}</title><style>${font}` +
     `@page{size:${SLIDE_W}in ${SLIDE_H}in;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}` +
     `.slide{position:relative;width:${SLIDE_W}in;height:${SLIDE_H}in;overflow:hidden;break-after:page;background:#fff}.slide:last-child{break-after:auto}` +
     `@media screen{html{background:#E2E8F0}.slide{margin:16px auto;box-shadow:0 4px 16px rgba(15,23,42,.15)}}` +
     `</style></head><body>` +
-    slides.map((s) => `<section class="slide">${s.shapes.map(shapeHtml).join("")}</section>`).join("") +
+    slides.map((s) => `<section class="slide">${s.shapes.map((sh) => shapeHtml(sh, hebrewCss)).join("")}</section>`).join("") +
     `</body></html>`
   );
 };

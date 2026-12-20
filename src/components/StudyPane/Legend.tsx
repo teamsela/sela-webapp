@@ -42,6 +42,8 @@ const spotCss = (e: KeyEntry | null) => {
   let css = "#selaPassage [data-word-id],#selaPassage [data-strophe-block]{transition:opacity .15s,box-shadow .15s}";
   if (e.words.size) {
     css += "#selaPassage [data-word-id]{opacity:.28}";
+    // A selected strophe's yellow outline fades too (the strophe itself stays, so the lit words in it stay clear).
+    if (!e.strophes.size) css += "#selaPassage [data-strophe-block]{outline-color:rgba(255,195,0,.2)!important;filter:none!important;transition:outline-color .15s}";
     css += [...e.words].map((id) => `#selaPassage [data-word-id="${id}"]`).join(",") + `{${ring}}`;
   }
   if (e.strophes.size) {
