@@ -496,3 +496,16 @@ describe("the table's Hebrew font", () => {
     expect(modelToHtml(m("noto"))).toContain("font-family:'Noto Serif Hebrew'");
   });
 });
+
+describe("figure pictures", () => {
+  it("sizes the SVG in pixels before drawing it, and copies at up to 600 dpi", async () => {
+    const { atPixelSize, copyDpi } = await import("./figureFiles");
+    expect(atPixelSize('<svg xmlns="http://www.w3.org/2000/svg" width="252pt" height="100pt" viewBox="0 0 252 100"><rect/></svg>', 2100, 833)).toBe(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="2100" height="833" viewBox="0 0 252 100"><rect/></svg>'
+    );
+    expect(copyDpi(252, 300)).toBe(600);
+    const big = copyDpi(476, 1200);
+    expect(big).toBeLessThan(600);
+    expect((476 / 72) * big * (1200 / 72) * big).toBeLessThanOrEqual(24e6);
+  });
+});

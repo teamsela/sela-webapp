@@ -13,7 +13,7 @@ import SlidePreview from "./SlidePreview";
 import PrintPreview from "./PrintPreview";
 import FigurePreview, { useFigureMeasure } from "./FigurePreview";
 import { FIGURE_WIDTHS, buildFigure, figureToPrintHtml, figureToSvg } from "@/lib/export/figure";
-import { embeddedFontFace, svgToPng } from "@/lib/export/figureFiles";
+import { copyDpi, embeddedFontFace, svgToPng } from "@/lib/export/figureFiles";
 import LayerPicker, { useContentSummary, type Exclude } from "./LayerPicker";
 import ColourNames, { withDrafts, type Drafts } from "./ColourNames";
 
@@ -165,7 +165,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
       if (what === "svg") downloadBlob(new Blob([svg], { type: "image/svg+xml" }), `${stem}.svg`);
       else if (what === "pdf") await printHtml(figureToPrintHtml(svg, figure, title));
       else {
-        const png = await svgToPng(svg, figure.width, figure.height, what === "copy" ? 300 : state.figDpi);
+        const png = await svgToPng(svg, figure.width, figure.height, what === "copy" ? copyDpi(figure.width, figure.height) : state.figDpi);
         if (what === "png") downloadBlob(png, `${stem} ${state.figDpi}dpi.png`);
         else await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
       }

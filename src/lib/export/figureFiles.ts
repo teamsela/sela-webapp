@@ -54,11 +54,24 @@ export const withDpi = (png: Uint8Array, dpi: number): Uint8Array => {
   return out;
 };
 
+/** The SVG with its width and height in pixels (its viewBox keeps the drawing the same). */
+export const atPixelSize = (svg: string, w: number, h: number) =>
+  svg.replace(/^<svg([^>]*?) width="[^"]*" height="[^"]*"/, `<svg$1 width="${w}" height="${h}"`);
+
+/** The largest picture to copy (Google Docs takes images up to 25 megapixels). */
+export const COPY_MAX_PIXELS = 24e6;
+/** The resolution to copy a figure at: 600 dpi, or less for a large figure. */
+export const copyDpi = (widthPt: number, heightPt: number) =>
+  Math.min(600, Math.floor(Math.sqrt(COPY_MAX_PIXELS / ((widthPt / 72) * (heightPt / 72)))));
+
 /** The SVG drawn as a PNG at `dpi` (its size in points sets the size in pixels). */
 export const svgToPng = async (svg: string, widthPt: number, heightPt: number, dpi: number): Promise<Blob> => {
   const scale = dpi / 72;
   const w = Math.round(widthPt * scale), h = Math.round(heightPt * scale);
-  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  // The picture at its full size in pixels: Safari draws an SVG at its own size and then scales
+  // the pixels (blurring them), so the SVG is given the size it is drawn at.
+  const sized = atPixelSize(svg, w, h);
+  const url = URL.createObjectURL(new Blob([sized], { type: "image/svg+xml" }));
   try {
     const img = new Image();
     img.decoding = "sync";
