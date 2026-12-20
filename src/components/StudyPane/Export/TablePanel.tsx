@@ -181,7 +181,9 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
             marks={{ value: options.marks, set: (v) => set("marks", v) }}
             letterStyle={{ value: options.letterStyle, set: (v) => set("letterStyle", v) }}
             // Only when some word has an outline colour (else the choice changes nothing).
-            wordBorders={outlined && options.app !== "gdocs" ? { value: options.wordBorders, set: (v) => set("wordBorders", v) } : undefined}
+            wordBorders={outlined ? { value: options.wordBorders, set: (v) => set("wordBorders", v) } : undefined}
+            outlineMark={{ value: options.outlineMark ?? "dot", set: (v) => set("outlineMark", v) }}
+            marksOnly={options.app === "gdocs"}
             names={{ colours: toName, drafts, setDrafts, onSpot: setSpot }}
             keyed={models.some((m) => m.key.length > 0)}
           />
@@ -194,7 +196,7 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
               <Segmented label="Made for" value={options.app ?? "word"} onChange={(v) => set("app", v)} options={[{ value: "word", label: "Word, Pages" }, { value: "gdocs", label: "Google Docs" }]} />
               <span className="text-xs leading-snug text-body dark:text-bodydark">
                 {options.app === "gdocs" ? (
-                  "Hebrew in Noto Serif Hebrew, which Google Docs has. Google Docs has no word boxes and underlines in the text's colour, so outlined words are underlined in their outline's colour."
+                  "Hebrew in Noto Serif Hebrew, which Google Docs has. Google Docs can't box a word or colour an underline, so word outlines become coloured marks (see Colours)."
                 ) : (
                   <>
                     Also LibreOffice. Hebrew in SBL Hebrew: install it on the computer that opens the file,{" "}

@@ -240,14 +240,21 @@ describe("colours", () => {
     expect(under).not.toContain("<w:bdr ");
   });
 
-  it("for Google Docs, underlines outlined words in their text, coloured as the outline", () => {
-    const m = buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all", app: "gdocs" } });
-    expect(m.options.wordBorders).toBe("underline");
-    expect(m.stanzas[0].strophes[0].lines[0].hebrew[0].color).toEqual({ fill: "C5CAE9", border: "303F9F", text: "303F9F" });
-    expect(m.checks.some((c) => /text takes the outline's colour/.test(c.text))).toBe(true);
-    const xml = documentXml(m);
-    expect(xml).toContain('<w:color w:val="303F9F"/><w:u w:val="thick" w:color="303F9F"/>');
-    expect(modelToHtml(m)).toContain("color:#303F9F;text-decoration-line:underline");
+  it("for Google Docs, marks outlined words with a raised mark in the outline's colour, keeping their text colour", () => {
+    const m = (extra: Partial<ExportOptions>) => buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all", app: "gdocs", ...extra } });
+    const dot = m({});
+    expect(dot.options.wordBorders).toBe("mark");
+    expect(dot.stanzas[0].strophes[0].lines[0].hebrew[0].color).toEqual({ fill: "C5CAE9", border: "303F9F", text: "1A237E" });
+    const xml = documentXml(dot);
+    expect(xml).toContain('<w:color w:val="1A237E"/>');
+    expect(xml).not.toContain("<w:u ");
+    expect(xml).toContain('<w:color w:val="303F9F"/><w:vertAlign w:val="superscript"/></w:rPr><w:t xml:space="preserve">\u25CF</w:t>');
+    const html = modelToHtml(dot);
+    expect(html).toContain("color:#1A237E");
+    expect(html).toContain('<sup style="color:#303F9F;font-family:Arial,Helvetica,sans-serif;font-size:0.7em">\u25CF</sup>');
+    expect(modelToHtml(m({ outlineMark: "asterisk" }))).toContain('font-size:0.7em">*</sup>');
+    // Marks can be chosen for Word too.
+    expect(documentXml(buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all", wordBorders: "mark" } }))).toContain("\u25CF");
   });
 
   it("underlines outlined words in the copied table, and its key shows an underline too", () => {

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { Shown } from "@/lib/export/study";
 import type { ColourMark, LetterStyle } from "@/lib/export/letters";
+import type { WordBorders } from "@/lib/export/model";
 import { Group, LETTER_STYLES, Section, Segmented, Toggle, summaryOf } from "./controls";
 import ColourNames, { type Drafts } from "./ColourNames";
 
@@ -54,14 +55,18 @@ export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNo
   </Group>
 );
 
-export const ColoursGroup = ({ group, colours, highlights, marks, letterStyle, wordBorders, names, keyed }: {
+export const ColoursGroup = ({ group, colours, highlights, marks, letterStyle, wordBorders, outlineMark, marksOnly, names, keyed }: {
   group: Accordion;
   colours: Setting<boolean>;
   highlights: Setting<boolean>;
   marks: Setting<"colour" | "letters">;
   letterStyle: Setting<LetterStyle>;
   /** Word outlines as boxes or underlines (the table only). */
-  wordBorders?: Setting<"box" | "underline">;
+  wordBorders?: Setting<WordBorders>;
+  /** The mark, when outlines are marks. */
+  outlineMark?: Setting<"dot" | "asterisk">;
+  /** Outlines can only be marks (Google Docs). */
+  marksOnly?: boolean;
   names: { colours: (ColourMark & { letter?: string })[]; drafts: Drafts; setDrafts: (f: (d: Drafts) => Drafts) => void; onSpot: (id: string | null) => void };
   /** Whether any colour has a name (and so the output has a key). */
   keyed: boolean;
@@ -91,8 +96,16 @@ export const ColoursGroup = ({ group, colours, highlights, marks, letterStyle, w
           <Section label="Show as">
             <Segmented label="Show colours as" value={marks.value} onChange={marks.set} options={[{ value: "colour", label: "Colour" }, { value: "letters", label: "Letters" }]} />
             {marks.value === "letters" && <Segmented label="Letters" value={letterStyle.value} onChange={letterStyle.set} options={LETTER_STYLES} />}
-            {marks.value === "colour" && wordBorders && (
-              <Segmented label="Word outlines" value={wordBorders.value} onChange={wordBorders.set} options={[{ value: "box", label: "Outlined boxes" }, { value: "underline", label: "Underlines" }]} />
+            {marks.value === "colour" && wordBorders && !marksOnly && (
+              <Segmented label="Word outlines" value={wordBorders.value} onChange={wordBorders.set} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }, { value: "mark", label: "Marks" }]} />
+            )}
+            {marks.value === "colour" && wordBorders && outlineMark && (marksOnly || wordBorders.value === "mark") && (
+              <>
+                <Segmented label="Outline mark" value={outlineMark.value} onChange={outlineMark.set} options={[{ value: "dot", label: "\u25CF Dot" }, { value: "asterisk", label: "* Asterisk" }]} />
+                <span className="text-xs leading-snug text-body dark:text-bodydark">
+                  {marksOnly ? "Google Docs can't colour an underline or box a word, so an outlined word gets a raised mark in its outline's colour, and keeps its own text colour." : "A raised mark after each outlined word, in the outline's colour."}
+                </span>
+              </>
             )}
           </Section>
           <Section label="Key">

@@ -1,4 +1,4 @@
-import { asList, columnsOf, hebrewFontName, indentText, keyText, stropheOutline, type ExportColor, type ExportModel, type TextPart } from "./model";
+import { asList, columnsOf, hebrewFontName, outlineMarkOf, type WordBorders, indentText, keyText, stropheOutline, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { lettersText, type LetterStyle } from "./letters";
 
 /*
@@ -11,7 +11,7 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Inline CSS for a coloured word: Word turns a span's border into a text border when pasting. */
-export const wordCss = (c: ExportColor | undefined, borders: "box" | "underline"): string =>
+export const wordCss = (c: ExportColor | undefined, borders: WordBorders): string =>
   c
     ? [
         c.fill ? `background:#${c.fill}` : "",
@@ -37,14 +37,17 @@ export const lettersHtml = (letters: string[] | undefined, style: LetterStyle) =
   return `<span dir="ltr" style="unicode-bidi:isolate;${style === "paren" ? "font-size:0.8em;" : ""}">${style === "paren" ? "\u00a0" : ""}${body}</span>`;
 };
 
-const htmlParts = (parts: TextPart[], borders: "box" | "underline", style: LetterStyle) =>
+/** An outline as a mark: raised, in the outline's colour, after the word. */
+const markHtml = (hex: string, mark: string) => `<sup style="color:#${hex};font-family:Arial,Helvetica,sans-serif;font-size:0.7em">${esc(mark)}</sup>`;
+
+const htmlParts = (parts: TextPart[], borders: WordBorders, style: LetterStyle, mark = "") =>
   parts
     .map((p, i) => {
       const css = wordCss(p.color, borders);
       // data-c: the colours marking the word, so the preview can light them up while they are named.
       const c = p.marks?.length ? ` data-c="${esc(p.marks.join(" "))}"` : "";
       const text = css || c ? `<span${c}${css ? ` style="${css}"` : ""}>${esc(p.text)}</span>` : esc(p.text);
-      return `${i > 0 && !p.glue ? " " : ""}${indentText(p.indent)}${p.verse ? `<sup>${esc(p.verse)}</sup>` : ""}${text}${lettersHtml(p.letters, style)}`;
+      return `${i > 0 && !p.glue ? " " : ""}${indentText(p.indent)}${p.verse ? `<sup>${esc(p.verse)}</sup>` : ""}${text}${borders === "mark" && p.color?.border ? markHtml(p.color.border, mark) : ""}${lettersHtml(p.letters, style)}`;
     })
     .join("");
 
@@ -58,12 +61,14 @@ const hebrewCss = (o: ExportModel["options"]) => {
 };
 
 /** A key entry's sample: a shaded box, an outlined box (or, for words, an underline when outlines are underlines), or "Aa" in the text colour. */
-const swatchHtml = (k: { kind: ExportModel["key"][number]["kind"]; hex: string }, borders: "box" | "underline", app?: "word" | "gdocs") => {
+const swatchHtml = (k: { kind: ExportModel["key"][number]["kind"]; hex: string }, borders: WordBorders, mark: string) => {
   const box = "display:inline-block;width:1.6em;height:0.85em;vertical-align:-0.1em;margin-right:4px;";
   return k.kind === "text"
     ? `<b style="color:${k.hex};margin-right:4px">Aa</b>`
     : k.kind === "border" && borders === "underline"
-      ? `<span style="${wordCss({ border: k.hex.replace("#", ""), ...(app === "gdocs" ? { text: k.hex.replace("#", "") } : {}) }, "underline")};margin-right:4px">abc</span>`
+      ? `<span style="${wordCss({ border: k.hex.replace("#", "") }, "underline")};margin-right:4px">abc</span>`
+      : k.kind === "border" && borders === "mark"
+        ? `<span style="margin-right:4px">abc${markHtml(k.hex.replace("#", ""), mark)}</span>`
       : k.kind === "border" || k.kind === "sborder"
       ? `<span style="${box}border:${k.kind === "sborder" ? 2 : 1}px solid ${k.hex}">&nbsp;</span>`
       : `<span style="${box}background:${k.hex};border:1px solid #94A3B8">&nbsp;</span>`;
@@ -73,7 +78,7 @@ const swatchHtml = (k: { kind: ExportModel["key"][number]["kind"]; hex: string }
 const keyHtml = (model: ExportModel) =>
   model.key.length
     ? `<p style="font-size:9pt;">Key: ${model.key
-        .map((k) => `<span style="white-space:nowrap">${model.asLetters ? `<b>${esc(k.letter)}</b> ` : (k.members ?? [k]).map((m) => swatchHtml(m, model.options.wordBorders, model.options.app)).join("")}${esc(k.label)}</span>`)
+        .map((k) => `<span style="white-space:nowrap">${model.asLetters ? `<b>${esc(k.letter)}</b> ` : (k.members ?? [k]).map((m) => swatchHtml(m, model.options.wordBorders, outlineMarkOf(model.options))).join("")}${esc(k.label)}</span>`)
         .join("; ")}</p>`
     : "";
 
@@ -119,8 +124,8 @@ const tableHtml = (model: ExportModel, later: boolean): string => {
         rows.push(
           // Without a heading row, a strophe's letters go by its first line's reference.
           `<tr${sc}><td style="${CELL}font-size:9pt;white-space:nowrap;${box(li, 0, cols)}">${esc(line.ref)}${!strophe.heading && li === 0 ? lettersHtml(strophe.letters, ls) : ""}</td>` +
-            (hebrew ? `<td dir="rtl" lang="he" style="${CELL}${hebrewCss(model.options)}${box(li, 1, cols)}">${htmlParts(line.hebrew, borders, ls)}</td>` : "") +
-            (gloss ? `<td style="${CELL}font-size:10pt;${box(li, cols - 1, cols)}">${htmlParts(line.gloss, borders, ls)}</td>` : "") +
+            (hebrew ? `<td dir="rtl" lang="he" style="${CELL}${hebrewCss(model.options)}${box(li, 1, cols)}">${htmlParts(line.hebrew, borders, ls, outlineMarkOf(model.options))}</td>` : "") +
+            (gloss ? `<td style="${CELL}font-size:10pt;${box(li, cols - 1, cols)}">${htmlParts(line.gloss, borders, ls, outlineMarkOf(model.options))}</td>` : "") +
             `</tr>`
         );
       });

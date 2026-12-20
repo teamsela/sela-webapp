@@ -38,22 +38,31 @@ export type ExportOptions = {
   /** The study's colours: none, the strophes' fills and borders, or those and the words' too. */
   colours: "off" | "strophes" | "all";
   /** How a word's border colour shows: a box around the word (Word, LibreOffice, Pages) or an underline. */
-  wordBorders: "box" | "underline";
+  wordBorders: WordBorders;
+  /** With outlines as marks: the mark after the word, in the outline's colour. */
+  outlineMark?: "dot" | "asterisk";
   /** Colours drawn as they are, or replaced by letters (for black-and-white printing). */
   marks: "colour" | "letters";
   letterStyle: LetterStyle;
   /**
     The app the table is made for. Word, Pages and LibreOffice: SBL Hebrew
-    (once installed), and outlines as boxes or underlines in their colour.
-    Google Docs: Noto Serif Hebrew (it offers only Google Fonts); it has no
-    word boxes and draws an underline in the text's colour, so outlines are
-    underlines and an outlined word's text takes the outline's colour.
+    (once installed), and outlines as boxes, underlines or marks in their
+    colour. Google Docs: Noto Serif Hebrew (it offers only Google Fonts); it
+    has no word boxes and draws an underline in the text's colour, so there
+    an outline is a mark after the word, in the outline's colour (the word
+    keeps its own text colour).
   */
   app?: "word" | "gdocs";
 };
 
 /** The Hebrew font's name, as the files name it. */
 export const hebrewFontName = (o: Pick<ExportOptions, "app">) => (o.app === "gdocs" ? "Noto Serif Hebrew" : "SBL Hebrew");
+
+/** How a word's outline colour shows: a box, an underline, or a raised mark after the word. */
+export type WordBorders = "box" | "underline" | "mark";
+export const OUTLINE_MARKS = { dot: "\u25CF", asterisk: "*" } as const;
+/** The mark for outlines, when they are marks. */
+export const outlineMarkOf = (o: Pick<ExportOptions, "outlineMark">) => OUTLINE_MARKS[o.outlineMark ?? "dot"];
 
 export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   style: "sbl",
@@ -244,14 +253,6 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   const { style } = options;
   const { colours } = options;
   const gdocs = options.app === "gdocs";
-  // Words whose own text colour gives way to their outline's (Google Docs).
-  let recoloured = 0;
-  /** For Google Docs, which draws an underline in the text's colour: an outlined word's text takes the outline's colour. */
-  const forApp = (color: ExportColor): ExportColor => {
-    if (!gdocs || !color.border) return color;
-    if (color.text && color.text !== color.border) recoloured++;
-    return { ...color, text: color.border };
-  };
   const asLetters = colours !== "off" && options.marks === "letters";
   const letters = lettering(labels);
   // The legend's entries: what the colours mean, as the study's legend groups them.
@@ -293,10 +294,10 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
         ...(c.border ? { border: c.border.hex.slice(1) } : {}),
         ...(c.text ? { text: c.text.hex.slice(1) } : {}),
       };
-      return Object.keys(color).length ? { color: forApp(color), ...marks } : marks;
+      return Object.keys(color).length ? { color, ...marks } : marks;
     }
     const color = exportColor(wordColor(w.wordId) ?? ownOf(w));
-    return color ? { color: forApp(color), ...marks } : marks;
+    return color ? { color, ...marks } : marks;
   };
   const indentOf = (w: WordProps) => (options.indents ? Math.max(0, Math.min(3, w.metadata?.indent ?? 0)) : 0);
   // The words' marks, worked out once per word in reading order (so letters go a, b, c down the page).
@@ -404,9 +405,7 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
     if (colouredWords && options.wordBorders === "box" && !gdocs) {
       checks.push({ ok: false, text: "Google Docs drops word boxes (make the table for Google Docs)" });
     }
-    if (recoloured) {
-      checks.push({ ok: false, text: `${recoloured} outlined ${recoloured === 1 ? "word has" : "words have"} a text colour too: Google Docs underlines in the text's colour, so ${recoloured === 1 ? "its" : "their"} text takes the outline's colour` });
-    }
+
   }
   checks.push({ ok: true, text: style === "sage" ? "References in Sage style (Ps. 1.1)" : "References in SBL style (Ps 1:1)" });
 
@@ -419,8 +418,8 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   return {
     caption: `Table ${number}. The structure of ${passageRef}${layerName ? ` (${layerName})` : ""}`,
     passageRef,
-    // Google Docs has no word boxes: outlines are underlines there.
-    options: gdocs ? { ...options, wordBorders: "underline" } : options,
+    // Google Docs has no word boxes and colours an underline as its text: outlines are marks there.
+    options: gdocs ? { ...options, wordBorders: "mark" } : options,
     stanzas,
     notes,
     checks,

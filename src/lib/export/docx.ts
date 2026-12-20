@@ -1,4 +1,4 @@
-import { asList, columnsOf, hebrewFontName, indentText, stropheOutline, type Edges, type ExportColor, type ExportModel, type TextPart } from "./model";
+import { asList, columnsOf, hebrewFontName, outlineMarkOf, type WordBorders, indentText, stropheOutline, type Edges, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { zip } from "./zip";
 import { lettersText, type LetterStyle } from "./letters";
 
@@ -20,7 +20,7 @@ const esc = (s: string) =>
 const run = (text: string, rPr = "") =>
   `<w:r>${rPr ? `<w:rPr>${rPr}</w:rPr>` : ""}<w:t xml:space="preserve">${esc(text)}</w:t></w:r>`;
 
-type RunProps = { hebrewFont?: string; latin?: boolean; bold?: boolean; color?: ExportColor; borders?: "box" | "underline"; superscript?: boolean; subscript?: boolean; rtl?: boolean };
+type RunProps = { hebrewFont?: string; latin?: boolean; bold?: boolean; color?: ExportColor; borders?: WordBorders; superscript?: boolean; subscript?: boolean; rtl?: boolean };
 
 /** Run properties, in the order Word's schema requires. */
 const rPr = ({ hebrewFont, latin, bold, color, borders = "box", superscript, subscript, rtl }: RunProps) =>
@@ -50,13 +50,18 @@ const letterRun = (letters: string[] | undefined, style: LetterStyle) =>
     ? run(`${style === "paren" ? "\u00a0" : ""}\u202a${lettersText(letters, style)}\u202c`, rPr({ latin: true, superscript: style === "sup", subscript: style === "sub" }))
     : "";
 
-const runs = (parts: TextPart[], hebrew: boolean, borders: "box" | "underline", style: LetterStyle, font = "") =>
+/** An outline as a mark: raised, in the outline's colour, after the word. */
+const markRun = (hex: string, mark: string) => run(mark, rPr({ latin: true, color: { text: hex }, superscript: true }));
+
+const runs = (parts: TextPart[], hebrew: boolean, borders: WordBorders, style: LetterStyle, font = "", outline = "") =>
   parts
     .map((p, i) => {
       const space = i > 0 && !p.glue ? run(" ", rPr({ rtl: hebrew })) : "";
       const mark = p.verse ? run(p.verse, rPr({ superscript: true, rtl: hebrew })) : "";
       const indent = p.indent ? run(indentText(p.indent), rPr({ rtl: hebrew })) : "";
-      return space + indent + mark + (p.text ? run(p.text, rPr({ hebrewFont: hebrew ? font : undefined, color: p.color, borders, rtl: hebrew })) : "") + letterRun(p.letters, style);
+      return space + indent + mark + (p.text ? run(p.text, rPr({ hebrewFont: hebrew ? font : undefined, color: p.color, borders, rtl: hebrew })) : "") +
+        (borders === "mark" && p.color?.border ? markRun(p.color.border, outline) : "") +
+        letterRun(p.letters, style);
     })
     .join("");
 
@@ -93,8 +98,8 @@ const keyXml = (model: ExportModel) => {
     if (model.asLetters) return run(k.letter, rPr({ latin: true, bold: true }));
     if (k.kind === "text") return run("Aa", rPr({ bold: true, color: { text: hex } }));
     // A word outline shown as an underline: an underlined sample.
-    if (k.kind === "border" && model.options.wordBorders === "underline")
-      return run("abc", rPr({ latin: true, color: { border: hex, ...(model.options.app === "gdocs" ? { text: hex } : {}) }, borders: "underline" }));
+    if (k.kind === "border" && model.options.wordBorders === "underline") return run("abc", rPr({ latin: true, color: { border: hex }, borders: "underline" }));
+    if (k.kind === "border" && model.options.wordBorders === "mark") return run("abc", rPr({ latin: true })) + markRun(hex, outlineMarkOf(model.options));
     // A short run of spaces, shaded or boxed in the colour.
     return run("\u00a0\u00a0\u00a0\u00a0", rPr({ color: k.kind === "border" || k.kind === "sborder" ? { border: hex } : { fill: hex } }));
   };
@@ -154,8 +159,8 @@ const tableXml = (model: ExportModel, later: boolean): string => {
         rows.push(
           row(
             cell(widths[0], para("SelaRef", run(line.ref) + (!strophe.heading && li === 0 ? letterRun(strophe.letters, ls) : "")), at(0)) +
-              (hebrew ? cell(widths[1], para("SelaHebrew", runs(line.hebrew, true, borders, ls, hebrewFontName(model.options))), at(1)) : "") +
-              (gloss ? cell(widths[cols - 1], para("SelaGloss", runs(line.gloss, false, borders, ls)), at(cols - 1)) : "")
+              (hebrew ? cell(widths[1], para("SelaHebrew", runs(line.hebrew, true, borders, ls, hebrewFontName(model.options), outlineMarkOf(model.options))), at(1)) : "") +
+              (gloss ? cell(widths[cols - 1], para("SelaGloss", runs(line.gloss, false, borders, ls, "", outlineMarkOf(model.options))), at(cols - 1)) : "")
           )
         );
       });
