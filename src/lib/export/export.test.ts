@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PassageProps, WordProps } from "@/lib/data";
 import { bookAbbreviation, formatRange, formatVerses, letterLines } from "./references";
-import { DEFAULT_EXPORT_OPTIONS, GLOSS_CREDIT, buildExportModel, type ExportOptions } from "./model";
+import { DEFAULT_EXPORT_OPTIONS, GLOSS_CREDIT, buildExportModel, keyText, type ExportOptions } from "./model";
 import { crc32, zip } from "./zip";
 import { documentXml, modelToDocx, stylesXml } from "./docx";
 import { modelToHtml, modelToText } from "./clipboard";
@@ -324,7 +324,8 @@ describe("colours as letters", () => {
     expect(m.lettered.map((k) => [k.letter, k.label])).toEqual([["a", "strophe background colour"], ["b", "Places"], ["c", "text colour"]]);
     // Only named colours go in the key.
     expect(m.key.map((k) => [k.letter, k.label])).toEqual([["b", "Places"]]);
-    expect(m.notes.join(" ")).toContain("Letters mark the study's colours: b Places.");
+    expect(keyText(m)).toBe("Key: b Places.");
+    expect(modelToHtml(m)).toContain("Key: <span style=\"white-space:nowrap\"><b>b</b> Places</span>");
     expect(m.checks.some((c) => /2 unnamed letters are left out of the key/.test(c.text))).toBe(true);
   });
 
@@ -334,8 +335,8 @@ describe("colours as letters", () => {
       options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all", marks: "letters" },
     });
     expect(m.key).toEqual([]);
-    expect(m.notes.join(" ")).not.toContain("Letters mark");
-    expect(modelToHtml(m)).not.toContain("Letters mark");
+    expect(keyText(m)).toBe("");
+    expect(modelToHtml(m)).not.toContain("Key:");
   });
 
   it("raises, lowers or brackets the letters in Word and on the clipboard", () => {
@@ -352,5 +353,52 @@ describe("colours as letters", () => {
     const m = make({ colours: "strophes" });
     expect(m.stanzas[0].strophes[0].letters).toEqual(["a"]);
     expect(m.stanzas[0].strophes[0].lines[0].hebrew[0].letters).toBeUndefined();
+  });
+});
+
+describe("a key in colour", () => {
+  const coloured = () => {
+    const p = passage();
+    p.stanzaProps[0].strophes[0].metadata = { color: { border: "#E0001B" } };
+    p.stanzaProps[0].strophes[0].lines[0].words[0].metadata = { color: { fill: "#C5CAE9" } };
+    return p;
+  };
+  const labels = { "0": { "fill|#C5CAE9": "Places", "sborder|#E0001B": "The way refused" } };
+  const make = (options: Partial<ExportOptions> = {}) =>
+    buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", labels, highlights: new Map(), options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all", ...options } });
+
+  it("names the colours under the table, with a sample of each", () => {
+    const m = make();
+    expect(m.stanzas[0].strophes[0].lines[0].hebrew[0].color).toEqual({ fill: "C5CAE9" });
+    expect(keyText(m)).toBe("Key: The way refused (strophe outline); Places (background).");
+    const html = modelToHtml(m);
+    expect(html).toContain("border:2px solid #E0001B\">&nbsp;</span>The way refused");
+    expect(html).toContain("background:#C5CAE9;border:1px solid #94A3B8\">&nbsp;</span>Places");
+    const xml = documentXml(m);
+    expect(xml).toContain('<w:t xml:space="preserve">Key: </w:t>');
+    expect(xml).toContain('<w:shd w:val="clear" w:color="auto" w:fill="C5CAE9"/></w:rPr><w:t xml:space="preserve">\u00a0\u00a0\u00a0\u00a0</w:t></w:r><w:r><w:t xml:space="preserve"> Places</w:t>');
+  });
+
+  it("leaves the key out when asked, or when nothing is named", () => {
+    expect(keyText(make({ colourKey: false }))).toBe("");
+    const none = buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all" } });
+    expect(keyText(none)).toBe("");
+    expect(none.checks.some((c) => /2 unnamed colours are left out of the key/.test(c.text))).toBe(true);
+  });
+});
+
+describe("several tables", () => {
+  it("numbers the tables and puts the notes once, after the last", () => {
+    const a = buildExportModel({ passage: passage(), book: "psalms", layerName: "Main", stropheTitle: () => "", number: 1, options: DEFAULT_EXPORT_OPTIONS });
+    const b = buildExportModel({ passage: passage(), book: "psalms", layerName: "Chiastic", stropheTitle: () => "", number: 2, options: DEFAULT_EXPORT_OPTIONS });
+    const html = modelToHtml([a, b]);
+    expect(html.indexOf("Table 1. The structure of Ps 1:1–3 (Main)")).toBeLessThan(html.indexOf("Table 2. The structure of Ps 1:1–3 (Chiastic)"));
+    expect(html.match(/<table/g)).toHaveLength(2);
+    expect(html.match(/Westminster Leningrad Codex/g)).toHaveLength(1);
+    expect(html.lastIndexOf("</table>")).toBeLessThan(html.indexOf("Westminster"));
+    const xml = documentXml([a, b]);
+    expect(xml.match(/<w:tbl>/g)).toHaveLength(2);
+    expect(xml.match(/Westminster/g)).toHaveLength(1);
+    expect(modelToText([a, b])).toMatch(/Table 1[\s\S]*Table 2[\s\S]*Westminster/);
   });
 });

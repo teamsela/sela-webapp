@@ -1,4 +1,4 @@
-import { stropheOutline, type Edges, type ExportColor, type ExportModel, type TextPart } from "./model";
+import { asList, stropheOutline, type Edges, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { zip } from "./zip";
 import { lettersText, type LetterStyle } from "./letters";
 
@@ -82,13 +82,40 @@ const cell = (width: number, content: string, opts: CellOpts = {}) => {
 const row = (cells: string, header = false) =>
   `<w:tr>${header ? "<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>" : "<w:trPr><w:cantSplit/></w:trPr>"}${cells}</w:tr>`;
 
-export const documentXml = (model: ExportModel): string => {
+/** The key under a table: each named colour as a letter or a sample of the colour, then its name. */
+const keyXml = (model: ExportModel) => {
+  if (!model.key.length) return "";
+  const sample = (k: ExportModel["key"][number]) => {
+    const hex = k.hex.replace("#", "").toUpperCase();
+    if (model.asLetters) return run(k.letter, rPr({ latin: true, bold: true }));
+    if (k.kind === "text") return run("Aa", rPr({ bold: true, color: { text: hex } }));
+    // A short run of spaces, shaded or boxed in the colour.
+    return run("\u00a0\u00a0\u00a0\u00a0", rPr({ color: k.kind === "border" || k.kind === "sborder" ? { border: hex } : { fill: hex } }));
+  };
+  const body = model.key.map((k, i) => (i ? run("; ") : "") + sample(k) + run(` ${k.label}`)).join("");
+  return para("SelaNote", run("Key: ") + body + run("."));
+};
+
+/** The tables, one after another (one per layer), then the notes under the last. */
+export const documentXml = (input: ExportModel | ExportModel[]): string => {
+  const models = asList(input);
+  const body = models.map((m, i) => tableXml(m, i > 0)).join("") + models[models.length - 1].notes.map((n) => para("SelaNote", run(n))).join("");
+  return (
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+    `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+    `<w:body>${body}` +
+    `<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>` +
+    `</w:body></w:document>`
+  );
+};
+
+const tableXml = (model: ExportModel, later: boolean): string => {
   const gloss = model.options.gloss;
   const widths = gloss ? [1300, 3900, PAGE_WIDTH - 1300 - 3900] : [1300, PAGE_WIDTH - 1300];
   const cols = widths.length;
 
   // A plain table for the publisher to restyle: plain caption, black text, horizontal rules only.
-  const caption = para("SelaCaption", run(model.caption));
+  const caption = para("SelaCaption", run(model.caption), later ? '<w:spacing w:before="480"/>' : "");
   const borders = model.options.wordBorders;
   const ls = model.options.letterStyle;
   const BLACK = "000000";
@@ -136,15 +163,7 @@ export const documentXml = (model: ExportModel): string => {
     `<w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
     `<w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${rows.join("")}</w:tbl>`;
 
-  const notes = model.notes.map((n) => para("SelaNote", run(n))).join("");
-
-  return (
-    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
-    `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
-    `<w:body>${caption}${table}${notes}` +
-    `<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr>` +
-    `</w:body></w:document>`
-  );
+  return caption + table + keyXml(model);
 };
 
 type StyleProps = { keepNext?: boolean; bidi?: boolean; before?: number; after?: number; rPr: string };
@@ -207,13 +226,13 @@ const coreXml = (title: string, date: Date) =>
   `</cp:coreProperties>`;
 
 /** The model as a .docx file's bytes. */
-export const modelToDocx = (model: ExportModel, date = new Date()): Uint8Array =>
+export const modelToDocx = (input: ExportModel | ExportModel[], date = new Date()): Uint8Array =>
   zip(
     [
       { name: "[Content_Types].xml", data: CONTENT_TYPES },
       { name: "_rels/.rels", data: ROOT_RELS },
-      { name: "docProps/core.xml", data: coreXml(model.caption, date) },
-      { name: "word/document.xml", data: documentXml(model) },
+      { name: "docProps/core.xml", data: coreXml(asList(input)[0].caption, date) },
+      { name: "word/document.xml", data: documentXml(input) },
       { name: "word/_rels/document.xml.rels", data: DOC_RELS },
       { name: "word/styles.xml", data: stylesXml() },
     ],

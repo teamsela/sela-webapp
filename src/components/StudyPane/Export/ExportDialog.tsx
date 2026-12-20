@@ -39,7 +39,7 @@ const ExportDialog = ({ study: studyData, onClose }: { study: StudyData; onClose
   const [status, setStatus] = useState<string>("");
   // Shared by all three outputs: the strophes left out of each layer, and the table's layer.
   const [exclude, setExclude] = useState<Exclude>({});
-  const [tableLayer, setTableLayer] = useState<number | null>(null);
+  const [tableLayers, setTableLayers] = useState<number[] | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -98,7 +98,7 @@ const ExportDialog = ({ study: studyData, onClose }: { study: StudyData; onClose
         {output === "table" ? (
           <TablePanel
             options={tableOptions} setOptions={setTableOptions} status={status} setStatus={setStatus}
-            layerId={tableLayer} setLayerId={setTableLayer} exclude={exclude} setExclude={setExclude}
+            layerIds={tableLayers} setLayerIds={setTableLayers} exclude={exclude} setExclude={setExclude}
           />
         ) : (
           <StudyExportPanel

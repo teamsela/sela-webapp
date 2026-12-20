@@ -1,4 +1,4 @@
-import { stropheOutline, type ExportColor, type ExportModel, type TextPart } from "./model";
+import { asList, keyText, stropheOutline, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { lettersText, type LetterStyle } from "./letters";
 
 /*
@@ -48,8 +48,32 @@ const textParts = (parts: TextPart[]) =>
 
 const HEBREW = `font-family:'SBL Hebrew','Sela SBL Hebrew','Times New Roman',serif;font-size:13pt;text-align:right;`;
 
-/** The model as an HTML fragment: a caption, the table and the notes (also the dialog's preview). */
-export const modelToHtml = (model: ExportModel): string => {
+/** A key entry's sample: a shaded box, an outlined box, or "Aa" in the text colour. */
+const swatchHtml = (k: ExportModel["key"][number]) => {
+  const box = "display:inline-block;width:1.6em;height:0.85em;vertical-align:-0.1em;margin-right:4px;";
+  return k.kind === "text"
+    ? `<b style="color:${k.hex};margin-right:4px">Aa</b>`
+    : k.kind === "border" || k.kind === "sborder"
+      ? `<span style="${box}border:${k.kind === "sborder" ? 2 : 1}px solid ${k.hex}">&nbsp;</span>`
+      : `<span style="${box}background:${k.hex};border:1px solid #94A3B8">&nbsp;</span>`;
+};
+
+/** The key under a table: the named colours, by letter or by a sample of the colour. */
+const keyHtml = (model: ExportModel) =>
+  model.key.length
+    ? `<p style="font-size:9pt;">Key: ${model.key
+        .map((k) => `<span style="white-space:nowrap">${model.asLetters ? `<b>${esc(k.letter)}</b> ` : swatchHtml(k)}${esc(k.label)}</span>`)
+        .join("; ")}</p>`
+    : "";
+
+/** The tables as an HTML fragment: each with its caption and key, then the notes (also the dialog's preview). */
+export const modelToHtml = (input: ExportModel | ExportModel[]): string => {
+  const models = asList(input);
+  if (!models.length) return "";
+  return models.map((m, i) => tableHtml(m, i > 0)).join("") + models[models.length - 1].notes.map((n) => `<p style="font-size:9pt;">${esc(n)}</p>`).join("");
+};
+
+const tableHtml = (model: ExportModel, later: boolean): string => {
   const gloss = model.options.gloss;
   const cols = gloss ? 3 : 2;
   const borders = model.options.wordBorders;
@@ -92,14 +116,20 @@ export const modelToHtml = (model: ExportModel): string => {
   });
   const table = "border-collapse:collapse;border-top:1.5px solid #000;border-bottom:1.5px solid #000;";
   return (
-    `<p style="font-size:10pt;">${esc(model.caption)}</p>` +
+    `<p style="font-size:10pt;${later ? "margin-top:24pt;" : ""}">${esc(model.caption)}</p>` +
     `<table style="${table}width:100%;font-family:'Times New Roman',serif;">${rows.join("")}</table>` +
-    model.notes.map((n) => `<p style="font-size:9pt;">${esc(n)}</p>`).join("")
+    keyHtml(model)
   );
 };
 
-/** The model as plain text: one row per line, columns separated by tabs. */
-export const modelToText = (model: ExportModel): string => {
+/** The tables as plain text: one row per line, columns separated by tabs. */
+export const modelToText = (input: ExportModel | ExportModel[]): string => {
+  const models = asList(input);
+  if (!models.length) return "";
+  return [...models.map(tableText), ...models[models.length - 1].notes].join("\n");
+};
+
+const tableText = (model: ExportModel): string => {
   const out: string[] = [model.caption, ""];
   model.stanzas.forEach((stanza) => {
     if (stanza.heading) out.push(stanza.heading);
@@ -112,12 +142,14 @@ export const modelToText = (model: ExportModel): string => {
       });
     });
   });
-  out.push("", ...model.notes);
+  const key = keyText(model);
+  if (key) out.push(key);
+  out.push("");
   return out.join("\n");
 };
 
 /** Puts the table on the clipboard as HTML (for word processors) and text. */
-export const copyModel = async (model: ExportModel): Promise<void> => {
+export const copyModel = async (model: ExportModel | ExportModel[]): Promise<void> => {
   const html = modelToHtml(model);
   const text = modelToText(model);
   if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {

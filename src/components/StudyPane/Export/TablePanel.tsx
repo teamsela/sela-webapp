@@ -18,55 +18,76 @@ import ColourNames, { withDrafts, type Drafts } from "./ColourNames";
 */
 
 /** The table as it will come out: the same HTML "Copy for Word" puts on the clipboard. */
-const Preview = ({ model }: { model: ExportModel }) => (
-  // modelToHtml escapes all text it writes.
-  <div className="text-black" dangerouslySetInnerHTML={{ __html: modelToHtml(model) }} />
-);
+const Preview = ({ models }: { models: ExportModel[] }) =>
+  models.length ? (
+    // modelToHtml escapes all text it writes.
+    <div className="text-black" dangerouslySetInnerHTML={{ __html: modelToHtml(models) }} />
+  ) : (
+    <p className="text-sm text-body">Choose a layer to see its table.</p>
+  );
 
 /** A file name from the passage reference: "Ps 1-1-6 structure.docx". */
 export const exportFileName = (passageRef: string) => `${fileStem(passageRef)} structure.docx`;
 
-const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, setLayerId, exclude, setExclude }: {
+const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, setLayerIds, exclude, setExclude }: {
   options: ExportOptions;
   setOptions: (f: (o: ExportOptions) => ExportOptions) => void;
   setStatus: (s: string) => void;
   status: string;
-  /** null until the user picks: the layer open in Sela. */
-  layerId: number | null;
-  setLayerId: (id: number) => void;
+  /** null until the user picks: the layer open in Sela. One table per layer. */
+  layerIds: number[] | null;
+  setLayerIds: (ids: number[]) => void;
   exclude: Exclude;
   setExclude: (f: (e: Exclude) => Exclude) => void;
 }) => {
   const { ctxBibleData, ctxStudyNotes, ctxActiveLayerId, ctxLayers, ctxStudyBook, ctxWordsColorMap, ctxStudyMetadata } = useContext(FormatContext);
   const set = <K extends keyof ExportOptions>(k: K, v: ExportOptions[K]) => setOptions((o) => ({ ...o, [k]: v }));
-  const layerId = chosen !== null && ctxLayers.some((l) => l.id === chosen) ? chosen : ctxActiveLayerId;
-  const layerName = ctxLayers.length > 1 ? ctxLayers.find((l) => l.id === layerId)?.name : undefined;
+  // The chosen layers, in the study's order (the layer open in Sela until the user picks).
+  const layerIds = useMemo(
+    () => ctxLayers.map((l) => l.id).filter((id) => (chosen ?? [ctxActiveLayerId]).includes(id)),
+    [ctxLayers, chosen, ctxActiveLayerId]
+  );
+  const toggleLayer = (id: number) => setLayerIds(layerIds.includes(id) ? layerIds.filter((x) => x !== id) : [...layerIds, id]);
   const [drafts, setDrafts] = useState<Drafts>({});
   const group = useAccordion("content");
-  const contentSummary = useContentSummary([layerId], exclude);
+  const contentSummary = useContentSummary(layerIds, exclude);
   const labels = useMemo(() => withDrafts(ctxStudyMetadata, drafts).colorLabels, [ctxStudyMetadata, drafts]);
 
-  const model = useMemo(
+  // One table per chosen layer: Table 1, Table 2 …
+  const models = useMemo(
     () =>
-      buildExportModel({
-        passage: passageForLayer(ctxBibleData, ctxStudyMetadata, layerId, ctxActiveLayerId),
-        book: ctxStudyBook,
-        layerName,
-        stropheTitle: (id) => readStropheNoteTitle(ctxStudyNotes, layerId, id),
-        // As the word blocks show them: highlights first, then the layer's own colours.
-        wordColor: (id) => ctxWordsColorMap.get(id),
-        highlights: ctxWordsColorMap,
-        scope: String(layerId),
-        labels,
-        exclude: exclude[String(layerId)],
-        options,
-      }),
-    [ctxBibleData, ctxStudyMetadata, layerId, ctxActiveLayerId, ctxStudyBook, layerName, ctxStudyNotes, ctxWordsColorMap, labels, exclude, options]
+      layerIds.map((layerId, i) =>
+        buildExportModel({
+          passage: passageForLayer(ctxBibleData, ctxStudyMetadata, layerId, ctxActiveLayerId),
+          book: ctxStudyBook,
+          layerName: ctxLayers.length > 1 ? ctxLayers.find((l) => l.id === layerId)?.name : undefined,
+          stropheTitle: (id) => readStropheNoteTitle(ctxStudyNotes, layerId, id),
+          // As the word blocks show them: each colour from the highlight if it sets it, else the layer's own.
+          highlights: ctxWordsColorMap,
+          scope: String(layerId),
+          labels,
+          exclude: exclude[String(layerId)],
+          number: i + 1,
+          options,
+        })
+      ),
+    [layerIds, ctxBibleData, ctxStudyMetadata, ctxActiveLayerId, ctxStudyBook, ctxLayers, ctxStudyNotes, ctxWordsColorMap, labels, exclude, options]
   );
+  // Every colour the tables use, once, for naming (with its letter when there is one table).
+  const toName = useMemo(() => {
+    const seen = new Set<string>();
+    return models.flatMap((m) =>
+      m.lettered.filter((e) => !seen.has(`${e.scope}/${e.key}`) && seen.add(`${e.scope}/${e.key}`)).map((e) => ({ ...e, letter: models.length === 1 && m.asLetters ? e.letter : undefined }))
+    );
+  }, [models]);
+  const checks = useMemo(() => {
+    const seen = new Set<string>();
+    return models.flatMap((m) => m.checks).filter((c) => !seen.has(c.text) && seen.add(c.text));
+  }, [models]);
 
   const copy = async () => {
     try {
-      await copyModel(model);
+      await copyModel(models);
       setStatus("Copied. Paste into Word, Google Docs or Pages.");
     } catch {
       setStatus("Couldn't copy. Try Download .docx instead.");
@@ -74,7 +95,8 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, s
   };
 
   const download = () => {
-    downloadBlob(new Blob([modelToDocx(model) as Uint8Array<ArrayBuffer>], { type: DOCX_MIME }), exportFileName(model.passageRef));
+    if (!models.length) return;
+    downloadBlob(new Blob([modelToDocx(models) as Uint8Array<ArrayBuffer>], { type: DOCX_MIME }), exportFileName(models[0].passageRef));
     setStatus("Downloaded.");
   };
 
@@ -84,7 +106,8 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, s
       options={
         <>
           <Group {...group("content")} icon="content" label="Content" summary={contentSummary}>
-            <LayerPicker multiple={false} selected={[layerId]} onToggle={setLayerId} exclude={exclude} setExclude={setExclude} />
+            <LayerPicker multiple selected={layerIds} onToggle={toggleLayer} exclude={exclude} setExclude={setExclude} />
+            {layerIds.length > 1 && <span className="text-xs text-body dark:text-bodydark">One table per layer.</span>}
           </Group>
           <Group
             {...group("text")}
@@ -120,7 +143,7 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, s
             summary={
               options.colours === "off"
                 ? "Off"
-                : summaryOf(options.colours === "all" ? "Strophes and words" : "Strophes", options.marks === "letters" ? "as letters" : "in colour")
+                : summaryOf(options.colours === "all" ? "Strophes and words" : "Strophes", options.marks === "letters" ? "as letters" : "in colour", (options.marks === "letters" || options.colourKey) && "key")
             }
           >
             <Segmented label="Colours" value={options.colours} onChange={(v) => set("colours", v)} options={[{ value: "off", label: "Off" }, { value: "strophes", label: "Strophes" }, { value: "all", label: "+ Words" }]} />
@@ -130,34 +153,39 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerId: chosen, s
               </Section>
             )}
             {options.colours !== "off" && options.marks === "letters" && (
-              <>
-                <Segmented label="Letters" value={options.letterStyle} onChange={(v) => set("letterStyle", v)} options={LETTER_STYLES} />
-                <Section label="Key">
-                  <ColourNames colours={model.lettered} drafts={drafts} setDrafts={setDrafts} />
-                  <span className="text-xs text-body dark:text-bodydark">Named letters go in the key under the table.</span>
-                </Section>
-              </>
+              <Segmented label="Letters" value={options.letterStyle} onChange={(v) => set("letterStyle", v)} options={LETTER_STYLES} />
             )}
             {options.colours === "all" && options.marks === "colour" && (
               <Section label="Word outlines">
                 <Segmented label="Word outlines" value={options.wordBorders} onChange={(v) => set("wordBorders", v)} options={[{ value: "box", label: "Boxes" }, { value: "underline", label: "Underlines" }]} />
               </Section>
             )}
+            {options.colours !== "off" && (
+              <Section label="Key">
+                {options.marks === "colour" && <Toggle label="Show a key" checked={options.colourKey} onChange={(v) => set("colourKey", v)} />}
+                {(options.marks === "letters" || options.colourKey) && (
+                  <>
+                    <ColourNames colours={toName} drafts={drafts} setDrafts={setDrafts} />
+                    <span className="text-xs text-body dark:text-bodydark">Named colours go in the key under each table.</span>
+                  </>
+                )}
+              </Section>
+            )}
           </Group>
-          <Checks checks={model.checks} />
+          <Checks checks={checks} />
         </>
       }
       preview={
         <div className="mx-auto max-w-[680px] overflow-x-auto rounded-lg bg-white p-4 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5 sm:p-8">
-          <Preview model={model} />
+          <Preview models={models} />
         </div>
       }
       actions={
         <>
-          <button type="button" onClick={copy} className={secondaryButton}>
+          <button type="button" onClick={copy} disabled={!models.length} className={secondaryButton}>
             Copy for Word
           </button>
-          <button type="button" onClick={download} className={primaryButton}>
+          <button type="button" onClick={download} disabled={!models.length} className={primaryButton}>
             Download .docx
           </button>
         </>

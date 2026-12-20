@@ -2,7 +2,7 @@ import type { ColorData, PassageProps, WordProps } from "@/lib/data";
 import { CLEAR_SWATCH, hasBorderColor } from "@/lib/colors";
 import { applyVocalization } from "@/lib/vocalization";
 import { RefPoint, RefStyle, bookAbbreviation, formatRange, formatVerses, letterLines } from "./references";
-import { keyLine, lettering, type ColourKind, type LetterStyle, type Lettered } from "./letters";
+import { COLOUR_KIND_NAMES, keyLine, lettering, type ColourKind, type LetterStyle, type Lettered } from "./letters";
 import { colourKey, wordColours } from "./study";
 
 /*
@@ -32,6 +32,8 @@ export type ExportOptions = {
   /** Colours drawn as they are, or replaced by letters (for black-and-white printing). */
   marks: "colour" | "letters";
   letterStyle: LetterStyle;
+  /** In colour, a key under the table naming the colours (with letters there is always one). */
+  colourKey: boolean;
 };
 
 export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
@@ -46,6 +48,7 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   wordBorders: "box",
   marks: "colour",
   letterStyle: "sup",
+  colourKey: true,
 };
 
 /** A colour as six hex digits, upper case, no "#" (as Word writes them). */
@@ -95,8 +98,10 @@ export type ExportModel = {
   checks: ExportCheck[];
   /** With colours as letters: every letter used (named or not), for naming them. */
   lettered: Lettered[];
-  /** The key under the table: the named letters only. */
+  /** The key under the table: the named colours only (by letter, or by swatch in colour). */
   key: Lettered[];
+  /** Whether the table shows colours as letters (else in colour). */
+  asLetters: boolean;
 };
 
 export type ExportInput = {
@@ -118,6 +123,8 @@ export type ExportInput = {
   labels?: Record<string, Record<string, string>>;
   /** Strophes left out, by number (1, 2 …, counted through the passage). */
   exclude?: number[];
+  /** The table's number in the document ("Table 2."), when there are several. */
+  number?: number;
 };
 
 export const GLOSS_CREDIT = "English glosses: Discovery Bible, ©2023 HELPS Ministries Inc. Used by permission.";
@@ -187,7 +194,7 @@ const partsOf = (
   return parts.filter((p) => p.text || p.verse);
 };
 
-export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordColor, options, highlights, scope = "0", labels, exclude }: ExportInput): ExportModel => {
+export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordColor, options, highlights, scope = "0", labels, exclude, number = 1 }: ExportInput): ExportModel => {
   const { style } = options;
   const { colours } = options;
   const asLetters = colours !== "off" && options.marks === "letters";
@@ -208,7 +215,19 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   };
   const marksOfWord = (w: WordProps): Marks => {
     if (colours !== "all") return {};
-    if (asLetters) return { letters: lettersOfWord(w) };
+    // Every colour gets a letter, shown or not: the key is built from them.
+    const ls = lettersOfWord(w);
+    if (asLetters) return { letters: ls };
+    // As the passage shows them: each of fill, border and text from the highlight if it sets it, else the word's own.
+    if (highlights) {
+      const c = wordColours(highlights.get(w.wordId), w.metadata?.color);
+      const color: ExportColor = {
+        ...(c.fill ? { fill: c.fill.hex.slice(1) } : {}),
+        ...(c.border ? { border: c.border.hex.slice(1) } : {}),
+        ...(c.text ? { text: c.text.hex.slice(1) } : {}),
+      };
+      return Object.keys(color).length ? { color } : {};
+    }
     const color = exportColor(wordColor ? wordColor(w.wordId) ?? w.metadata?.color : w.metadata?.color);
     return color ? { color } : {};
   };
@@ -254,7 +273,7 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
         const own = strophe.lines.filter((l) => l.words.length > 0);
         // A strophe's own colours come before its words' (for the order of letters).
         const sc = colours === "off" ? undefined : exportColor(strophe.metadata?.color);
-        const sLetters = asLetters && sc
+        const sLetters = sc
           ? [sc.fill ? mark("sfill", "#" + sc.fill, false) : "", sc.border ? mark("sborder", "#" + sc.border, false) : ""].filter(Boolean)
           : [];
         const exportLines: ExportLine[] = own.map((l) => {
@@ -271,7 +290,7 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
         const range = formatVerses(pointsOf.get(own[0])!.start, pointsOf.get(own[own.length - 1])!.end, style);
         const heading = options.stropheTitles ? `Strophe ${no}${title ? `: ${title}` : ""} (${range})` : "";
         colouredWords += own.reduce((k, l) => k + l.words.filter((w) => marksOf(w).color).length, 0);
-        return { heading, title, lines: exportLines, ...(sc && !asLetters ? { color: sc } : {}), ...(sLetters.length ? { letters: sLetters } : {}) };
+        return { heading, title, lines: exportLines, ...(sc && !asLetters ? { color: sc } : {}), ...(asLetters && sLetters.length ? { letters: sLetters } : {}) };
       });
     const all = strophes.length
       ? stanza.strophes.flatMap((s) => s.lines).filter((l) => l.words.length > 0 && kept.includes(l))
@@ -294,14 +313,14 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
   if (colours === "off") {
     checks.push({ ok: true, text: "Plain table (black text, no shading, horizontal rules only), ready for the publisher's house style" });
   }
-  const lettered = asLetters ? letters.entries() : [];
+  const lettered = colours !== "off" ? letters.entries() : [];
   const named = (e: Lettered) => !!labels?.[e.scope]?.[e.key]?.trim();
   // Unnamed colours stay out of the key; with none named, there is no key.
-  const key = lettered.filter(named);
-  if (asLetters) {
-    const unnamed = lettered.length - key.length;
-    if (unnamed) checks.push({ ok: false, text: `${unnamed} unnamed ${unnamed === 1 ? "letter is" : "letters are"} left out of the key` });
-  } else if (colours !== "off") {
+  const keyed = asLetters || options.colourKey;
+  const key = keyed ? lettered.filter(named) : [];
+  const unnamed = keyed ? lettered.length - key.length : 0;
+  if (unnamed) checks.push({ ok: false, text: `${unnamed} unnamed ${asLetters ? (unnamed === 1 ? "letter is" : "letters are") : unnamed === 1 ? "colour is" : "colours are"} left out of the key` });
+  if (!asLetters && colours !== "off") {
     checks.push({ ok: false, text: "Most journals print in black and white: try showing colours as letters" });
     if (colouredWords && options.wordBorders === "box") {
       checks.push({ ok: false, text: "Google Docs drops word boxes (try underlines)" });
@@ -311,13 +330,12 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
 
   const notes = [
     `Hebrew: Westminster Leningrad Codex, ${options.pointed ? "with vowel points" : "unpointed"}. Lines are lettered within each verse as divided here; a raised number marks where a verse begins mid-line.`,
-    ...(key.length ? [`Letters mark the study's colours: ${keyLine(key)}.`] : []),
     ...(options.gloss ? [GLOSS_CREDIT] : []),
     ...(options.credit ? ["Made with Sela."] : []),
   ];
 
   return {
-    caption: `Table 1. The structure of ${passageRef}${layerName ? ` (${layerName})` : ""}`,
+    caption: `Table ${number}. The structure of ${passageRef}${layerName ? ` (${layerName})` : ""}`,
     passageRef,
     options,
     stanzas,
@@ -325,5 +343,15 @@ export const buildExportModel = ({ passage, book, layerName, stropheTitle, wordC
     checks,
     lettered,
     key,
+    asLetters,
   };
 };
+
+/** The key as one line of text: "Key: a Places; b Verbs" (letters) or "Key: Places (background); …". */
+export const keyText = (model: ExportModel) =>
+  model.key.length
+    ? `Key: ${model.asLetters ? keyLine(model.key) : model.key.map((k) => `${k.label} (${COLOUR_KIND_NAMES[k.kind].toLowerCase()})`).join("; ")}.`
+    : "";
+
+/** One table or several (one per layer). */
+export const asList = (m: ExportModel | ExportModel[]): ExportModel[] => (Array.isArray(m) ? m : [m]);
