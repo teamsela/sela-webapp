@@ -53,7 +53,7 @@ const ColourNames = ({ colours, drafts, setDrafts, onSpot }: {
   useEffect(() => spotRef.current?.(lit), [lit]);
   // Nothing stays lit once the names are closed.
   useEffect(() => () => spotRef.current?.(null), []);
-  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxLayers, ctxStudyId, ctxInViewMode } = useContext(FormatContext);
+  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxLayers, ctxStudyId, ctxInViewMode } = useContext(FormatContext);
   const idOf = (c: ColourMark) => `${c.scope}/${c.key}`;
   const labelOf = (c: ColourMark) => drafts[idOf(c)] ?? ctxStudyMetadata.colorLabels?.[c.scope]?.[c.key] ?? "";
 
@@ -61,6 +61,8 @@ const ColourNames = ({ colours, drafts, setDrafts, onSpot }: {
     const id = idOf(c);
     if (!(id in drafts)) return;
     const value = drafts[id].trim();
+    setDrafts(({ [id]: _, ...rest }) => rest);
+    if (value === (ctxStudyMetadata.colorLabels?.[c.scope]?.[c.key] ?? "")) return;
     const labels = { ...(ctxStudyMetadata.colorLabels ?? {}) };
     const scoped = { ...(labels[c.scope] ?? {}) };
     if (value) scoped[c.key] = value;
@@ -68,8 +70,9 @@ const ColourNames = ({ colours, drafts, setDrafts, onSpot }: {
     labels[c.scope] = scoped;
     const next = { ...ctxStudyMetadata, colorLabels: labels };
     ctxSetStudyMetadata(next);
+    // Like naming it in the Legend: the toolbar's Undo takes it back.
+    ctxAddToHistory(next);
     if (!ctxInViewMode) updateMetadataInDb(ctxStudyId, next);
-    setDrafts(({ [id]: _, ...rest }) => rest);
   };
 
   const byScope = new Map<string, typeof colours>();

@@ -27,6 +27,11 @@ export const embeddedFontFace = (f: HebrewFont, origin: string): Promise<string>
               reader.readAsDataURL(blob);
             })
         )
+        // A failed fetch isn't kept: the next try fetches again.
+        .catch((e) => {
+          fontCache.delete(f);
+          throw e;
+        })
     );
   }
   return fontCache.get(f)!;

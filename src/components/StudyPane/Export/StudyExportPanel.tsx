@@ -159,19 +159,29 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
   const figureAction = async (what: "svg" | "png" | "pdf" | "copy") => {
     if (!figure) return;
     setBusy(true);
+    if (what === "copy") {
+      // Safari lets a page write to the clipboard only straight from the click: so the clipboard is
+      // given the picture as a promise at once, and the picture is made while it waits.
+      const fig = figure;
+      const png = figureFile().then((svg) => svgToPng(svg, fig.width, fig.height, copyDpi(fig.width, fig.height)));
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+        setStatus("Copied. Paste it into Word, Pages or Google Docs.");
+      } catch {
+        setStatus("Couldn't copy the picture here. Try Download PNG.");
+      }
+      setBusy(false);
+      return;
+    }
     try {
       const svg = await figureFile();
       const stem = `${fileStem(title)} figure`;
       if (what === "svg") downloadBlob(new Blob([svg], { type: "image/svg+xml" }), `${stem}.svg`);
       else if (what === "pdf") await printHtml(figureToPrintHtml(svg, figure, title));
-      else {
-        const png = await svgToPng(svg, figure.width, figure.height, what === "copy" ? copyDpi(figure.width, figure.height) : state.figDpi);
-        if (what === "png") downloadBlob(png, `${stem} ${state.figDpi}dpi.png`);
-        else await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
-      }
-      setStatus(what === "copy" ? "Copied. Paste it into Word, Pages or Google Docs." : what === "pdf" ? "" : "Downloaded.");
+      else downloadBlob(await svgToPng(svg, figure.width, figure.height, state.figDpi), `${stem} ${state.figDpi}dpi.png`);
+      setStatus(what === "pdf" ? "" : "Downloaded.");
     } catch {
-      setStatus(what === "copy" ? "Couldn't copy the picture here. Try Download PNG." : "Couldn't make the figure. Please try again.");
+      setStatus("Couldn't make the figure. Please try again.");
     }
     setBusy(false);
   };

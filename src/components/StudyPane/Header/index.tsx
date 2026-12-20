@@ -11,7 +11,10 @@ import Tabs from "./Tabs";
 import SettingsMenu from "./SettingsMenu";
 import Title from "./Title";
 import Toolbar from "../Toolbar";
-import ExportDialog from "../Export/ExportDialog";
+import dynamic from "next/dynamic";
+
+// The export window (and its PowerPoint and Word code) loads only when it is opened.
+const ExportDialog = dynamic(() => import("../Export/ExportDialog"), { ssr: false });
 import { BoxDisplayConfig, InfoPaneActionType } from "@/lib/types";
 
 const Header = ({
