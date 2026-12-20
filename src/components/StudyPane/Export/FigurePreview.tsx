@@ -2,18 +2,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { Measure } from "@/lib/export/figure";
 import { HEBREW_FONTS, hebrewFontFace, type HebrewFont } from "@/lib/export/slides";
-import { applySpotlight } from "./spotlight";
+import { revealSpot, spotStyle } from "./spotlight";
 
 /*
   The figure as it will come out (the same SVG as the file), scaled to the
   preview, with the colour being named lit up.
 */
 
-const SPOT_CSS =
+const spotCss = (spot: string | null) =>
   ".sela-fig [data-c]{transition:opacity .15s}" +
-  ".sela-fig[data-spot=word] [data-w][data-c]:not(.lit),.sela-fig[data-spot=word] [data-w]:not([data-c]){opacity:.3}" +
-  ".sela-fig[data-spot=strophe] rect[data-sw]:not(.lit){opacity:.3}" +
-  ".sela-fig .lit>rect:first-child,.sela-fig rect.lit{stroke:#FFC300;stroke-width:2.5}";
+  spotStyle(spot, (m, kind) =>
+    (kind === "word" ? `.sela-fig [data-w]:not(${m}){opacity:.3}` : `.sela-fig rect[data-sw]:not(${m}){opacity:.3}`) +
+    `.sela-fig ${m}>rect:first-child,.sela-fig rect${m}{stroke:#FFC300;stroke-width:2.5}`
+  );
 
 /** Text widths from the browser, in the figure's fonts (once the Hebrew font has loaded). */
 export const useFigureMeasure = (font: HebrewFont): Measure | undefined => {
@@ -48,10 +49,10 @@ export const useFigureMeasure = (font: HebrewFont): Measure | undefined => {
 
 const FigurePreview = ({ svg, width, spot }: { svg: string; width: number; spot: string | null }) => {
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => applySpotlight(root.current, spot), [spot, svg]);
+  useEffect(() => revealSpot(root.current, spot), [spot]);
   return (
     <div className="mx-auto rounded-lg bg-white p-3 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5 sm:p-5" style={{ maxWidth: width * (96 / 72) + 40 }}>
-      <style>{SPOT_CSS + ".sela-fig svg{display:block;width:100%;height:auto}"}</style>
+      <style>{spotCss(spot) + ".sela-fig svg{display:block;width:100%;height:auto}"}</style>
       {/* figureToSvg escapes all text it writes. */}
       <div ref={root} className="sela-fig" dangerouslySetInnerHTML={{ __html: svg }} />
     </div>

@@ -11,7 +11,7 @@ import { Checks, Group, PanelLayout, Section, Segmented, Toggle, downloadBlob, f
 import LayerPicker, { useContentSummary, type Exclude } from "./LayerPicker";
 import { withDrafts, type Drafts } from "./ColourNames";
 import { ColoursGroup, LayoutGroup, ShowGroup } from "./OptionGroups";
-import { applySpotlight } from "./spotlight";
+import { revealSpot, spotStyle } from "./spotlight";
 
 /*
   Tables for a paper: one per chosen layer, with its stanzas, strophes and
@@ -41,21 +41,23 @@ export const DEFAULT_TABLE_STATE: TableState = {
 };
 
 // While a colour is named: the rest of the table fades, and what it marks gets a yellow ring.
-const SPOT_CSS =
+const spotCss = (spot: string | null) =>
   ".sela-tp [data-c]{transition:opacity .15s}" +
-  ".sela-tp[data-spot] table{color:#CBD5E1}" +
-  ".sela-tp[data-spot=word] [data-c]:not(.lit){opacity:.35}" +
-  ".sela-tp span.lit{color:#1C2434;box-shadow:0 0 0 2px #FFC300,0 0 0 5px rgba(255,195,0,.35);border-radius:2px}" +
-  ".sela-tp tr.lit td{color:#1C2434;background-image:linear-gradient(rgba(255,195,0,.22),rgba(255,195,0,.22))}";
+  spotStyle(spot, (m, kind) =>
+    ".sela-tp table{color:#CBD5E1}" +
+    (kind === "word" ? `.sela-tp [data-c]:not(${m}){opacity:.35}` : "") +
+    `.sela-tp span${m}{color:#1C2434;box-shadow:0 0 0 2px #FFC300,0 0 0 5px rgba(255,195,0,.35);border-radius:2px}` +
+    `.sela-tp tr${m} td{color:#1C2434;background-image:linear-gradient(rgba(255,195,0,.22),rgba(255,195,0,.22))}`
+  );
 
 /** The tables as they will come out: the same HTML "Copy for Word" puts on the clipboard. */
 const Preview = ({ models, spot }: { models: ExportModel[]; spot: string | null }) => {
   const root = useRef<HTMLDivElement>(null);
   const html = models.length ? modelToHtml(models) : "";
-  useEffect(() => applySpotlight(root.current, spot), [spot, html]);
+  useEffect(() => revealSpot(root.current, spot), [spot]);
   return models.length ? (
     <>
-      <style>{SPOT_CSS}</style>
+      <style>{spotCss(spot)}</style>
       {/* modelToHtml escapes all text it writes. */}
       <div ref={root} className="sela-tp text-black" dangerouslySetInnerHTML={{ __html: html }} />
     </>

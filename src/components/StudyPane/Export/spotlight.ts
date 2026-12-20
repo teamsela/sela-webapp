@@ -5,6 +5,26 @@
   data-spot ("word" or "strophe"), which its styles use to dim the rest.
 */
 
+/** A colour id as a CSS attribute value (in double quotes). */
+const cssValue = (id: string) => `"${id.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+/** What a colour marks: elements whose data-c holds it (data-c is a space-separated list). */
+export const markedBy = (id: string) => `[data-c~=${cssValue(id)}]`;
+
+/**
+  For previews drawn from an HTML or SVG string (the table, the figure): the
+  spotlight as a style sheet rather than classes set on its elements, so it
+  holds however the browser re-draws the preview (Safari would drop the
+  classes on focus until the preview was next re-drawn).
+*/
+export const spotStyle = (id: string | null, rules: (marked: string, kind: "word" | "strophe") => string) =>
+  id ? rules(markedBy(id), spotKind(id)) : "";
+
+/** Scrolls the preview to the first element `id` marks, if it is out of view. */
+export const revealSpot = (root: HTMLElement | null, id: string | null) => {
+  const el = root && id ? root.querySelector(markedBy(id)) : null;
+  if (el) reveal(el, root!);
+};
+
 /** "word" for a word's colour, "strophe" for a strophe's (its fill or outline). */
 export const spotKind = (id: string) => (/\/s(fill|border)\|/.test(id) ? "strophe" : "word");
 
