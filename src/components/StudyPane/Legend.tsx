@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { LuChevronDown, LuEye, LuEyeOff, LuGripVertical, LuEllipsis, LuLink2, LuX } from "react-icons/lu";
 
 import { FormatContext } from "./index";
@@ -11,6 +11,7 @@ import {
 import { Swatch } from "./Export/ColourNames";
 import LegendLabels from "./LegendLabels";
 import { nextLabel } from "@/lib/labels";
+import { suggestNames } from "@/lib/legendSuggest";
 
 /*
   The legend: what the study's colours mean, for the layer open. Each entry
@@ -71,6 +72,8 @@ const Legend = ({ right, onClose }: { right: number; onClose: () => void }) => {
     [ctxPassageProps, layerId, ctxWordsColorMap, ctxStudyMetadata.colorKey, ctxStudyMetadata.colorLabels]
   );
   const inKey = entries.filter((e) => !e.out);
+  // Names Sela can suggest for unnamed word colours (motif categories, or the one word they all are).
+  const suggested = useMemo(() => new Map(entries.filter((e) => !e.out && !e.label).map((e) => [e.id, suggestNames(e, ctxPassageProps)])), [entries, ctxPassageProps]);
   const outOfKey = entries.filter((e) => e.out);
 
   const [collapsed, setCollapsed] = useState(false);
@@ -234,7 +237,7 @@ const Legend = ({ right, onClose }: { right: number; onClose: () => void }) => {
             {!entries.length && <p className="px-2 py-3 text-sm text-body dark:text-bodydark">No colours yet. Colour words or strophes and they&rsquo;ll appear here to name.</p>}
 
             <ul className="flex flex-col gap-0.5">
-              {inKey.map((e) => (
+              {inKey.map((e) => (<Fragment key={e.id}>
                 <li
                   key={e.id}
                   className={`group relative flex items-center gap-2 rounded-lg px-1.5 py-1 transition-colors ${over === e.id && drag && drag !== e.id ? "bg-primary/10 ring-1 ring-primary/40" : spot?.id === e.id ? "bg-gray-2 dark:bg-meta-4" : ""}`}
@@ -332,6 +335,24 @@ const Legend = ({ right, onClose }: { right: number; onClose: () => void }) => {
                     </div>
                   )}
                 </li>
+                {editable && !e.label && !(e.id in drafts) && (spot?.id === e.id || focused === e.id) && (suggested.get(e.id)?.length ?? 0) > 0 && (
+                  <li className="-mt-0.5 flex flex-wrap items-center gap-1 pb-1 pl-10 pr-1.5" onMouseEnter={() => !focused && setSpot(e)}>
+                    <span className="text-[11px] text-body dark:text-bodydark">Name it</span>
+                    {suggested.get(e.id)!.map((name) => (
+                      <button
+                        key={name}
+                        type="button"
+                        onMouseDown={(ev) => ev.preventDefault()}
+                        onClick={() => commit(withLabel(ctxStudyMetadata, e, name), `Named ${kindName(e).toLowerCase()} “${name}”`)}
+                        title="From the Motif panel's categories and the words themselves"
+                        className={`rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20 ${FOCUS}`}
+                      >
+                        {name}
+                      </button>
+                    ))}
+                  </li>
+                )}
+                </Fragment>
               ))}
             </ul>
 
