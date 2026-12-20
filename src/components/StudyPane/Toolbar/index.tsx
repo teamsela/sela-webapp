@@ -103,6 +103,7 @@ const Toolbar = ({
                   <ColorActionBtn colorAction={ColorActionType.textColor} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
                   <ClearFormatBtn setColorAction={setColorAction} />
                   <ClearAllFormatBtn setColorAction={setColorAction} />
+                  <LegendBtn />
                 </Group>
                 <Group section="Word Box" tour="group-word" info={info}>
                   <BoxlessBtn setBoxStyle={setBoxStyle}/>
@@ -130,7 +131,6 @@ const Toolbar = ({
               <div className="flex h-10 flex-row items-center">
                 <ReadmeBtn />
                 <StropheNoteBtn />
-                <LegendBtn />
                 <LanguageSwitcher />
                 {ctxPracticeMode && (
                   <div className="ml-3">

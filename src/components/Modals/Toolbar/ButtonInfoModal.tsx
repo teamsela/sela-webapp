@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { LuPaintBucket, LuRemoveFormatting, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
+import { LuPaintBucket, LuRemoveFormatting, LuEraser, LuSwatchBook, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
 import { BorderColorIcon, FontColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "@/components/StudyPane/Toolbar/ToolbarIcons";
 import { BsInfoCircle } from "react-icons/bs";
 import { IconX } from "@tabler/icons-react";
@@ -85,6 +85,12 @@ const INFO_SECTIONS: Record<InfoModalSection, InfoSection> = {
         title: "Clear All Color",
         description: "Remove all fill, border, and font colors from the entire text.",
         needs: "Some color somewhere in the passage.",
+      },
+      {
+        icon: LuSwatchBook,
+        title: "Legend",
+        description: "Name what each color means, combine colors that belong together, and leave out ones that don't. Exports use the legend for their key.",
+        needs: "Always available.",
       },
     ],
   },
