@@ -180,11 +180,11 @@ export const ClearWorkspaceColorIcon = (p: IconProps) => (
 export const IndentIcon = ({ action, rtl = false, ...p }: IconProps & { action: "add" | "remove"; rtl?: boolean }) => (
   <Svg {...p}>
     <g transform={rtl ? "matrix(-1 0 0 1 24 0)" : undefined}>
-      <path d="M3 5v14" />
+      <path d="M2 5v14" />
       {action === "add"
-        ? <path d="M6 12h6M9.5 9l3 3-3 3" />
-        : <path d="M12.5 12h-6M9 9l-3 3 3 3" />}
-      <rect x="14.5" y="7" width="7" height="10" rx="2" />
+        ? <path d="M5 12h7M10 9l3 3-3 3" />
+        : <path d="M13 12H5M8 9l-3 3 3 3" />}
+      <rect x="15" y="7" width="7" height="10" rx="2" />
     </g>
   </Svg>
 );
