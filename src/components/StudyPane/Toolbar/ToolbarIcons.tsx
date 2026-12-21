@@ -50,18 +50,30 @@ export const FontColorIcon = (p: IconProps) => (
   </Svg>
 );
 
+/*
+  Boxes: two lines of low word boxes of different widths (long + short, then
+  short + long), like words in the passage.
+*/
 export const WordBoxesIcon = (p: IconProps) => (
   <Svg {...p}>
-    <rect x="2" y="7" width="9" height="10" rx="2" />
-    <rect x="13" y="7" width="9" height="10" rx="2" />
+    <rect x="2" y="6" width="12" height="4.5" rx="1.4" />
+    <rect x="16" y="6" width="6" height="4.5" rx="1.4" />
+    <rect x="2" y="13.5" width="6" height="4.5" rx="1.4" />
+    <rect x="10" y="13.5" width="12" height="4.5" rx="1.4" />
   </Svg>
 );
 
+/*
+  Uniform boxes: four boxes of one width in two columns, each centred between
+  light dashed guides at the left edge, the middle and the right edge.
+*/
 export const UniformWidthIcon = (p: IconProps) => (
   <Svg {...p}>
-    <rect x="2" y="11" width="9" height="8" rx="2" />
-    <rect x="13" y="11" width="9" height="8" rx="2" />
-    <path d="M2 6h9M13 6h9M2 4v4M11 4v4M13 4v4M22 4v4" strokeWidth={1.6} />
+    <rect x="3.5" y="6" width="6" height="4.5" rx="1.4" />
+    <rect x="14.5" y="6" width="6" height="4.5" rx="1.4" />
+    <rect x="3.5" y="13.5" width="6" height="4.5" rx="1.4" />
+    <rect x="14.5" y="13.5" width="6" height="4.5" rx="1.4" />
+    <path d="M1 4v16M12 4v16M23 4v16" strokeWidth={1} strokeDasharray="1.6 2.2" />
   </Svg>
 );
 
