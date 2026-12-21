@@ -70,6 +70,8 @@ export type TourSnapshot = {
   headedStropheIds: number[];
   /** Strophes whose heading text box is open (being added or edited). */
   editingHeadingStropheIds: number[];
+  /** The text typed so far in each open strophe heading box, by strophe id. */
+  stropheHeadingDrafts: Record<number, string>;
   /** Syntax tab sections that are expanded, by id (e.g. "verb-conjugations"). */
   openSyntaxSections: string[];
   /** The Smart Highlight that is on, per tool (e.g. syntax: "verb-conjugations"). */
@@ -447,6 +449,8 @@ export type TourSources = {
   wordInfoOpen: boolean;
   /** Read from the page: open strophe heading boxes and expanded Syntax sections. */
   editingHeadingStropheIds?: number[];
+  /** Read from the page: the text in each open strophe heading box, by strophe id. */
+  stropheHeadingDrafts?: Record<number, string>;
   openSyntaxSections?: string[];
   activeHighlights?: Record<string, string | null>;
   /** Read from the page: an open stanza heading box, and its text. */
@@ -523,6 +527,7 @@ export const buildTourSnapshot = (src: TourSources): TourSnapshot => {
       .filter((id) => (src.studyMetadata?.words?.[id]?.indent ?? 0) > 0),
     headedStropheIds: stropheHeadingIndexes(src.studyNotes, src.activeLayerId),
     editingHeadingStropheIds: src.editingHeadingStropheIds ?? [],
+    stropheHeadingDrafts: src.stropheHeadingDrafts ?? {},
     openSyntaxSections: src.openSyntaxSections ?? [],
     activeHighlights: src.activeHighlights ?? {},
   };
