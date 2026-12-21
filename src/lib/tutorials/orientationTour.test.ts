@@ -264,8 +264,8 @@ describe("Psalm 1 orientation tour", () => {
       '[data-tour="strophe-heading-btn"][data-strophe-id="0"], [data-strophe-block="0"] [data-tour="strophe-heading"]',
     );
     const opened = snap({ editingHeadingStropheIds: [0], stropheHeadingDrafts: { 0: "" } });
-    const typed = snap({ editingHeadingStropheIds: [0], stropheHeadingDrafts: { 0: "The righteous" } });
-    const notes = JSON.stringify({ strophes: [{ title: "The righteous" }] });
+    const typed = snap({ editingHeadingStropheIds: [0], stropheHeadingDrafts: { 0: "The blessed" } });
+    const notes = JSON.stringify({ strophes: [{ title: "The blessed" }] });
     const saved = snap({ studyNotes: notes });
     expect(run("strophe-heading", [start, opened])).toEqual([true, false, false]);
     expect(run("strophe-heading", [start, opened, typed])).toEqual([true, true, false]);

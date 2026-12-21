@@ -250,7 +250,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     checks: [
       { label: "Click the heading button on strophe 1", isDone: (s, start) => headingOpen(s, firstStrophe(start)?.stropheId) || s.headedStropheIds.length > 0 },
       {
-        label: "Type a heading, for example “The righteous”",
+        label: "Type a heading, for example “The blessed”",
         isDone: (s, start) => {
           const id = firstStrophe(start)?.stropheId;
           return (id !== undefined && !!s.stropheHeadingDrafts[id]?.trim()) || s.headedStropheIds.length > 0;
