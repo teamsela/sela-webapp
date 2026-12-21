@@ -176,5 +176,952 @@
   "action": "move",
   "reason": "talent (round weight) unrelated to he-lamb — moved to the Hebrew family of the same word",
   "to": "word:כִּכָּר"
+ },
+ {
+  "family": "word:חֵ֫לֶם (arc)",
+  "id": "H2493",
+  "word": "חֵ֫לֶם",
+  "action": "move",
+  "reason": "SDBH review A1 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins חָלַם",
+  "to": "חלם II"
+ },
+ {
+  "family": "word:עָלַם (arc)",
+  "id": "H5957",
+  "word": "עָלַם",
+  "action": "move",
+  "reason": "SDBH review A2 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins עוֹלָם",
+  "to": "עלם III"
+ },
+ {
+  "family": "word:רְמָא (arc)",
+  "id": "H7412",
+  "word": "רְמָא",
+  "action": "move",
+  "reason": "SDBH review A3 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins רָמָה",
+  "to": "רמה I"
+ },
+ {
+  "family": "word:שְׁרָא (arc)",
+  "id": "H8271",
+  "word": "שְׁרָא",
+  "action": "move",
+  "reason": "SDBH review A4 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins שָׁרָה",
+  "to": "שרה III"
+ },
+ {
+  "family": "word:חֲטָי (arc)",
+  "id": "H2402",
+  "word": "חַטָּאָה",
+  "action": "move",
+  "reason": "SDBH review A5 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins חָטָא",
+  "to": "חטא"
+ },
+ {
+  "family": "word:חֲטָי (arc)",
+  "id": "H2408",
+  "word": "חֲטָי",
+  "action": "move",
+  "reason": "SDBH review A5 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins חָטָא",
+  "to": "חטא"
+ },
+ {
+  "family": "word:חֲטָי (arc)",
+  "id": "H2409",
+  "word": "חַטָּיָא",
+  "action": "move",
+  "reason": "SDBH review A5 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins חָטָא",
+  "to": "חטא"
+ },
+ {
+  "family": "word:פַּרְשֶׁ֫גֶן (arc)",
+  "id": "H6573",
+  "word": "פַּרְשֶׁ֫גֶן",
+  "action": "move",
+  "reason": "SDBH review A6 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins פַּרְשֶׁ֫גֶן",
+  "to": "word:פַּרְשֶׁ֫גֶן"
+ },
+ {
+  "family": "word:פַּתְשֶׁ֫גֶן",
+  "id": "H6572b",
+  "word": "פַּתְשֶׁ֫גֶן",
+  "action": "move",
+  "reason": "SDBH review A6 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins פַּרְשֶׁ֫גֶן",
+  "to": "word:פַּרְשֶׁ֫גֶן"
+ },
+ {
+  "family": "word:שׁלה (arc)",
+  "id": "H7954",
+  "word": "שְׁלֵה",
+  "action": "move",
+  "reason": "SDBH review A7 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins שָׁלֵו",
+  "to": "שלה I"
+ },
+ {
+  "family": "word:שׁלה (arc)",
+  "id": "H7963",
+  "word": "שְׁלֵוָה",
+  "action": "move",
+  "reason": "SDBH review A7 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins שָׁלֵו",
+  "to": "שלה I"
+ },
+ {
+  "family": "word:זְרַע (arc)",
+  "id": "H2234",
+  "word": "זְרַע",
+  "action": "move",
+  "reason": "SDBH review A8 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins זֶ֫רַע",
+  "to": "זרע I"
+ },
+ {
+  "family": "word:חַסִּר (arc)",
+  "id": "H2627",
+  "word": "חַסִּר",
+  "action": "move",
+  "reason": "SDBH review A9 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins חָסֵר",
+  "to": "חסר"
+ },
+ {
+  "family": "word:עֲמִיק (arc)",
+  "id": "H5994",
+  "word": "עֲמִיק",
+  "action": "move",
+  "reason": "SDBH review A10 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins עָמֹק",
+  "to": "עמק"
+ },
+ {
+  "family": "word:נְתִין (arc)",
+  "id": "H5412",
+  "word": "נְתִין",
+  "action": "move",
+  "reason": "SDBH review A11 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins נְתִינִים",
+  "to": "נתן"
+ },
+ {
+  "family": "word:כָּרוֹז (arc)",
+  "id": "H3744",
+  "word": "כָּרוֹז",
+  "action": "move",
+  "reason": "SDBH review A12 (docs/sdbh-root-link-review.md): Aramaic twin of the Hebrew word, joins כְּרַז",
+  "to": "word:כְּרַז (arc)"
+ },
+ {
+  "family": "word:קוֹבַע",
+  "id": "H6959",
+  "word": "קוֹבַע",
+  "action": "move",
+  "reason": "SDBH review B1 (docs/sdbh-root-link-review.md): the same word in another spelling, joins כּוֹבַע",
+  "to": "word:כּוֹבַע"
+ },
+ {
+  "family": "word:סִרְיֹן",
+  "id": "H5630",
+  "word": "סִרְיֹן",
+  "action": "move",
+  "reason": "SDBH review B2 (docs/sdbh-root-link-review.md): the same word in another spelling, joins שִׁרְיוֹן",
+  "to": "שרה VI"
+ },
+ {
+  "family": "word:נִשְׁכָּה",
+  "id": "H5393",
+  "word": "נִשְׁכָּה",
+  "action": "move",
+  "reason": "SDBH review B3 (docs/sdbh-root-link-review.md): the same word in another spelling, joins לִשְׁכָּה",
+  "to": "לשך"
+ },
+ {
+  "family": "word:צֹנֶה",
+  "id": "H6792",
+  "word": "צֹנֶה",
+  "action": "move",
+  "reason": "SDBH review B4 (docs/sdbh-root-link-review.md): the same word in another spelling, joins צֹאן",
+  "to": "צאן"
+ },
+ {
+  "family": "word:שַׁלְאֲנָן",
+  "id": "H7946",
+  "word": "שַׁלְאֲנָן",
+  "action": "move",
+  "reason": "SDBH review B5 (docs/sdbh-root-link-review.md): the same word in another spelling, joins שַׁאֲנָן",
+  "to": "שאן"
+ },
+ {
+  "family": "היך",
+  "id": "H1963",
+  "word": "הֵיךְ",
+  "action": "move",
+  "reason": "SDBH review B6 (docs/sdbh-root-link-review.md): the same word in another spelling, joins אֵיךְ",
+  "to": "word:אַי"
+ },
+ {
+  "family": "טחח",
+  "id": "H2902b",
+  "word": "טָחַח",
+  "action": "move",
+  "reason": "SDBH review B7 (docs/sdbh-root-link-review.md): the same word in another spelling, joins טוּחַ",
+  "to": "טוח"
+ },
+ {
+  "family": "תנן II",
+  "id": "H868",
+  "word": "אֶתְנַן",
+  "action": "move",
+  "reason": "SDBH review B8 (docs/sdbh-root-link-review.md): the same word in another spelling, joins אֶתְנָה",
+  "to": "תנה I"
+ },
+ {
+  "family": "נתס",
+  "id": "H5420",
+  "word": "נָתַס",
+  "action": "move",
+  "reason": "SDBH review B9 (docs/sdbh-root-link-review.md): the same word in another spelling, joins נָתַץ",
+  "to": "נתץ"
+ },
+ {
+  "family": "שער II",
+  "id": "H8175b",
+  "word": "שָׂעַר",
+  "action": "move",
+  "reason": "SDBH review B10 (docs/sdbh-root-link-review.md): the same word in another spelling, joins סָעַר",
+  "to": "סער"
+ },
+ {
+  "family": "שער II",
+  "id": "H8178b",
+  "word": "שַׂ֫עַר",
+  "action": "move",
+  "reason": "SDBH review B10 (docs/sdbh-root-link-review.md): the same word in another spelling, joins סָעַר",
+  "to": "סער"
+ },
+ {
+  "family": "שער II",
+  "id": "H8183",
+  "word": "שְׂעָרָה",
+  "action": "move",
+  "reason": "SDBH review B10 (docs/sdbh-root-link-review.md): the same word in another spelling, joins סָעַר",
+  "to": "סער"
+ },
+ {
+  "family": "word:תְּשִׁיעִי",
+  "id": "H8671",
+  "word": "תְּשִׁיעִי",
+  "action": "move",
+  "reason": "SDBH review C1 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins תֵּ֫שַׁע",
+  "to": "word:תֵּ֫שַׁע"
+ },
+ {
+  "family": "word:אַלְמָנוּת",
+  "id": "H491",
+  "word": "אַלְמָנוּת",
+  "action": "move",
+  "reason": "SDBH review C2 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins אַלְמָנָה",
+  "to": "word:אַלְמָנָה"
+ },
+ {
+  "family": "word:אַלְמָן",
+  "id": "H488",
+  "word": "אַלְמָן",
+  "action": "move",
+  "reason": "SDBH review C2 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins אַלְמָנָה",
+  "to": "word:אַלְמָנָה"
+ },
+ {
+  "family": "word:אַלְמֹן",
+  "id": "H489",
+  "word": "אַלְמֹן",
+  "action": "move",
+  "reason": "SDBH review C2 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins אַלְמָנָה",
+  "to": "word:אַלְמָנָה"
+ },
+ {
+  "family": "word:קַשָּׁת",
+  "id": "H7199",
+  "word": "קַשָּׁת",
+  "action": "move",
+  "reason": "SDBH review C3 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins קֶ֫שֶׁת",
+  "to": "word:קֶ֫שֶׁת"
+ },
+ {
+  "family": "word:מַחְמֶ֫צֶת",
+  "id": "H2557b",
+  "word": "מַחְמֶ֫צֶת",
+  "action": "move",
+  "reason": "SDBH review C4 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins חָמֵץ",
+  "to": "חמץ I"
+ },
+ {
+  "family": "word:מְרוֹחַ",
+  "id": "H4790",
+  "word": "מְרוֹחַ",
+  "action": "move",
+  "reason": "SDBH review C5 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins מָרַח",
+  "to": "מרח"
+ },
+ {
+  "family": "word:כְּנַעַנִי",
+  "id": "H3669a",
+  "word": "כְּנַעֲנִי",
+  "action": "move",
+  "reason": "SDBH review C6 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins כְּנַ֫עַן",
+  "to": "word:כְּנַעַן"
+ },
+ {
+  "family": "word:כְּנַעַנִי",
+  "id": "H3669b",
+  "word": "כְּנַעֲנִי",
+  "action": "move",
+  "reason": "SDBH review C6 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins כְּנַ֫עַן",
+  "to": "word:כְּנַעַן"
+ },
+ {
+  "family": "רוף",
+  "id": "H8644",
+  "word": "תְּרוּפָה",
+  "action": "move",
+  "reason": "SDBH review C7 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins רָפָא",
+  "to": "רפא"
+ },
+ {
+  "family": "חלא I",
+  "id": "H2456",
+  "word": "חָלָא",
+  "action": "move",
+  "reason": "SDBH review C8 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins חָלָה",
+  "to": "חלה I"
+ },
+ {
+  "family": "חלא I",
+  "id": "H8463",
+  "word": "תַּחֲלֻאִים",
+  "action": "move",
+  "reason": "SDBH review C8 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins חָלָה",
+  "to": "חלה I"
+ },
+ {
+  "family": "חבה",
+  "id": "H2247",
+  "word": "חָבָה",
+  "action": "move",
+  "reason": "SDBH review C9 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins חָבָא",
+  "to": "חבא"
+ },
+ {
+  "family": "חבה",
+  "id": "H2253",
+  "word": "חֶבְיוֹן",
+  "action": "move",
+  "reason": "SDBH review C9 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins חָבָא",
+  "to": "חבא"
+ },
+ {
+  "family": "חפא",
+  "id": "H2644",
+  "word": "חָפָא",
+  "action": "move",
+  "reason": "SDBH review C10 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins חָפָה",
+  "to": "חפה"
+ },
+ {
+  "family": "חקה",
+  "id": "H2707",
+  "word": "חָקָה",
+  "action": "move",
+  "reason": "SDBH review C11 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins חָקַק",
+  "to": "חקק"
+ },
+ {
+  "family": "חפף I",
+  "id": "H2646",
+  "word": "חֻפָּה",
+  "action": "move",
+  "reason": "SDBH review C12 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins חָפָה",
+  "to": "חפה"
+ },
+ {
+  "family": "חפף I",
+  "id": "H2653",
+  "word": "חׇפַף",
+  "action": "move",
+  "reason": "SDBH review C12 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins חָפָה",
+  "to": "חפה"
+ },
+ {
+  "family": "גוד",
+  "id": "H1464",
+  "word": "גּוּד",
+  "action": "move",
+  "reason": "SDBH review C13 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins גָּדַד",
+  "to": "גדד"
+ },
+ {
+  "family": "גבא",
+  "id": "H1360",
+  "word": "גֶּ֫בֶא",
+  "action": "move",
+  "reason": "SDBH review C14 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins גֵּב",
+  "to": "גוב"
+ },
+ {
+  "family": "עול I",
+  "id": "H5763",
+  "word": "עוּל",
+  "action": "move",
+  "reason": "SDBH review C16 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins עוֹלֵל",
+  "to": "עלל II"
+ },
+ {
+  "family": "עול I",
+  "id": "H5764",
+  "word": "עוּל",
+  "action": "move",
+  "reason": "SDBH review C16 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins עוֹלֵל",
+  "to": "עלל II"
+ },
+ {
+  "family": "נקש",
+  "id": "H5367",
+  "word": "נָקַשׁ",
+  "action": "move",
+  "reason": "SDBH review C17 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins יָקֹשׁ",
+  "to": "יקש"
+ },
+ {
+  "family": "קוש",
+  "id": "H6983",
+  "word": "קוּשׁ",
+  "action": "move",
+  "reason": "SDBH review C17 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins יָקֹשׁ",
+  "to": "יקש"
+ },
+ {
+  "family": "שסה",
+  "id": "H8154",
+  "word": "שָׁסָה",
+  "action": "move",
+  "reason": "SDBH review C18 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins שָׁסַס",
+  "to": "שסס"
+ },
+ {
+  "family": "ישם II",
+  "id": "H3451",
+  "word": "יְשִׁימָה",
+  "action": "move",
+  "reason": "SDBH review C19 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins שָׁמֵם",
+  "to": "שמם"
+ },
+ {
+  "family": "ישם II",
+  "id": "H3452",
+  "word": "יְשִׁימוֹן",
+  "action": "move",
+  "reason": "SDBH review C19 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins שָׁמֵם",
+  "to": "שמם"
+ },
+ {
+  "family": "ישם II",
+  "id": "H3456",
+  "word": "יָשַׁם",
+  "action": "move",
+  "reason": "SDBH review C19 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins שָׁמֵם",
+  "to": "שמם"
+ },
+ {
+  "family": "נוד",
+  "id": "H4493",
+  "word": "מָנוֹד",
+  "action": "move",
+  "reason": "SDBH review C20 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins נָדַד",
+  "to": "נדד I"
+ },
+ {
+  "family": "נוד",
+  "id": "H5110",
+  "word": "נוּד",
+  "action": "move",
+  "reason": "SDBH review C20 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins נָדַד",
+  "to": "נדד I"
+ },
+ {
+  "family": "נוד",
+  "id": "H5112",
+  "word": "נוֹד",
+  "action": "move",
+  "reason": "SDBH review C20 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins נָדַד",
+  "to": "נדד I"
+ },
+ {
+  "family": "נוד",
+  "id": "H5205",
+  "word": "נִיד",
+  "action": "move",
+  "reason": "SDBH review C20 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins נָדַד",
+  "to": "נדד I"
+ },
+ {
+  "family": "קוף",
+  "id": "H8622",
+  "word": "תְּקוּפָה",
+  "action": "move",
+  "reason": "SDBH review C21 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins נָקַף",
+  "to": "נקף II"
+ },
+ {
+  "family": "יעז",
+  "id": "H3267",
+  "word": "יָעַז",
+  "action": "move",
+  "reason": "SDBH review C22 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins עָזַז",
+  "to": "עזז"
+ },
+ {
+  "family": "עוז",
+  "id": "H4581",
+  "word": "מָעוֹז",
+  "action": "move",
+  "reason": "SDBH review C23 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins עָזַז",
+  "to": "עזז"
+ },
+ {
+  "family": "עוז",
+  "id": "H5756",
+  "word": "עוּז",
+  "action": "move",
+  "reason": "SDBH review C23 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins עָזַז",
+  "to": "עזז"
+ },
+ {
+  "family": "רבה I",
+  "id": "H697",
+  "word": "אַרְבֶּה",
+  "action": "move",
+  "reason": "SDBH review C24 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins רָבַב",
+  "to": "רבב I"
+ },
+ {
+  "family": "רבה I",
+  "id": "H4766",
+  "word": "מַרְבֶה",
+  "action": "move",
+  "reason": "SDBH review C24 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins רָבַב",
+  "to": "רבב I"
+ },
+ {
+  "family": "רבה I",
+  "id": "H4767",
+  "word": "מִרְבָּה",
+  "action": "move",
+  "reason": "SDBH review C24 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins רָבַב",
+  "to": "רבב I"
+ },
+ {
+  "family": "רבה I",
+  "id": "H4768",
+  "word": "מַרְבִּית",
+  "action": "move",
+  "reason": "SDBH review C24 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins רָבַב",
+  "to": "רבב I"
+ },
+ {
+  "family": "רבה I",
+  "id": "H7235a",
+  "word": "רָבָה",
+  "action": "move",
+  "reason": "SDBH review C24 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins רָבַב",
+  "to": "רבב I"
+ },
+ {
+  "family": "רבה I",
+  "id": "H7236",
+  "word": "רְבָה",
+  "action": "move",
+  "reason": "SDBH review C24 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins רָבַב",
+  "to": "רבב I"
+ },
+ {
+  "family": "רבה I",
+  "id": "H7238",
+  "word": "רְבוּ",
+  "action": "move",
+  "reason": "SDBH review C24 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins רָבַב",
+  "to": "רבב I"
+ },
+ {
+  "family": "רבה I",
+  "id": "H8635",
+  "word": "תַּרְבּוּת",
+  "action": "move",
+  "reason": "SDBH review C24 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins רָבַב",
+  "to": "רבב I"
+ },
+ {
+  "family": "רבה I",
+  "id": "H8636",
+  "word": "תַּרְבִּית",
+  "action": "move",
+  "reason": "SDBH review C24 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins רָבַב",
+  "to": "רבב I"
+ },
+ {
+  "family": "word:שָׂפָם",
+  "id": "H8222",
+  "word": "שָׂפָם",
+  "action": "move",
+  "reason": "SDBH review C25 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins שָׂפָה",
+  "to": "שפה I"
+ },
+ {
+  "family": "word:אַגְמֹן",
+  "id": "H100",
+  "word": "אַגְמֹן",
+  "action": "move",
+  "reason": "SDBH review C26 (docs/sdbh-root-link-review.md): same root (weak letters or doubling) with a related meaning, joins אֲגַם",
+  "to": "אגם"
+ },
+ {
+  "family": "יחם",
+  "id": "H2528",
+  "word": "חֱמָא",
+  "action": "move",
+  "reason": "SDBH review D2 (docs/sdbh-root-link-review.md): same root with a related meaning (owner decision), joins חָמַם",
+  "to": "חמם"
+ },
+ {
+  "family": "יחם",
+  "id": "H2529b",
+  "word": "חֵמָה",
+  "action": "move",
+  "reason": "SDBH review D2 (docs/sdbh-root-link-review.md): same root with a related meaning (owner decision), joins חָמַם",
+  "to": "חמם"
+ },
+ {
+  "family": "יחם",
+  "id": "H2534",
+  "word": "חֵמָה",
+  "action": "move",
+  "reason": "SDBH review D2 (docs/sdbh-root-link-review.md): same root with a related meaning (owner decision), joins חָמַם",
+  "to": "חמם"
+ },
+ {
+  "family": "יחם",
+  "id": "H3179",
+  "word": "יָחַם",
+  "action": "move",
+  "reason": "SDBH review D2 (docs/sdbh-root-link-review.md): same root with a related meaning (owner decision), joins חָמַם",
+  "to": "חמם"
+ },
+ {
+  "family": "שוא II",
+  "id": "H4875",
+  "word": "מְשׁוֹאָה",
+  "action": "move",
+  "reason": "SDBH review D3 (docs/sdbh-root-link-review.md): same root with a related meaning (owner decision), joins שָׁאָה",
+  "to": "שאה I"
+ },
+ {
+  "family": "שוא II",
+  "id": "H7722a",
+  "word": "שׁוֹא",
+  "action": "move",
+  "reason": "SDBH review D3 (docs/sdbh-root-link-review.md): same root with a related meaning (owner decision), joins שָׁאָה",
+  "to": "שאה I"
+ },
+ {
+  "family": "שוא II",
+  "id": "H7722b",
+  "word": "שׁוֹאָה",
+  "action": "move",
+  "reason": "SDBH review D3 (docs/sdbh-root-link-review.md): same root with a related meaning (owner decision), joins שָׁאָה",
+  "to": "שאה I"
+ },
+ {
+  "family": "שוא II",
+  "id": "H8663",
+  "word": "תְּשֻׁאָה",
+  "action": "move",
+  "reason": "SDBH review D3 (docs/sdbh-root-link-review.md): same root with a related meaning (owner decision), joins שָׁאָה",
+  "to": "שאה I"
+ },
+ {
+  "family": "word:מַזָּרוֹת",
+  "id": "H4216",
+  "word": "מַזָּרוֹת",
+  "action": "move",
+  "reason": "SDBH review D6 (docs/sdbh-root-link-review.md): same root with a related meaning (owner decision), joins מַזָּלוֹת",
+  "to": "word:מַזָּלוֹת"
+ },
+ {
+  "family": "word:כְּנַעַנִי",
+  "id": "H3669a",
+  "word": "כְּנַעֲנִי",
+  "action": "name",
+  "reason": "gentilic Canaanite filed as a word (the common noun 'trader' is H3669b)"
+ },
+ {
+  "family": "קצה I",
+  "id": "H7113",
+  "word": "קְצַץ",
+  "action": "move",
+  "reason": "Aramaic קְצַץ 'cut off' is the same word as Hebrew קָצַץ 'cut off' — moved to its family",
+  "to": "קצץ"
+ },
+ {
+  "family": "word:אִיעֶזְרִי",
+  "id": "H373",
+  "word": "אִיעֶזְרִי",
+  "action": "name",
+  "reason": "Gentilic (an Iezrite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:אֲשׁוּרִי",
+  "id": "H805b",
+  "word": "אֲשׁוּרִי",
+  "action": "name",
+  "reason": "Gentilic (an Ashurite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:בָּֽבְלַי (arc)",
+  "id": "H896",
+  "word": "בָּֽבְלַי",
+  "action": "name",
+  "reason": "Gentilic (the Babylonians), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:בֵּית הָאֱלִי",
+  "id": "H1017",
+  "word": "בֵּית הָאֱלִי",
+  "action": "name",
+  "reason": "Gentilic (the Bethelite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "גון",
+  "id": "H1477",
+  "word": "גּוּנִי",
+  "action": "name",
+  "reason": "Gentilic (Gunite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:גִּלְעָדִי",
+  "id": "H1569",
+  "word": "גִּלְעָדִי",
+  "action": "name",
+  "reason": "Gentilic (Giladite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "גשר",
+  "id": "H1651",
+  "word": "גְּשׁוּרִי",
+  "action": "name",
+  "reason": "Gentilic (Geshurite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:גִּתִּי",
+  "id": "H1663",
+  "word": "גִּתִּי",
+  "action": "name",
+  "reason": "Gentilic (the Gittites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:זְבוּלֹנִי",
+  "id": "H2075",
+  "word": "זְבוּלֹנִי",
+  "action": "name",
+  "reason": "Gentilic (the Zebulonites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "בוס ‹Jebusite›",
+  "id": "H2983",
+  "word": "יְבוּסִי",
+  "action": "name",
+  "reason": "Gentilic (Jebusite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:יְרַחְמְאֵלִי",
+  "id": "H3397",
+  "word": "יְרַחְמְאֵלִי",
+  "action": "name",
+  "reason": "Gentilic (the Negeb of the Yeraḥmeelites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:יִשְׂרְאֵלִי",
+  "id": "H3481",
+  "word": "יִשְׂרְאֵלִי",
+  "action": "name",
+  "reason": "Gentilic (a Jisreelite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "כוש I",
+  "id": "H3569",
+  "word": "כּוּשִׁי",
+  "action": "name",
+  "reason": "Gentilic (Cushite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:כַּרְמְלִי",
+  "id": "H3761",
+  "word": "כַּרְמְלִי",
+  "action": "name",
+  "reason": "Gentilic (the Carmelite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "מאב",
+  "id": "H4125",
+  "word": "מוֹאָבִי",
+  "action": "name",
+  "reason": "Gentilic (Moabitish), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מְחֹלָתִי",
+  "id": "H4259",
+  "word": "מְחֹלָתִי",
+  "action": "name",
+  "reason": "Gentilic (the Mĕḥolathite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מָכִירִי",
+  "id": "H4354",
+  "word": "מָכִירִי",
+  "action": "name",
+  "reason": "Gentilic (the Machirites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מַעֲכָתִי",
+  "id": "H4602",
+  "word": "מַעֲכָתִי",
+  "action": "name",
+  "reason": "Gentilic (the Maachathites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מְצֹבָיָה",
+  "id": "H4677",
+  "word": "מְצֹבָיָה",
+  "action": "name",
+  "reason": "Gentilic (Metsobajah), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מֵרֹנֹתִי",
+  "id": "H4824",
+  "word": "מֵרֹנֹתִי",
+  "action": "name",
+  "reason": "Gentilic (the Merothonite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:מִשְׁרָעִי",
+  "id": "H4954",
+  "word": "מִשְׁרָעִי",
+  "action": "name",
+  "reason": "Gentilic (the Mishra‛ites), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:נְטֹפָתִי",
+  "id": "H5200",
+  "word": "נְטֹפָתִי",
+  "action": "name",
+  "reason": "Gentilic (the Neṭophathite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:סְפַרְוִי",
+  "id": "H5616",
+  "word": "סְפַרְוִי",
+  "action": "name",
+  "reason": "Gentilic (of Sepharvaim), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:עַמּוֹנִי",
+  "id": "H5984",
+  "word": "עַמּוֹנִי",
+  "action": "name",
+  "reason": "Gentilic (Ammonite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:עַרְבָתִי",
+  "id": "H6164",
+  "word": "עַרְבָתִי",
+  "action": "name",
+  "reason": "Gentilic (place of the depression), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:עַשְׁתְּרָתִי",
+  "id": "H6254",
+  "word": "עַשְׁתְּרָתִי",
+  "action": "name",
+  "reason": "Gentilic (Ashterathite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:קֵינִי",
+  "id": "H7017",
+  "word": "קֵינִי",
+  "action": "name",
+  "reason": "Gentilic (Kenite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:שׁוּנִי",
+  "id": "H7765",
+  "word": "שׁוּנִי",
+  "action": "name",
+  "reason": "Gentilic (a Shunite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:תִּמְנִי",
+  "id": "H8554",
+  "word": "תִּמְנִי",
+  "action": "name",
+  "reason": "Gentilic (the Timnite), a name like Edomite, Egyptian and Philistine"
+ },
+ {
+  "family": "word:בּוּל",
+  "id": "H945",
+  "word": "בּוּל",
+  "action": "name",
+  "reason": "Proper name (the month Bul), like Adar, Ziv and Nisan"
+ },
+ {
+  "family": "word:הַרְמוֹן",
+  "id": "H2038",
+  "word": "הַרְמוֹן",
+  "action": "name",
+  "reason": "Proper name (place, Amos 4:3)"
+ },
+ {
+  "family": "word:סִלָּא",
+  "id": "H5538",
+  "word": "סִלָּא",
+  "action": "name",
+  "reason": "Proper name (place, 2 Kgs 12:20)"
+ },
+ {
+  "family": "word:פַּרְעֹה",
+  "id": "H6547",
+  "word": "פַּרְעֹה",
+  "action": "name",
+  "reason": "Proper name (Pharaoh, the king of Egypt), as Sela treats other titles used as names"
+ },
+ {
+  "family": "word:רֶ֫בַע",
+  "id": "H7254",
+  "word": "רֶ֫בַע",
+  "action": "name",
+  "reason": "Proper name (Reba, king of Midian)"
+ },
+ {
+  "family": "גדד",
+  "id": "H1409",
+  "word": "גָּד",
+  "action": "split",
+  "reason": "גָּד 'fortune' is unrelated to גדד 'troop, penetrate'",
+  "new_label": "fortune"
+ },
+ {
+  "family": "",
+  "id": "H4136",
+  "word": "מוּל",
+  "action": "word",
+  "reason": "מוּל 'in front of' is a preposition (36 uses), filed as a name"
+ },
+ {
+  "family": "ירה I",
+  "id": "H4176",
+  "word": "מוֹרֶה",
+  "action": "name",
+  "reason": "Moreh is a place in all three occurrences (the oak(s) of Moreh, Gen 12:6, Deut 11:30; the hill of Moreh, Judg 7:1), tagged as a proper noun in Sela's text, not 'teacher'"
  }
 ]

@@ -260,6 +260,310 @@
   [
    "root:חדש",
    "root:word:חֲדַ֑ת (arc)"
+  ],
+  [
+   "root:word:אַל",
+   "root:word:אַל (arc)"
+  ],
+  [
+   "root:אמם ‹mother, tribe›",
+   "root:word:אֻמָּה (arc)"
+  ],
+  [
+   "root:אנף",
+   "root:word:אֲנַף (arc)"
+  ],
+  [
+   "root:ארח",
+   "root:word:אֹ֫רַח (arc)"
+  ],
+  [
+   "root:בין",
+   "root:word:בִּינָה (arc)"
+  ],
+  [
+   "root:בעל",
+   "root:word:בְּעֵל (arc)"
+  ],
+  [
+   "root:word:בַּר",
+   "root:word:בַּר (arc)"
+  ],
+  [
+   "root:בשר",
+   "root:word:בְּשַׁר (arc)"
+  ],
+  [
+   "root:גוב",
+   "root:word:גֹּב (arc)"
+  ],
+  [
+   "root:word:גִּזְבָּר",
+   "root:word:גִּזְבָּר (arc)"
+  ],
+  [
+   "root:גנז",
+   "root:word:גְּנַז (arc)"
+  ],
+  [
+   "root:גרם",
+   "root:word:גְּרַם (arc)"
+  ],
+  [
+   "root:דבר",
+   "root:word:דִּבְרָה (arc)"
+  ],
+  [
+   "root:דקק",
+   "root:word:דּוּק (arc)"
+  ],
+  [
+   "root:הלך",
+   "root:word:הוּךְ (arc)"
+  ],
+  [
+   "root:word:הֵיכָל",
+   "root:word:הֵיכַל (arc)"
+  ],
+  [
+   "root:זמן",
+   "root:word:זְמַן (arc)"
+  ],
+  [
+   "root:word:זַן",
+   "root:word:זַן (arc)"
+  ],
+  [
+   "root:זעק",
+   "root:word:זְעִ֑ק (arc)"
+  ],
+  [
+   "root:חדה II",
+   "root:word:חֶדְוָה (arc)"
+  ],
+  [
+   "root:חור I",
+   "root:word:חִוָּר (arc)"
+  ],
+  [
+   "root:חול II",
+   "root:word:חַ֫יִל (arc)"
+  ],
+  [
+   "root:חמר I ‹ferment, wine›",
+   "root:word:חֲמַר (arc)"
+  ],
+  [
+   "root:חנך II",
+   "root:word:חֲנֻכָּה (arc)"
+  ],
+  [
+   "root:טבח",
+   "root:word:טַבָּח (arc)"
+  ],
+  [
+   "root:טלל II",
+   "root:word:טְלַל (arc)"
+  ],
+  [
+   "root:יבש",
+   "root:word:יַבֶּ֫שֶׁת (arc)"
+  ],
+  [
+   "root:ירח",
+   "root:word:יְרַח (arc)"
+  ],
+  [
+   "root:word:כֵּן",
+   "root:word:כֵּן (arc)"
+  ],
+  [
+   "root:כתל",
+   "root:word:כְּתַל (arc)"
+  ],
+  [
+   "root:word:לֹא",
+   "root:word:לָא (arc)"
+  ],
+  [
+   "root:לחם II",
+   "root:word:לְחֵם (arc)"
+  ],
+  [
+   "root:מגר",
+   "root:word:מְגַר (arc)"
+  ],
+  [
+   "root:מות",
+   "root:word:מוֹת (arc)"
+  ],
+  [
+   "root:מחא",
+   "root:word:מְחָא (arc)"
+  ],
+  [
+   "root:משח",
+   "root:word:מְשַׁח (arc)"
+  ],
+  [
+   "root:נגה",
+   "root:word:נֹ֫גַהּ (arc)"
+  ],
+  [
+   "root:נדד I",
+   "root:word:נוּד (arc)"
+  ],
+  [
+   "root:נור",
+   "root:word:נוּר (arc)"
+  ],
+  [
+   "root:word:נֶ֫זֶק",
+   "root:arc:נזק"
+  ],
+  [
+   "root:נטר",
+   "root:word:נְטַר (arc)"
+  ],
+  [
+   "root:word:נֶ֫כֶס",
+   "root:word:נְכַס (arc)"
+  ],
+  [
+   "root:נשא I",
+   "root:word:נְשָׂא (arc)"
+  ],
+  [
+   "root:word:נִשְׁתְּוָן",
+   "root:word:נִשְׁתְּוָן (arc)"
+  ],
+  [
+   "root:סגד",
+   "root:word:סְגִ֑ד (arc)"
+  ],
+  [
+   "root:word:סָגָן",
+   "root:word:סְגַן (arc)"
+  ],
+  [
+   "root:סגר I",
+   "root:word:סְגַר (arc)"
+  ],
+  [
+   "root:סלק",
+   "root:word:נְסַק (arc)"
+  ],
+  [
+   "root:עבר",
+   "root:word:עֲבַר (arc)"
+  ],
+  [
+   "root:עוף I",
+   "root:word:עוֹף (arc)"
+  ],
+  [
+   "root:עור II",
+   "root:word:עִיר (arc)"
+  ],
+  [
+   "root:ענן I",
+   "root:word:עֲנָן (arc)"
+  ],
+  [
+   "root:ענף",
+   "root:word:עֲנַף (arc)"
+  ],
+  [
+   "root:ענש",
+   "root:word:עֲנָשׁ (arc)"
+  ],
+  [
+   "root:ערה",
+   "root:word:עַרְוָה (arc)"
+  ],
+  [
+   "root:עשת II",
+   "root:word:עֲשִׁת (arc)"
+  ],
+  [
+   "root:עתק",
+   "root:word:עַתִּיק (arc)"
+  ],
+  [
+   "root:word:פֵּ֫שֶׁר",
+   "root:arc:פשר"
+  ],
+  [
+   "root:word:פִּתְגָּם",
+   "root:word:פִּתְגָם (arc)"
+  ],
+  [
+   "root:צדק",
+   "root:word:צִדְקָה (arc)"
+  ],
+  [
+   "root:צור I",
+   "root:word:צַוַּאר (arc)"
+  ],
+  [
+   "root:צלם",
+   "root:word:צְלֵם (arc)"
+  ],
+  [
+   "root:צפר V",
+   "root:word:צְפִיר (arc)"
+  ],
+  [
+   "root:קבל",
+   "root:word:קַבֵּל (arc)"
+  ],
+  [
+   "root:רען",
+   "root:word:רַעֲנַן (arc)"
+  ],
+  [
+   "root:רעע II",
+   "root:word:רְעַע (arc)"
+  ],
+  [
+   "root:שאר II",
+   "root:word:שְׁאָר (arc)"
+  ],
+  [
+   "root:שבט",
+   "root:word:שְׁבַט (arc)"
+  ],
+  [
+   "root:שגל",
+   "root:word:שֵׁגָל (arc)"
+  ],
+  [
+   "root:שום I",
+   "root:word:שׂוּם (arc)"
+  ],
+  [
+   "root:שור IV ‹wall, row›",
+   "root:word:שׁוּר (arc)"
+  ],
+  [
+   "root:שלה I",
+   "root:word:שָׁלָה (arc)"
+  ],
+  [
+   "root:שלה I",
+   "root:word:שָׁלוּ (arc)"
+  ],
+  [
+   "root:שנה I",
+   "root:word:שְׁנָא (arc)"
+  ],
+  [
+   "root:שער I",
+   "root:word:שְׂעַר (arc)"
+  ],
+  [
+   "root:תמה",
+   "root:word:תְּמַהּ (arc)"
   ]
  ]
 }

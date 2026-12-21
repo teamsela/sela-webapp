@@ -42,6 +42,51 @@ describe("lookupRoot", () => {
     expect(rootId(8421)).toBe(rootId(7725));
   });
 
+  it("applies the SDBH review (docs/sdbh-root-link-review.md): Aramaic twins, other spellings, by-forms", () => {
+    expect(rootId(2493)).toBe(rootId(2472)); // Aramaic חֵלֶם with חֲלוֹם 'dream'
+    expect(rootId(5957)).toBe(rootId(5769)); // Aramaic עָלַם with עוֹלָם 'forever'
+    expect(rootId(6959)).toBe(rootId(3553)); // קוֹבַע, another spelling of כּוֹבַע 'helmet'
+    expect(rootId(8671)).toBe(rootId(8672)); // תְּשִׁיעִי 'ninth' with תֵּשַׁע 'nine', like every other ordinal
+    expect(rootId(2247)).toBe(rootId(2244)); // חבה / חבא 'hide' (א / ה)
+    expect(rootId(5763)).toBe(rootId(5768)); // עוּל 'suckle' / עוֹלֵל 'child' (doubling)
+    expect(root(8671).member?.label).toBe("ninth"); // a word keeps its own label in its new family
+    expect(root(3267).member?.label).toBe("insolent"); // יָעַז in the עזז family, not the lexicon's "a barbarous"
+  });
+
+  it("joins Aramaic words to the same Hebrew word, each keeping its own label", () => {
+    expect(rootId(6755)).toBe(rootId(6754)); // צְלֵם / צֶלֶם 'image'
+    expect(rootId(3809)).toBe(rootId(3808)); // לָא / לֹא 'not'
+    expect(rootId(1965)).toBe(rootId(1964)); // הֵיכַל / הֵיכָל 'palace, temple'
+    expect(rootId(8133)).toBe(rootId(8132)); // שְׁנָא / שָׁנָא 'change'
+    expect(rootId(1247)).toBe(rootId(1248)); // Aramaic בַּר / Hebrew בַּר 'son' (still apart from בֵּן)
+    expect(rootId(1247)).not.toBe(rootId(1121));
+    expect(rootId(7113)).toBe(rootId(7112)); // קְצַץ / קָצַץ 'cut off'
+    // a twin is labelled by its own meaning, not the family's: not "male goat", "mother", "slaughter"
+    expect(root(8177).member?.label).toBe("hair");
+    expect(root(524).member?.label).toBe("nation");
+    expect(root(2877).member?.label).toBe("guard");
+    expect(root(2423).member?.label).toBe("beast"); // an earlier twin, חֵיוָא in the חיה 'live' family
+  });
+
+  it("keeps look-alikes apart when their meanings are not related", () => {
+    expect(rootId(1480)).not.toBe(rootId(1610)); // גּוּפָה 'corpse' / גַּף 'alone'
+    expect(rootId(802)).not.toBe(rootId(376)); // אִשָּׁה 'woman' / אִישׁ 'man': wordplay, not one root
+    expect(rootId(5637)).not.toBe(rootId(5493)); // סָרַר 'be stubborn' / סוּר 'turn aside'
+    expect(rootId(1121)).not.toBe(rootId(1129)); // בֵּן 'son' / בָּנָה 'build'
+    expect(rootId(5368)).not.toBe(rootId(5367)); // Aramaic נְקַשׁ 'knock' / Hebrew נָקַשׁ 'lay a snare'
+  });
+
+  it("treats peoples, months and titles used as names as names, like Edomite and Nisan", () => {
+    for (const s of [2983, 4125, 5984, 1569, 3569, 7017, 945, 6547]) {
+      // Jebusite, Moabite, Ammonite, Gileadite, Cushite, Kenite, Bul, Pharaoh
+      expect(root(s).root).toBeUndefined();
+      expect(root(s).isName).toBe(true);
+    }
+    expect(root(7249).isName).toBeUndefined(); // רַב־סָרִיס 'chief officer' is a title, still a word
+    expect(root(762).isName).toBeUndefined(); // אֲרָמִית 'in Aramaic' is a word
+    expect(root(1416).root).toBeDefined(); // גְּדוּד 'troop' keeps its family without גָּד 'fortune'
+  });
+
   it("marks proper names, which get no root", () => {
     expect(root(5838).root).toBeUndefined(); // Azariah is not grouped with עזר 'help'
     expect(root(3478).root).toBeUndefined(); // Israel
@@ -50,6 +95,50 @@ describe("lookupRoot", () => {
     expect(root(1339).isName).toBe(true); // Bathsheba
     expect(root(3068).isName).toBeUndefined(); // God's name is a group of its own
     expect(root(430).isName).toBeUndefined();
+  });
+
+  it("does not treat a word as a name because its Strong's number also covers a name", () => {
+    expect(root(7218).isName).toBeUndefined(); // רֹאשׁ 'head' (Rosh, Ezek 38:2, is a name)
+    expect(root(7218).root).toBeDefined();
+    expect(root(7218, "ezekiel", 38, 2).isName).toBe(true);
+    expect(root(6965).isName).toBeUndefined(); // קוּם 'arise'
+    // Jer 51:1 לֵב קָמָי: Sela's text tags קָמָי 'those who rise up' as a verb, so it joins קוּם
+    expect(root(6965, "jeremiah", 51, 1).isName).toBeUndefined();
+    expect(rootId(6965, "jeremiah", 51, 1)).toBe(rootId(6965));
+    // גָּדוֹל 'great' and הִגְדַּלְתָּ 'you increased' repeat a root in Isaiah 9:2-3 (Haggedolim, Neh 11:14, is a name)
+    expect(root(1419, "isaiah", 9, 2).isName).toBeUndefined();
+    expect(rootId(1419, "isaiah", 9, 2)).toBeDefined();
+    expect(rootId(1419, "isaiah", 9, 2)).toBe(rootId(1431, "isaiah", 9, 3));
+    expect(root(1419, "nehemiah", 11, 14).isName).toBe(true);
+    // כְּנַעַן 'merchant' and כְּנַעֲנִי 'trader' are one word family; Canaan and Canaanite are names
+    const merchant = root(3667, "zephaniah", 1, 11);
+    expect(merchant.isName).toBeUndefined();
+    expect(merchant.root?.id).toBe(root(3669, "proverbs", 31, 24).root?.id);
+    expect(root(3667, "genesis", 9, 18).isName).toBe(true);
+    expect(root(3669, "genesis", 12, 6).isName).toBe(true);
+  });
+
+  it("decides names by how Sela's text tags each occurrence", () => {
+    // names the text reads as words join their family: Mara 'bitter' (Ruth 1:20 'call me Mara, for
+    // Shaddai has dealt very bitterly with me'), Abaddon 'destruction' (Job 26:6)
+    expect(root(4755, "ruth", 1, 20).isName).toBeUndefined();
+    expect(rootId(4755, "ruth", 1, 20)).toBe(rootId(4843, "ruth", 1, 20));
+    expect(rootId(11, "job", 26, 6)).toBe(rootId(6));
+    expect(root(11, "job", 26, 6).member?.label).toBe("destruction");
+    // a name in two words from different roots: each part joins its own family and counts once
+    expect(isCompoundWord(4036)).toBe(false);
+    expect(rootId(4036, "jeremiah", 20, 3)).toBe(rootId(4032, "jeremiah", 20, 10)); // מָגוֹר 'terror'
+    expect(root(4036, "jeremiah", 20, 3, 1).root?.id).toBe(rootId(5439, "jeremiah", 20, 10)); // מִסָּבִיב 'around'
+    expect(rootId(439, "genesis", 35, 8)).toBe(rootId(437, "genesis", 35, 8)); // Allon-bacuth: 'oak'...
+    expect(root(439, "genesis", 35, 8, 1).root?.id).toBe(rootId(1058)); // ...'of weeping'
+    // names Sela's text tags as names stay names, matched with their name
+    expect(root(4176, "genesis", 12, 6).isName).toBe(true); // Moreh, not 'teacher'
+    const benjaminite = root(3227, "1 samuel", 9, 1);
+    expect(benjaminite.isName).toBe(true); // 'a Benjaminite', not 'right hand'
+    expect(benjaminite.nameGroup).toBe(1145);
+    expect(root(3227, "ezekiel", 4, 6).root?.id).toBe(rootId(3225)); // 'right side'
+    expect(root(6077, "nehemiah", 3, 26).isName).toBe(true); // Ophel: its family also means 'tumors'
+    expect(root(842, "judges", 6, 25).isName).toBe(true); // Asherah: its root would link it to 'blessed'
   });
 
   it("knows which dictionary words are written as several words", () => {
@@ -123,7 +212,7 @@ const word = (wordId: number, strongNumber: number, wlcWord = "", book = "psalms
     wordId, strongNumber, wlcWord, chapter, verse, gloss: "", ETCBCgloss: "",
     motifData: {
       lemma: info.lemma ?? "", lemmaGloss: info.lemmaGloss, lemmaQualifier: info.lemmaQualifier,
-      categories: [], root: info.root, isName: info.isName, member: info.member,
+      categories: [], root: info.root, isName: info.isName, nameGroup: info.nameGroup, member: info.member,
     },
   } as unknown as WordProps;
 };
@@ -146,11 +235,11 @@ describe("repeated-word grouping", () => {
     expect(wordsInSameGroups(seat, groups).map((w) => w.wordId)).toEqual([1, 2]);
   });
 
-  it("leaves proper names out: not grouped with words of the same root, nor with themselves", () => {
+  it("never groups a proper name with words of its root (Azariah / עֵזֶר 'help')", () => {
     const groups = extractIdenticalWordsFromPassage(passage);
     expect(wordsInSameGroups(help, groups).map((w) => w.wordId)).toEqual([3]);
     expect(wordsInSameGroups(azariah, groups).map((w) => w.wordId)).toEqual([4]);
-    expect(wordGroupKey(azariah)).toBeUndefined();
+    expect(wordGroupKey(azariah)).not.toBe(wordGroupKey(help));
   });
 
   it("matches untagged words by spelling instead of lumping them together", () => {
@@ -167,11 +256,30 @@ describe("repeated-word grouping", () => {
     expect(seatLabel.english).toBe("sit");
   });
 
-  it("makes no chip for a repeated name, nor for a name written as two words (Ps 51:1 בַּת־שָׁבַע)", () => {
-    const azariahs = passageOf([word(10, 5838), word(11, 5838)]);
-    expect(extractIdenticalWordsFromPassage(azariahs).size).toBe(0);
-    const bathsheba = passageOf([word(12, 1339, "בַּת־", "psalms", 51, 1), word(13, 1339, "שָֽׁבַע׃", "psalms", 51, 1, 1)]);
-    expect(extractIdenticalWordsFromPassage(bathsheba).size).toBe(0);
+  it("matches a repeated name with itself, labelled by the name", () => {
+    const azariahs = [word(10, 5838), word(11, 5838)];
+    const groups = extractIdenticalWordsFromPassage(passageOf(azariahs));
+    expect(groups.get(wordGroupKey(azariahs[0])!)!.map((w) => w.wordId)).toEqual([10, 11]);
+    const label = groupLabel(wordGroupKey(azariahs[0])!, azariahs);
+    expect(label.english).toBe("Azariah");
+    expect(label.hebrew.normalize("NFD")).not.toMatch(/[\u0591-\u05C7]/); // bare letters, like every chip
+  });
+
+  it("treats one name's Hebrew/Aramaic and long/short spellings as one name, other names apart", () => {
+    expect(wordGroupKey(word(1, 1840))).toBe(wordGroupKey(word(2, 1841))); // דָּנִיֵּאל Hebrew / Aramaic
+    expect(wordGroupKey(word(1, 3083))).toBe(wordGroupKey(word(2, 3129))); // יְהוֹנָתָן / יוֹנָתָן
+    expect(wordGroupKey(word(1, 7927))).toBe(wordGroupKey(word(2, 7928))); // שְׁכֶם the city / שֶׁכֶם the man
+    expect(wordGroupKey(word(1, 5146))).not.toBe(wordGroupKey(word(2, 5270))); // נֹחַ Noah / נֹעָה Noa
+    expect(wordGroupKey(word(1, 2526))).not.toBe(wordGroupKey(word(2, 1990))); // חָם / הָם
+    expect(root(7218, "ezekiel", 38, 2).lemmaGloss).toBe("Rosh"); // a name sharing its number with רֹאשׁ 'head'
+    expect(root(4136).isName).toBeUndefined(); // מוּל 'in front of' is a word
+  });
+
+  it("counts a name written as two words once (Ps 51:1 בַּת־שָׁבַע)", () => {
+    const parts = [word(12, 1339, "בַּת־", "psalms", 51, 1), word(13, 1339, "שָֽׁבַע׃", "psalms", 51, 1, 1)];
+    parts[1].motifData = { ...parts[1].motifData!, compoundPart: true }; // set while loading the passage
+    const words = extractIdenticalWordsFromPassage(passageOf(parts)).get(wordGroupKey(parts[0])!)!;
+    expect(groupOccurrences(words)).toBe(1);
   });
 
   it("counts a word written as several words once (Ps 57:1 אַל־תַּשְׁחֵת)", () => {
@@ -224,6 +332,21 @@ describe("repeated-word grouping", () => {
     const [m, w] = disambiguateGroupLabels([marker, withWord]);
     expect(nfc(m.hebrew)).toBe(nfc("אֵת · אוֹתוֹ"));
     expect(nfc(w.hebrew)).toBe(nfc("אֵת · אִתּוֹ"));
+  });
+
+  it("shows Aramaic chips by the same rule: bare letters, pointed only to tell chips apart", () => {
+    const niqqud = /[\u0591-\u05BD\u05BF\u05C4\u05C5\u05C7]/;
+    const image = groupLabel(wordGroupKey(word(50, 6755, "", "daniel", 3, 1))!, [word(50, 6755, "", "daniel", 3, 1)]);
+    expect(nfc(image.hebrew)).toBe(nfc("צלם")); // צְלֵם joins Hebrew צֶלֶם: its root letters
+    const floor = groupLabel(wordGroupKey(word(51, 147, "", "daniel", 2, 35))!, [word(51, 147, "", "daniel", 2, 35)]);
+    expect(floor.hebrew.normalize("NFD")).not.toMatch(niqqud); // אִדַּר, an Aramaic word of its own
+    const [doNot, to] = disambiguateGroupLabels([
+      groupLabel(wordGroupKey(word(52, 409))!, [word(52, 409)]), // Aramaic אַל 'do not'
+      groupLabel(wordGroupKey(word(53, 413))!, [word(53, 413)]), // אֶל 'to'
+    ]);
+    expect(nfc(doNot.hebrew)).toBe(nfc("אַל")); // same letters: pointed, like Hebrew chips
+    expect(nfc(to.hebrew)).toBe(nfc("אֶל"));
+    expect(nfc(disambiguateGroupLabels([image])[0].hebrew)).toBe(nfc("צלם"));
   });
 
   it("falls back to Hebrew homonym numerals, never Roman ones", () => {

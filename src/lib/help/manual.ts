@@ -917,13 +917,24 @@ export const MANUAL: ManualPart[] = [
             items: [
               "Words that only look alike stay apart: [[he:דָּבָר]] \"word\" and [[he:דֶּבֶר]] \"plague\".",
               "Small words such as [[he:כִּי]] and [[he:אֵת]] only match themselves.",
-              "Proper names of people and places are left out. God's names are the exception: [[he:יהוה]] with [[he:יָהּ]], and [[he:אֱלֹהִים]] with [[he:אֵל]].",
+              "Proper names of people and places are matched only with the same name, so [[he:עֲזַרְיָה]] \"Azariah\" is not grouped with [[he:עֵזֶר]] \"help\". God's names are grouped: [[he:יהוה]] with [[he:יָהּ]], and [[he:אֱלֹהִים]] with [[he:אֵל]].",
               "A word written as two ([[he:אַל־תַּשְׁחֵת]]) counts once.",
             ],
           },
         ],
+        notes: [
+          "The goal: a label should help you see a real repetition in the passage, one a Hebrew reader would notice and that means something. A link that would only distract is left out, even when a dictionary makes it.",
+          "The core rules follow from that: group words by meaning, keep homonyms apart, and don't treat words spelled completely differently as one root.",
+          "Grouped by meaning: homonyms stay apart ([[he:דָּבָר]] \"word\", [[he:דֶּבֶר]] \"plague\"), and so do words whose meanings are unrelated, even when dictionaries trace them to one root.",
+          "One word, several spellings: other spellings of a word join it ([[he:קוֹבַע]] / [[he:כּוֹבַע]] \"helmet\"), as do forms of one root with a weak or doubled letter and the same meaning ([[he:חבה]] / [[he:חבא]] \"hide\", [[he:עול]] / [[he:עולל]]). Words spelled completely differently are not one root.",
+          "Aramaic: an Aramaic word joins the same Hebrew word ([[he:צְלֵם]] / [[he:צֶלֶם]] \"image\") and keeps its own English label. Aramaic synonyms from another root stay apart ([[he:בַּר]] / [[he:בֵּן]] \"son\").",
+          "Names are decided word by word, not for a whole dictionary entry: Haggedolim (Nehemiah 11:14) is a name, but [[he:גָּדוֹל]] \"great\" in Isaiah 9:2 still joins [[he:הִגְדַּלְתָּ]] \"you increased\" in 9:3. A name the text reads as an ordinary word joins its root: Naomi's [[he:מָרָא]] \"Mara\" with [[he:הֵמַר]] \"dealt bitterly\" (Ruth 1:20), and each half of [[he:מָגוֹר מִסָּבִיב]] \"Terror on every side\" (Jeremiah 20:3). A few stay names where the link would mislead, such as Asherah, whose root would tie it to [[he:אַשְׁרֵי]] \"blessed\".",
+          "Names (people, places, peoples, months) match only the same name. One name's Hebrew and Aramaic forms and its long and short spellings count as one ([[he:יְהוֹנָתָן]] / [[he:יוֹנָתָן]] \"Jonathan\"); different names that English spells alike stay apart ([[he:חָם]] / [[he:הָם]] \"Ham\"). English names use common modern spellings (Joshua, Absalom).",
+          "Chip letters: Hebrew and Aramaic labels show bare letters; vowels appear only to tell two labels with the same letters apart.",
+          "English labels are reviewed plain English for the word the passage uses most, without \"to\" on verbs, and never show Hebrew.",
+        ],
         source:
-          "Root data from the [Open Scriptures Hebrew Lexicon](https://github.com/openscriptures/HebrewLexicon) (Brown-Driver-Briggs index and Strong's Hebrew Dictionary) and the [Open Scriptures Hebrew Bible](https://hb.openscriptures.org) morphology, CC BY 4.0, with groupings adapted by BiblePoetry.",
+          "Root data from the [Open Scriptures Hebrew Lexicon](https://github.com/openscriptures/HebrewLexicon) (Brown-Driver-Briggs index and Strong's Hebrew Dictionary) and the [Open Scriptures Hebrew Bible](https://hb.openscriptures.org) morphology, CC BY 4.0, with groupings adapted by BiblePoetry. English spellings of names from [STEPBible.org](https://github.com/STEPBible/STEPBible-Data) TBESH, CC BY 4.0.",
         topics: [
           {
             id: "roots-use",
