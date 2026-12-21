@@ -44,6 +44,7 @@ export type StropheMap = {
 
 export type StanzaMetadata = {
     expanded?: boolean;
+    // The stanza heading. Stored as `title` so saved studies keep loading.
     title?: string;
 }
 

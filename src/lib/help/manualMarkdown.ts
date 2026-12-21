@@ -24,7 +24,7 @@ const ICON_NAME: Record<ManualIcon, string> = {
   undo: "Undo",
   redo: "Redo",
   reader: "Reader view",
-  notes: "Notes",
+  heading: "Strophe heading",
   select: "Select",
   collapse: "Collapse",
   trash: "Trash",

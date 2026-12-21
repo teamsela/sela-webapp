@@ -29,9 +29,9 @@ describe("control names drawn as the controls", () => {
     expect(chips("Click Fill color and pick a color.").names).toEqual(["Fill color"]);
   });
 
-  it("draws the strophe selector and the note button with their icons", () => {
+  it("draws the strophe selector and the heading button with their icons", () => {
     expect(chips("Select strophe 2: click its strophe selector")).toMatchObject({ names: ["strophe selector"], icons: 1 });
-    expect(chips("Open the note: click the note button")).toMatchObject({ names: ["Note"], icons: 1 });
+    expect(chips("Click the heading button on strophe 1")).toMatchObject({ names: ["Heading"], icons: 1 });
   });
 
   it("draws Clear Highlight as the plain button it becomes, Smart Highlight as the blue one", () => {

@@ -17,8 +17,17 @@ const allTexts = () =>
   ]);
 
 describe("manual content", () => {
-  it("has the three parts in order: Box Display, Toolbar, Smart Tools", () => {
-    expect(MANUAL.map((p) => p.title)).toEqual(["Box Display", "Toolbar", "Smart Tools"]);
+  it("has its parts in order, one per Smart Tool after the overview", () => {
+    expect(MANUAL.map((p) => p.title)).toEqual([
+      "Box Display",
+      "Toolbar",
+      "Smart Tools",
+      "Layers",
+      "Smart Tool: Structure",
+      "Smart Tool: Motif",
+      "Smart Tool: Syntax",
+      "Smart Tool: Sounds",
+    ]);
   });
 
   it("uses unique section and topic ids", () => {
@@ -32,6 +41,15 @@ describe("manual content", () => {
     const tokens = allTexts().flatMap((t) => [...t.matchAll(/\{\{([^}]*)\}\}/g)].map((m) => m[1]));
     expect(tokens.length).toBeGreaterThan(0);
     tokens.forEach((t) => expect(MANUAL_ICONS).toContain(t));
+  });
+
+  it("puts heading how-tos in the Strophe and Stanza pop-ups, not in Box Display", () => {
+    const ids = (sectionId: string) => findSection(sectionId)!.section.topics.map((t) => t.id);
+    expect(ids("strophe")).toContain("strophe-heading");
+    expect(ids("stanza")).toContain("stanza-heading");
+    const boxDisplay = MANUAL.find((p) => p.id === "box-display")!.sections.flatMap((s) => s.topics.map((t) => t.id));
+    expect(boxDisplay).not.toContain("strophe-heading");
+    expect(boxDisplay).not.toContain("stanza-heading");
   });
 
   it("has every section a pop-up opens", () => {
@@ -157,7 +175,7 @@ describe("ManualInfoDialog", () => {
     const dialog = screen.getByRole("dialog", { name: "Accents in Poetry" });
     await user.click(within(dialog).getByRole("button", { name: /Full manual/ }));
     expect(screen.getByRole("navigation", { name: "Manual contents" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 3, name: "Structure: Accents in Poetry" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Accents in Poetry" })).toBeInTheDocument();
   });
 
   it("closes on Escape while focus is in it", () => {
