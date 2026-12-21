@@ -139,6 +139,6 @@ export const ClearWorkspaceColorIcon = (p: IconProps) => (
   <Svg {...p}>
     <path d="M21 10V6.5A3.5 3.5 0 0 0 17.5 3h-11A3.5 3.5 0 0 0 3 6.5v11A3.5 3.5 0 0 0 6.5 21H10" />
     <path d="M6.5 7h11M6.5 10.5h8M6.5 14h5" strokeWidth={1.8} />
-    <Eraser cx={17.2} cy={17.2} length={11.5} thickness={6} />
+    <Eraser cx={17} cy={17} length={11} thickness={6.5} />
   </Svg>
 );
