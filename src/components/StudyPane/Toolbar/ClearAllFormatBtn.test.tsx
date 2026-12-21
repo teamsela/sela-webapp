@@ -17,7 +17,27 @@ vi.mock("@/lib/actions", () => ({ updateMetadataInDb: updateMock }));
 import { ClearAllFormatBtn } from "./Buttons";
 import { FormatContext } from "../index";
 
-const makeContext = (metadata: StudyMetadata, tick: number) => ({
+const letterState = (overrides: Record<string, unknown> = {}) => ({
+  ctxHighlightedSoundChipIds: [] as string[],
+  ctxSetHighlightedSoundChipIds: vi.fn(),
+  ctxSetSelectedSoundChipIds: vi.fn(),
+  ctxSoundHighlightEnabled: false,
+  ctxSetSoundHighlightEnabled: vi.fn(),
+  ctxHighlightedLetterChipIds: [] as string[],
+  ctxSetHighlightedLetterChipIds: vi.fn(),
+  ctxSetSelectedLetterChipIds: vi.fn(),
+  ctxLetterHighlightEnabled: false,
+  ctxSetLetterHighlightEnabled: vi.fn(),
+  ctxHighlightedPgnAffixCodes: [] as string[],
+  ctxSetHighlightedPgnAffixCodes: vi.fn(),
+  ctxSetSelectedPgnAffixCodes: vi.fn(),
+  ctxPgnAffixHighlightEnabled: false,
+  ctxSetPgnAffixHighlightEnabled: vi.fn(),
+  ...overrides,
+});
+
+const makeContext = (metadata: StudyMetadata, tick: number, letters: Record<string, unknown> = {}) => ({
+  ...letterState(letters),
   ctxStudyId: "s1",
   ctxStudyMetadata: metadata,
   ctxWordsColorMap: new Map<number, ColorData>(),
@@ -70,5 +90,32 @@ describe("ClearAllFormatBtn", () => {
       </FormatContext.Provider>,
     );
     expect(disabled(container)).toBe(false);
+  });
+
+  it.each([
+    ["Sounds", { ctxSoundHighlightEnabled: true, ctxHighlightedSoundChipIds: ["sibilants"] }],
+    ["Hebrew Letters Distribution", { ctxLetterHighlightEnabled: true, ctxHighlightedLetterChipIds: ["aleph"] }],
+    ["PGN Hebrew Affixes", { ctxPgnAffixHighlightEnabled: true, ctxHighlightedPgnAffixCodes: ["3ms"] }],
+  ])("turns on for %s letter colours alone, and clears every letter colour", (_name, letters) => {
+    const metadata = { words: {} } as unknown as StudyMetadata;
+    const ctx = makeContext(metadata, 0, letters);
+    const { container } = render(
+      <FormatContext.Provider value={ctx as any}>
+        <ClearAllFormatBtn setColorAction={vi.fn()} />
+      </FormatContext.Provider>,
+    );
+    expect(disabled(container)).toBe(false);
+
+    fireEvent.click(container.querySelector("button")!);
+    for (const setter of [
+      ctx.ctxSetHighlightedSoundChipIds, ctx.ctxSetSelectedSoundChipIds,
+      ctx.ctxSetHighlightedLetterChipIds, ctx.ctxSetSelectedLetterChipIds,
+      ctx.ctxSetHighlightedPgnAffixCodes, ctx.ctxSetSelectedPgnAffixCodes,
+    ]) {
+      expect(setter).toHaveBeenCalledWith([]);
+    }
+    for (const setter of [ctx.ctxSetSoundHighlightEnabled, ctx.ctxSetLetterHighlightEnabled, ctx.ctxSetPgnAffixHighlightEnabled]) {
+      expect(setter).toHaveBeenCalledWith(false);
+    }
   });
 });

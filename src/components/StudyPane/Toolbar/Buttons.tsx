@@ -612,15 +612,38 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
     ctxAddToHistory, ctxSetWordsColorMap,
     ctxSetActiveHighlightId, ctxHighlightCacheRef, ctxActiveHighlightIds,
     ctxWordsColorMap, ctxSetStudyMetadata,
+    ctxHighlightedSoundChipIds, ctxSetHighlightedSoundChipIds, ctxSetSelectedSoundChipIds, ctxSoundHighlightEnabled, ctxSetSoundHighlightEnabled,
+    ctxHighlightedLetterChipIds, ctxSetHighlightedLetterChipIds, ctxSetSelectedLetterChipIds, ctxLetterHighlightEnabled, ctxSetLetterHighlightEnabled,
+    ctxHighlightedPgnAffixCodes, ctxSetHighlightedPgnAffixCodes, ctxSetSelectedPgnAffixCodes, ctxPgnAffixHighlightEnabled, ctxSetPgnAffixHighlightEnabled,
   } = useContext(FormatContext);
+
+  // Letter-level colours (Sounds, Hebrew Letters Distribution, PGN Hebrew
+  // Affixes) are view state, not study metadata, so they are checked here.
+  const hasLetterColors =
+    (ctxSoundHighlightEnabled && ctxHighlightedSoundChipIds.length > 0) ||
+    (ctxLetterHighlightEnabled && ctxHighlightedLetterChipIds.length > 0) ||
+    (ctxPgnAffixHighlightEnabled && ctxHighlightedPgnAffixCodes.length > 0);
 
   // Derived on every render rather than in an effect: strophe colours are
   // written into the metadata in place, so an effect keyed on the metadata
   // object never re-ran and the button stayed disabled for strophe-only colours.
-  const buttonEnabled = hasAnyColorFormatting(ctxStudyMetadata, ctxWordsColorMap);
+  const buttonEnabled = hasAnyColorFormatting(ctxStudyMetadata, ctxWordsColorMap) || hasLetterColors;
+
+  const clearLetterColors = () => {
+    ctxSetHighlightedSoundChipIds([]);
+    ctxSetSelectedSoundChipIds([]);
+    ctxSetSoundHighlightEnabled(false);
+    ctxSetHighlightedLetterChipIds([]);
+    ctxSetSelectedLetterChipIds([]);
+    ctxSetLetterHighlightEnabled(false);
+    ctxSetHighlightedPgnAffixCodes([]);
+    ctxSetSelectedPgnAffixCodes([]);
+    ctxSetPgnAffixHighlightEnabled(false);
+  };
 
   const handleClick = () => {
     setColorAction(ColorActionType.resetAllColor);
+    clearLetterColors();
     ctxSetColorFill(CLEAR_SWATCH);
     ctxSetBorderColor(CLEAR_SWATCH);
     ctxSetTextColor(CLEAR_SWATCH);
