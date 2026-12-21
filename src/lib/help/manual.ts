@@ -634,8 +634,8 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "view-options",
-        title: "Reader View and Language",
-        intro: ["The buttons at the right end of the toolbar change the view, not the study."],
+        title: "Reader View",
+        intro: ["The button at the right end of the toolbar changes the view, not the study."],
         topics: [
           {
             id: "reader",
@@ -646,6 +646,13 @@ export const MANUAL: ManualPart[] = [
             result: "The passage follows the translation's own line and paragraph breaks, with stanzas stacked.",
             keywords: ["read mode", "readme", "book", "paragraph"],
           },
+        ],
+      },
+      {
+        id: "language-display",
+        title: "Language Display",
+        intro: ["The A, Aא and א buttons change which text is shown, not the study."],
+        topics: [
           {
             id: "language",
             title: "How do I switch between English and Hebrew?",

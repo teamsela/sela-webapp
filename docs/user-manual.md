@@ -444,15 +444,19 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 - Each layer has its own stanza headings.
 - Merging stanzas keeps both headings, joined with " | ".
 
-### Reader View and Language
+### Reader View
 
-The buttons at the right end of the toolbar change the view, not the study.
+The button at the right end of the toolbar changes the view, not the study.
 
 #### How do I read the passage as plain text?
 
 1. Click `Reader view`. Click again to return.
 
 **You'll see:** The passage follows the translation's own line and paragraph breaks, with stanzas stacked.
+
+### Language Display
+
+The A, Aא and א buttons change which text is shown, not the study.
 
 #### How do I switch between English and Hebrew?
 

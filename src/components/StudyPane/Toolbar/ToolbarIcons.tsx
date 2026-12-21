@@ -69,11 +69,11 @@ export const WordBoxesIcon = (p: IconProps) => (
 */
 export const UniformWidthIcon = (p: IconProps) => (
   <Svg {...p}>
-    <rect x="3.5" y="6" width="6" height="4.5" rx="1.4" />
-    <rect x="14.5" y="6" width="6" height="4.5" rx="1.4" />
-    <rect x="3.5" y="13.5" width="6" height="4.5" rx="1.4" />
-    <rect x="14.5" y="13.5" width="6" height="4.5" rx="1.4" />
-    <path d="M1 4v16M12 4v16M23 4v16" strokeWidth={1} strokeDasharray="1.6 2.2" />
+    <rect x="2.5" y="6" width="7.5" height="4.5" rx="1.4" />
+    <rect x="14" y="6" width="7.5" height="4.5" rx="1.4" />
+    <rect x="2.5" y="13.5" width="7.5" height="4.5" rx="1.4" />
+    <rect x="14" y="13.5" width="7.5" height="4.5" rx="1.4" />
+    <path d="M0.5 4v16M12 4v16M23.5 4v16" strokeWidth={1} strokeDasharray="1.6 2.2" />
   </Svg>
 );
 
