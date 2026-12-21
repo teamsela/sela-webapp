@@ -1,6 +1,6 @@
 "use client";
 
-import { LuUndo2, LuRedo2, LuNotebookPen, LuPaintBucket, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
+import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
 import { CgEreader } from "react-icons/cg";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
 import { BorderColorIcon, ClearWorkspaceColorIcon, FontColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
@@ -909,25 +909,6 @@ export const CloneStudyBtn = ({
     </>   
   );
 };
-
-export const StropheNoteBtn = () => {
-  const { ctxStropheNoteBtnOn, ctxSetStropheNoteBtnOn, ctxLanguageMode } = useContext(FormatContext)
-  const disabled = ctxLanguageMode === LanguageMode.Parallel;
-  return (
-    <div data-tour="notes-toggle">
-      <button 
-        className={`${ctxStropheNoteBtnOn ? 'bg-white': ''} py-2 px-2 rounded-[5px] bg-[#F2F2F2] border-[2px] border-[#D9D9D9] top-0 w-full h-[40px] place-content-around items-center ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-        onClick={() => {!disabled && ctxSetStropheNoteBtnOn(!ctxStropheNoteBtnOn)}}
-        disabled={disabled}
-        aria-label="Strophe notes"
-        aria-pressed={ctxStropheNoteBtnOn}
-        title={disabled ? "Notes aren't available in the English + Hebrew view. Switch to A or \u05d0." : "Strophe notes"}
-      >
-      <LuNotebookPen />
-      </button>
-    </div>
-  )
-}
 
 export const ReadmeBtn = () => {
   const { ctxReadmeBtnOn, ctxSetReadmeBtnOn } = useContext(FormatContext)

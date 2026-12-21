@@ -54,8 +54,8 @@ for r in R:
         else: unresolved.append((k,target[k]))
 # 2b) false-match audit (decisions/audit_fixes.json, reviewed): a word whose meaning is unrelated to its
 # family gets a group of its own ("split") or joins the Hebrew family of the same word ("move"); a
-# proper name or gentilic filed as a word becomes a name
-# (left out of Repeated Roots).
+# proper name or gentilic filed as a word becomes a name ("name": it matches only itself), and a
+# word filed as a name becomes a word ("word").
 af=D('audit_fixes.json')
 import unicodedata
 NFC=lambda k: unicodedata.normalize('NFC',k)
@@ -66,10 +66,28 @@ for e in (json.load(open(af)) if os.path.exists(af) else []):
     e['family']=root_by_nfc.get(NFC(e['family']),e['family'])
     if 'to' in e: e['to']=root_by_nfc.get(NFC(e['to']),e['to'])
     if e['action']=='name': r['kind']='name'; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'name (audit)'
-    elif e['action']=='move' and r['root']==e['family']:  # Aramaic word that is the same word as a Hebrew family's
+    elif e['action']=='word': r['kind']='word'; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'not a name (audit)'
+    elif e['action']=='move' and r['root']==e['family']:  # the same word as another family's (Aramaic twin, other spelling, by-form)
+        # the chip's root letters come from the family it joins (a moved חָבָה shows חבא, not חבה)
+        disp=next((x['root_display'] for x in R if x['root']==e['to'] and x['root_display'] and x['lang']=='heb'),None)
+        if disp is not None and r['lang']=='heb': r['root_display']=disp
         r['root']=e['to']; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'moved from '+e['family']+' (audit)'
     elif e['action']=='split' and r['root']==e['family']:
         r['root']=f"{e['family']} ‹{e['new_label']}›"; r['notes']=(r['notes']+'; ' if r['notes'] else '')+'split from '+e['family']+' (audit)'
+# 2c) names Sela's text treats as words (decisions/name_words.json, reviewed): a name whose occurrences
+# are all tagged as ordinary words joins the family BDB files it under (Abaddon 'destruction' with אבד);
+# a name written as two words from different roots (Allon-bacuth 'oak of weeping') joins its first
+# part's family here, and generate_app_data.py gives each later part its own family.
+nw=json.load(open(D('name_words.json'),encoding='utf-8')) if os.path.exists(D('name_words.json')) else {}
+def make_word(r,key,note):
+    key=root_by_nfc.get(NFC(key),key)
+    if key not in roots_now and not any(x['root']==key for x in R): raise SystemExit(f'name_words.json: unknown family {key} for H{r["strong"]}{r["aug"]}')
+    disp=next((x['root_display'] for x in R if x['root']==key and x['kind']=='word' and x['root_display'] and x['lang']=='heb'),'')
+    r['kind']='word'; r['root']=key; r['root_display']=disp; r['notes']=(r['notes']+'; ' if r['notes'] else '')+note
+for e in nw.get('words',{}).get('entries',[]):
+    if e['id'] in byid: make_word(byid[e['id']],e['root'],'name read as a word (name_words)')
+for e in nw.get('parts',{}).get('entries',[]):
+    if e['id'] in byid: make_word(byid[e['id']],e['parts'][0][1],'name in parts: '+' + '.join(p[1] for p in e['parts'])+' (name_words)')
 # 3) names -> final roots of their source words
 best={}
 for r in R:

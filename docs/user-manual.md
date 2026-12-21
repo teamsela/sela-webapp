@@ -63,31 +63,7 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 1. Click `Collapse` at the top corner of the strophe (for a stanza, the sideways arrow at its top).
 2. Click it again to expand.
 
-**You'll see:** It folds up to save space; a collapsed strophe still shows its notes title. Nothing is deleted.
-
-#### How do I title a stanza?
-
-1. Click "Add title" at the top of the grey box.
-2. Type, then press Enter (or click outside) to save. Esc cancels.
-
-**You'll see:** The title shows at the top of the stanza. Click it to edit.
-
-**Good to know:**
-
-- Merging stanzas keeps both titles, joined with " | ".
-
-#### How do I add notes to a strophe?
-
-1. Click `Notes` at the top corner of the strophe.
-2. Type a title on the first line, and your notes beneath it. They save as you type.
-3. Click `Notes` again to close.
-
-**You'll see:** The first line becomes the strophe's title, shown on the strophe (even when it is collapsed).
-
-**Good to know:**
-
-- Each layer has its own strophe notes.
-- Merging strophes combines their notes and joins the titles with " | ".
+**You'll see:** It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.
 
 #### How do I read a verse in the ESV?
 
@@ -328,7 +304,7 @@ Line buttons split and join lines inside a strophe. Which words move depends on 
 
 A strophe is a group of lines with one thought, often a bicolon or tricolon or a few of them. It ends where the grammar, image, speaker or purpose changes.
 
-Each strophe is a white box with `Select` select, `Notes` notes and `Collapse` collapse at its top corner. A new study starts as one strophe.
+Each strophe is a white box with `Select` select, `Strophe heading` heading and `Collapse` collapse at its top corner. A new study starts as one strophe.
 
 #### Why it matters
 
@@ -376,9 +352,24 @@ Each strophe is a white box with `Select` select, `Notes` notes and `Collapse` c
 
 **Works when:** A strophe (or a word in it) that isn't last in its stanza.
 
+#### How do I give a strophe a heading?
+
+1. Click `Strophe heading` at the top corner of the strophe.
+2. A text box opens above the strophe's words. Type the heading.
+3. Press Enter (or click outside) to save. Esc cancels.
+
+**You'll see:** The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it.
+
+**Good to know:**
+
+- To remove a heading, click it, delete the text and press Enter.
+- Each layer has its own strophe headings.
+- Merging strophes joins their headings with " | ".
+- Strophe notes are now headings only: older studies kept each note's heading (its first line) and the rest of the note was removed. Write longer notes in the layer notes.
+
 ### Stanza
 
-A stanza is a larger section of one or more strophes, marked by a bigger shift in theme, image or speaker. It shows as a grey box.
+A stanza is a larger section of one or more strophes, marked by a bigger shift in theme, image or speaker. It shows as a grey box, with room for a heading at the top.
 
 Stanza buttons move whole strophes, so first make at least two strophes.
 
@@ -408,7 +399,7 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 1. Click `Select` on the LAST strophe of the stanza.
 2. Click `Merge with previous stanza`.
 
-**You'll see:** The whole stanza joins the one before. Titles are joined with " | ".
+**You'll see:** The whole stanza joins the one before. Headings are joined with " | ".
 
 **Good to know:**
 
@@ -422,7 +413,7 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 1. Click `Select` on the FIRST strophe of the stanza.
 2. Click `Merge with next stanza`.
 
-**You'll see:** The whole stanza joins the one after. Titles are joined with " | ".
+**You'll see:** The whole stanza joins the one after. Headings are joined with " | ".
 
 **Good to know:**
 
@@ -430,7 +421,20 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 
 **Works when:** A strophe not in the last stanza.
 
-### Reader View, Notes and Language
+#### How do I give a stanza a heading?
+
+1. Point to the space at the top of the stanza, just above its first strophe, and click "Add stanza heading...".
+2. Type the heading, then press Enter (or click outside) to save. Esc cancels.
+
+**You'll see:** The heading shows at the top of the stanza, even when it is collapsed. Click it to edit.
+
+**Good to know:**
+
+- To remove a heading, click it, delete the text and press Enter.
+- Each layer has its own stanza headings.
+- Merging stanzas keeps both headings, joined with " | ".
+
+### Reader View and Language
 
 The buttons at the right end of the toolbar change the view, not the study.
 
@@ -439,14 +443,6 @@ The buttons at the right end of the toolbar change the view, not the study.
 1. Click `Reader view`. Click again to return.
 
 **You'll see:** The passage follows the translation's own line and paragraph breaks, with stanzas stacked.
-
-#### How do I see all strophe notes at once?
-
-1. Click `Notes` Strophe notes. Click again to hide.
-
-**You'll see:** Every strophe's notes open beside it.
-
-**Works when:** The A or א view (not Aא).
 
 #### How do I switch between English and Hebrew?
 
@@ -461,7 +457,7 @@ The buttons at the right end of the toolbar change the view, not the study.
 
 ## 3. Smart Tools
 
-The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize.
+The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize. Each tool has its own part below.
 
 ### How Smart Tools Work
 
@@ -498,9 +494,13 @@ PGN Hebrew Affixes, Hebrew Sound Distribution and Hebrew Letters Distribution co
 - Only one shows at a time, and it isn't saved with the study.
 - They show only on Hebrew text: Sound Distribution and PGN Hebrew Affixes also in transliteration, Letters Distribution in Hebrew only.
 
-### Layer
+## 4. Layers
 
-A layer is a separate copy of your work on the passage: its own colors, divisions, indents and notes. Use one per question and switch freely.
+Separate copies of your work on the same passage. Open the Layer tab at the top.
+
+### Layers
+
+A layer is a separate copy of your work on the passage: its own colors, divisions, indents, headings and notes. Use one per question and switch freely.
 
 #### Why it matters
 
@@ -513,7 +513,7 @@ A layer is a separate copy of your work on the passage: its own colors, division
 2. Click `+` below the layers.
 3. Type a name and press Enter.
 
-**You'll see:** The new layer copies the current lines, strophes, stanzas and indents, without colors or notes.
+**You'll see:** The new layer copies the current lines, strophes, stanzas and indents, without colors, headings or notes.
 
 **Good to know:**
 
@@ -537,6 +537,10 @@ A layer is a separate copy of your work on the passage: its own colors, division
 2. Click "Click here to add notes" and type. Notes save as you type.
 3. Click outside the note to close it.
 
+**Good to know:**
+
+- Layer notes are the place for notes on a strophe too: strophes have headings only.
+
 #### How do I delete a layer?
 
 1. Click the layer.
@@ -548,7 +552,11 @@ A layer is a separate copy of your work on the passage: its own colors, division
 
 - The last layer can't be deleted.
 
-### Structure: Accents in Poetry
+## 5. Smart Tool: Structure
+
+How the passage is put together: accent breaks, pausal forms, and word and line counts. Open the Structure tab at the top.
+
+### Accents in Poetry
 
 Accent marks show how each verse divides. The poetic books rank them from the strongest break (Level 1) to the weakest (Level 4); conjunctive accents join words.
 
@@ -584,7 +592,7 @@ Accent marks show how each verse divides. The poetic books rank them from the st
 
 - Azla, Mahpakh, Munach, Mer'kha, Tarcha, Ole, Illuy, Galgal, Shalshelet, Sinnorit, Sinnorit Mahpakh, Paseq
 
-### Structure: Pausal Forms
+### Pausal Forms
 
 A pausal form is a word whose vowels or stress change because it falls at a major break in the verse. The list covers Psalms only.
 
@@ -611,7 +619,7 @@ The list names a verse and an accent, not a word. A psalm's title is matched aga
 
 *Source: E. J. Revell, [“A List of Pausal Forms in the TeNaK”](http://www.pericope.net/Assets/pericope_texts/Pausal_Forms_Revell/PausalTNK.pdf) (Pericope), accompanying E. J. Revell, The Pausal System: Divisions in the Hebrew Biblical Text as Marked by Voweling and Stress Position, ed. R. de Hoop and P. Sanders, Pericope 10 (Sheffield Phoenix Press, 2015).*
 
-### Structure: Word and Line Counter
+### Word and Line Counter
 
 Count words and lines to compare the balance of parallel lines.
 
@@ -643,7 +651,11 @@ Count words and lines to compare the balance of parallel lines.
 
 - Word Count counts boxes. Prosodic Units counts beats: words joined by a maqqef (Hebrew hyphen) count once.
 
-### Motif: Repeated Roots
+## 6. Smart Tool: Motif
+
+Repeated roots and word categories that tie the poem together. Open the Motif tab at the top.
+
+### Repeated Roots
 
 Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹשָׁב "seat".
 
@@ -676,12 +688,24 @@ Finds words built on the same Hebrew root, such as יָשַׁב "sit" and מוֹ
 
 - Words that only look alike stay apart: דָּבָר "word" and דֶּבֶר "plague".
 - Small words such as כִּי and אֵת only match themselves.
-- Proper names of people and places are left out. God's names are the exception: יהוה with יָהּ, and אֱלֹהִים with אֵל.
+- Proper names of people and places are matched only with the same name, so עֲזַרְיָה "Azariah" is not grouped with עֵזֶר "help". God's names are grouped: יהוה with יָהּ, and אֱלֹהִים with אֵל.
 - A word written as two (אַל־תַּשְׁחֵת) counts once.
 
-*Source: Root data from the [Open Scriptures Hebrew Lexicon](https://github.com/openscriptures/HebrewLexicon) (Brown-Driver-Briggs index and Strong's Hebrew Dictionary) and the [Open Scriptures Hebrew Bible](https://hb.openscriptures.org) morphology, CC BY 4.0, with groupings adapted by BiblePoetry.*
+#### Additional notes
 
-### Motif: Semantic Domains
+- The goal: a label should help you see a real repetition in the passage, one a Hebrew reader would notice and that means something. A link that would only distract is left out, even when a dictionary makes it.
+- The core rules follow from that: group words by meaning, keep homonyms apart, and don't treat words spelled completely differently as one root.
+- Grouped by meaning: homonyms stay apart (דָּבָר "word", דֶּבֶר "plague"), and so do words whose meanings are unrelated, even when dictionaries trace them to one root.
+- One word, several spellings: other spellings of a word join it (קוֹבַע / כּוֹבַע "helmet"), as do forms of one root with a weak or doubled letter and the same meaning (חבה / חבא "hide", עול / עולל). Words spelled completely differently are not one root.
+- Aramaic: an Aramaic word joins the same Hebrew word (צְלֵם / צֶלֶם "image") and keeps its own English label. Aramaic synonyms from another root stay apart (בַּר / בֵּן "son").
+- Names are decided word by word, not for a whole dictionary entry: Haggedolim (Nehemiah 11:14) is a name, but גָּדוֹל "great" in Isaiah 9:2 still joins הִגְדַּלְתָּ "you increased" in 9:3. A name the text reads as an ordinary word joins its root: Naomi's מָרָא "Mara" with הֵמַר "dealt bitterly" (Ruth 1:20), and each half of מָגוֹר מִסָּבִיב "Terror on every side" (Jeremiah 20:3). A few stay names where the link would mislead, such as Asherah, whose root would tie it to אַשְׁרֵי "blessed".
+- Names (people, places, peoples, months) match only the same name. One name's Hebrew and Aramaic forms and its long and short spellings count as one (יְהוֹנָתָן / יוֹנָתָן "Jonathan"); different names that English spells alike stay apart (חָם / הָם "Ham"). English names use common modern spellings (Joshua, Absalom).
+- Chip letters: Hebrew and Aramaic labels show bare letters; vowels appear only to tell two labels with the same letters apart.
+- English labels are reviewed plain English for the word the passage uses most, without "to" on verbs, and never show Hebrew.
+
+*Source: Root data from the [Open Scriptures Hebrew Lexicon](https://github.com/openscriptures/HebrewLexicon) (Brown-Driver-Briggs index and Strong's Hebrew Dictionary) and the [Open Scriptures Hebrew Bible](https://hb.openscriptures.org) morphology, CC BY 4.0, with groupings adapted by BiblePoetry. English spellings of names from [STEPBible.org](https://github.com/STEPBible/STEPBible-Data) TBESH, CC BY 4.0.*
+
+### Semantic Domains
 
 See which words in a passage share an area of meaning, such as "Tools", "Trees" or "Move". The groups come from Hebrew scholar Reinier de Blois's research, not from guesswork or loose synonyms.
 
@@ -728,7 +752,7 @@ See which words in a passage share an area of meaning, such as "Tools", "Trees" 
 
 *Source: Areas of meaning from the [UBS Dictionary of Biblical Hebrew](https://github.com/ubsicap/ubs-open-license) by Reinier de Blois, adapted from the Semantic Dictionary of Biblical Hebrew © 2000–2023 United Bible Societies, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en). Matched to Sela's Hebrew text by BiblePoetry.*
 
-### Motif: Categories
+### Categories
 
 Group words by theme, such as "Battle and War", "River and Sea" or "Save and Rescue", to spot a motif carried by different words.
 
@@ -750,7 +774,11 @@ Group words by theme, such as "Battle and War", "River and Sea" or "Save and Res
 - Only categories with two or more different words are listed.
 - There's no Smart Highlight here: color each category yourself.
 
-### Syntax: Parts of Speech
+## 7. Smart Tool: Syntax
+
+The grammar of each word: part of speech, verb conjugation and stem, and person, gender and number. Open the Syntax tab at the top.
+
+### Parts of Speech
 
 Label each word as verb, noun, preposition and so on, to see how lines are built.
 
@@ -771,7 +799,7 @@ Label each word as verb, noun, preposition and so on, to see how lines are built
 - To highlight only some labels, click them first, then click Smart Highlight.
 - Smart Highlight replaces your colors: it first removes every color in the current layer, and Clear Highlight does not bring them back. Click `Undo` to restore them, or use a separate layer for Smart Highlights.
 
-### Syntax: Verb Conjugations
+### Verb Conjugations
 
 Colors each verb by its form: perfect, imperfect, imperative and so on.
 
@@ -810,7 +838,7 @@ Colors each verb by its form: perfect, imperfect, imperative and so on.
 - Cohortatives are counted under Cohortative only, not under Imperfect.
 - Scholars still debate whether these forms mark time (tense), viewpoint (aspect) or both. Read the legend as a loose guide to translation, not a strict rule; context decides.
 
-### Syntax: Verbal Stems
+### Verbal Stems
 
 Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). The stem shows the kind of action.
 
@@ -841,7 +869,7 @@ Colors each verb by its stem (Qal, Niphal, Piel, Pual, Hifil, Hofal, Hitpael). T
 - Hofal: passive of the Hifil.
 - Hitpael: reflexive, reciprocal or repeated action ("he made himself holy", "he walked about").
 
-### Syntax: Person, Gender, Number
+### Person, Gender, Number
 
 Colors every verb, pronoun and pronoun suffix by who it refers to, in both the English and the Hebrew. A code like 3ms means 3rd person, masculine, singular ("he").
 
@@ -876,7 +904,7 @@ Colors every verb, pronoun and pronoun suffix by who it refers to, in both the E
 - Commands are listed under 2nd person (Imp-ms appears under 2ms).
 - 3cp (perfect verbs) is grouped with 3mp, so it may include feminine subjects.
 
-### Syntax: PGN Hebrew Affixes
+### PGN Hebrew Affixes
 
 Colors only the letters that mark person, gender and number, inside each Hebrew word.
 
@@ -917,7 +945,11 @@ Colors only the letters that mark person, gender and number, inside each Hebrew 
 - Imperatives count as 2nd person. 3cp (the perfect's ־וּ, "they") has its own label here.
 - Letters are found from each word's morphology (Open Scriptures Hebrew Bible) and checked against its spelling. Forms that can't be matched are left plain. Counts are words with highlighted letters.
 
-### Sounds: Read Aloud
+## 8. Smart Tool: Sounds
+
+How the Hebrew sounds: listen to it and see which sounds and letters repeat. Open the Sounds tab at the top.
+
+### Read Aloud
 
 Hear the Hebrew to catch rhythm and sound play.
 
@@ -936,7 +968,7 @@ Hear the Hebrew to catch rhythm and sound play.
 
 **Works when:** Words or a strophe selected.
 
-### Sounds: Hebrew Sound Distribution
+### Hebrew Sound Distribution
 
 Groups letters by how they sound: כ and ק both make a "k" sound.
 
@@ -960,7 +992,7 @@ Groups letters by how they sound: כ and ק both make a "k" sound.
 
 **Works when:** Hebrew or transliteration on screen.
 
-### Sounds: Hebrew Letters Distribution
+### Hebrew Letters Distribution
 
 Groups letters by how they're written: ב is one letter whether it sounds "b" or "v".
 

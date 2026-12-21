@@ -11,6 +11,8 @@ import { Footer } from "./Footer";
 import { ColorData, ColorSource, PassageData, PassageStaticData, PassageProps, StropheProps, WordProps, StudyMetadata, StanzaMetadata, StropheMetadata, WordMetadata, LayerDef, WordMap } from '@/lib/data';
 import { ColorActionType, InfoPaneActionType, StructureUpdateType, BoxDisplayStyle, BoxDisplayConfig, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { mergeData } from "@/lib/utils";
+import { migrateStropheNotesToHeadings } from "@/lib/richText";
+import { isPracticeMode } from "@/lib/practiceMode";
 import { CounterMode } from "@/lib/counter";
 import { updateMetadataInDb, setPracticeMode } from "@/lib/studyPersistence";
 import InterfaceTour from "@/components/Tour/InterfaceTour";
@@ -164,13 +166,11 @@ export const FormatContext = createContext({
   ctxNoteBox: undefined as undefined|DOMRect,
   ctxSetNoteBox: (arg: undefined|DOMRect) => {},
   /** Bumped to close every strophe's open note (the tutorial, between steps). */
-  ctxCloseNotesKey: 0,
+  ctxCloseHeadingBoxesKey: 0,
   ctxNoteMerge: true,
   ctxSetNoteMerge: (arg: boolean) => {},
   ctxActiveNotesPane: null as "heb" | "eng" | null,
   ctxSetActiveNotesPane: (arg: "heb" | "eng" | null) => {},
-  ctxStropheNoteBtnOn: false,
-  ctxSetStropheNoteBtnOn: (arg: boolean) => {},
   ctxReadmeBtnOn: false,
   ctxSetReadmeBtnOn: (arg: boolean) => {},
   ctxLayers: [INITIAL_LAYER_DEF] as LayerDef[],
@@ -187,15 +187,15 @@ export const FormatContext = createContext({
   ctxSetAccentBorderWordIds: (_arg: number[]) => {}
 });
 
-// Clone a word map for a new layer, dropping colour and strophe-note data while
-// keeping structural metadata (line/strophe/stanza divisions, indentation, etc.).
+// Clone a word map for a new layer, dropping colour and legacy per-strophe
+// note data while keeping structural metadata (line/strophe/stanza divisions, indentation, etc.).
 const cloneWordMapWithoutColorAndNotes = (words: WordMap): WordMap => {
   const result: WordMap = {};
   for (const key of Object.keys(words)) {
     const id = Number(key);
     const { color, stropheMd, stanzaMd, ...rest } = words[id];
     // Keep structural divisions (stanzaDiv, stropheDiv, lineBreak, indent) but
-    // strip user-authored content: color, stanza title, strophe color/notes.
+    // strip user-authored content: color, stanza heading, strophe color/notes.
     const cloned: WordMetadata = structuredClone(rest);
     cloned.stanzaMd = structuredClone({
       expanded: stanzaMd?.expanded,
@@ -248,7 +248,9 @@ const StudyPane = ({
   const studyMetadataRef = useRef<StudyMetadata>(_initialStudyMetadata);
   useEffect(() => { studyMetadataRef.current = studyMetadata; }, [studyMetadata]);
 
-  const [studyNotes, setStudyNotes] = useState<string>(passageData.study.notes);
+  // Strophe notes became strophe headings: older studies keep each note's
+  // heading (its title) and lose the note body. Saved back once, below.
+  const [studyNotes, setStudyNotes] = useState<string>(() => migrateStropheNotesToHeadings(passageData.study.notes));
   const [scaleValue, setScaleValue] = useState(passageData.study.metadata?.scaleValue || DEFAULT_SCALE_VALUE);
   const [isHebrew, setHebrew] = useState(false);
 
@@ -381,10 +383,9 @@ const StudyPane = ({
 
   const [noteBox, setNoteBox] = useState(undefined as undefined|DOMRect);
   // Each strophe keeps whether its note is open; bumping this closes them all.
-  const [closeNotesKey, setCloseNotesKey] = useState(0);
+  const [closeHeadingBoxesKey, setCloseHeadingBoxesKey] = useState(0);
   const [noteMerge, setNoteMerge] = useState(true);
   const [activeNotesPane, setActiveNotesPane] = useState<"heb" | "eng" | null>(null);
-  const [stropheNoteBtnOn, setStropheNoteBtnOn] = useState(false);
   const [readmeBtnOn, setReadmeBtnOn] = useState(false);
   const [currentSpokenWordIds, setCurrentSpokenWordIds] = useState<number[]>([]);
 
@@ -537,12 +538,6 @@ const StudyPane = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyMetadata]);
-
-  useEffect(() => {
-    if (languageMode === LanguageMode.Parallel && stropheNoteBtnOn) {
-      setStropheNoteBtnOn(false);
-    }
-  }, [languageMode, stropheNoteBtnOn]);
 
   // Suppress Cmd+A / Ctrl+A when focus is NOT inside an editable element so the
   // browser doesn't select all HTML. The shortcut still works natively inside
@@ -702,13 +697,11 @@ const StudyPane = ({
     ctxSetPgnAffixHighlightEnabled: setPgnAffixHighlightEnabled,
     ctxNoteBox: noteBox,
     ctxSetNoteBox: setNoteBox,
-    ctxCloseNotesKey: closeNotesKey,
+    ctxCloseHeadingBoxesKey: closeHeadingBoxesKey,
     ctxNoteMerge: noteMerge,
     ctxSetNoteMerge: setNoteMerge,
     ctxActiveNotesPane: activeNotesPane,
     ctxSetActiveNotesPane: setActiveNotesPane,
-    ctxStropheNoteBtnOn: stropheNoteBtnOn,
-    ctxSetStropheNoteBtnOn: setStropheNoteBtnOn,
     ctxReadmeBtnOn: readmeBtnOn,
     ctxSetReadmeBtnOn: setReadmeBtnOn,
     ctxLayers: layerDefs,
@@ -775,6 +768,20 @@ const StudyPane = ({
     }
   }, [passageData.study, inViewMode]);
 
+  // Store the strophe notes -> headings migration for owners (practice
+  // studies are never saved).
+  useEffect(() => {
+    if (inViewMode || practiceMode || isPracticeMode()) return;
+    const stored = passageData.study.notes;
+    const migrated = migrateStropheNotesToHeadings(stored);
+    if (!stored || migrated === stored) return;
+    fetch("/api/noteSync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ studyId: passageData.study.id, text: migrated }),
+    }).catch((err) => console.error("Strophe heading migration save error:", err));
+  }, [passageData.study, inViewMode, practiceMode]);
+
   /*
     Practice mode: the tutorial saves the study state at the start of each step
     and puts it back on Back or after a reload (practice changes are never
@@ -784,7 +791,6 @@ const StudyPane = ({
   const capturePracticeState = (): PracticeState => ({
     metadata: structuredClone(studyMetadata),
     notes: studyNotes,
-    notesOn: stropheNoteBtnOn,
     infoPaneAction,
     openSections: { ...openSections },
     selectedWordIds: selectedWords.map((w) => w.wordId),
@@ -838,11 +844,10 @@ const StudyPane = ({
     pendingSelectionRef.current = { words: state.selectedWordIds ?? [], strophes: state.selectedStropheIds ?? [] };
 
     setStudyMetadata(metadata);
-    setStudyNotes(state.notes);
+    setStudyNotes(migrateStropheNotesToHeadings(state.notes));
     setNoteMerge(true); // re-read notes into the editors
-    // An open note hides its strophe's words: close them all.
-    setCloseNotesKey((k) => k + 1);
-    setStropheNoteBtnOn(state.notesOn);
+    // Close any open strophe heading box: the restored notes replace its text.
+    setCloseHeadingBoxesKey((k) => k + 1);
     setInfoPaneAction(state.infoPaneAction);
     // Older checkpoints have no accordion state: panels then open as they do by default.
     setOpenSections({ ...(state.openSections ?? {}) });
@@ -928,7 +933,7 @@ const StudyPane = ({
                 setColorAction(ColorActionType.none);
               },
               closeInfoPane: () => setInfoPaneAction(InfoPaneActionType.none),
-              closeNotes: () => setCloseNotesKey((k) => k + 1),
+              closeHeadingBoxes: () => setCloseHeadingBoxesKey((k) => k + 1),
               setLanguage: (language) => {
                 // As the language switch does: on the metadata too (the passage
                 // is rebuilt from it, and checkpoints keep it), not saved.

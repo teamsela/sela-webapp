@@ -117,6 +117,22 @@ export const StructureIcon = ({ level, action, rtl = false, ...p }: IconProps & 
 );
 
 /*
+  Strophe heading: a heading bar (a short and a long line, like a label and
+  its text) sitting on top of a dashed strophe box, the same box the
+  Strophe icons use. Dashed, because the heading is what is being added.
+*/
+export const StropheHeadingIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="2.5" y="2.5" width="19" height="7.5" rx="2" />
+    <path d="M6.5 6.25h1M10.5 6.25h7" strokeWidth={1.8} />
+    <path
+      d="M2.5 14.25v.5M2.5 18.25v1.25a2 2 0 0 0 2 2h1.25M10.25 21.5h3.5M18.25 21.5h1.25a2 2 0 0 0 2-2v-1.25M21.5 14.25v.5"
+      strokeWidth={1.8}
+    />
+  </Svg>
+);
+
+/*
   Clear workspace color: a page of text (rows of lines) with a big eraser
   rubbing out its corner. Clear word color keeps the plain Lucide eraser, so
   the eraser alone means "this selection" and the page means "everything".
