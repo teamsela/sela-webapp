@@ -117,12 +117,9 @@ export const StructureIcon = ({ level, action, rtl = false, ...p }: IconProps & 
 );
 
 /*
-  Clear color icons. Both are a box with an eraser rubbing out its bottom-right
-  corner, so they read as one pair, and they differ in what is in the box and
-  how big the eraser is:
-
-    Clear word color       a word box (an A in it), small eraser
-    Clear workspace color  a page of text (rows of lines), big eraser
+  Clear workspace color: a page of text (rows of lines) with a big eraser
+  rubbing out its corner. Clear word color keeps the plain Lucide eraser, so
+  the eraser alone means "this selection" and the page means "everything".
 */
 
 /* An eraser lying on the diagonal, rubber tip toward the bottom-left. */
@@ -137,14 +134,6 @@ const Eraser = ({ cx, cy, length, thickness }: { cx: number; cy: number; length:
     </g>
   );
 };
-
-export const ClearWordColorIcon = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M21 11.5V6.5A3.5 3.5 0 0 0 17.5 3h-11A3.5 3.5 0 0 0 3 6.5v11A3.5 3.5 0 0 0 6.5 21h5" />
-    <path d="m6.5 16 3.5-9.5 3.5 9.5M7.8 12.8h4.4" strokeWidth={1.8} />
-    <Eraser cx={17.6} cy={17.6} length={9} thickness={5} />
-  </Svg>
-);
 
 export const ClearWorkspaceColorIcon = (p: IconProps) => (
   <Svg {...p}>
