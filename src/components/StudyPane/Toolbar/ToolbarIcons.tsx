@@ -137,8 +137,8 @@ const Eraser = ({ cx, cy, length, thickness }: { cx: number; cy: number; length:
 
 export const ClearWorkspaceColorIcon = (p: IconProps) => (
   <Svg {...p}>
-    <path d="M21 8.5v-2A3.5 3.5 0 0 0 17.5 3h-11A3.5 3.5 0 0 0 3 6.5v11A3.5 3.5 0 0 0 6.5 21h2" />
-    <path d="M6.5 7h11M6.5 10.5h7M6.5 14h3.5" strokeWidth={1.8} />
-    <Eraser cx={16.4} cy={16.4} length={12.5} thickness={6.2} />
+    <path d="M21 10V6.5A3.5 3.5 0 0 0 17.5 3h-11A3.5 3.5 0 0 0 3 6.5v11A3.5 3.5 0 0 0 6.5 21H10" />
+    <path d="M6.5 7h11M6.5 10.5h8M6.5 14h5" strokeWidth={1.8} />
+    <Eraser cx={17.2} cy={17.2} length={11.5} thickness={6} />
   </Svg>
 );
