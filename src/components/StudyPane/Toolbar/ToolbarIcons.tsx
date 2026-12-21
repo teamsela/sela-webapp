@@ -115,3 +115,41 @@ export const StructureIcon = ({ level, action, rtl = false, ...p }: IconProps & 
     <Marker level={level} action={action} rtl={rtl} />
   </Svg>
 );
+
+/*
+  Clear color icons. Both are a box with an eraser rubbing out its bottom-right
+  corner, so they read as one pair, and they differ in what is in the box and
+  how big the eraser is:
+
+    Clear word color       a word box (an A in it), small eraser
+    Clear workspace color  a page of text (rows of lines), big eraser
+*/
+
+/* An eraser lying on the diagonal, rubber tip toward the bottom-left. */
+const Eraser = ({ cx, cy, length, thickness }: { cx: number; cy: number; length: number; thickness: number }) => {
+  const x = cx - length / 2;
+  const y = cy - thickness / 2;
+  const tip = x + length * 0.38;
+  return (
+    <g transform={`rotate(-45 ${cx} ${cy})`}>
+      <rect x={x} y={y} width={length} height={thickness} rx={thickness * 0.28} />
+      <path d={`M${tip} ${y}v${thickness}`} />
+    </g>
+  );
+};
+
+export const ClearWordColorIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M21 11.5V6.5A3.5 3.5 0 0 0 17.5 3h-11A3.5 3.5 0 0 0 3 6.5v11A3.5 3.5 0 0 0 6.5 21h5" />
+    <path d="m6.5 16 3.5-9.5 3.5 9.5M7.8 12.8h4.4" strokeWidth={1.8} />
+    <Eraser cx={17.6} cy={17.6} length={9} thickness={5} />
+  </Svg>
+);
+
+export const ClearWorkspaceColorIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M21 8.5v-2A3.5 3.5 0 0 0 17.5 3h-11A3.5 3.5 0 0 0 3 6.5v11A3.5 3.5 0 0 0 6.5 21h2" />
+    <path d="M6.5 7h11M6.5 10.5h7M6.5 14h3.5" strokeWidth={1.8} />
+    <Eraser cx={16.4} cy={16.4} length={12.5} thickness={6.2} />
+  </Svg>
+);

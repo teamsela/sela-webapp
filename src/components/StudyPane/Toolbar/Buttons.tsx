@@ -1,9 +1,9 @@
 "use client";
 
-import { LuUndo2, LuRedo2, LuNotebookPen, LuPaintBucket, LuRemoveFormatting, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
+import { LuUndo2, LuRedo2, LuNotebookPen, LuPaintBucket, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
 import { CgEreader } from "react-icons/cg";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
-import { BorderColorIcon, FontColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
+import { BorderColorIcon, ClearWordColorIcon, ClearWorkspaceColorIcon, FontColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
 import {
   clearAllAvailability,
   clearFormatAvailability,
@@ -600,7 +600,7 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
       availability={clearFormatAvailability({ words: ctxNumSelectedWords, strophes: ctxNumSelectedStrophes })}
       onClick={handleClick}
     >
-      <LuRemoveFormatting className="ClickBlock" fontSize="1.5em" />
+      <ClearWordColorIcon className="ClickBlock" />
     </ToolbarButton>
   );
 };
@@ -655,7 +655,7 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
 
   return (
     <ToolbarButton label="Clear all color" availability={clearAllAvailability(buttonEnabled)} onClick={handleClick}>
-      <LuEraser className="ClickBlock" fontSize="1.5em" />
+      <ClearWorkspaceColorIcon className="ClickBlock" />
     </ToolbarButton>
   );
 };
