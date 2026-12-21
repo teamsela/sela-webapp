@@ -26,6 +26,7 @@ import { updateMetadataInDb } from "@/lib/studyPersistence";
 
 import { ColorSource, StudyMetadata, StropheProps, WordProps, ColorData } from '@/lib/data';
 import { clearAllFormattingState, hasAnyColorFormatting } from "@/lib/formatting";
+import { LETTER_COLORS_OFF, hasLetterColors, sameLetterColors, withLetterColorsCleared } from "@/lib/letterColors";
 
 export const UndoBtn = () => {
   const {
@@ -37,6 +38,7 @@ export const UndoBtn = () => {
     ctxSetWordsColorMap,
     ctxSetActiveHighlightId,
     ctxHighlightCacheRef,
+    ctxSetLetterColors,
   } = useContext(FormatContext);
 
   const restoreHistoryEntry = useCallback(
@@ -67,6 +69,11 @@ export const UndoBtn = () => {
       }
       ctxSetPointer(newPointer);
       restoreHistoryEntry(entry);
+      // Only a step that changed the letter colours puts them back.
+      const undone = ctxHistory[ctxPointer];
+      if (undone?.letterColorsBefore && undone.letterColors && !sameLetterColors(undone.letterColorsBefore, undone.letterColors)) {
+        ctxSetLetterColors(undone.letterColorsBefore);
+      }
     }
   }
 
@@ -87,6 +94,7 @@ export const RedoBtn = () => {
     ctxSetWordsColorMap,
     ctxSetActiveHighlightId,
     ctxHighlightCacheRef,
+    ctxSetLetterColors,
   } = useContext(FormatContext);
 
   const restoreHistoryEntry = useCallback(
@@ -117,6 +125,9 @@ export const RedoBtn = () => {
       }
       ctxSetPointer(newPointer);
       restoreHistoryEntry(entry);
+      if (entry.letterColorsBefore && entry.letterColors && !sameLetterColors(entry.letterColorsBefore, entry.letterColors)) {
+        ctxSetLetterColors(entry.letterColors);
+      }
     }
   }
   return (
@@ -529,7 +540,7 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
     ctxSetColorFill, ctxSetBorderColor, ctxSetTextColor,
     ctxSetWordsColorMap, ctxWordsColorMap, ctxHighlightCacheRef,
     ctxActiveHighlightIds, ctxSetActiveHighlightId,
-    ctxClearLetterColorsForWords,
+    ctxLetterColors, ctxSetLetterColors,
   } = useContext(FormatContext);
 
   const [buttonEnabled, setButtonEnabled] = useState(false);
@@ -554,15 +565,18 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
 
       // Letter colours (Sounds, Letters, PGN Hebrew Affixes) come off the
       // selected words and every word of the selected strophes.
-      ctxClearLetterColorsForWords([
-        ...ctxSelectedWords.map((word) => word.wordId),
-        ...ctxSelectedStrophes.flatMap((strophe) =>
-          strophe.lines.flatMap((line) => line.words.map((word) => word.wordId)),
-        ),
-      ]);
+      const nextLetterColors = hasLetterColors(ctxLetterColors)
+        ? withLetterColorsCleared(ctxLetterColors, [
+            ...ctxSelectedWords.map((word) => word.wordId),
+            ...ctxSelectedStrophes.flatMap((strophe) =>
+              strophe.lines.flatMap((line) => line.words.map((word) => word.wordId)),
+            ),
+          ])
+        : ctxLetterColors;
+      const lettersChanged = !sameLetterColors(ctxLetterColors, nextLetterColors);
 
       // Anything stored counts as a colour, whatever its value (white, grey...).
-      let isChanged = false;
+      let isChanged = lettersChanged;
       ctxSelectedWords.forEach((word) => {
         const wordMetadata = ctxStudyMetadata.words[word.wordId];
         if (wordMetadata?.color) {
@@ -594,8 +608,12 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
           wordsColorMap: nextColorMap,
           activeHighlightIds: ctxActiveHighlightIds,
           highlightCache: ctxHighlightCacheRef.current,
+          letterColors: nextLetterColors,
         });
         ctxSetWordsColorMap(nextColorMap);
+        if (lettersChanged) {
+          ctxSetLetterColors(nextLetterColors);
+        }
         updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
       }
 
@@ -622,38 +640,28 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
     ctxAddToHistory, ctxSetWordsColorMap,
     ctxSetActiveHighlightId, ctxHighlightCacheRef, ctxActiveHighlightIds,
     ctxWordsColorMap, ctxSetStudyMetadata,
-    ctxHighlightedSoundChipIds, ctxSetHighlightedSoundChipIds, ctxSetSelectedSoundChipIds, ctxSoundHighlightEnabled, ctxSetSoundHighlightEnabled,
-    ctxHighlightedLetterChipIds, ctxSetHighlightedLetterChipIds, ctxSetSelectedLetterChipIds, ctxLetterHighlightEnabled, ctxSetLetterHighlightEnabled,
-    ctxHighlightedPgnAffixCodes, ctxSetHighlightedPgnAffixCodes, ctxSetSelectedPgnAffixCodes, ctxPgnAffixHighlightEnabled, ctxSetPgnAffixHighlightEnabled,
+    ctxSetSelectedSoundChipIds, ctxSetSelectedLetterChipIds, ctxSetSelectedPgnAffixCodes,
+    ctxLetterColors, ctxSetLetterColors,
   } = useContext(FormatContext);
 
   // Letter-level colours (Sounds, Hebrew Letters Distribution, PGN Hebrew
   // Affixes) are view state, not study metadata, so they are checked here.
-  const hasLetterColors =
-    (ctxSoundHighlightEnabled && ctxHighlightedSoundChipIds.length > 0) ||
-    (ctxLetterHighlightEnabled && ctxHighlightedLetterChipIds.length > 0) ||
-    (ctxPgnAffixHighlightEnabled && ctxHighlightedPgnAffixCodes.length > 0);
+  const lettersColored = hasLetterColors(ctxLetterColors);
 
   // Derived on every render rather than in an effect: strophe colours are
   // written into the metadata in place, so an effect keyed on the metadata
   // object never re-ran and the button stayed disabled for strophe-only colours.
-  const buttonEnabled = hasAnyColorFormatting(ctxStudyMetadata, ctxWordsColorMap) || hasLetterColors;
-
-  const clearLetterColors = () => {
-    ctxSetHighlightedSoundChipIds([]);
-    ctxSetSelectedSoundChipIds([]);
-    ctxSetSoundHighlightEnabled(false);
-    ctxSetHighlightedLetterChipIds([]);
-    ctxSetSelectedLetterChipIds([]);
-    ctxSetLetterHighlightEnabled(false);
-    ctxSetHighlightedPgnAffixCodes([]);
-    ctxSetSelectedPgnAffixCodes([]);
-    ctxSetPgnAffixHighlightEnabled(false);
-  };
+  const buttonEnabled = hasAnyColorFormatting(ctxStudyMetadata, ctxWordsColorMap) || lettersColored;
 
   const handleClick = () => {
     setColorAction(ColorActionType.resetAllColor);
-    clearLetterColors();
+    ctxSetSelectedSoundChipIds([]);
+    ctxSetSelectedLetterChipIds([]);
+    ctxSetSelectedPgnAffixCodes([]);
+    const lettersChanged = !sameLetterColors(ctxLetterColors, LETTER_COLORS_OFF);
+    if (lettersChanged) {
+      ctxSetLetterColors(LETTER_COLORS_OFF);
+    }
     ctxSetColorFill(CLEAR_SWATCH);
     ctxSetBorderColor(CLEAR_SWATCH);
     ctxSetTextColor(CLEAR_SWATCH);
@@ -662,7 +670,7 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
     const colorMapClone = new Map<number, ColorData>(ctxWordsColorMap);
     const cleared = clearAllFormattingState(metadataClone, colorMapClone);
 
-    if (!cleared) {
+    if (!cleared && !lettersChanged) {
       return;
     }
 
@@ -682,6 +690,7 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
       wordsColorMap: colorMapClone,
       activeHighlightIds: clearedActiveHighlights,
       highlightCache: ctxHighlightCacheRef.current,
+      letterColors: LETTER_COLORS_OFF,
     });
     updateMetadataInDb(ctxStudyId, metadataClone);
   }

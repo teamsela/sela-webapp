@@ -20,6 +20,7 @@ import { PanelSectionsContext, type PanelSectionValue } from "./InfoPane/common/
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT, CLEAR_SWATCH, MIXED_COLOR, indicatorColor } from "@/lib/colors";
 import { getPersonGenderNumberHighlightState, PersonGenderNumberCode } from "@/lib/personGenderNumber";
 import { DEFAULT_VOCALIZATION, Vocalization } from "@/lib/vocalization";
+import { LETTER_COLORS_OFF, letterHighlightSignature, type LetterColorState } from "@/lib/letterColors";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 
 export const DEFAULT_SCALE_VALUE: number = 1;
@@ -38,12 +39,18 @@ export type HistoryEntry = {
   wordsColorMap: Map<number, ColorData>;
   activeHighlightIds: Record<ColorSource, string | null>;
   highlightCache: Map<string, Map<number, ColorData | undefined>>;
+  // Letter colours just before this step and just after it. Undo/redo only
+  // touch letter colours on steps where the two differ.
+  letterColorsBefore?: LetterColorState;
+  letterColors?: LetterColorState;
 };
 
 export type HistorySnapshotOptions = {
   wordsColorMap?: Map<number, ColorData>;
   activeHighlightIds?: Record<ColorSource, string | null>;
   highlightCache?: Map<string, Map<number, ColorData | undefined>>;
+  /** Letter colours after this step, when it changes them. */
+  letterColors?: LetterColorState;
 };
 
 export const cloneWordsColorMap = (map: Map<number, ColorData> = new Map()) =>
@@ -149,10 +156,11 @@ export const FormatContext = createContext({
   ctxSetHighlightedPgnAffixCodes: (arg: string[]) => {},
   ctxPgnAffixHighlightEnabled: false,
   ctxSetPgnAffixHighlightEnabled: (arg: boolean) => {},
-  // Words the Clear word color button took letter colours off. Reset whenever
-  // a letter tool (Sounds, Letters, PGN Hebrew Affixes) changes what it colours.
+  // Letter colours from Sounds, Letters and PGN Hebrew Affixes, as one value,
+  // and the words Clear color took them off.
+  ctxLetterColors: LETTER_COLORS_OFF as LetterColorState,
+  ctxSetLetterColors: (_arg: LetterColorState) => {},
   ctxLetterColorClearedWordIds: new Set<number>() as ReadonlySet<number>,
-  ctxClearLetterColorsForWords: (wordIds: number[]) => {},
   ctxNoteBox: undefined as undefined|DOMRect,
   ctxSetNoteBox: (arg: undefined|DOMRect) => {},
   /** Bumped to close every strophe's open note (the tutorial, between steps). */
@@ -289,6 +297,9 @@ const StudyPane = ({
       : new Map(),
   );
 
+  // The letter colours live further down; history snapshots read them here.
+  const currentLetterColorsRef = useRef<LetterColorState>(LETTER_COLORS_OFF);
+
   const snapshotHistoryEntry = (
     metadata: StudyMetadata,
     options?: HistorySnapshotOptions,
@@ -299,6 +310,8 @@ const StudyPane = ({
       ? { ...options.activeHighlightIds }
       : { ...activeHighlightIds },
     highlightCache: cloneHighlightCache(options?.highlightCache ?? highlightCacheRef.current),
+    letterColorsBefore: currentLetterColorsRef.current,
+    letterColors: options?.letterColors ?? currentLetterColorsRef.current,
   });
 
   const [cloneStudyOpen, setCloneStudyOpen] = useState(false);
@@ -325,19 +338,45 @@ const StudyPane = ({
   const [selectedPgnAffixCodes, setSelectedPgnAffixCodes] = useState<string[]>([]);
   const [highlightedPgnAffixCodes, setHighlightedPgnAffixCodes] = useState<string[]>([]);
   const [pgnAffixHighlightEnabled, setPgnAffixHighlightEnabled] = useState(false);
-  const [letterColorClearedWordIds, setLetterColorClearedWordIds] = useState<ReadonlySet<number>>(() => new Set());
-  const clearLetterColorsForWords = useCallback((wordIds: number[]) => {
-    if (wordIds.length === 0) return;
-    setLetterColorClearedWordIds((prev) => new Set([...prev, ...wordIds]));
-  }, []);
-  // A fresh letter highlight colours every word again.
-  useEffect(() => {
-    setLetterColorClearedWordIds((prev) => (prev.size === 0 ? prev : new Set()));
-  }, [
-    highlightedSoundChipIds, soundHighlightEnabled,
-    highlightedLetterChipIds, letterHighlightEnabled,
-    highlightedPgnAffixCodes, pgnAffixHighlightEnabled,
+  // Words Clear color took letter colours off, for the highlights named by `signature`.
+  const [letterColorsCleared, setLetterColorsCleared] = useState<{ signature: string; wordIds: number[] }>(
+    () => ({ signature: letterHighlightSignature(LETTER_COLORS_OFF), wordIds: [] }),
+  );
+  const letterSignature = letterHighlightSignature({
+    soundIds: highlightedSoundChipIds, soundOn: soundHighlightEnabled,
+    letterIds: highlightedLetterChipIds, letterOn: letterHighlightEnabled,
+    pgnCodes: highlightedPgnAffixCodes, pgnOn: pgnAffixHighlightEnabled,
+  });
+  const letterColors: LetterColorState = useMemo(() => ({
+    soundIds: highlightedSoundChipIds, soundOn: soundHighlightEnabled,
+    letterIds: highlightedLetterChipIds, letterOn: letterHighlightEnabled,
+    pgnCodes: highlightedPgnAffixCodes, pgnOn: pgnAffixHighlightEnabled,
+    clearedWordIds: letterColorsCleared.signature === letterSignature ? letterColorsCleared.wordIds : [],
+  }), [
+    highlightedSoundChipIds, soundHighlightEnabled, highlightedLetterChipIds, letterHighlightEnabled,
+    highlightedPgnAffixCodes, pgnAffixHighlightEnabled, letterColorsCleared, letterSignature,
   ]);
+  const letterColorClearedWordIds = useMemo(
+    () => new Set(letterColors.clearedWordIds) as ReadonlySet<number>,
+    [letterColors.clearedWordIds],
+  );
+  const setLetterColors = useCallback((next: LetterColorState) => {
+    setHighlightedSoundChipIds(next.soundIds);
+    setSoundHighlightEnabled(next.soundOn);
+    setHighlightedLetterChipIds(next.letterIds);
+    setLetterHighlightEnabled(next.letterOn);
+    setHighlightedPgnAffixCodes(next.pgnCodes);
+    setPgnAffixHighlightEnabled(next.pgnOn);
+    setLetterColorsCleared({ signature: letterHighlightSignature(next), wordIds: next.clearedWordIds });
+  }, []);
+  // A letter tool changed what it colours: every word is coloured again (and
+  // going back to the earlier highlights later does not bring the clears back).
+  useEffect(() => {
+    setLetterColorsCleared((prev) =>
+      prev.signature === letterSignature ? prev : { signature: letterSignature, wordIds: [] },
+    );
+  }, [letterSignature]);
+  currentLetterColorsRef.current = letterColors;
   const [accentBorderWordIds, setAccentBorderWordIds] = useState<number[]>([]);
 
   const [noteBox, setNoteBox] = useState(undefined as undefined|DOMRect);
@@ -376,7 +415,12 @@ const StudyPane = ({
     } else {
       setHistory((prev) => {
         const copy = prev.slice();
-        copy[pointer] = snapshotHistoryEntry(updated, options);
+        // Keep the step's own letter colours: this only syncs the metadata.
+        copy[pointer] = {
+          ...snapshotHistoryEntry(updated, options),
+          letterColorsBefore: prev[pointer]?.letterColorsBefore,
+          letterColors: prev[pointer]?.letterColors,
+        };
         return copy;
       });
     }
@@ -652,8 +696,9 @@ const StudyPane = ({
     ctxHighlightedPgnAffixCodes: highlightedPgnAffixCodes,
     ctxSetHighlightedPgnAffixCodes: setHighlightedPgnAffixCodes,
     ctxPgnAffixHighlightEnabled: pgnAffixHighlightEnabled,
+    ctxLetterColors: letterColors,
+    ctxSetLetterColors: setLetterColors,
     ctxLetterColorClearedWordIds: letterColorClearedWordIds,
-    ctxClearLetterColorsForWords: clearLetterColorsForWords,
     ctxSetPgnAffixHighlightEnabled: setPgnAffixHighlightEnabled,
     ctxNoteBox: noteBox,
     ctxSetNoteBox: setNoteBox,

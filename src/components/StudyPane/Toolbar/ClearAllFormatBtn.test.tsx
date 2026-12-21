@@ -2,6 +2,7 @@ import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import type { ColorData, StudyMetadata } from "@/lib/data";
+import { LETTER_COLORS_OFF, type LetterColorState } from "@/lib/letterColors";
 
 vi.mock("../index", async () => {
   const ReactMod = await import("react");
@@ -17,26 +18,15 @@ vi.mock("@/lib/actions", () => ({ updateMetadataInDb: updateMock }));
 import { ClearAllFormatBtn } from "./Buttons";
 import { FormatContext } from "../index";
 
-const letterState = (overrides: Record<string, unknown> = {}) => ({
-  ctxHighlightedSoundChipIds: [] as string[],
-  ctxSetHighlightedSoundChipIds: vi.fn(),
+const letterState = (overrides: Partial<LetterColorState> = {}) => ({
+  ctxLetterColors: { ...LETTER_COLORS_OFF, ...overrides },
+  ctxSetLetterColors: vi.fn(),
   ctxSetSelectedSoundChipIds: vi.fn(),
-  ctxSoundHighlightEnabled: false,
-  ctxSetSoundHighlightEnabled: vi.fn(),
-  ctxHighlightedLetterChipIds: [] as string[],
-  ctxSetHighlightedLetterChipIds: vi.fn(),
   ctxSetSelectedLetterChipIds: vi.fn(),
-  ctxLetterHighlightEnabled: false,
-  ctxSetLetterHighlightEnabled: vi.fn(),
-  ctxHighlightedPgnAffixCodes: [] as string[],
-  ctxSetHighlightedPgnAffixCodes: vi.fn(),
   ctxSetSelectedPgnAffixCodes: vi.fn(),
-  ctxPgnAffixHighlightEnabled: false,
-  ctxSetPgnAffixHighlightEnabled: vi.fn(),
-  ...overrides,
 });
 
-const makeContext = (metadata: StudyMetadata, tick: number, letters: Record<string, unknown> = {}) => ({
+const makeContext = (metadata: StudyMetadata, tick: number, letters: Partial<LetterColorState> = {}) => ({
   ...letterState(letters),
   ctxStudyId: "s1",
   ctxStudyMetadata: metadata,
@@ -93,10 +83,10 @@ describe("ClearAllFormatBtn", () => {
   });
 
   it.each([
-    ["Sounds", { ctxSoundHighlightEnabled: true, ctxHighlightedSoundChipIds: ["sibilants"] }],
-    ["Hebrew Letters Distribution", { ctxLetterHighlightEnabled: true, ctxHighlightedLetterChipIds: ["aleph"] }],
-    ["PGN Hebrew Affixes", { ctxPgnAffixHighlightEnabled: true, ctxHighlightedPgnAffixCodes: ["3ms"] }],
-  ])("turns on for %s letter colours alone, and clears every letter colour", (_name, letters) => {
+    ["Sounds", { soundOn: true, soundIds: ["sibilants"] }],
+    ["Hebrew Letters Distribution", { letterOn: true, letterIds: ["aleph"] }],
+    ["PGN Hebrew Affixes", { pgnOn: true, pgnCodes: ["3ms"] }],
+  ] as [string, Partial<LetterColorState>][])("turns on for %s letter colours alone, clears them, and makes it one undo step", (_name, letters) => {
     const metadata = { words: {} } as unknown as StudyMetadata;
     const ctx = makeContext(metadata, 0, letters);
     const { container } = render(
@@ -107,15 +97,11 @@ describe("ClearAllFormatBtn", () => {
     expect(disabled(container)).toBe(false);
 
     fireEvent.click(container.querySelector("button")!);
-    for (const setter of [
-      ctx.ctxSetHighlightedSoundChipIds, ctx.ctxSetSelectedSoundChipIds,
-      ctx.ctxSetHighlightedLetterChipIds, ctx.ctxSetSelectedLetterChipIds,
-      ctx.ctxSetHighlightedPgnAffixCodes, ctx.ctxSetSelectedPgnAffixCodes,
-    ]) {
+    expect(ctx.ctxSetLetterColors).toHaveBeenCalledWith(LETTER_COLORS_OFF);
+    for (const setter of [ctx.ctxSetSelectedSoundChipIds, ctx.ctxSetSelectedLetterChipIds, ctx.ctxSetSelectedPgnAffixCodes]) {
       expect(setter).toHaveBeenCalledWith([]);
     }
-    for (const setter of [ctx.ctxSetSoundHighlightEnabled, ctx.ctxSetLetterHighlightEnabled, ctx.ctxSetPgnAffixHighlightEnabled]) {
-      expect(setter).toHaveBeenCalledWith(false);
-    }
+    expect(ctx.ctxAddToHistory).toHaveBeenCalledTimes(1);
+    expect(ctx.ctxAddToHistory.mock.calls[0][1].letterColors).toEqual(LETTER_COLORS_OFF);
   });
 });
