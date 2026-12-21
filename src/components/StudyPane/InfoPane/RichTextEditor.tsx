@@ -119,7 +119,7 @@ const ColorMenu = ({ icon, title, current, onSelect, onClear }: ColorMenuProps) 
       if (!menuRef.current?.contains(e.target as Node)) setOpen(false);
     };
     // Capture phase so outside-click detection works even when a parent
-    // wrapper calls stopPropagation() (e.g. strophe note area).
+    // wrapper calls stopPropagation() (e.g. a note area inside the passage).
     document.addEventListener("mousedown", onDocMouseDown, true);
     return () => document.removeEventListener("mousedown", onDocMouseDown, true);
   }, [open]);
@@ -261,7 +261,7 @@ const FormatControls = ({ editor }: { editor: Editor }) => (
 // NOT reposition it: the zoomable passage sets `transform: scale()` on its
 // container, and a position:fixed element inside a transformed ancestor is placed
 // relative to that ancestor rather than the viewport — which is what made the
-// menu appear in the wrong place for strophe notes. It then self-measures and
+// menu appear in the wrong place for editors inside the passage. It then self-measures and
 // nudges back inside the window so it is never clipped by an edge.
 const FloatingFormatMenu = ({
   editor,
@@ -294,7 +294,7 @@ const FloatingFormatMenu = ({
       if (e.key === "Escape") onClose();
     };
     // Use capture phase so this fires before any stopPropagation() in
-    // child wrappers (e.g. strophe note area onMouseDown handlers).
+    // child wrappers (e.g. onMouseDown handlers that stop propagation).
     document.addEventListener("mousedown", onDown, true);
     document.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onClose, true);
@@ -332,7 +332,7 @@ export type RichTextEditorProps = {
   // When true, the editor stretches to fill its parent's height and scrolls
   // internally (used where the note box should span the whole container).
   fill?: boolean;
-  // When false, the right-click formatting menu is disabled (used for strophe notes).
+  // When false, the right-click formatting menu is disabled.
   allowContextMenu?: boolean;
   // When true, focus the editor as soon as it mounts (used for expand-to-edit).
   autoFocus?: boolean;

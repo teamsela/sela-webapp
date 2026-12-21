@@ -128,7 +128,7 @@ describe("RichTextEditor", () => {
   });
 
   it("applies content that arrives via `value` AFTER mount (the re-open/hydration path)", async () => {
-    // Mirrors StropheNotes on re-open: value starts empty, then the parent
+    // Mirrors a note editor on re-open: value starts empty, then the parent
     // hydrates it to the saved doc a tick after mount (no typing involved).
     function Wrapper() {
       const [val, setVal] = React.useState<RichDoc>(toRichDoc(""));
