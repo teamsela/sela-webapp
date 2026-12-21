@@ -36,6 +36,7 @@ const strophe = {
 } as never;
 
 const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+const addToHistory = vi.fn();
 
 const Harness = ({ initialNotes = "", viewMode = false }: { initialNotes?: string; viewMode?: boolean }) => {
   const [notes, setNotes] = useState(initialNotes);
@@ -60,6 +61,7 @@ const Harness = ({ initialNotes = "", viewMode = false }: { initialNotes?: strin
     ctxInTextCounterOn: false,
     ctxCloseHeadingBoxesKey: 0,
     ctxPracticeMode: false,
+    ctxAddToHistory: addToHistory,
   } as unknown as ContextType<typeof FormatContext>;
   return (
     <FormatContext.Provider value={ctx}>
@@ -96,6 +98,9 @@ describe("strophe heading button", () => {
     expect(screen.queryByRole("textbox", { name: "Strophe heading" })).toBeNull();
     expect(storedTitle()).toBe("The righteous");
     expect(fetchMock).toHaveBeenCalledWith("/api/noteSync", expect.objectContaining({ method: "POST" }));
+    // The edit is one undo step that carries the new heading.
+    const lastStep = addToHistory.mock.calls.at(-1)!;
+    expect(JSON.parse(lastStep[1].headings).layerStrophes["0"][0].title).toBe("The righteous");
 
     // Click the heading to edit it.
     await user.click(screen.getByRole("button", { name: "The righteous" }));

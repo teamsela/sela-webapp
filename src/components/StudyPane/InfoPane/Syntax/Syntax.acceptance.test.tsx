@@ -53,6 +53,7 @@ import { useDragToSelect } from "@/hooks/useDragToSelect";
 import { getPersonGenderNumberHighlightState } from "@/lib/personGenderNumber";
 import { FormatContext } from "../..";
 import { WordBlock } from "../../Passage/WordBlock";
+import { LETTER_COLORS_OFF } from "@/lib/letterColors";
 import Syntax, { buildMorphFeatures, verbConjugationLabels } from ".";
 
 type FormatState = ContextType<typeof FormatContext>;
@@ -326,6 +327,9 @@ function Harness({
     ctxSetCurrentSpokenWordIds: noop,
     ctxAccentBorderWordIds: [],
     ctxSetAccentBorderWordIds: noop,
+    ctxLetterColors: LETTER_COLORS_OFF,
+    ctxSetLetterColors: noop,
+    ctxLetterColorClearedWordIds: new Set<number>(),
   };
 
   useLayoutEffect(() => onContext(context));

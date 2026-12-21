@@ -1,11 +1,7 @@
 import type React from "react";
 import {
   LuPaintBucket,
-  LuRemoveFormatting,
   LuEraser,
-  LuTextCursorInput,
-  LuIndentIncrease,
-  LuIndentDecrease,
   LuUndo2,
   LuRedo2,
   LuTextSelect,
@@ -19,9 +15,12 @@ import { CgEreader } from "react-icons/cg";
 
 import {
   BorderColorIcon,
+  ClearWorkspaceColorIcon,
   FontColorIcon,
+  IndentIcon,
   StropheHeadingIcon,
   StructureIcon,
+  EditGlossIcon,
   UniformWidthIcon,
   WordBoxesIcon,
 } from "@/components/StudyPane/Toolbar/ToolbarIcons";
@@ -33,13 +32,13 @@ const ICONS: Record<ManualIconKey, () => React.ReactElement> = {
   fill: () => <LuPaintBucket size={SIZE} />,
   border: () => <BorderColorIcon size={SIZE} />,
   font: () => <FontColorIcon size={SIZE} />,
-  clear: () => <LuRemoveFormatting size={SIZE} />,
-  "clear-all": () => <LuEraser size={SIZE} />,
+  clear: () => <LuEraser size={SIZE} />,
+  "clear-all": () => <ClearWorkspaceColorIcon size={SIZE} />,
   boxes: () => <WordBoxesIcon size={SIZE} />,
   uniform: () => <UniformWidthIcon size={SIZE} />,
-  "indent-add": () => <LuIndentIncrease size={SIZE} />,
-  "indent-remove": () => <LuIndentDecrease size={SIZE} />,
-  gloss: () => <LuTextCursorInput size={SIZE} />,
+  "indent-add": () => <IndentIcon action="add" size={SIZE} />,
+  "indent-remove": () => <IndentIcon action="remove" size={SIZE} />,
+  gloss: () => <EditGlossIcon size={SIZE} />,
   "line-new": () => <StructureIcon level="line" action="new" size={SIZE} />,
   "line-prev": () => <StructureIcon level="line" action="prev" size={SIZE} />,
   "line-next": () => <StructureIcon level="line" action="next" size={SIZE} />,

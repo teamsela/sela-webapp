@@ -5,7 +5,8 @@ import React from "react";
   grid, 2px round strokes. Lucide has no icons for lines, strophes and
   stanzas, so those are drawn here as one family:
 
-    Line     a row of word boxes        New = +   Merge prev = up   Merge next = down
+    Line     a long and a short box     New = +   Merge prev = up   Merge next = down
+             (as in Boxes)
     Strophe  a box of lines             New = +   Merge prev = up   Merge next = down
     Stanza   two columns side by side   New = +   Merge prev = toward the previous
                                                   stanza (left, or right in Hebrew)
@@ -50,18 +51,30 @@ export const FontColorIcon = (p: IconProps) => (
   </Svg>
 );
 
+/*
+  Boxes: two lines of low word boxes of different widths (long + short, then
+  short + long), like words in the passage.
+*/
 export const WordBoxesIcon = (p: IconProps) => (
   <Svg {...p}>
-    <rect x="2" y="7" width="9" height="10" rx="2" />
-    <rect x="13" y="7" width="9" height="10" rx="2" />
+    <rect x="2" y="6" width="12" height="4.5" rx="1.4" />
+    <rect x="16" y="6" width="6" height="4.5" rx="1.4" />
+    <rect x="2" y="13.5" width="6" height="4.5" rx="1.4" />
+    <rect x="10" y="13.5" width="12" height="4.5" rx="1.4" />
   </Svg>
 );
 
+/*
+  Uniform boxes: four boxes of one width in two columns, each centred between
+  light dashed guides at the left edge, the middle and the right edge.
+*/
 export const UniformWidthIcon = (p: IconProps) => (
   <Svg {...p}>
-    <rect x="2" y="11" width="9" height="8" rx="2" />
-    <rect x="13" y="11" width="9" height="8" rx="2" />
-    <path d="M2 6h9M13 6h9M2 4v4M11 4v4M13 4v4M22 4v4" strokeWidth={1.6} />
+    <rect x="2.5" y="6" width="7.5" height="4.5" rx="1.4" />
+    <rect x="14" y="6" width="7.5" height="4.5" rx="1.4" />
+    <rect x="2.5" y="13.5" width="7.5" height="4.5" rx="1.4" />
+    <rect x="14" y="13.5" width="7.5" height="4.5" rx="1.4" />
+    <path d="M0.5 4v16M12 4v16M23.5 4v16" strokeWidth={1} strokeDasharray="1.6 2.2" />
   </Svg>
 );
 
@@ -72,9 +85,8 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
   if (level === "line") {
     return (
       <>
-        <rect x="2" y="4" width="5" height="6" rx="1.5" />
-        <rect x="9.5" y="4" width="5" height="6" rx="1.5" />
-        <rect x="17" y="4" width="5" height="6" rx="1.5" />
+        <rect x="2" y="4.5" width="11.5" height="4.5" rx="1.4" />
+        <rect x="15.5" y="4.5" width="6" height="4.5" rx="1.4" />
       </>
     );
   }
@@ -95,7 +107,7 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
 };
 
 const Marker = ({ level, action, rtl }: { level: StructureLevel; action: StructureAction; rtl: boolean }) => {
-  const cx = level === "line" ? 17 : 18;
+  const cx = 18;
   if (action === "new") return <path d={`M${cx} 14v8M${cx - 4} 18h8`} strokeWidth={2.2} />;
   if (level !== "stanza") {
     return action === "prev"
@@ -129,5 +141,67 @@ export const StropheHeadingIcon = (p: IconProps) => (
       d="M2.5 14.25v.5M2.5 18.25v1.25a2 2 0 0 0 2 2h1.25M10.25 21.5h3.5M18.25 21.5h1.25a2 2 0 0 0 2-2v-1.25M21.5 14.25v.5"
       strokeWidth={1.8}
     />
+  </Svg>
+);
+
+/*
+  Clear workspace color: a page of text (rows of lines) with a big eraser
+  rubbing out its corner. Clear word color keeps the plain Lucide eraser, so
+  the eraser alone means "this selection" and the page means "everything".
+*/
+
+/* An eraser lying on the diagonal, rubber tip toward the bottom-left. */
+const Eraser = ({ cx, cy, length, thickness }: { cx: number; cy: number; length: number; thickness: number }) => {
+  const x = cx - length / 2;
+  const y = cy - thickness / 2;
+  const tip = x + length * 0.38;
+  return (
+    <g transform={`rotate(-45 ${cx} ${cy})`}>
+      <rect x={x} y={y} width={length} height={thickness} rx={thickness * 0.28} />
+      <path d={`M${tip} ${y}v${thickness}`} />
+    </g>
+  );
+};
+
+export const ClearWorkspaceColorIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M21 10V6.5A3.5 3.5 0 0 0 17.5 3h-11A3.5 3.5 0 0 0 3 6.5v11A3.5 3.5 0 0 0 6.5 21H10" />
+    <path d="M6.5 7h11M6.5 10.5h8M6.5 14h5" strokeWidth={1.8} />
+    <Eraser cx={17} cy={17} length={11} thickness={6.5} />
+  </Svg>
+);
+
+/*
+  Indent: a margin line, an arrow and a word box. Add indent pushes the box
+  away from the margin, Remove indent pulls it back. Hebrew reads right to
+  left, so there the margin is on the right and the icon is mirrored: Add
+  always looks like Add.
+*/
+export const IndentIcon = ({ action, rtl = false, ...p }: IconProps & { action: "add" | "remove"; rtl?: boolean }) => (
+  <Svg {...p}>
+    <g transform={rtl ? "matrix(-1 0 0 1 24 0)" : undefined}>
+      <path d="M2 5v14" />
+      {action === "add"
+        ? <path d="M5 12h7M10 9l3 3-3 3" />
+        : <path d="M13 12H5M8 9l-3 3 3 3" />}
+      <rect x="15" y="7" width="7" height="10" rx="2" />
+    </g>
+  </Svg>
+);
+
+/*
+  Edit gloss: Lucide's text-cursor-input, nudged right. Its cursor bracket
+  sits on the left and is heavier than the box on the right, so drawn as is
+  the icon looks shifted left next to the other Word Box icons.
+*/
+export const EditGlossIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <g transform="translate(0.75 0)">
+      <path d="M5 4h1a3 3 0 0 1 3 3 3 3 0 0 1 3-3h1" />
+      <path d="M13 20h-1a3 3 0 0 1-3-3 3 3 0 0 1-3 3H5" />
+      <path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1" />
+      <path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7" />
+      <path d="M9 7v10" />
+    </g>
   </Svg>
 );

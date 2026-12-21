@@ -1,6 +1,6 @@
 import { useCallback, useContext, useLayoutEffect, useRef } from "react";
 import { isPracticeMode } from "@/lib/practiceMode";
-import { withStropheHeading } from "@/lib/stropheHeadings";
+import { headingsOf, saveStudyNotes, withStropheHeading } from "@/lib/stropheHeadings";
 import { FormatContext } from "..";
 
 /*
@@ -13,8 +13,8 @@ import { FormatContext } from "..";
 
 // Returns a function that sets a strophe's heading in the active layer and saves it.
 export const useSaveStropheHeading = (stropheId: number, firstWordId: number, lastWordId: number) => {
-  const { ctxStudyId, ctxStudyNotes, ctxSetStudyNotes, ctxActiveLayerId, ctxPracticeMode, ctxInViewMode } =
-    useContext(FormatContext);
+  const { ctxStudyId, ctxStudyNotes, ctxSetStudyNotes, ctxActiveLayerId, ctxPracticeMode, ctxInViewMode,
+    ctxStudyMetadata, ctxAddToHistory } = useContext(FormatContext);
 
   return useCallback(
     (title: string) => {
@@ -28,21 +28,13 @@ export const useSaveStropheHeading = (stropheId: number, firstWordId: number, la
         lastWordId,
       );
       if (payload === ctxStudyNotes) return;
+      // One undo step per heading edit.
+      ctxAddToHistory(ctxStudyMetadata, { headings: headingsOf(payload) });
       ctxSetStudyNotes(payload);
       // Practice studies are never saved.
-      if (!ctxStudyId || ctxPracticeMode || isPracticeMode()) return;
-      fetch("/api/noteSync", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studyId: ctxStudyId, text: payload }),
-        keepalive: true,
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error("Save failed");
-        })
-        .catch((err) => console.error("Strophe heading save error:", err));
+      saveStudyNotes(ctxStudyId, payload, ctxPracticeMode || isPracticeMode());
     },
-    [ctxInViewMode, ctxStudyNotes, ctxActiveLayerId, stropheId, firstWordId, lastWordId, ctxSetStudyNotes, ctxStudyId, ctxPracticeMode],
+    [ctxInViewMode, ctxStudyNotes, ctxActiveLayerId, stropheId, firstWordId, lastWordId, ctxSetStudyNotes, ctxStudyId, ctxPracticeMode, ctxStudyMetadata, ctxAddToHistory],
   );
 };
 

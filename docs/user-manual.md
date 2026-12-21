@@ -113,11 +113,15 @@ The buttons above the passage. Select first, then click. A greyed-out button can
 
 1. Click `Undo`. Each click steps back one change.
 
-**You'll see:** Colors, divisions, indents, Smart Highlights and layer changes all undo in order.
+**You'll see:** Colors, divisions, indents, headings, glosses, Smart Highlights and layer changes all undo in order. One click undoes everything one step changed.
 
 **Good to know:**
 
-- Undo also brings back colors removed by Smart Highlight or `Clear all color`.
+- Each color you pick is its own step.
+- Undo also brings back colors removed by Smart Highlight, `Clear word color` or `Clear workspace color`, letter colors included.
+- Undoing a merge splits the strophes or stanzas again and puts their headings back.
+- If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.
+- Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.
 
 **Works when:** A change to undo.
 
@@ -174,17 +178,23 @@ Mark what you notice: a repeated word, a speaker, a parallel idea. Colors belong
 #### How do I remove color from some words?
 
 1. Select the words or strophe.
-2. Click `Clear color`.
+2. Click `Clear word color`.
 
-**You'll see:** Fill, border and font color are removed from the selection.
+**You'll see:** Fill, border and font color are removed from the selection, and so are letter colors from the letter tools (PGN Hebrew Affixes, Sound and Letters Distribution) on those words.
+
+**Good to know:**
+
+- The rest of the passage keeps its colors.
+- Changing a letter tool's highlight afterwards colors every word again.
+- Click `Undo` to bring the colors back.
 
 **Works when:** Words or a strophe selected.
 
 #### How do I remove all color?
 
-1. Click `Clear all color`. No selection needed.
+1. Click `Clear workspace color`. No selection needed.
 
-**You'll see:** Every color in the current layer is removed. Other layers keep theirs.
+**You'll see:** Every color in the current layer is removed: word and strophe colors, Smart Highlights and letter colors from the letter tools. Other layers keep their word and strophe colors.
 
 **Good to know:**
 
@@ -434,15 +444,19 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 - Each layer has its own stanza headings.
 - Merging stanzas keeps both headings, joined with " | ".
 
-### Reader View and Language
+### Reader View
 
-The buttons at the right end of the toolbar change the view, not the study.
+The button at the right end of the toolbar changes the view, not the study.
 
 #### How do I read the passage as plain text?
 
 1. Click `Reader view`. Click again to return.
 
 **You'll see:** The passage follows the translation's own line and paragraph breaks, with stanzas stacked.
+
+### Language Display
+
+The A, Aא and א buttons change which text is shown, not the study.
 
 #### How do I switch between English and Hebrew?
 
@@ -492,6 +506,7 @@ PGN Hebrew Affixes, Hebrew Sound Distribution and Hebrew Letters Distribution co
 
 - They use fixed colors and leave yours alone.
 - Only one shows at a time, and it isn't saved with the study.
+- `Clear word color` takes them off the selected words; `Clear workspace color` turns them off.
 - They show only on Hebrew text: Sound Distribution and PGN Hebrew Affixes also in transliteration, Letters Distribution in Hebrew only.
 
 ## 4. Layers
@@ -518,6 +533,7 @@ A layer is a separate copy of your work on the passage: its own colors, division
 **Good to know:**
 
 - After that, layers are independent: editing one never changes another.
+- Click `Undo` to remove a layer you just created.
 
 #### How do I switch layers?
 

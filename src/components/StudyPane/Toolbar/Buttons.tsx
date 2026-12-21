@@ -1,9 +1,9 @@
 "use client";
 
-import { LuUndo2, LuRedo2, LuPaintBucket, LuRemoveFormatting, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
+import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser } from "react-icons/lu";
 import { CgEreader } from "react-icons/cg";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
-import { BorderColorIcon, FontColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
+import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
 import {
   clearAllAvailability,
   clearFormatAvailability,
@@ -20,14 +20,24 @@ import { SwatchesPicker } from 'react-color';
 import { FALLBACK_SWATCH_GROUPS, CLEAR_SWATCH, MIXED_COLOR } from "@/lib/colors";
 import React, { useContext, useEffect, useCallback, useRef, useState } from 'react';
 
-import { FormatContext, HistoryEntry, cloneHighlightCache, cloneWordsColorMap } from '../index';
+import { FormatContext, cloneHighlightCache, cloneWordsColorMap } from '../index';
 import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType, ColorPickerProps, LanguageMode, StructureUpdateType } from "@/lib/types";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 
 import { ColorSource, StudyMetadata, StropheProps, WordProps, ColorData } from '@/lib/data';
 import { clearAllFormattingState, hasAnyColorFormatting } from "@/lib/formatting";
+import { LETTER_COLORS_OFF, hasLetterColors, sameLetterColors, withLetterColorsCleared } from "@/lib/letterColors";
+import { saveStudyNotes, withHeadings } from "@/lib/stropheHeadings";
+import { isPracticeMode } from "@/lib/practiceMode";
 
-export const UndoBtn = () => {
+/*
+  Undo and redo. A history entry holds the study metadata and highlight state
+  after a step, plus the letter colours and strophe headings just before and
+  just after it; those two are only put back on steps that changed them.
+  When the step belongs to another layer, the passage switches to it and a
+  short notice at the bottom of the screen says so.
+*/
+const useHistoryStep = (direction: "undo" | "redo") => {
   const {
     ctxStudyId,
     ctxSetStudyMetadata,
@@ -37,92 +47,100 @@ export const UndoBtn = () => {
     ctxSetWordsColorMap,
     ctxSetActiveHighlightId,
     ctxHighlightCacheRef,
+    ctxSetLetterColors,
+    ctxStudyNotes,
+    ctxSetStudyNotes,
+    ctxPracticeMode,
+    ctxActiveLayerId,
   } = useContext(FormatContext);
+  const [notice, setNotice] = useState<string | null>(null);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (noticeTimer.current) clearTimeout(noticeTimer.current);
+  }, []);
 
-  const restoreHistoryEntry = useCallback(
-    (entry: HistoryEntry) => {
-      const metadataClone = structuredClone(entry.metadata);
-      if (!metadataClone.words) {
-        metadataClone.words = {};
-      }
-      ctxSetStudyMetadata(metadataClone);
-      ctxSetWordsColorMap(cloneWordsColorMap(entry.wordsColorMap));
-      ctxHighlightCacheRef.current = cloneHighlightCache(entry.highlightCache);
-      Object.entries(entry.activeHighlightIds).forEach(([source, id]) =>
-        ctxSetActiveHighlightId(source as ColorSource, id),
-      );
-      updateMetadataInDb(ctxStudyId, metadataClone);
-    },
-    [ctxHighlightCacheRef, ctxSetActiveHighlightId, ctxSetStudyMetadata, ctxSetWordsColorMap, ctxStudyId],
-  );
+  const enabled = direction === "undo" ? ctxPointer !== 0 : ctxPointer !== ctxHistory.length - 1;
 
-  const buttonEnabled = (ctxPointer !== 0);
+  const step = () => {
+    if (!enabled) return;
+    const newPointer = direction === "undo" ? ctxPointer - 1 : ctxPointer + 1;
+    const entry = ctxHistory[newPointer];
+    if (!entry) return;
+    // The step being undone is the current entry; the step being redone is the next one.
+    const changed = direction === "undo" ? ctxHistory[ctxPointer] : entry;
+    const pick = <T,>(before: T | undefined, after: T | undefined) =>
+      direction === "undo" ? before : after;
 
-  const handleClick = () => {
-    if (buttonEnabled) {
-      const newPointer = ctxPointer - 1;
-      const entry = ctxHistory[newPointer];
-      if (!entry) {
-        return;
-      }
-      ctxSetPointer(newPointer);
-      restoreHistoryEntry(entry);
+    ctxSetPointer(newPointer);
+    const metadataClone = structuredClone(entry.metadata);
+    if (!metadataClone.words) {
+      metadataClone.words = {};
     }
-  }
+    ctxSetStudyMetadata(metadataClone);
+    ctxSetWordsColorMap(cloneWordsColorMap(entry.wordsColorMap));
+    ctxHighlightCacheRef.current = cloneHighlightCache(entry.highlightCache);
+    Object.entries(entry.activeHighlightIds).forEach(([source, id]) =>
+      ctxSetActiveHighlightId(source as ColorSource, id),
+    );
+    updateMetadataInDb(ctxStudyId, metadataClone);
 
+    if (changed?.letterColorsBefore && changed.letterColors
+      && !sameLetterColors(changed.letterColorsBefore, changed.letterColors)) {
+      ctxSetLetterColors(pick(changed.letterColorsBefore, changed.letterColors)!);
+    }
+
+    if (changed?.headingsBefore !== undefined && changed.headings !== undefined
+      && changed.headingsBefore !== changed.headings) {
+      const notes = withHeadings(ctxStudyNotes, pick(changed.headingsBefore, changed.headings)!);
+      if (notes !== ctxStudyNotes) {
+        ctxSetStudyNotes(notes);
+        saveStudyNotes(ctxStudyId, notes, ctxPracticeMode || isPracticeMode());
+      }
+    }
+
+    const layerId = entry.metadata.activeLayerId ?? 0;
+    if (layerId !== (ctxActiveLayerId ?? 0)) {
+      const name = entry.metadata.layerDefs?.find((layer) => layer.id === layerId)?.name ?? "another layer";
+      setNotice(`${direction === "undo" ? "Undo" : "Redo"} switched you to ${name}`);
+      if (noticeTimer.current) clearTimeout(noticeTimer.current);
+      noticeTimer.current = setTimeout(() => setNotice(null), 3500);
+    }
+  };
+
+  return { enabled, step, notice };
+};
+
+const HistoryNotice = ({ notice }: { notice: string | null }) =>
+  notice ? (
+    <span
+      role="status"
+      className="pointer-events-none fixed bottom-6 left-1/2 z-[1000] -translate-x-1/2 whitespace-nowrap rounded-lg bg-black/85 px-4 py-2 text-sm text-white shadow-lg"
+    >
+      {notice}
+    </span>
+  ) : null;
+
+export const UndoBtn = () => {
+  const { enabled, step, notice } = useHistoryStep("undo");
   return (
-    <ToolbarButton label="Undo" availability={undoAvailability(buttonEnabled)} onClick={handleClick}>
-      <LuUndo2 fontSize="1.5em" />
-    </ToolbarButton>
+    <>
+      <ToolbarButton label="Undo" availability={undoAvailability(enabled)} onClick={step}>
+        <LuUndo2 fontSize="1.5em" />
+      </ToolbarButton>
+      <HistoryNotice notice={notice} />
+    </>
   );
 };
 
 export const RedoBtn = () => {
-  const {
-    ctxStudyId,
-    ctxSetStudyMetadata,
-    ctxHistory,
-    ctxPointer,
-    ctxSetPointer,
-    ctxSetWordsColorMap,
-    ctxSetActiveHighlightId,
-    ctxHighlightCacheRef,
-  } = useContext(FormatContext);
-
-  const restoreHistoryEntry = useCallback(
-    (entry: HistoryEntry) => {
-      const metadataClone = structuredClone(entry.metadata);
-      if (!metadataClone.words) {
-        metadataClone.words = {};
-      }
-      ctxSetStudyMetadata(metadataClone);
-      ctxSetWordsColorMap(cloneWordsColorMap(entry.wordsColorMap));
-      ctxHighlightCacheRef.current = cloneHighlightCache(entry.highlightCache);
-      Object.entries(entry.activeHighlightIds).forEach(([source, id]) =>
-        ctxSetActiveHighlightId(source as ColorSource, id),
-      );
-      updateMetadataInDb(ctxStudyId, metadataClone);
-    },
-    [ctxHighlightCacheRef, ctxSetActiveHighlightId, ctxSetStudyMetadata, ctxSetWordsColorMap, ctxStudyId],
-  );
-
-  const buttonEnabled = (ctxPointer !== ctxHistory.length - 1);
-
-  const handleClick = () => {
-    if (buttonEnabled) {
-      const newPointer = ctxPointer + 1;
-      const entry = ctxHistory[newPointer];
-      if (!entry) {
-        return;
-      }
-      ctxSetPointer(newPointer);
-      restoreHistoryEntry(entry);
-    }
-  }
+  const { enabled, step, notice } = useHistoryStep("redo");
   return (
-    <ToolbarButton label="Redo" availability={redoAvailability(buttonEnabled)} onClick={handleClick}>
-      <LuRedo2 fontSize="1.5em" />
-    </ToolbarButton>
+    <>
+      <ToolbarButton label="Redo" availability={redoAvailability(enabled)} onClick={step}>
+        <LuRedo2 fontSize="1.5em" />
+      </ToolbarButton>
+      <HistoryNotice notice={notice} />
+    </>
   );
 };
 
@@ -143,7 +161,6 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
 
   const [buttonEnabled, setButtonEnabled] = useState(false);
   const [displayColor, setDisplayColor] = useState("");
-  const [stagedMetadata, setStagedMetadata] = useState<StudyMetadata | undefined>(undefined);
   const swatchesRef = useRef<HTMLDivElement>(null);
 
   // react-color titles each swatch with its raw value, so the "no color" swatch
@@ -174,11 +191,6 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
     if (!hasSelectedItems) {
       setColorAction(ColorActionType.none);
       setSelectedColor("");
-      if (stagedMetadata !== undefined) {
-        ctxAddToHistory(stagedMetadata);
-        updateMetadataInDb(ctxStudyId, stagedMetadata);
-        setStagedMetadata(undefined);
-      }
     }
     else {
       refreshDisplayColor();
@@ -199,6 +211,12 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
       setSelectedColor("");
     }
   }
+
+  // Every colour pick is its own undo step, saved straight away.
+  const commitColorChange = (wordsColorMap?: Map<number, ColorData>) => {
+    ctxAddToHistory(ctxStudyMetadata, wordsColorMap ? { wordsColorMap } : undefined);
+    updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
+  };
 
   const handleColorPickerChange = (color: any) => {
     //console.log("Changing " + colorActionType + " color to " + color.hex);
@@ -261,7 +279,7 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
           }
         });
         ctxSetWordsColorMap(nextColorMap);
-        setStagedMetadata(ctxStudyMetadata);
+        commitColorChange(nextColorMap);
       }
       return;
     }
@@ -362,27 +380,25 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
       }
     });
 
-    if (ctxSelectedStrophes.length > 0) {
-
-      // find the index to the first word of the strophe
-      const selectedWordId = ctxSelectedStrophes[0].lines.at(0)?.words.at(0)?.wordId || 0;
-
-      const wordMetadata = ctxStudyMetadata.words[selectedWordId];
-
-      if (wordMetadata.stropheMd && wordMetadata.stropheMd.color) {
-        const colorProp = colorAction === ColorActionType.colorFill ? "fill" : colorAction === ColorActionType.borderColor ? "border" : null;
-        if (colorProp && wordMetadata.stropheMd.color[colorProp] !== color.hex) {
-          wordMetadata.stropheMd.color[colorProp] = color.hex;
+    // Every selected strophe, so the undo step and the save hold all of them
+    // (each StropheBlock then just redraws). Strophes have a fill and a border.
+    const stropheProp = colorAction === ColorActionType.colorFill ? "fill"
+      : colorAction === ColorActionType.borderColor ? "border" : null;
+    if (stropheProp) {
+      ctxSelectedStrophes.forEach((strophe) => {
+        const firstWordId = strophe.lines.at(0)?.words.at(0)?.wordId;
+        if (firstWordId === undefined) return;
+        const wordMetadata = ctxStudyMetadata.words[firstWordId] ?? (ctxStudyMetadata.words[firstWordId] = {});
+        wordMetadata.stropheMd ??= {};
+        wordMetadata.stropheMd.color ??= {};
+        if (wordMetadata.stropheMd.color[stropheProp] !== color.hex) {
+          wordMetadata.stropheMd.color[stropheProp] = color.hex;
           isChanged = true;
         }
-      }
-      else {
-        wordMetadata.stropheMd ??= {};
-        wordMetadata.stropheMd.color ??= { ...colorObj};
-        isChanged = true;
-      }
+      });
     }
 
+    let committedColorMap: Map<number, ColorData> | undefined;
     if (isChanged || ctxSelectedWords.length > 0) {
       const nextColorMap = new Map(ctxWordsColorMap);
       let mapChanged = false;
@@ -424,10 +440,13 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
 
       if (mapChanged) {
         ctxSetWordsColorMap(nextColorMap);
+        committedColorMap = nextColorMap;
       }
     }
 
-    (isChanged) && setStagedMetadata(ctxStudyMetadata);
+    if (isChanged) {
+      commitColorChange(committedColorMap);
+    }
   } 
 
   const availability = colorAvailability(colorAction, {
@@ -516,7 +535,7 @@ export const EditWordBtn = () => {
       onClick={handleClick}
       dataTour="edit-gloss"
     >
-      <LuTextCursorInput className="ClickBlock" fontSize="1.5em" />
+      <EditGlossIcon className="ClickBlock" size="1.5em" />
     </ToolbarButton>
   );
 };
@@ -528,7 +547,8 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
     ctxNumSelectedStrophes, ctxSelectedStrophes,
     ctxSetColorFill, ctxSetBorderColor, ctxSetTextColor,
     ctxSetWordsColorMap, ctxWordsColorMap, ctxHighlightCacheRef,
-    ctxActiveHighlightIds, ctxSetActiveHighlightId
+    ctxActiveHighlightIds, ctxSetActiveHighlightId,
+    ctxLetterColors, ctxSetLetterColors,
   } = useContext(FormatContext);
 
   const [buttonEnabled, setButtonEnabled] = useState(false);
@@ -551,8 +571,20 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
       ctxSetBorderColor(CLEAR_SWATCH);
       ctxSetTextColor(CLEAR_SWATCH);
 
+      // Letter colours (Sounds, Letters, PGN Hebrew Affixes) come off the
+      // selected words and every word of the selected strophes.
+      const nextLetterColors = hasLetterColors(ctxLetterColors)
+        ? withLetterColorsCleared(ctxLetterColors, [
+            ...ctxSelectedWords.map((word) => word.wordId),
+            ...ctxSelectedStrophes.flatMap((strophe) =>
+              strophe.lines.flatMap((line) => line.words.map((word) => word.wordId)),
+            ),
+          ])
+        : ctxLetterColors;
+      const lettersChanged = !sameLetterColors(ctxLetterColors, nextLetterColors);
+
       // Anything stored counts as a colour, whatever its value (white, grey...).
-      let isChanged = false;
+      let isChanged = lettersChanged;
       ctxSelectedWords.forEach((word) => {
         const wordMetadata = ctxStudyMetadata.words[word.wordId];
         if (wordMetadata?.color) {
@@ -584,8 +616,12 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
           wordsColorMap: nextColorMap,
           activeHighlightIds: ctxActiveHighlightIds,
           highlightCache: ctxHighlightCacheRef.current,
+          letterColors: nextLetterColors,
         });
         ctxSetWordsColorMap(nextColorMap);
+        if (lettersChanged) {
+          ctxSetLetterColors(nextLetterColors);
+        }
         updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
       }
 
@@ -595,12 +631,12 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
 
   return (
     <ToolbarButton
-      label="Clear color"
+      label="Clear word color"
      
       availability={clearFormatAvailability({ words: ctxNumSelectedWords, strophes: ctxNumSelectedStrophes })}
       onClick={handleClick}
     >
-      <LuRemoveFormatting className="ClickBlock" fontSize="1.5em" />
+      <LuEraser className="ClickBlock" fontSize="1.5em" />
     </ToolbarButton>
   );
 };
@@ -612,15 +648,28 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
     ctxAddToHistory, ctxSetWordsColorMap,
     ctxSetActiveHighlightId, ctxHighlightCacheRef, ctxActiveHighlightIds,
     ctxWordsColorMap, ctxSetStudyMetadata,
+    ctxSetSelectedSoundChipIds, ctxSetSelectedLetterChipIds, ctxSetSelectedPgnAffixCodes,
+    ctxLetterColors, ctxSetLetterColors,
   } = useContext(FormatContext);
+
+  // Letter-level colours (Sounds, Hebrew Letters Distribution, PGN Hebrew
+  // Affixes) are view state, not study metadata, so they are checked here.
+  const lettersColored = hasLetterColors(ctxLetterColors);
 
   // Derived on every render rather than in an effect: strophe colours are
   // written into the metadata in place, so an effect keyed on the metadata
   // object never re-ran and the button stayed disabled for strophe-only colours.
-  const buttonEnabled = hasAnyColorFormatting(ctxStudyMetadata, ctxWordsColorMap);
+  const buttonEnabled = hasAnyColorFormatting(ctxStudyMetadata, ctxWordsColorMap) || lettersColored;
 
   const handleClick = () => {
     setColorAction(ColorActionType.resetAllColor);
+    ctxSetSelectedSoundChipIds([]);
+    ctxSetSelectedLetterChipIds([]);
+    ctxSetSelectedPgnAffixCodes([]);
+    const lettersChanged = !sameLetterColors(ctxLetterColors, LETTER_COLORS_OFF);
+    if (lettersChanged) {
+      ctxSetLetterColors(LETTER_COLORS_OFF);
+    }
     ctxSetColorFill(CLEAR_SWATCH);
     ctxSetBorderColor(CLEAR_SWATCH);
     ctxSetTextColor(CLEAR_SWATCH);
@@ -629,7 +678,7 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
     const colorMapClone = new Map<number, ColorData>(ctxWordsColorMap);
     const cleared = clearAllFormattingState(metadataClone, colorMapClone);
 
-    if (!cleared) {
+    if (!cleared && !lettersChanged) {
       return;
     }
 
@@ -649,13 +698,14 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
       wordsColorMap: colorMapClone,
       activeHighlightIds: clearedActiveHighlights,
       highlightCache: ctxHighlightCacheRef.current,
+      letterColors: LETTER_COLORS_OFF,
     });
     updateMetadataInDb(ctxStudyId, metadataClone);
   }
 
   return (
-    <ToolbarButton label="Clear all color" availability={clearAllAvailability(buttonEnabled)} onClick={handleClick}>
-      <LuEraser className="ClickBlock" fontSize="1.5em" />
+    <ToolbarButton label="Clear workspace color" availability={clearAllAvailability(buttonEnabled)} onClick={handleClick}>
+      <ClearWorkspaceColorIcon className="ClickBlock" />
     </ToolbarButton>
   );
 };
@@ -771,7 +821,6 @@ export const IndentBtn = ({ leftIndent }: { leftIndent: boolean }) => {
       }
     }
   }
-  const showIncrease = ((ctxLanguageMode != LanguageMode.Hebrew) && leftIndent) || ((ctxLanguageMode == LanguageMode.Hebrew) && !leftIndent);
   const availability = indentAvailability(
     leftIndent,
     { boxStyle: ctxBoxDisplayConfig.style, selectedCount: ctxNumSelectedWords, indent: ctxIndentNum },
@@ -784,7 +833,7 @@ export const IndentBtn = ({ leftIndent }: { leftIndent: boolean }) => {
       dataTour={leftIndent ? "indent-add" : "indent-remove"}
       wrapperClassName="hbFontExemption"
     >
-      {showIncrease ? <LuIndentIncrease fontSize="1.5em" /> : <LuIndentDecrease fontSize="1.5em" />}
+      <IndentIcon action={leftIndent ? "add" : "remove"} rtl={ctxLanguageMode == LanguageMode.Hebrew} size="1.5em" />
     </ToolbarButton>
   );
 };
