@@ -6,7 +6,7 @@ import React from "react";
   stanzas, so those are drawn here as one family:
 
     Line     a long and a short box     New = +   Merge prev = up   Merge next = down
-             (as in Boxes), marker centred below
+             (as in Boxes)
     Strophe  a box of lines             New = +   Merge prev = up   Merge next = down
     Stanza   two columns side by side   New = +   Merge prev = toward the previous
                                                   stanza (left, or right in Hebrew)
@@ -107,7 +107,7 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
 };
 
 const Marker = ({ level, action, rtl }: { level: StructureLevel; action: StructureAction; rtl: boolean }) => {
-  const cx = level === "line" ? 12 : 18;
+  const cx = 18;
   if (action === "new") return <path d={`M${cx} 14v8M${cx - 4} 18h8`} strokeWidth={2.2} />;
   if (level !== "stanza") {
     return action === "prev"
