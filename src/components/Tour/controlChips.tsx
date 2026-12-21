@@ -1,8 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import {
   LuChevronDown,
-  LuIndentDecrease,
-  LuIndentIncrease,
   LuInfo,
   LuPaintBucket,
   LuTextCursorInput,
@@ -12,6 +10,7 @@ import {
 import {
   BorderColorIcon,
   FontColorIcon,
+  IndentIcon,
   StropheHeadingIcon,
   StructureIcon,
   UniformWidthIcon,
@@ -79,8 +78,8 @@ const RULES: Rule[] = [
   { re: /(Font|Text) color/g, render: (m) => <Chip icon={<FontColorIcon size={ICON} />} label={m} /> },
   { re: /Enable uniform boxes|Uniform boxes|Enable uniform width|Uniform width/g, render: (m) => <Chip icon={<UniformWidthIcon size={ICON} />} label={m} /> },
   { re: /the box button/g, render: () => <>the <Chip icon={<WordBoxesIcon size={ICON} />} label="Boxes" /> button</> },
-  { re: /Add indent/g, render: (m) => <Chip icon={<LuIndentIncrease size={ICON} />} label={m} /> },
-  { re: /Remove indent/g, render: (m) => <Chip icon={<LuIndentDecrease size={ICON} />} label={m} /> },
+  { re: /Add indent/g, render: (m) => <Chip icon={<IndentIcon action="add" size={ICON} />} label={m} /> },
+  { re: /Remove indent/g, render: (m) => <Chip icon={<IndentIcon action="remove" size={ICON} />} label={m} /> },
   { re: /Edit English gloss/g, render: (m) => <Chip icon={<LuTextCursorInput size={ICON} />} label={m} /> },
   { re: /the heading button/g, render: () => <>the <Chip icon={<StropheHeadingIcon size={ICON} />} label="Heading" /> button</> },
   { re: /Word Information/g, render: (m) => <Chip icon={<LuInfo size={ICON} />} label={m} className={`${chip} rounded-full border-primary/40 bg-white text-body`} /> },

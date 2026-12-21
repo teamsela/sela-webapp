@@ -1,9 +1,9 @@
 "use client";
 
-import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser, LuTextCursorInput, LuIndentIncrease, LuIndentDecrease } from "react-icons/lu";
+import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser, LuTextCursorInput } from "react-icons/lu";
 import { CgEreader } from "react-icons/cg";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
-import { BorderColorIcon, ClearWorkspaceColorIcon, FontColorIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
+import { BorderColorIcon, ClearWorkspaceColorIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
 import {
   clearAllAvailability,
   clearFormatAvailability,
@@ -821,7 +821,6 @@ export const IndentBtn = ({ leftIndent }: { leftIndent: boolean }) => {
       }
     }
   }
-  const showIncrease = ((ctxLanguageMode != LanguageMode.Hebrew) && leftIndent) || ((ctxLanguageMode == LanguageMode.Hebrew) && !leftIndent);
   const availability = indentAvailability(
     leftIndent,
     { boxStyle: ctxBoxDisplayConfig.style, selectedCount: ctxNumSelectedWords, indent: ctxIndentNum },
@@ -834,7 +833,7 @@ export const IndentBtn = ({ leftIndent }: { leftIndent: boolean }) => {
       dataTour={leftIndent ? "indent-add" : "indent-remove"}
       wrapperClassName="hbFontExemption"
     >
-      {showIncrease ? <LuIndentIncrease fontSize="1.5em" /> : <LuIndentDecrease fontSize="1.5em" />}
+      <IndentIcon action={leftIndent ? "add" : "remove"} rtl={ctxLanguageMode == LanguageMode.Hebrew} size="1.5em" />
     </ToolbarButton>
   );
 };

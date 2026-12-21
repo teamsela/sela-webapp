@@ -158,3 +158,21 @@ export const ClearWorkspaceColorIcon = (p: IconProps) => (
     <Eraser cx={17} cy={17} length={11} thickness={6.5} />
   </Svg>
 );
+
+/*
+  Indent: a margin line, an arrow and a word box. Add indent pushes the box
+  away from the margin, Remove indent pulls it back. Hebrew reads right to
+  left, so there the margin is on the right and the icon is mirrored: Add
+  always looks like Add.
+*/
+export const IndentIcon = ({ action, rtl = false, ...p }: IconProps & { action: "add" | "remove"; rtl?: boolean }) => (
+  <Svg {...p}>
+    <g transform={rtl ? "matrix(-1 0 0 1 24 0)" : undefined}>
+      <path d="M3 5v14" />
+      {action === "add"
+        ? <path d="M6 12h6M9.5 9l3 3-3 3" />
+        : <path d="M12.5 12h-6M9 9l-3 3 3 3" />}
+      <rect x="14.5" y="7" width="7" height="10" rx="2" />
+    </g>
+  </Svg>
+);
