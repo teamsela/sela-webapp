@@ -1,9 +1,9 @@
 "use client";
 
-import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser, LuTextCursorInput } from "react-icons/lu";
+import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser } from "react-icons/lu";
 import { CgEreader } from "react-icons/cg";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
-import { BorderColorIcon, ClearWorkspaceColorIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
+import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
 import {
   clearAllAvailability,
   clearFormatAvailability,
@@ -535,7 +535,7 @@ export const EditWordBtn = () => {
       onClick={handleClick}
       dataTour="edit-gloss"
     >
-      <LuTextCursorInput className="ClickBlock" fontSize="1.5em" />
+      <EditGlossIcon className="ClickBlock" size="1.5em" />
     </ToolbarButton>
   );
 };

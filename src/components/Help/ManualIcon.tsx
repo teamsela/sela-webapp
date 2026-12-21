@@ -2,7 +2,6 @@ import type React from "react";
 import {
   LuPaintBucket,
   LuEraser,
-  LuTextCursorInput,
   LuUndo2,
   LuRedo2,
   LuTextSelect,
@@ -21,6 +20,7 @@ import {
   IndentIcon,
   StropheHeadingIcon,
   StructureIcon,
+  EditGlossIcon,
   UniformWidthIcon,
   WordBoxesIcon,
 } from "@/components/StudyPane/Toolbar/ToolbarIcons";
@@ -38,7 +38,7 @@ const ICONS: Record<ManualIconKey, () => React.ReactElement> = {
   uniform: () => <UniformWidthIcon size={SIZE} />,
   "indent-add": () => <IndentIcon action="add" size={SIZE} />,
   "indent-remove": () => <IndentIcon action="remove" size={SIZE} />,
-  gloss: () => <LuTextCursorInput size={SIZE} />,
+  gloss: () => <EditGlossIcon size={SIZE} />,
   "line-new": () => <StructureIcon level="line" action="new" size={SIZE} />,
   "line-prev": () => <StructureIcon level="line" action="prev" size={SIZE} />,
   "line-next": () => <StructureIcon level="line" action="next" size={SIZE} />,

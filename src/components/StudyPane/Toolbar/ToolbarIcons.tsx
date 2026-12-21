@@ -5,7 +5,8 @@ import React from "react";
   grid, 2px round strokes. Lucide has no icons for lines, strophes and
   stanzas, so those are drawn here as one family:
 
-    Line     a row of word boxes        New = +   Merge prev = up   Merge next = down
+    Line     a long and a short box     New = +   Merge prev = up   Merge next = down
+             (as in Boxes), marker centred below
     Strophe  a box of lines             New = +   Merge prev = up   Merge next = down
     Stanza   two columns side by side   New = +   Merge prev = toward the previous
                                                   stanza (left, or right in Hebrew)
@@ -84,9 +85,8 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
   if (level === "line") {
     return (
       <>
-        <rect x="2" y="4" width="5" height="6" rx="1.5" />
-        <rect x="9.5" y="4" width="5" height="6" rx="1.5" />
-        <rect x="17" y="4" width="5" height="6" rx="1.5" />
+        <rect x="2" y="4.5" width="11.5" height="4.5" rx="1.4" />
+        <rect x="15.5" y="4.5" width="6" height="4.5" rx="1.4" />
       </>
     );
   }
@@ -107,7 +107,7 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
 };
 
 const Marker = ({ level, action, rtl }: { level: StructureLevel; action: StructureAction; rtl: boolean }) => {
-  const cx = level === "line" ? 17 : 18;
+  const cx = level === "line" ? 12 : 18;
   if (action === "new") return <path d={`M${cx} 14v8M${cx - 4} 18h8`} strokeWidth={2.2} />;
   if (level !== "stanza") {
     return action === "prev"
@@ -185,6 +185,23 @@ export const IndentIcon = ({ action, rtl = false, ...p }: IconProps & { action: 
         ? <path d="M5 12h7M10 9l3 3-3 3" />
         : <path d="M13 12H5M8 9l-3 3 3 3" />}
       <rect x="15" y="7" width="7" height="10" rx="2" />
+    </g>
+  </Svg>
+);
+
+/*
+  Edit gloss: Lucide's text-cursor-input, nudged right. Its cursor bracket
+  sits on the left and is heavier than the box on the right, so drawn as is
+  the icon looks shifted left next to the other Word Box icons.
+*/
+export const EditGlossIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <g transform="translate(0.75 0)">
+      <path d="M5 4h1a3 3 0 0 1 3 3 3 3 0 0 1 3-3h1" />
+      <path d="M13 20h-1a3 3 0 0 1-3-3 3 3 0 0 1-3 3H5" />
+      <path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1" />
+      <path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7" />
+      <path d="M9 7v10" />
     </g>
   </Svg>
 );
