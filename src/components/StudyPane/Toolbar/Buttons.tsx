@@ -631,7 +631,7 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
 
   return (
     <ToolbarButton
-      label="Clear color"
+      label="Clear word color"
      
       availability={clearFormatAvailability({ words: ctxNumSelectedWords, strophes: ctxNumSelectedStrophes })}
       onClick={handleClick}
@@ -704,7 +704,7 @@ export const ClearAllFormatBtn = ({ setColorAction }: { setColorAction: (arg: nu
   }
 
   return (
-    <ToolbarButton label="Clear all color" availability={clearAllAvailability(buttonEnabled)} onClick={handleClick}>
+    <ToolbarButton label="Clear workspace color" availability={clearAllAvailability(buttonEnabled)} onClick={handleClick}>
       <ClearWorkspaceColorIcon className="ClickBlock" />
     </ToolbarButton>
   );

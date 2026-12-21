@@ -165,7 +165,7 @@ export const FormatContext = createContext({
   ctxPgnAffixHighlightEnabled: false,
   ctxSetPgnAffixHighlightEnabled: (arg: boolean) => {},
   // Letter colours from Sounds, Letters and PGN Hebrew Affixes, as one value,
-  // and the words Clear color took them off.
+  // and the words Clear word color took them off.
   ctxLetterColors: LETTER_COLORS_OFF as LetterColorState,
   ctxSetLetterColors: (_arg: LetterColorState) => {},
   ctxLetterColorClearedWordIds: new Set<number>() as ReadonlySet<number>,
@@ -350,7 +350,7 @@ const StudyPane = ({
   const [selectedPgnAffixCodes, setSelectedPgnAffixCodes] = useState<string[]>([]);
   const [highlightedPgnAffixCodes, setHighlightedPgnAffixCodes] = useState<string[]>([]);
   const [pgnAffixHighlightEnabled, setPgnAffixHighlightEnabled] = useState(false);
-  // Words Clear color took letter colours off, for the highlights named by `signature`.
+  // Words Clear word color took letter colours off, for the highlights named by `signature`.
   const [letterColorsCleared, setLetterColorsCleared] = useState<{ signature: string; wordIds: number[] }>(
     () => ({ signature: letterHighlightSignature(LETTER_COLORS_OFF), wordIds: [] }),
   );

@@ -155,7 +155,7 @@ export const StropheBlock = ({
         persistStropheColor({ border: ctxSelectedColor });
       }
       else if ((ctxColorAction === ColorActionType.resetColor && selected) || ctxColorAction == ColorActionType.resetAllColor) {
-        // The Clear color / Clear all color buttons remove the stored colour;
+        // The Clear word color / Clear workspace color buttons remove the stored colour;
         // here we only redraw. (Writing the default values back would store
         // white/grey as if they had been chosen.)
         if (colorFillLocal != DEFAULT_COLOR_FILL) {

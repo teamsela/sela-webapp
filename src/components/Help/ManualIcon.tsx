@@ -1,7 +1,6 @@
 import type React from "react";
 import {
   LuPaintBucket,
-  LuRemoveFormatting,
   LuEraser,
   LuTextCursorInput,
   LuIndentIncrease,
@@ -19,6 +18,7 @@ import { CgEreader } from "react-icons/cg";
 
 import {
   BorderColorIcon,
+  ClearWorkspaceColorIcon,
   FontColorIcon,
   StropheHeadingIcon,
   StructureIcon,
@@ -33,8 +33,8 @@ const ICONS: Record<ManualIconKey, () => React.ReactElement> = {
   fill: () => <LuPaintBucket size={SIZE} />,
   border: () => <BorderColorIcon size={SIZE} />,
   font: () => <FontColorIcon size={SIZE} />,
-  clear: () => <LuRemoveFormatting size={SIZE} />,
-  "clear-all": () => <LuEraser size={SIZE} />,
+  clear: () => <LuEraser size={SIZE} />,
+  "clear-all": () => <ClearWorkspaceColorIcon size={SIZE} />,
   boxes: () => <WordBoxesIcon size={SIZE} />,
   uniform: () => <UniformWidthIcon size={SIZE} />,
   "indent-add": () => <LuIndentIncrease size={SIZE} />,
