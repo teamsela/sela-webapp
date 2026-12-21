@@ -152,6 +152,12 @@ const InterfaceTour = ({
         const id = el.getAttribute("data-strophe-id");
         return id == null ? [] : [Number(id)];
       }),
+      stropheHeadingDrafts: Object.fromEntries(
+        Array.from(document.querySelectorAll<HTMLTextAreaElement>('textarea[data-tour="strophe-heading"]')).flatMap((el) => {
+          const id = el.getAttribute("data-strophe-id");
+          return id == null ? [] : [[Number(id), el.value] as const];
+        })
+      ),
       openSyntaxSections: Array.from(
         document.querySelectorAll('[data-tour="syntax-section"][aria-expanded="true"]')
       ).map((el) => el.getAttribute("data-section-id") ?? ""),

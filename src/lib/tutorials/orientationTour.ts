@@ -232,7 +232,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     result: (s) => s.stanzas.map((st) => stanzaBlock(st)).filter(Boolean).join(", ") || undefined,
   },
   {
-    // Opening the heading box, typing in it and pressing Enter are one task.
+    // Opening the heading box, typing in it and pressing Enter are one task,
+    // in three ticks like the stanza heading's.
     id: "strophe-heading",
     reviewLabel: "Give a strophe a heading",
     doneText: "Your heading now labels the strophe, so the shape of the psalm can be read at a glance.",
@@ -249,7 +250,14 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     checks: [
       { label: "Click the heading button on strophe 1", isDone: (s, start) => headingOpen(s, firstStrophe(start)?.stropheId) || s.headedStropheIds.length > 0 },
       {
-        label: "Type a heading, for example “The righteous”, and press [ENTER]",
+        label: "Type a heading, for example “The righteous”",
+        isDone: (s, start) => {
+          const id = firstStrophe(start)?.stropheId;
+          return (id !== undefined && !!s.stropheHeadingDrafts[id]?.trim()) || s.headedStropheIds.length > 0;
+        },
+      },
+      {
+        label: "Press [ENTER]",
         isDone: (s, start) => s.headedStropheIds.length > 0 && !headingOpen(s, firstStrophe(start)?.stropheId),
       },
     ],
