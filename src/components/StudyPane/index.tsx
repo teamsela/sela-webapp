@@ -12,6 +12,7 @@ import { ColorData, ColorSource, PassageData, PassageStaticData, PassageProps, S
 import { ColorActionType, InfoPaneActionType, StructureUpdateType, BoxDisplayStyle, BoxDisplayConfig, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { mergeData } from "@/lib/utils";
 import { migrateStropheNotesToHeadings } from "@/lib/richText";
+import { headingsOf } from "@/lib/stropheHeadings";
 import { isPracticeMode } from "@/lib/practiceMode";
 import { CounterMode } from "@/lib/counter";
 import { updateMetadataInDb, setPracticeMode } from "@/lib/studyPersistence";
@@ -45,6 +46,9 @@ export type HistoryEntry = {
   // touch letter colours on steps where the two differ.
   letterColorsBefore?: LetterColorState;
   letterColors?: LetterColorState;
+  // Strophe headings (see headingsOf) just before and just after this step.
+  headingsBefore?: string;
+  headings?: string;
 };
 
 export type HistorySnapshotOptions = {
@@ -53,6 +57,8 @@ export type HistorySnapshotOptions = {
   highlightCache?: Map<string, Map<number, ColorData | undefined>>;
   /** Letter colours after this step, when it changes them. */
   letterColors?: LetterColorState;
+  /** Strophe headings after this step (headingsOf the new notes), when it changes them. */
+  headings?: string;
 };
 
 export const cloneWordsColorMap = (map: Map<number, ColorData> = new Map()) =>
@@ -251,6 +257,7 @@ const StudyPane = ({
   // Strophe notes became strophe headings: older studies keep each note's
   // heading (its title) and lose the note body. Saved back once, below.
   const [studyNotes, setStudyNotes] = useState<string>(() => migrateStropheNotesToHeadings(passageData.study.notes));
+  const currentHeadings = useMemo(() => headingsOf(studyNotes), [studyNotes]);
   const [scaleValue, setScaleValue] = useState(passageData.study.metadata?.scaleValue || DEFAULT_SCALE_VALUE);
   const [isHebrew, setHebrew] = useState(false);
 
@@ -301,6 +308,7 @@ const StudyPane = ({
 
   // The letter colours live further down; history snapshots read them here.
   const currentLetterColorsRef = useRef<LetterColorState>(LETTER_COLORS_OFF);
+  const currentHeadingsRef = useRef<string>(currentHeadings);
 
   const snapshotHistoryEntry = (
     metadata: StudyMetadata,
@@ -314,6 +322,8 @@ const StudyPane = ({
     highlightCache: cloneHighlightCache(options?.highlightCache ?? highlightCacheRef.current),
     letterColorsBefore: currentLetterColorsRef.current,
     letterColors: options?.letterColors ?? currentLetterColorsRef.current,
+    headingsBefore: currentHeadingsRef.current,
+    headings: options?.headings ?? currentHeadingsRef.current,
   });
 
   const [cloneStudyOpen, setCloneStudyOpen] = useState(false);
@@ -379,6 +389,7 @@ const StudyPane = ({
     );
   }, [letterSignature]);
   currentLetterColorsRef.current = letterColors;
+  currentHeadingsRef.current = currentHeadings;
   const [accentBorderWordIds, setAccentBorderWordIds] = useState<number[]>([]);
 
   const [noteBox, setNoteBox] = useState(undefined as undefined|DOMRect);
@@ -421,6 +432,8 @@ const StudyPane = ({
           ...snapshotHistoryEntry(updated, options),
           letterColorsBefore: prev[pointer]?.letterColorsBefore,
           letterColors: prev[pointer]?.letterColors,
+          headingsBefore: prev[pointer]?.headingsBefore,
+          headings: prev[pointer]?.headings,
         };
         return copy;
       });
@@ -473,7 +486,8 @@ const StudyPane = ({
   };
 
   // Create a new layer, copying the current layer's structural metadata (divisions,
-  // indentation, etc.) but not its colour or notes.
+  // indentation, etc.) but not its colour or notes. Undoable: undo removes the
+  // new layer and goes back to the layer you were on.
   const createLayer = (newLayer: LayerDef) => {
     const current = studyMetadataRef.current;
     const seededWords = cloneWordMapWithoutColorAndNotes(current.words);
@@ -489,7 +503,7 @@ const StudyPane = ({
       layerDefs: [...layerDefs, newLayer],
       activeLayerId: newLayer.id,
     };
-    commitLayerState(updated, false, loadLayerHighlightState(updated));
+    commitLayerState(updated, true, loadLayerHighlightState(updated));
   };
 
   // Delete a layer. This IS undoable: the pre-deletion state lives at history[pointer],

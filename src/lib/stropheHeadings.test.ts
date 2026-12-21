@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { migrateStropheNotesToHeadings, sanitizeStudyNotes, plainTextToDoc } from "./richText";
-import { withStropheHeading } from "./stropheHeadings";
+import { headingsOf, withHeadings, withStropheHeading } from "./stropheHeadings";
 
 const richNote = (title: string, body: string) => ({
   type: "doc",
@@ -55,5 +55,34 @@ describe("strophe notes -> strophe headings", () => {
     // Clearing the heading leaves an empty title (the strophe shows none).
     const cleared = JSON.parse(withStropheHeading(JSON.stringify(out), 3, 1, "", 4, 7));
     expect(cleared.layerStrophes["3"][1].title).toBe("");
+  });
+});
+describe("headingsOf / withHeadings", () => {
+  const notes = JSON.stringify({
+    main: "main note",
+    layerNotes: { "0": "layer note" },
+    strophes: [{ title: "Root", text: "", firstWordId: 1, lastWordId: 5 }],
+    layerStrophes: { "0": [{ title: "A", text: "", firstWordId: 1, lastWordId: 5 }] },
+  });
+
+  it("round-trips only the headings, keeping every other part of the notes", () => {
+    const saved = headingsOf(notes);
+    const edited = JSON.stringify({
+      ...JSON.parse(notes),
+      main: "main note, edited later",
+      layerStrophes: { "0": [{ title: "B", text: "", firstWordId: 1, lastWordId: 5 }] },
+    });
+    const restored = JSON.parse(withHeadings(edited, saved));
+    expect(restored.layerStrophes["0"][0].title).toBe("A");
+    expect(restored.strophes[0].title).toBe("Root");
+    expect(restored.main).toBe("main note, edited later");
+    expect(restored.layerNotes).toEqual({ "0": "layer note" });
+  });
+
+  it("removes headings that did not exist yet", () => {
+    const restored = JSON.parse(withHeadings(notes, headingsOf("")));
+    expect(restored.layerStrophes).toBeUndefined();
+    expect(restored.strophes).toBeUndefined();
+    expect(restored.main).toBe("main note");
   });
 });

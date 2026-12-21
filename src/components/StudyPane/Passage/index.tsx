@@ -9,6 +9,8 @@ import { StropheHeading, StructureUpdateType, StudyNotes, LanguageMode, NonEngli
 import { RichDoc, mergeRichDocs } from '@/lib/richText';
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { eventBus } from "@/lib/eventBus";
+import { headingsOf, saveStudyNotes } from "@/lib/stropheHeadings";
+import { isPracticeMode } from "@/lib/practiceMode";
 import { mergeData, extractIdenticalWordsFromPassage, wordsInSameGroups } from '@/lib/utils';
 import { useState } from 'react';
 import { useDragToSelect } from '@/hooks/useDragToSelect';
@@ -49,7 +51,7 @@ const Passage = ({
     ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxStructureUpdateType, ctxSetStructureUpdateType, ctxAddToHistory, 
     ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxReadmeBtnOn,
-    ctxNonEnglishDisplayMode, ctxActiveLayerId,
+    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode,
   } = useContext(FormatContext);
 
   const nonEnglishDisplayMode =
@@ -551,7 +553,6 @@ const Passage = ({
       }
 
       ctxSetStudyMetadata(newMetadata);
-      ctxAddToHistory(newMetadata);
       const updatedPassageProps = mergeData(bibleData, newMetadata, {
         useSourceStanzaBreaks: ctxReadmeBtnOn,
       });
@@ -625,7 +626,13 @@ const Passage = ({
           [activeLayerKey]: migrateStropheArray(activeLayerArr),
         };
       }
-      ctxSetStudyNotes(JSON.stringify(updatedStudyNotes));
+      const updatedNotesPayload = JSON.stringify(updatedStudyNotes);
+      // One undo step: the new structure and the headings it merged or split.
+      ctxAddToHistory(newMetadata, { headings: headingsOf(updatedNotesPayload) });
+      ctxSetStudyNotes(updatedNotesPayload);
+      if (updatedNotesPayload !== ctxStudyNotes) {
+        saveStudyNotes(ctxStudyId, updatedNotesPayload, ctxPracticeMode || isPracticeMode());
+      }
       ctxSetNoteMerge(true);
 
       // create a new array of notes, then migrate the old notes over:
