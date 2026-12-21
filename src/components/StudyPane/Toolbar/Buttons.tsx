@@ -528,7 +528,8 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
     ctxNumSelectedStrophes, ctxSelectedStrophes,
     ctxSetColorFill, ctxSetBorderColor, ctxSetTextColor,
     ctxSetWordsColorMap, ctxWordsColorMap, ctxHighlightCacheRef,
-    ctxActiveHighlightIds, ctxSetActiveHighlightId
+    ctxActiveHighlightIds, ctxSetActiveHighlightId,
+    ctxClearLetterColorsForWords,
   } = useContext(FormatContext);
 
   const [buttonEnabled, setButtonEnabled] = useState(false);
@@ -550,6 +551,15 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
       ctxSetColorFill(CLEAR_SWATCH);
       ctxSetBorderColor(CLEAR_SWATCH);
       ctxSetTextColor(CLEAR_SWATCH);
+
+      // Letter colours (Sounds, Letters, PGN Hebrew Affixes) come off the
+      // selected words and every word of the selected strophes.
+      ctxClearLetterColorsForWords([
+        ...ctxSelectedWords.map((word) => word.wordId),
+        ...ctxSelectedStrophes.flatMap((strophe) =>
+          strophe.lines.flatMap((line) => line.words.map((word) => word.wordId)),
+        ),
+      ]);
 
       // Anything stored counts as a colour, whatever its value (white, grey...).
       let isChanged = false;

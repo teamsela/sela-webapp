@@ -328,6 +328,8 @@ function Harness({
     ctxSetCurrentSpokenWordIds: noop,
     ctxAccentBorderWordIds: [],
     ctxSetAccentBorderWordIds: noop,
+    ctxLetterColorClearedWordIds: new Set<number>(),
+    ctxClearLetterColorsForWords: noop,
   };
 
   useLayoutEffect(() => onContext(context));

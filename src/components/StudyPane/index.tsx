@@ -149,6 +149,10 @@ export const FormatContext = createContext({
   ctxSetHighlightedPgnAffixCodes: (arg: string[]) => {},
   ctxPgnAffixHighlightEnabled: false,
   ctxSetPgnAffixHighlightEnabled: (arg: boolean) => {},
+  // Words the Clear word color button took letter colours off. Reset whenever
+  // a letter tool (Sounds, Letters, PGN Hebrew Affixes) changes what it colours.
+  ctxLetterColorClearedWordIds: new Set<number>() as ReadonlySet<number>,
+  ctxClearLetterColorsForWords: (wordIds: number[]) => {},
   ctxNoteBox: undefined as undefined|DOMRect,
   ctxSetNoteBox: (arg: undefined|DOMRect) => {},
   /** Bumped to close every strophe's open note (the tutorial, between steps). */
@@ -321,6 +325,19 @@ const StudyPane = ({
   const [selectedPgnAffixCodes, setSelectedPgnAffixCodes] = useState<string[]>([]);
   const [highlightedPgnAffixCodes, setHighlightedPgnAffixCodes] = useState<string[]>([]);
   const [pgnAffixHighlightEnabled, setPgnAffixHighlightEnabled] = useState(false);
+  const [letterColorClearedWordIds, setLetterColorClearedWordIds] = useState<ReadonlySet<number>>(() => new Set());
+  const clearLetterColorsForWords = useCallback((wordIds: number[]) => {
+    if (wordIds.length === 0) return;
+    setLetterColorClearedWordIds((prev) => new Set([...prev, ...wordIds]));
+  }, []);
+  // A fresh letter highlight colours every word again.
+  useEffect(() => {
+    setLetterColorClearedWordIds((prev) => (prev.size === 0 ? prev : new Set()));
+  }, [
+    highlightedSoundChipIds, soundHighlightEnabled,
+    highlightedLetterChipIds, letterHighlightEnabled,
+    highlightedPgnAffixCodes, pgnAffixHighlightEnabled,
+  ]);
   const [accentBorderWordIds, setAccentBorderWordIds] = useState<number[]>([]);
 
   const [noteBox, setNoteBox] = useState(undefined as undefined|DOMRect);
@@ -635,6 +652,8 @@ const StudyPane = ({
     ctxHighlightedPgnAffixCodes: highlightedPgnAffixCodes,
     ctxSetHighlightedPgnAffixCodes: setHighlightedPgnAffixCodes,
     ctxPgnAffixHighlightEnabled: pgnAffixHighlightEnabled,
+    ctxLetterColorClearedWordIds: letterColorClearedWordIds,
+    ctxClearLetterColorsForWords: clearLetterColorsForWords,
     ctxSetPgnAffixHighlightEnabled: setPgnAffixHighlightEnabled,
     ctxNoteBox: noteBox,
     ctxSetNoteBox: setNoteBox,
