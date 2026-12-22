@@ -460,6 +460,24 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
     : colorAction === ColorActionType.borderColor ? ["Border color", "border-color"]
     : ["Font color", "font-color"];
 
+  // Pressing the mouse anywhere off the open palette closes it. Clearing the
+  // selection closes it too, but not every click off does that (another word,
+  // the side panel or the header can leave the selection as it is).
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const closeOnOutsidePress = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      // This button (which toggles the palette itself) and the palette inside
+      // it, or the tutorial's bubble, which isn't the page.
+      if (target.closest(`[data-tour="${tourKey}"], [data-tour-ui]`)) return;
+      setColorAction(ColorActionType.none);
+      setSelectedColor("");
+    };
+    document.addEventListener("mousedown", closeOnOutsidePress, true);
+    return () => document.removeEventListener("mousedown", closeOnOutsidePress, true);
+  }, [pickerOpen, tourKey, setColorAction, setSelectedColor]);
+
   return (
     <ToolbarButton
       label={label}
@@ -631,7 +649,7 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
 
   return (
     <ToolbarButton
-      label="Clear word color"
+      label="Clear selection's color"
      
       availability={clearFormatAvailability({ words: ctxNumSelectedWords, strophes: ctxNumSelectedStrophes })}
       onClick={handleClick}

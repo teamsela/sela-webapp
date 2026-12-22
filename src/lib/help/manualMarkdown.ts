@@ -5,7 +5,7 @@ const ICON_NAME: Record<ManualIcon, string> = {
   fill: "Fill color",
   border: "Border color",
   font: "Font color",
-  clear: "Clear word color",
+  clear: "Clear selection's color",
   "clear-all": "Clear workspace color",
   boxes: "Boxes",
   uniform: "Uniform boxes",

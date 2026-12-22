@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ColorData, StudyMetadata } from "@/lib/data";
 import { ColorActionType } from "@/lib/types";
 
@@ -81,5 +82,51 @@ describe("colour picks", () => {
     expect(metadata.words[3]?.stropheMd?.color?.fill?.toLowerCase()).toBe(hex);
     expect(ctx.ctxAddToHistory).toHaveBeenCalledTimes(1);
     expect(saveMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("clicking off an open palette", () => {
+  // The words stay selected throughout: closing must not rely on de-selecting.
+  const Harness = () => {
+    const [action, setAction] = useState<number>(ColorActionType.none);
+    const [ctx] = useState(() => context({ words: {} } as StudyMetadata, [1], []));
+    return (
+      <FormatContext.Provider value={{ ...ctx, ctxColorAction: action } as any}>
+        {[ColorActionType.colorFill, ColorActionType.borderColor, ColorActionType.textColor].map((kind) => (
+          <ColorActionBtn key={kind} colorAction={kind} setSelectedColor={() => {}} setColorAction={setAction} />
+        ))}
+        <div data-testid="page" onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }} />
+        <div data-tour-ui data-testid="bubble" />
+      </FormatContext.Provider>
+    );
+  };
+  const palettes = () => document.querySelectorAll(".selaSwatches").length;
+
+  it.each(["Fill color", "Border color", "Font color"])("closes the %s palette", async (label) => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const button = screen.getByRole("button", { name: label });
+    await user.click(button);
+    expect(palettes()).toBe(1);
+    // Picking a colour, or using the tutorial's bubble, leaves it open.
+    await user.click(document.querySelector('.selaSwatches [title^="#"]')!);
+    await user.click(screen.getByTestId("bubble"));
+    expect(palettes()).toBe(1);
+    await user.click(screen.getByTestId("page"));
+    expect(palettes()).toBe(0);
+    // The button still toggles it.
+    await user.click(button);
+    expect(palettes()).toBe(1);
+    await user.click(button);
+    expect(palettes()).toBe(0);
+  });
+
+  it("switches straight from one palette to another", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole("button", { name: "Fill color" }));
+    await user.click(screen.getByRole("button", { name: "Border color" }));
+    expect(palettes()).toBe(1);
+    expect(screen.getByRole("button", { name: "Border color" })).toHaveAttribute("aria-pressed", "true");
   });
 });

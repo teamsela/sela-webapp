@@ -146,7 +146,7 @@ export const StropheHeadingIcon = (p: IconProps) => (
 
 /*
   Clear workspace color: a page of text (rows of lines) with a big eraser
-  rubbing out its corner. Clear word color keeps the plain Lucide eraser, so
+  rubbing out its corner. Clear selection's color keeps the plain Lucide eraser, so
   the eraser alone means "this selection" and the page means "everything".
 */
 

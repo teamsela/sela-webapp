@@ -256,7 +256,7 @@ export const MANUAL: ManualPart[] = [
             result: "Colors, divisions, indents, headings, glosses, Smart Highlights and layer changes all undo in order. One click undoes everything one step changed.",
             details: [
               "Each color you pick is its own step.",
-              "Undo also brings back colors removed by Smart Highlight, {{clear}} Clear word color or {{clear-all}} Clear workspace color, letter colors included.",
+              "Undo also brings back colors removed by Smart Highlight, {{clear}} Clear selection's color or {{clear-all}} Clear workspace color, letter colors included.",
               "Undoing a merge splits the strophes or stanzas again and puts their headings back.",
               "If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.",
               "Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.",
@@ -319,10 +319,10 @@ export const MANUAL: ManualPart[] = [
           },
           {
             id: "clear",
-            title: "How do I remove color from some words?",
+            title: "How do I remove color from some words or a strophe?",
             icon: "clear",
-            button: "Clear word color",
-            steps: ["Select the words or strophe.", "Click {{clear}} Clear word color."],
+            button: "Clear selection's color",
+            steps: ["Select the words or strophe.", "Click {{clear}} Clear selection's color."],
             result: "Fill, border and font color are removed from the selection, and so are letter colors from the letter tools (PGN Hebrew Affixes, Sound and Letters Distribution) on those words.",
             details: [
               "The rest of the passage keeps its colors.",
@@ -711,7 +711,7 @@ export const MANUAL: ManualPart[] = [
             details: [
               "They use fixed colors and leave yours alone.",
               "Only one shows at a time, and it isn't saved with the study.",
-              "{{clear}} Clear word color takes them off the selected words; {{clear-all}} Clear workspace color turns them off.",
+              "{{clear}} Clear selection's color takes them off the selected words; {{clear-all}} Clear workspace color turns them off.",
               "They show only on Hebrew text: Sound Distribution and PGN Hebrew Affixes also in transliteration, Letters Distribution in Hebrew only.",
             ],
             keywords: ["letters", "affixes", "sounds", "preset colors"],

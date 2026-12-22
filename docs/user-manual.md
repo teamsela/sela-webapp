@@ -118,7 +118,7 @@ The buttons above the passage. Select first, then click. A greyed-out button can
 **Good to know:**
 
 - Each color you pick is its own step.
-- Undo also brings back colors removed by Smart Highlight, `Clear word color` or `Clear workspace color`, letter colors included.
+- Undo also brings back colors removed by Smart Highlight, `Clear selection's color` or `Clear workspace color`, letter colors included.
 - Undoing a merge splits the strophes or stanzas again and puts their headings back.
 - If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.
 - Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.
@@ -175,10 +175,10 @@ Mark what you notice: a repeated word, a speaker, a parallel idea. Colors belong
 
 **You'll see:** The strophe's box is colored, not its words.
 
-#### How do I remove color from some words?
+#### How do I remove color from some words or a strophe?
 
 1. Select the words or strophe.
-2. Click `Clear word color`.
+2. Click `Clear selection's color`.
 
 **You'll see:** Fill, border and font color are removed from the selection, and so are letter colors from the letter tools (PGN Hebrew Affixes, Sound and Letters Distribution) on those words.
 
@@ -506,7 +506,7 @@ PGN Hebrew Affixes, Hebrew Sound Distribution and Hebrew Letters Distribution co
 
 - They use fixed colors and leave yours alone.
 - Only one shows at a time, and it isn't saved with the study.
-- `Clear word color` takes them off the selected words; `Clear workspace color` turns them off.
+- `Clear selection's color` takes them off the selected words; `Clear workspace color` turns them off.
 - They show only on Hebrew text: Sound Distribution and PGN Hebrew Affixes also in transliteration, Letters Distribution in Hebrew only.
 
 ## 4. Layers

@@ -3,7 +3,7 @@
   colour single letters across the passage. They are view state, not study
   metadata, but the clear buttons change them, so undo/redo carries them too.
 
-  `clearedWordIds` are the words Clear word color took the letter colours off. They
+  `clearedWordIds` are the words Clear selection's color took the letter colours off. They
   belong to one set of highlights: once a letter tool changes what it colours,
   every word is coloured again.
 */
