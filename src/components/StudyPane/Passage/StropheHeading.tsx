@@ -1,4 +1,5 @@
-import { useCallback, useContext, useId, useLayoutEffect, useRef } from "react";
+import { useCallback, useContext, useId, useEffect, useLayoutEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { isPracticeMode } from "@/lib/practiceMode";
 import { headingsOf, saveStudyNotes, withStropheHeading } from "@/lib/stropheHeadings";
 import { FormatContext } from "..";
@@ -83,6 +84,26 @@ export const StropheHeadingEditor = ({
     el.focus();
     const end = el.value.length;
     el.setSelectionRange(end, end);
+  }, []);
+
+  // Clicking anywhere else closes the box. The passage cancels mousedown for
+  // drag-to-select, so the browser doesn't move focus off the box there; do it
+  // here. On click rather than mousedown, so the rows don't move from under the
+  // pointer mid-click, and flushed so whatever was clicked sees the saved heading.
+  useEffect(() => {
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      const el = ref.current;
+      const target = event.target;
+      if (!el || !(target instanceof Element) || el.contains(target)) return;
+      // The tutorial's bubble isn't the page, and this strophe's own heading
+      // button closes the box itself (closing here first would reopen it).
+      if (target.closest("[data-tour-ui]")) return;
+      const headingButton = target.closest('[data-tour="strophe-heading-btn"]');
+      if (headingButton && el.closest("[data-strophe-block]")?.contains(headingButton)) return;
+      flushSync(() => el.blur());
+    };
+    document.addEventListener("click", closeOnOutsideClick, true);
+    return () => document.removeEventListener("click", closeOnOutsideClick, true);
   }, []);
 
   const finish = (commit: boolean) => {

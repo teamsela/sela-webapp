@@ -60,11 +60,14 @@ const Harness = () => {
   return (
     <FormatContext.Provider value={ctx}>
       <StropheAlignContext.Provider value={{ headingHeights: {}, reportHeadingHeight: () => {}, headingDrafts }}>
+        {/* The passage cancels mousedown for drag-to-select (useDragToSelect). */}
+        <div data-testid="workspace" onMouseDown={(e) => e.preventDefault()}>
         {column(true)}
         <div data-testid="counter">
           {[0, 1].map((id) => <CounterStropheBlock key={id} stropheProps={strophe(id)} stanzaExpanded />)}
         </div>
         {column(false)}
+        </div>
       </StropheAlignContext.Provider>
     </FormatContext.Provider>
   );
@@ -118,5 +121,32 @@ describe("typing a strophe heading in parallel display", () => {
     expect(counterSpaces()).toHaveLength(1);
     await user.keyboard("Draft{Escape}");
     expect([...mirrors("hebrew"), ...mirrors("english"), ...counterSpaces()]).toHaveLength(0);
+  });
+
+  it("clicking elsewhere in the workspace saves and closes the box", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getAllByRole("button", { name: "Strophe heading" })[0]);
+    await user.keyboard("Kept");
+    await user.click(screen.getByRole("textbox"));
+    expect(screen.getByRole("textbox")).toHaveValue("Kept");
+    await user.click(screen.getByTestId("workspace"));
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Kept" })).toHaveLength(2);
+  });
+
+  it("clicking the same strophe's heading button in the other column carries the heading over", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const button = (column: string) =>
+      screen.getByTestId(column).querySelector('[data-tour="strophe-heading-btn"][data-strophe-id="0"]')!;
+    await user.click(button("english"));
+    await user.keyboard("Kept");
+    await user.click(button("hebrew"));
+    expect(screen.getByTestId("hebrew")).toContainElement(screen.getByRole("textbox"));
+    expect(screen.getByRole("textbox")).toHaveValue("Kept");
+    // Its own button closes it, without reopening.
+    await user.click(button("hebrew"));
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 });
