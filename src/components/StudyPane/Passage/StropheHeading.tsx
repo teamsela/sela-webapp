@@ -1,7 +1,8 @@
-import { useCallback, useContext, useLayoutEffect, useRef } from "react";
+import { useCallback, useContext, useId, useLayoutEffect, useRef } from "react";
 import { isPracticeMode } from "@/lib/practiceMode";
 import { headingsOf, saveStudyNotes, withStropheHeading } from "@/lib/stropheHeadings";
 import { FormatContext } from "..";
+import { StropheAlignContext, useHeadingDraft, useHeadingDraftHeight } from "./stropheAlign";
 
 /*
   Strophe headings. A heading is the `title` of the strophe's entry in the
@@ -61,13 +62,20 @@ export const StropheHeadingEditor = ({
   // that blur must not commit a second time.
   const doneRef = useRef(false);
 
-  // Grow with the text, so a long heading wraps instead of scrolling.
+  const owner = useId();
+  const headingDrafts = useContext(StropheAlignContext)?.headingDrafts;
+
+  // Grow with the text, so a long heading wraps instead of scrolling, and tell
+  // the other columns, so they open the same space before the next paint.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
-  }, [value]);
+    headingDrafts?.publish({ owner, stropheId, text: value, height: el.offsetHeight });
+  }, [value, headingDrafts, owner, stropheId]);
+
+  useLayoutEffect(() => () => headingDrafts?.clear(owner), [headingDrafts, owner]);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -110,5 +118,31 @@ export const StropheHeadingEditor = ({
       className={`block w-full resize-none overflow-hidden rounded border border-primary bg-transparent px-1 py-0.5 text-base font-semibold outline-none placeholder:font-normal placeholder:italic placeholder:opacity-60 ${textClassName}`}
       style={{ color }}
     />
+  );
+};
+
+// The heading as it is being typed in the other language column: same text,
+// and exactly the text box's height, so the rows below stay level across columns.
+export const StropheHeadingMirror = ({
+  stropheId,
+  color,
+  textClassName,
+}: {
+  stropheId: number;
+  color: string;
+  textClassName: string;
+}) => {
+  const height = useHeadingDraftHeight(stropheId) ?? 0;
+  const text = useHeadingDraft(useContext(StropheAlignContext)?.headingDrafts, (draft) => draft?.text ?? "");
+  return (
+    <div
+      data-heading-mirror={stropheId}
+      aria-hidden="true"
+      dir="auto"
+      className={`w-full overflow-hidden whitespace-normal break-words px-1 py-0.5 text-base font-semibold ${textClassName}`}
+      style={{ color, height }}
+    >
+      {text}
+    </div>
   );
 };
