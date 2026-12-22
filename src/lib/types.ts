@@ -65,6 +65,7 @@ export enum MotifType {
     none,
     identical,
     category,
+    semanticDomain,
 }
 
 export enum SyntaxType {
@@ -72,21 +73,23 @@ export enum SyntaxType {
     partsOfSpeech,
     verbalConjugations,
     verbalStems,
-    personsGenderNumber
+    personsGenderNumber,
+    pgnAffixes
 }
 
-// `title` stays single-line plain text (shown on the strophe when notes are
-// inactive); `text` is a rich-text doc after the upgrade, legacy plain string
-// before it (migrated on read).
-export type StropheNote = { title: string, text: string | RichDoc, firstWordId: number , lastWordId: number };
-// A layer's own note plus its per-strophe notes. `text` is rich-text after the
+// One strophe's entry in the study notes. `title` is the strophe heading
+// (single-line plain text). `text` was the strophe-note body: strophe notes
+// became headings, so it is always "" now (older bodies are dropped on load).
+// The stored JSON keeps its shape (title/text), so old studies still load.
+export type StropheHeading = { title: string, text: string | RichDoc, firstWordId: number , lastWordId: number };
+// A layer's own note plus its per-strophe headings. `text` is rich-text after the
 // upgrade, legacy plain string before it (migrated on read).
-export type LayerNote = { text: string | RichDoc, strophes: StropheNote[] };
+export type LayerNote = { text: string | RichDoc, strophes: StropheHeading[] };
 export type StudyNotes = {
   version?: number;
   main: string | RichDoc;                          // rich-text after upgrade; legacy plain string migrated on read
-  strophes?: StropheNote[];                         // root-level strophes (legacy / layer-0 fallback)
+  strophes?: StropheHeading[];                         // root-level strophes (legacy / layer-0 fallback)
   layers?: LayerNote[];                             // reserved for future structured per-layer notes
   layerNotes?: Record<string, string | RichDoc>;   // per-layer main note keyed by layer id
-  layerStrophes?: Record<string, StropheNote[]>;   // per-layer strophe notes keyed by layer id
+  layerStrophes?: Record<string, StropheHeading[]>;   // per-layer strophe headings keyed by layer id
 };

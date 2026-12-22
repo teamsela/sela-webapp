@@ -17,26 +17,26 @@ export const StanzaBlock = ({
   stanzaProps: StanzaProps,
   // Whether this stanza's counter stack shows the WORDS/UNITS pill. False for
   // all but the first non-collapsed stanza when stanzas are stacked vertically
-  // (reader / strophe-notes mode), where one label at the top is enough.
+  // (reader mode), where one label at the top is enough.
   showCounterLabel?: boolean,
 }) => {
 
-  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxStropheNoteBtnOn, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCounterMode } = useContext(FormatContext);
+  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCounterMode } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext);
   const [expanded, setExpanded] = useState(stanzaProps.metadata?.expanded ?? true);
-  const [isEditingTitle, setIsEditingTitle] = useState(false);
-  const [editTitleValue, setEditTitleValue] = useState(stanzaProps.metadata?.title ?? "");
-  const titleInputRef = useRef<HTMLTextAreaElement | null>(null);
-  const titleEditorAreaRef = useRef<HTMLDivElement | null>(null);
-  const saveTitleRef = useRef<() => void>(() => {});
+  const [isEditingHeading, setIsEditingHeading] = useState(false);
+  const [editHeadingValue, setEditHeadingValue] = useState(stanzaProps.metadata?.title ?? "");
+  const headingInputRef = useRef<HTMLTextAreaElement | null>(null);
+  const headingEditorAreaRef = useRef<HTMLDivElement | null>(null);
+  const saveHeadingRef = useRef<() => void>(() => {});
 
-  // Contrasting text color for the title (stanzas don't have per-stanza colors, so use default)
+  // Contrasting text color for the heading (stanzas don't have per-stanza colors, so use default)
   const contrastingForegroundColor = useMemo(
     () => getReadableTextColor(DEFAULT_COLOR_FILL),
     []
   );
 
-  const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel || ctxStropheNoteBtnOn;
+  const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel;
   const shouldStretchReadmeStanza = ctxReadmeBtnOn && ctxLanguageMode != LanguageMode.Parallel;
   const isParallelMode = ctxLanguageMode == LanguageMode.Parallel;
   const stanzaHorizontalPaddingClass = isParallelMode
@@ -45,46 +45,46 @@ export const StanzaBlock = ({
   const stanzaCollapseButtonSideClass = isParallelMode
     ? (ctxIsHebrew ? 'left-0' : 'right-0')
     : (ctxIsHebrew ? 'left-0' : 'right-0');
-  const titleReservedSidePaddingClass = isParallelMode
+  const headingReservedSidePaddingClass = isParallelMode
     ? (ctxIsHebrew ? 'pl-12 pr-2' : 'pr-12 pl-2')
     : (ctxIsHebrew ? 'pl-12 pr-2' : 'pr-12 pl-2');
 
   // Single-language in-text counter: instead of an inline gutter, the stanza
   // renders a second stack of (neutral) count boxes side by side with the
   // language strophes, each strophe box mirrored so rows stay aligned. The
-  // WORDS/UNITS pill sits in the counter stack's own title-row slot.
+  // WORDS/UNITS pill sits in the counter stack's own heading-row slot.
   const sideBySideCounter = ctxInTextCounterOn && !isParallelMode;
   const counterShowsUnits = ctxCounterMode === "units";
   // Only lay out the two side-by-side columns when the stanza is expanded and
   // has strophes; a collapsed stanza falls back to the normal single-column
-  // rendering (strophe bars), keeping its pt-10 title reserve.
+  // rendering (strophe bars), keeping its pt-10 heading reserve.
   const useCounterColumns =
     sideBySideCounter && expanded && stanzaProps.strophes.length > 0;
 
-  // Sync edit title when external changes occur
+  // Sync edit heading when external changes occur
   useEffect(() => {
-    if (isEditingTitle) return;
-    const currentTitle = stanzaProps.metadata?.title ?? "";
-    if (editTitleValue !== currentTitle) {
-      setEditTitleValue(currentTitle);
+    if (isEditingHeading) return;
+    const currentHeading = stanzaProps.metadata?.title ?? "";
+    if (editHeadingValue !== currentHeading) {
+      setEditHeadingValue(currentHeading);
     }
-  }, [stanzaProps.metadata?.title, isEditingTitle]);
+  }, [stanzaProps.metadata?.title, isEditingHeading]);
 
   const startEditing = () => {
-    setIsEditingTitle(true);
+    setIsEditingHeading(true);
     // Focus the input after it mounts
-    setTimeout(() => titleInputRef.current?.focus(), 0);
+    setTimeout(() => headingInputRef.current?.focus(), 0);
   };
 
   const cancelEditing = () => {
-    setIsEditingTitle(false);
-    setEditTitleValue(stanzaProps.metadata?.title ?? "");
+    setIsEditingHeading(false);
+    setEditHeadingValue(stanzaProps.metadata?.title ?? "");
   };
 
-  const saveTitle = () => {
-    const newTitle = editTitleValue.trim();
-    const currentTitle = stanzaProps.metadata?.title ?? "";
-    if (newTitle !== currentTitle && ctxStudyId && !ctxInViewMode) {
+  const saveHeading = () => {
+    const newHeading = editHeadingValue.trim();
+    const currentHeading = stanzaProps.metadata?.title ?? "";
+    if (newHeading !== currentHeading && ctxStudyId && !ctxInViewMode) {
       const updatedMetadata = { ...ctxStudyMetadata };
       const firstStrophe = stanzaProps.strophes[0];
       if (firstStrophe && firstStrophe.lines[0] && firstStrophe.lines[0].words[0]) {
@@ -95,25 +95,26 @@ export const StanzaBlock = ({
         }
         updatedMetadata.words[firstWordId].stanzaMd = {
           ...updatedMetadata.words[firstWordId].stanzaMd,
-          title: newTitle || undefined
+          title: newHeading || undefined
         };
         ctxSetStudyMetadata(updatedMetadata);
+        ctxAddToHistory(updatedMetadata);
         updateMetadataInDb(ctxStudyId, updatedMetadata);
       }
     }
-    setIsEditingTitle(false);
+    setIsEditingHeading(false);
   };
 
-  saveTitleRef.current = saveTitle;
+  saveHeadingRef.current = saveHeading;
 
   useEffect(() => {
-    if (!isEditingTitle) return;
+    if (!isEditingHeading) return;
 
     const handleOutsidePointerDown = (event: MouseEvent | TouchEvent) => {
       const target = event.target as Node | null;
       if (!target) return;
-      if (titleEditorAreaRef.current?.contains(target)) return;
-      saveTitleRef.current();
+      if (headingEditorAreaRef.current?.contains(target)) return;
+      saveHeadingRef.current();
     };
 
     document.addEventListener("mousedown", handleOutsidePointerDown);
@@ -123,7 +124,7 @@ export const StanzaBlock = ({
       document.removeEventListener("mousedown", handleOutsidePointerDown);
       document.removeEventListener("touchstart", handleOutsidePointerDown);
     };
-  }, [isEditingTitle]);
+  }, [isEditingHeading]);
 
   const handleCollapseBlockClick = () => {
     setExpanded(prevState => !prevState);
@@ -151,9 +152,9 @@ export const StanzaBlock = ({
     }
   }, [stanzaProps.metadata?.expanded])
 
-  // Title display helpers
-  const hasTitle = Boolean(stanzaProps.metadata?.title);
-  const placeholderText = "Add stanza title...";
+  // Heading display helpers
+  const hasHeading = Boolean(stanzaProps.metadata?.title);
+  const placeholderText = "Add stanza heading...";
 
   const renderArrow = () => {
     if (shouldStackStanzas) {
@@ -183,19 +184,19 @@ export const StanzaBlock = ({
     }
   }
 
-  // Shared title content (used in both expanded and collapsed modes)
-  const renderTitleContent = (isEditing: boolean) => {
+  // Shared heading content (used in both expanded and collapsed modes)
+  const renderHeadingContent = (isEditing: boolean) => {
     if (isEditing) {
       return (
         <textarea
-          ref={titleInputRef}
+          ref={headingInputRef}
           rows={1}
-          value={editTitleValue}
-          onChange={(e) => setEditTitleValue(e.target.value)}
+          value={editHeadingValue}
+          onChange={(e) => setEditHeadingValue(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
-              saveTitle();
+              saveHeading();
             }
             if (e.key === 'Escape') {
               e.preventDefault();
@@ -204,28 +205,28 @@ export const StanzaBlock = ({
           }}
           onMouseDown={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
-          onBlur={saveTitle}
-          // The tutorial points at the title; it stays the target while typed in.
-          data-tour="stanza-title"
+          onBlur={saveHeading}
+          // The tutorial points at the heading; it stays the target while typed in.
+          data-tour="stanza-heading"
           data-stanza-id={stanzaProps.stanzaId}
           dir="auto"
-          className={`w-full resize-none rounded border border-primary bg-transparent py-1 text-base font-semibold outline-none ${titleReservedSidePaddingClass}`}
+          className={`w-full resize-none rounded border border-primary bg-transparent py-1 text-base font-semibold outline-none ${headingReservedSidePaddingClass}`}
           style={{ color: contrastingForegroundColor }}
           placeholder={placeholderText}
         />
       );
     }
 
-    // Read-only users can't edit the title, so never show the "Add stanza
-    // title..." affordance. Render an existing title as plain text; render
-    // nothing when there's no title.
+    // Read-only users can't edit the heading, so never show the "Add stanza
+    // heading..." affordance. Render an existing heading as plain text; render
+    // nothing when there's no heading.
     if (ctxInViewMode) {
-      if (!hasTitle) {
+      if (!hasHeading) {
         return null;
       }
       return (
         <span
-          className={`block w-full truncate py-1 text-base font-semibold ${ctxIsHebrew ? 'text-right' : 'text-left'} ${titleReservedSidePaddingClass}`}
+          className={`block w-full truncate py-1 text-base font-semibold ${ctxIsHebrew ? 'text-right' : 'text-left'} ${headingReservedSidePaddingClass}`}
           dir="auto"
           style={{ color: contrastingForegroundColor }}
         >
@@ -238,17 +239,17 @@ export const StanzaBlock = ({
       <button
         type="button"
         onClick={startEditing}
-        data-tour="stanza-title"
+        data-tour="stanza-heading"
         data-stanza-id={stanzaProps.stanzaId}
-        className={`group flex w-full items-center rounded py-1 hover:bg-theme active:bg-transparent ${titleReservedSidePaddingClass}`}
-        title={hasTitle ? "Edit title" : "Add title"}
+        className={`group flex w-full items-center rounded py-1 hover:bg-theme active:bg-transparent ${headingReservedSidePaddingClass}`}
+        title={hasHeading ? "Edit heading" : "Add heading"}
       >
         <span
-          className={`block w-full truncate text-base font-semibold ${!hasTitle ? 'italic opacity-0 transition-opacity group-hover:opacity-50' : ''} ${ctxIsHebrew ? 'text-right' : 'text-left'}`}
+          className={`block w-full truncate text-base font-semibold ${!hasHeading ? 'italic opacity-0 transition-opacity group-hover:opacity-50' : ''} ${ctxIsHebrew ? 'text-right' : 'text-left'}`}
           dir="auto"
           style={{ color: contrastingForegroundColor }}
         >
-          {hasTitle ? stanzaProps.metadata?.title : placeholderText}
+          {hasHeading ? stanzaProps.metadata?.title : placeholderText}
         </span>
       </button>
     );
@@ -278,27 +279,27 @@ export const StanzaBlock = ({
       </button>
       </PassageTip>
       </div>
-      {/* Expanded title display (parallel + single-no-counter). In the
-          side-by-side counter layout the title is rendered in-flow inside the
+      {/* Expanded heading display (parallel + single-no-counter). In the
+          side-by-side counter layout the heading is rendered in-flow inside the
           language column instead (see below). */}
       {expanded && stanzaProps.strophes.length > 0 && !useCounterColumns && (
         ctxLanguageMode == LanguageMode.Parallel ? (
-          // In parallel mode, title spans full width at top as a flex item
+          // In parallel mode, heading spans full width at top as a flex item
           <div
-            ref={titleEditorAreaRef}
+            ref={headingEditorAreaRef}
             className={`mx-1 flex w-full items-center ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
           >
-            {renderTitleContent(isEditingTitle)}
+            {renderHeadingContent(isEditingHeading)}
           </div>
         ) : (
-          // In single mode, title uses absolute positioning within the reserved
+          // In single mode, heading uses absolute positioning within the reserved
           // pt-10 space at the top of the stanza.
           <div
-            ref={titleEditorAreaRef}
+            ref={headingEditorAreaRef}
             className={`absolute top-0 flex h-10 items-center ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
             style={{ insetInlineStart: "0.25rem", insetInlineEnd: "0.25rem" }}
           >
-            {renderTitleContent(isEditingTitle)}
+            {renderHeadingContent(isEditingHeading)}
           </div>
         )
       )}
@@ -313,12 +314,12 @@ export const StanzaBlock = ({
         // with the inherited rtl it would cancel out and push the counter back
         // to the left in Hebrew.
         <div className="flex flex-row">
-          {/* Counter stack — WORDS/UNITS pill occupies the title-row slot (h-10,
-              matching the language title row) so both stacks' strophes start at
+          {/* Counter stack — WORDS/UNITS pill occupies the heading-row slot (h-10,
+              matching the language heading row) so both stacks' strophes start at
               the same y and stay row-aligned. */}
           <div className="flex flex-col shrink-0 ms-1">
             {/* h-10 slot always present (keeps the counter column's strophes
-                row-aligned with the language column, whose stanza-title row is
+                row-aligned with the language column, whose stanza-heading row is
                 also h-10); the pill itself only shows when showCounterLabel. */}
             <div className="flex h-10 items-center justify-center" aria-hidden="true">
               {showCounterLabel && (
@@ -340,13 +341,13 @@ export const StanzaBlock = ({
               />
             ))}
           </div>
-          {/* Language stack — in-flow stanza title row (h-10) above the strophes. */}
+          {/* Language stack — in-flow stanza heading row (h-10) above the strophes. */}
           <div className="flex flex-col flex-1 min-w-0">
             <div
-              ref={titleEditorAreaRef}
+              ref={headingEditorAreaRef}
               className={`flex h-10 items-center ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
             >
-              {renderTitleContent(isEditingTitle)}
+              {renderHeadingContent(isEditingHeading)}
             </div>
             {stanzaProps.strophes.map((strophe) => (
               <StropheBlock

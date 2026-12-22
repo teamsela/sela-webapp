@@ -22,6 +22,7 @@ vi.mock("..", async () => {
 import Sounds from "./Sounds";
 import { FormatContext } from "..";
 import { SOUND_CHIPS, LETTER_CHIP_GROUPS } from "@/lib/hebrewHighlights";
+import { PRESET_HIGHLIGHT_HINT } from "./common/presetHighlightCopy";
 
 // ---------------------------------------------------------------------------
 // Stateful harness: holds every ctx* value the Sounds component reads/writes so
@@ -37,6 +38,7 @@ type CtxState = {
   highlightedLetterChipIds: string[];
   letterHighlightEnabled: boolean;
   numSelectedWords: number;
+  languageMode?: number;
 };
 
 const EMPTY_STATE: CtxState = {
@@ -100,8 +102,12 @@ function Harness({ initial }: { initial?: Partial<CtxState> }) {
     ctxSetHighlightedLetterChipIds: asSetter("highlightedLetterChipIds"),
     ctxLetterHighlightEnabled: s.letterHighlightEnabled,
     ctxSetLetterHighlightEnabled: asSetter("letterHighlightEnabled"),
+    ctxSetSelectedPgnAffixCodes: () => {},
+    ctxSetHighlightedPgnAffixCodes: () => {},
+    ctxSetPgnAffixHighlightEnabled: () => {},
     ctxSetSelectedWords: () => patch({}),
     ctxSetNumSelectedWords: asSetter("numSelectedWords"),
+    ctxLanguageMode: s.languageMode ?? 2,
   };
 
   return (
@@ -314,7 +320,7 @@ describe("tooltip modal — open / content / close", () => {
     await user.click(info);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(header).toHaveAttribute("aria-expanded", "false");
-    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Close manual" }));
 
     await user.click(header);
     expect(header).toHaveAttribute("aria-expanded", "true");
@@ -333,9 +339,9 @@ describe("tooltip modal — open / content / close", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Hebrew Sound Distribution")).toBeInTheDocument();
-    expect(within(dialog).getByText(/sound patterns and sound echoes/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Poets link words that sound alike/i)).toBeInTheDocument();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close manual" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -346,18 +352,19 @@ describe("tooltip modal — open / content / close", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Hebrew Letters Distribution")).toBeInTheDocument();
-    expect(within(dialog).getByText(/visual literary patterns and letter echoes/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Some wordplay is seen rather than heard/i)).toBeInTheDocument();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close manual" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("clicking the overlay backdrop closes the dialog (sound)", () => {
+  it("opens as a small window that leaves the study usable (no backdrop)", () => {
     renderHarness();
     fireEvent.click(screen.getByRole("button", { name: "About sound distribution" }));
     const dialog = screen.getByRole("dialog");
-    fireEvent.click(dialog); // target === currentTarget (the backdrop)
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(dialog).toHaveAttribute("aria-modal", "false");
+    fireEvent.click(dialog);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 });
 
@@ -415,5 +422,81 @@ describe("click outside deselects chips", () => {
     // With the tooltip open, an outside click must NOT clear the selection.
     fireEvent.click(screen.getByTestId("outside"));
     expect(readState().selectedSoundChipIds).toEqual(["m"]);
+  });
+});
+
+describe("Hebrew Letters Distribution visibility note", () => {
+  it("says letter highlights show in the Hebrew text only", () => {
+    renderHarness();
+    openLetterSection();
+    expect(
+      screen.getByText(
+        `Hebrew text only. ${PRESET_HIGHLIGHT_HINT}`,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("warns when viewing English only", () => {
+    renderHarness({ languageMode: 0 });
+    openLetterSection();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "You are viewing English only. Switch to Hebrew or Parallel to see these highlights.",
+    );
+  });
+
+});
+
+describe("Hebrew Sound Distribution visibility note", () => {
+  it("says sound highlights show in Hebrew and transliteration", () => {
+    renderHarness();
+    openSoundSection();
+    expect(
+      screen.getByText(
+        `Hebrew and transliteration only. ${PRESET_HIGHLIGHT_HINT}`,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("warns when viewing English only", () => {
+    renderHarness({ languageMode: 0 });
+    openSoundSection();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "You are viewing English only. Switch to Hebrew or Parallel to see these highlights.",
+    );
+  });
+});
+
+describe("distribution chip borders", () => {
+  it("highlighted chips have no grey edge; unhighlighted chips keep it", () => {
+    renderHarness({ highlightedSoundChipIds: ["m"], soundHighlightEnabled: true });
+    openSoundSection();
+    const on = chipButton("m");
+    const off = chipButton("l");
+    expect(on.style.background).not.toBe("rgb(255, 255, 255)");
+    expect(on.style.border).toBe(`2px solid ${on.style.background}`);
+    expect(off.style.border).toBe("2px solid rgb(217, 217, 217)");
+  });
+});
+
+describe("preset-only instructions", () => {
+  it.each([
+    ["sound", openSoundSection, "About sound distribution"],
+    ["letter", openLetterSection, "About letter distribution"],
+  ])("%s: panel shows the one-liner; info pop-up has the full how-to", (_n, open, infoLabel) => {
+    renderHarness();
+    open();
+    expect(screen.getByText((t) => t.endsWith(PRESET_HIGHLIGHT_HINT))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: infoLabel }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(/Its colors are preset/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: "How to use" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: "Why it matters" })).toBeInTheDocument();
+  });
+
+  it("viewing English only, the note gives way to the switch-language warning", () => {
+    renderHarness({ languageMode: 0 });
+    openLetterSection();
+    expect(screen.getByRole("status")).toHaveTextContent("Switch to Hebrew or Parallel");
+    expect(screen.queryByText((t) => t.endsWith(PRESET_HIGHLIGHT_HINT))).toBeNull();
   });
 });

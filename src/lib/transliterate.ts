@@ -15,8 +15,24 @@ type Cluster = {
   isShva: boolean; // true when U+05B0 simple shva (not chataf vowels)
 };
 
-export const transliterateHebrew = (wlcWord: string): string => {
-  if (!wlcWord) return "";
+/** A run of transliteration text and the Hebrew letters (by index) it comes from. */
+type Piece = { s: string; src: number[] };
+
+export type TrackedTransliteration = {
+  text: string;
+  /**
+   * For each character of `text`, the indices of the Hebrew letters
+   * (U+05D0–U+05EA, counted from 0 in the source word) that produced it.
+   * Syllable dots have no source.
+   */
+  sources: number[][];
+};
+
+export const transliterateHebrew = (wlcWord: string): string =>
+  transliterateHebrewWithSources(wlcWord).text;
+
+export const transliterateHebrewWithSources = (wlcWord: string): TrackedTransliteration => {
+  if (!wlcWord) return { text: "", sources: [] };
 
   const clusters: Cluster[] = [];
   let current: Cluster | null = null;
@@ -54,7 +70,7 @@ export const transliterateHebrew = (wlcWord: string): string => {
     }
   }
   if (current) clusters.push(current);
-  if (clusters.length === 0) return "";
+  if (clusters.length === 0) return { text: "", sources: [] };
 
   const SIMPLE_MAP: Record<string, string> = {
     "א": "", "ג": "g", "ד": "d", "ה": "h", "ו": "v", "ז": "z",
@@ -64,8 +80,9 @@ export const transliterateHebrew = (wlcWord: string): string => {
     "ק": "k", "ר": "r", "ת": "t",
   };
 
-  const syllables: string[] = [];
-  let syllable = "";
+  const syllables: Piece[][] = [];
+  let syllable: Piece[] = [];
+  const text = (pieces: Piece[]) => pieces.map((piece) => piece.s).join("");
 
   for (let i = 0; i < clusters.length; i++) {
     const cl = clusters[i];
@@ -89,8 +106,8 @@ export const transliterateHebrew = (wlcWord: string): string => {
 
     // Vav as vowel letter
     if (cl.base === "ו") {
-      if (cl.vowel === "o") { syllable += "o"; syllables.push(syllable); syllable = ""; continue; }
-      if (cl.hasDagesh && !cl.vowel) { syllable += "u"; syllables.push(syllable); syllable = ""; continue; }
+      if (cl.vowel === "o") { syllable.push({ s: "o", src: [i] }); syllables.push(syllable); syllable = []; continue; }
+      if (cl.hasDagesh && !cl.vowel) { syllable.push({ s: "u", src: [i] }); syllables.push(syllable); syllable = []; continue; }
     }
 
     // Final yod without a vowel = mater lectionis ("i").
@@ -104,10 +121,14 @@ export const transliterateHebrew = (wlcWord: string): string => {
       ["א", "ע"].includes(clusters[i + 1].base) &&
       !clusters[i + 1].vowel;
     if (cl.base === "י" && !cl.vowel && (isLastCluster || isYodBeforeSilentFinal) && syllables.length > 0) {
-      if (!syllables[syllables.length - 1].endsWith("i")) {
-        syllables[syllables.length - 1] += "i";
+      const last = syllables[syllables.length - 1];
+      if (!text(last).endsWith("i")) {
+        last.push({ s: "i", src: [i] });
+      } else {
+        // The yod confirms the "i" already written: it shares that letter.
+        last[last.length - 1].src.push(i);
       }
-      syllable = "";
+      syllable = [];
       continue;
     }
 
@@ -115,6 +136,8 @@ export const transliterateHebrew = (wlcWord: string): string => {
     // a chiriq vowel confirms the "i" — don't add an extra "y" consonant.
     if (cl.base === "י" && !cl.vowel && i > 0 && i < clusters.length - 1 &&
         clusters[i - 1].vowel === "i" && !clusters[i - 1].isShva) {
+      const last = syllables[syllables.length - 1];
+      if (last?.length) last[last.length - 1].src.push(i);
       continue;
     }
 
@@ -126,32 +149,43 @@ export const transliterateHebrew = (wlcWord: string): string => {
       if (prev.vowel && !prev.isShva) {
         // Append this consonant to the last completed syllable (closes it)
         if (syllables.length > 0) {
-          syllables[syllables.length - 1] += consonant;
+          syllables[syllables.length - 1].push({ s: consonant, src: [i] });
         } else {
-          syllable += consonant;
+          syllable.push({ s: consonant, src: [i] });
         }
         // Do NOT push a new syllable — the shva is silent
         continue;
       }
     }
 
-    syllable += consonant;
+    syllable.push({ s: consonant, src: [i] });
 
     if (cl.vowel) {
-      syllable += cl.vowel;
+      syllable.push({ s: cl.vowel, src: [i] });
       syllables.push(syllable);
-      syllable = "";
+      syllable = [];
     }
   }
 
-  if (syllable) {
+  if (text(syllable)) {
     if (syllables.length > 0) {
-      syllables[syllables.length - 1] += syllable;
+      syllables[syllables.length - 1].push(...syllable);
     } else {
       syllables.push(syllable);
     }
   }
 
-  return syllables.join(".").toLowerCase() || wlcWord;
+  const sources: number[][] = [];
+  const out = syllables
+    .map((pieces, index) => {
+      if (index > 0) sources.push([]);
+      pieces.forEach((piece) => {
+        for (let k = 0; k < piece.s.length; k++) sources.push(piece.src);
+      });
+      return text(pieces);
+    })
+    .join(".")
+    .toLowerCase();
+  return out ? { text: out, sources } : { text: wlcWord, sources: [] };
 };
 

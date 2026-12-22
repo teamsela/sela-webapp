@@ -3,6 +3,12 @@ import { FormatContext } from '../index';
 import { LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 
+const LANGUAGE_TOOLTIP: Record<LanguageMode, string> = {
+  [LanguageMode.English]: "English gloss",
+  [LanguageMode.Parallel]: "English and Hebrew side by side",
+  [LanguageMode.Hebrew]: "Hebrew",
+};
+
 type DropdownOption = { label: string; value?: NonEnglishDisplayMode };
 
 const getDropdownOptions = (mode: LanguageMode): DropdownOption[] => {
@@ -106,6 +112,7 @@ const LanguageSwitcher = () => {
       <div className={`flex items-stretch ${outerClass}`}>
         <span
           data-tour={`lang-${LanguageMode[mode]}`}
+          title={LANGUAGE_TOOLTIP[mode]}
           onClick={() => handleMainClick(mode)}
           className={`flex items-center pl-[14px] pr-[6px] py-[6px] cursor-pointer select-none transition-colors ${hoverClass} ${labelRoundClass} ${isActive ? activeClass : ""}`}
         >
@@ -113,6 +120,7 @@ const LanguageSwitcher = () => {
         </span>
         <span
           data-tour={`lang-chevron-${LanguageMode[mode]}`}
+          title={mode === LanguageMode.English ? undefined : "Show the Hebrew text or a transliteration"}
           onClick={(e) => { e.stopPropagation(); handleChevronClick(mode); }}
           className={`flex items-center justify-center w-[14px] py-[6px] cursor-pointer select-none transition-colors border-l border-l-transparent ${hoverClass} ${chevronRoundClass} ${isActive ? activeClass : ""}`}
         >

@@ -44,6 +44,7 @@ export type StropheMap = {
 
 export type StanzaMetadata = {
     expanded?: boolean;
+    // The stanza heading. Stored as `title` so saved studies keep loading.
     title?: string;
 }
 
@@ -98,12 +99,16 @@ export type MotifData = {
     lemmaQualifier?: string;
     /** Root group (see src/lib/roots). Undefined for particles and unrooted words. */
     root?: RootRef;
-    /** Proper name: left out of Repeated Roots (God's names are root groups instead). */
+    /** Proper name: matches only the same name, never its root's other words (God's names are root groups instead). */
     isName?: boolean;
+    /** The Strong's number standing for this name, shared by its spellings (see src/lib/roots). */
+    nameGroup?: number;
     /** Later part of a word written as several words (אַל־תַּשְׁחֵת): same occurrence as the part before it. */
     compoundPart?: boolean;
     /** This word's own form and English label within its root family (see src/lib/roots). */
     member?: { word: string; label: string };
+    /** SDBH lexical semantic domain codes of this occurrence (see src/lib/semanticDomains). */
+    semanticDomains?: string[];
 }
 
 export type WordInformation = {
@@ -125,6 +130,8 @@ export interface WordProps {
     strongNumber: number;
     wlcWord: string;
     passageTransliteration?: string;
+    /** Hebrew text `passageTransliteration` was made from (OHB qere, else WLC). */
+    passageTransliterationSource?: string;
     gloss: string;
     ETCBCgloss: string | undefined;
     morphology?: string;

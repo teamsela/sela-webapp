@@ -5,10 +5,12 @@ import { PassageBlock } from './PassageBlock';
 import { StropheAlignContext } from './stropheAlign';
 
 import { WordProps } from '@/lib/data';
-import { StropheNote, StructureUpdateType, StudyNotes, LanguageMode, NonEnglishDisplayMode } from '@/lib/types';
+import { StropheHeading, StructureUpdateType, StudyNotes, LanguageMode, NonEnglishDisplayMode } from '@/lib/types';
 import { RichDoc, mergeRichDocs } from '@/lib/richText';
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { eventBus } from "@/lib/eventBus";
+import { headingsOf, saveStudyNotes } from "@/lib/stropheHeadings";
+import { isPracticeMode } from "@/lib/practiceMode";
 import { mergeData, extractIdenticalWordsFromPassage, wordsInSameGroups } from '@/lib/utils';
 import { useState } from 'react';
 import { useDragToSelect } from '@/hooks/useDragToSelect';
@@ -48,8 +50,8 @@ const Passage = ({
     ctxSetStudyMetadata, ctxSelectedWords, ctxSetSelectedWords, ctxSetNumSelectedWords,
     ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxStructureUpdateType, ctxSetStructureUpdateType, ctxAddToHistory, 
-    ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxStropheNoteBtnOn, ctxReadmeBtnOn,
-    ctxNonEnglishDisplayMode, ctxActiveLayerId,
+    ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxReadmeBtnOn,
+    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode,
   } = useContext(FormatContext);
 
   const nonEnglishDisplayMode =
@@ -62,17 +64,17 @@ const Passage = ({
 
   const isParallel = ctxLanguageMode === LanguageMode.Parallel;
 
-  // --- Parallel-mode title alignment ---------------------------------------
+  // --- Parallel-mode heading alignment ---------------------------------------
   // The two language columns are independent DOM subtrees sized to their own
-  // content (w-fit), so a long strophe-note title wraps to a different number of
+  // content (w-fit), so a long strophe heading wraps to a different number of
   // lines in each, giving the columns different heights and knocking their rows
   // out of alignment. Fix: measure each column's natural width and apply the max
-  // as a min-width to both, so the title wraps identically in each. Font, size
+  // as a min-width to both, so the heading wraps identically in each. Font, size
   // and padding already match across columns, so equal width => equal wrapping.
   //
-  // Skip it entirely (parallel layout untouched) when no strophe has a title, so
-  // views without titles don't get the trailing whitespace equalization adds.
-  const hasAnyStropheTitle = useMemo(() => {
+  // Skip it entirely (parallel layout untouched) when no strophe has a heading, so
+  // views without headings don't get the trailing whitespace equalization adds.
+  const hasAnyStropheHeading = useMemo(() => {
     if (!ctxStudyNotes) return false;
     let parsed: Partial<StudyNotes> | null;
     try {
@@ -83,11 +85,11 @@ const Passage = ({
     if (!parsed) return false;
     const layerStrophes = parsed.layerStrophes?.[String(ctxActiveLayerId)];
     const rootStrophes = ctxActiveLayerId === 0 && Array.isArray(parsed.strophes) ? parsed.strophes : undefined;
-    const hasTitle = (note: StropheNote | undefined) =>
+    const hasHeading = (note: StropheHeading | undefined) =>
       Boolean(note && typeof note.title === "string" && note.title.trim().length > 0);
     return ctxPassageProps.stanzaProps.some((stanza) =>
       stanza.strophes.some((strophe) =>
-        hasTitle(layerStrophes?.[strophe.stropheId] ?? rootStrophes?.[strophe.stropheId])
+        hasHeading(layerStrophes?.[strophe.stropheId] ?? rootStrophes?.[strophe.stropheId])
       )
     );
   }, [ctxStudyNotes, ctxActiveLayerId, ctxPassageProps]);
@@ -97,7 +99,7 @@ const Passage = ({
   const [sharedColWidth, setSharedColWidth] = useState<number | null>(null);
 
   useLayoutEffect(() => {
-    if (!isParallel || !hasAnyStropheTitle || !hebColNode || !glossColNode) {
+    if (!isParallel || !hasAnyStropheHeading || !hebColNode || !glossColNode) {
       setSharedColWidth(null);
       return;
     }
@@ -124,14 +126,14 @@ const Passage = ({
       observer.disconnect();
     };
     // Recompute from scratch when anything that changes natural width changes.
-  }, [isParallel, hasAnyStropheTitle, hebColNode, glossColNode, ctxPassageProps, ctxStropheNoteBtnOn, ctxReadmeBtnOn, nonEnglishDisplayMode]);
+  }, [isParallel, hasAnyStropheHeading, hebColNode, glossColNode, ctxPassageProps, ctxReadmeBtnOn, nonEnglishDisplayMode]);
 
-  // Per-strophe measured title height, reported by the language StropheBlock and
+  // Per-strophe measured heading height, reported by the language StropheBlock and
   // consumed by the counter column so it reserves matching vertical space instead
-  // of a single placeholder line (a long title can wrap to several lines).
-  const [titleHeights, setTitleHeights] = useState<Record<number, number>>({});
-  const reportTitleHeight = useCallback((stropheId: number, height: number) => {
-    setTitleHeights((prev) => {
+  // of a single placeholder line (a long heading can wrap to several lines).
+  const [headingHeights, setHeadingHeights] = useState<Record<number, number>>({});
+  const reportHeadingHeight = useCallback((stropheId: number, height: number) => {
+    setHeadingHeights((prev) => {
       const cur = prev[stropheId];
       // The two language columns share a width, so they report the same height;
       // last-writer-wins is fine and lets the value shrink on zoom-out.
@@ -140,11 +142,11 @@ const Passage = ({
     });
   }, []);
   const alignContextValue = useMemo(
-    () => ({ titleHeights, reportTitleHeight }),
-    [titleHeights, reportTitleHeight]
+    () => ({ headingHeights, reportHeadingHeight }),
+    [headingHeights, reportHeadingHeight]
   );
 
-  // Build a map from wordId to stanza index for title merging
+  // Build a map from wordId to stanza index for heading merging
   const getWordToStanzaMap = useMemo(() => {
     const map = new Map<number, number>();
     ctxPassageProps.stanzaProps.forEach((stanza, stanzaIdx) => {
@@ -450,23 +452,23 @@ const Passage = ({
         const lastStrophe = sortedStrophes[sortedStrophes.length - 1];
         const lastWordId = lastStrophe.lines.at(-1)?.words.at(-1)?.wordId || firstWordId;
 
-        // Merge title from previous stanza — place it on the previous stanza's
+        // Merge heading from previous stanza — place it on the previous stanza's
         // first word, because that's where the combined stanza begins.
         const prevStanzaIdx = getWordToStanzaMap.get(firstWordId);
         if (prevStanzaIdx !== undefined && prevStanzaIdx > 0) {
           const prevStanzaIdxMinus1 = prevStanzaIdx - 1;
           const prevStanza = ctxPassageProps.stanzaProps[prevStanzaIdxMinus1];
           const currentStanza = ctxPassageProps.stanzaProps[prevStanzaIdx];
-          const prevTitle = prevStanza?.metadata?.title ?? "";
-          const currentTitle = currentStanza?.metadata?.title ?? "";
-          const mergedTitle = [prevTitle, currentTitle].filter(Boolean).join(" | ");
-          if (mergedTitle) {
+          const prevHeading = prevStanza?.metadata?.title ?? "";
+          const currentHeading = currentStanza?.metadata?.title ?? "";
+          const mergedHeading = [prevHeading, currentHeading].filter(Boolean).join(" | ");
+          if (mergedHeading) {
             const survivingFirstWordId = prevStanza.strophes[0].lines[0].words[0].wordId;
             newMetadata.words[survivingFirstWordId] = {
               ...(newMetadata.words[survivingFirstWordId] || {}),
               stanzaMd: {
                 ...(newMetadata.words[survivingFirstWordId]?.stanzaMd),
-                title: mergedTitle
+                title: mergedHeading
               }
             };
           }
@@ -501,22 +503,22 @@ const Passage = ({
         const lastStrophe = sortedStrophes[sortedStrophes.length - 1];
         const lastWordId = lastStrophe.lines.at(-1)?.words.at(-1)?.wordId || firstWordId;
 
-        // Merge title from next stanza — the combined stanza survives at
+        // Merge heading from next stanza — the combined stanza survives at
         // firstWordId (current stanza's first word), so placement is correct.
         const nextStanzaIdx = getWordToStanzaMap.get(lastWordId);
         if (nextStanzaIdx !== undefined && nextStanzaIdx < ctxPassageProps.stanzaProps.length - 1) {
           const nextStanzaIdxPlus1 = nextStanzaIdx + 1;
           const nextStanza = ctxPassageProps.stanzaProps[nextStanzaIdxPlus1];
           const currentStanza = ctxPassageProps.stanzaProps[nextStanzaIdx];
-          const currentTitle = currentStanza?.metadata?.title ?? "";
-          const nextTitle = nextStanza?.metadata?.title ?? "";
-          const mergedTitle = [currentTitle, nextTitle].filter(Boolean).join(" | ");
-          if (mergedTitle) {
+          const currentHeading = currentStanza?.metadata?.title ?? "";
+          const nextHeading = nextStanza?.metadata?.title ?? "";
+          const mergedHeading = [currentHeading, nextHeading].filter(Boolean).join(" | ");
+          if (mergedHeading) {
             newMetadata.words[firstWordId] = {
               ...(newMetadata.words[firstWordId] || {}),
               stanzaMd: {
                 ...(newMetadata.words[firstWordId]?.stanzaMd),
-                title: mergedTitle
+                title: mergedHeading
               }
             };
           }
@@ -551,7 +553,6 @@ const Passage = ({
       }
 
       ctxSetStudyMetadata(newMetadata);
-      ctxAddToHistory(newMetadata);
       const updatedPassageProps = mergeData(bibleData, newMetadata, {
         useSourceStanzaBreaks: ctxReadmeBtnOn,
       });
@@ -568,26 +569,27 @@ const Passage = ({
         });
       });
 
-      // Migrate a single StropheNote[] (root `strophes` or any `layerStrophes`
-      // entry) by matching old notes to new strophes via word ranges.
-      const migrateStropheArray = (oldArr: StropheNote[]): StropheNote[] => {
-        const updated: StropheNote[] = [];
+      // Migrate a single StropheHeading[] (root `strophes` or any `layerStrophes`
+      // entry) by matching old strophe headings to new strophes via word ranges;
+      // merged strophes join their headings with " | ".
+      const migrateStropheArray = (oldArr: StropheHeading[]): StropheHeading[] => {
+        const updated: StropheHeading[] = [];
         stropheRanges.forEach((range) => {
           const bodyParts: Array<RichDoc | string> = [];
-          let title = "";
+          let heading = "";
           (oldArr ?? []).forEach((old) => {
             if (old.firstWordId >= range.firstWordId && old.firstWordId <= range.lastWordId) {
-              const oldTitle = typeof old.title === "string" ? old.title : "";
-              if (title === "") {
-                title = oldTitle;
-              } else if (oldTitle) {
-                title += " | " + oldTitle;
+              const oldHeading = typeof old.title === "string" ? old.title : "";
+              if (heading === "") {
+                heading = oldHeading;
+              } else if (oldHeading) {
+                heading += " | " + oldHeading;
               }
               bodyParts.push(old.text ?? "");
             }
           });
           updated.push({
-            title,
+            title: heading,
             text: mergeRichDocs(bodyParts),
             firstWordId: range.firstWordId,
             lastWordId: range.lastWordId,
@@ -608,7 +610,7 @@ const Passage = ({
       // Each layer has its own structure (layerWordMaps), and stropheRanges
       // describes only the active layer's new structure. Migrate just the
       // active layer's notes; other layers' strophes haven't changed, so
-      // re-mapping them here would merge/split their titles to match this one.
+      // re-mapping them here would merge/split their headings to match this one.
       const activeLayerKey = String(ctxActiveLayerId ?? 0);
       const updatedStudyNotes: StudyNotes = { ...oldNotes };
 
@@ -624,7 +626,13 @@ const Passage = ({
           [activeLayerKey]: migrateStropheArray(activeLayerArr),
         };
       }
-      ctxSetStudyNotes(JSON.stringify(updatedStudyNotes));
+      const updatedNotesPayload = JSON.stringify(updatedStudyNotes);
+      // One undo step: the new structure and the headings it merged or split.
+      ctxAddToHistory(newMetadata, { headings: headingsOf(updatedNotesPayload) });
+      ctxSetStudyNotes(updatedNotesPayload);
+      if (updatedNotesPayload !== ctxStudyNotes) {
+        saveStudyNotes(ctxStudyId, updatedNotesPayload, ctxPracticeMode || isPracticeMode());
+      }
       ctxSetNoteMerge(true);
 
       // create a new array of notes, then migrate the old notes over:
@@ -682,25 +690,25 @@ const Passage = ({
       {/* displayMode: this new class is here in case we need to redefine how 'fit' in zoom in/out feature works for parallel display mode */}
       {/* selaPassage is causing selection box shifting bug */}
       <div
-        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxReadmeBtnOn ? 'w-full min-w-0' : (ctxStropheNoteBtnOn || ctxLanguageMode == LanguageMode.Parallel) ? 'w-fit max-w-full' : 'w-[100%]'}`}
+        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxReadmeBtnOn ? 'w-full min-w-0' : ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}
         id='selaPassage'
       >
         { ctxLanguageMode == LanguageMode.English && 
-          <div className={`flex flex-row mx-auto ${ctxReadmeBtnOn ? 'w-full min-w-0' : ctxStropheNoteBtnOn ? 'w-fit min-w-full' : 'w-[100%]'}`}>
+          <div className={`flex flex-row mx-auto ${ctxReadmeBtnOn ? 'w-full min-w-0' : 'w-[100%]'}`}>
             <PassageBlock displayMode="gloss"/>
           </div>
         }
         { ctxLanguageMode == LanguageMode.Parallel &&
           // px-1 pairs with the columns' px-1 so the outer edges keep the same 8px
           // as the (now un-doubled) 8px gaps between columns.
-          <div className={`flex flex-row mx-auto px-1 ${(ctxStropheNoteBtnOn || ctxLanguageMode == LanguageMode.Parallel) ? 'w-fit max-w-full' : 'w-[100%]'}`}>
+          <div className={`flex flex-row mx-auto px-1 ${ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}>
             <PassageBlock displayMode={nonEnglishDisplayMode} columnRef={setHebColNode} sharedMinWidth={sharedColWidth}/>
             <PassageBlock displayMode="counter"/>
             <PassageBlock displayMode="gloss" columnRef={setGlossColNode} sharedMinWidth={sharedColWidth}/>
           </div>
         }
         { ctxLanguageMode == LanguageMode.Hebrew && 
-          <div className={`flex flex-row mx-auto ${ctxReadmeBtnOn ? 'w-full min-w-0' : ctxStropheNoteBtnOn ? 'w-fit min-w-full' : 'w-[100%]'}`}>
+          <div className={`flex flex-row mx-auto ${ctxReadmeBtnOn ? 'w-full min-w-0' : 'w-[100%]'}`}>
           <PassageBlock displayMode={nonEnglishDisplayMode}/>
           </div>
         }

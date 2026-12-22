@@ -11,6 +11,9 @@ import { Footer } from "./Footer";
 import { ColorData, ColorSource, PassageData, PassageStaticData, PassageProps, StropheProps, WordProps, StudyMetadata, StanzaMetadata, StropheMetadata, WordMetadata, LayerDef, WordMap } from '@/lib/data';
 import { ColorActionType, InfoPaneActionType, StructureUpdateType, BoxDisplayStyle, BoxDisplayConfig, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { mergeData } from "@/lib/utils";
+import { migrateStropheNotesToHeadings } from "@/lib/richText";
+import { headingsOf } from "@/lib/stropheHeadings";
+import { isPracticeMode } from "@/lib/practiceMode";
 import { CounterMode } from "@/lib/counter";
 import { updateMetadataInDb, setPracticeMode } from "@/lib/studyPersistence";
 import InterfaceTour from "@/components/Tour/InterfaceTour";
@@ -20,6 +23,7 @@ import { PanelSectionsContext, type PanelSectionValue } from "./InfoPane/common/
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_LAYER_FILL, DEFAULT_LAYER_BORDER, DEFAULT_LAYER_TEXT, CLEAR_SWATCH, MIXED_COLOR, indicatorColor } from "@/lib/colors";
 import { getPersonGenderNumberHighlightState, PersonGenderNumberCode } from "@/lib/personGenderNumber";
 import { DEFAULT_VOCALIZATION, Vocalization } from "@/lib/vocalization";
+import { LETTER_COLORS_OFF, letterHighlightSignature, type LetterColorState } from "@/lib/letterColors";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 
 export const DEFAULT_SCALE_VALUE: number = 1;
@@ -38,12 +42,23 @@ export type HistoryEntry = {
   wordsColorMap: Map<number, ColorData>;
   activeHighlightIds: Record<ColorSource, string | null>;
   highlightCache: Map<string, Map<number, ColorData | undefined>>;
+  // Letter colours just before this step and just after it. Undo/redo only
+  // touch letter colours on steps where the two differ.
+  letterColorsBefore?: LetterColorState;
+  letterColors?: LetterColorState;
+  // Strophe headings (see headingsOf) just before and just after this step.
+  headingsBefore?: string;
+  headings?: string;
 };
 
 export type HistorySnapshotOptions = {
   wordsColorMap?: Map<number, ColorData>;
   activeHighlightIds?: Record<ColorSource, string | null>;
   highlightCache?: Map<string, Map<number, ColorData | undefined>>;
+  /** Letter colours after this step, when it changes them. */
+  letterColors?: LetterColorState;
+  /** Strophe headings after this step (headingsOf the new notes), when it changes them. */
+  headings?: string;
 };
 
 export const cloneWordsColorMap = (map: Map<number, ColorData> = new Map()) =>
@@ -142,16 +157,26 @@ export const FormatContext = createContext({
   ctxSetHighlightedLetterChipIds: (arg: string[]) => {},
   ctxLetterHighlightEnabled: false,
   ctxSetLetterHighlightEnabled: (arg: boolean) => {},
+  // PGN Hebrew Affixes: letter-level person/gender/number highlights.
+  ctxSelectedPgnAffixCodes: [] as string[],
+  ctxSetSelectedPgnAffixCodes: (arg: string[]) => {},
+  ctxHighlightedPgnAffixCodes: [] as string[],
+  ctxSetHighlightedPgnAffixCodes: (arg: string[]) => {},
+  ctxPgnAffixHighlightEnabled: false,
+  ctxSetPgnAffixHighlightEnabled: (arg: boolean) => {},
+  // Letter colours from Sounds, Letters and PGN Hebrew Affixes, as one value,
+  // and the words Clear word color took them off.
+  ctxLetterColors: LETTER_COLORS_OFF as LetterColorState,
+  ctxSetLetterColors: (_arg: LetterColorState) => {},
+  ctxLetterColorClearedWordIds: new Set<number>() as ReadonlySet<number>,
   ctxNoteBox: undefined as undefined|DOMRect,
   ctxSetNoteBox: (arg: undefined|DOMRect) => {},
   /** Bumped to close every strophe's open note (the tutorial, between steps). */
-  ctxCloseNotesKey: 0,
+  ctxCloseHeadingBoxesKey: 0,
   ctxNoteMerge: true,
   ctxSetNoteMerge: (arg: boolean) => {},
   ctxActiveNotesPane: null as "heb" | "eng" | null,
   ctxSetActiveNotesPane: (arg: "heb" | "eng" | null) => {},
-  ctxStropheNoteBtnOn: false,
-  ctxSetStropheNoteBtnOn: (arg: boolean) => {},
   ctxReadmeBtnOn: false,
   ctxSetReadmeBtnOn: (arg: boolean) => {},
   ctxLayers: [INITIAL_LAYER_DEF] as LayerDef[],
@@ -168,15 +193,15 @@ export const FormatContext = createContext({
   ctxSetAccentBorderWordIds: (_arg: number[]) => {}
 });
 
-// Clone a word map for a new layer, dropping colour and strophe-note data while
-// keeping structural metadata (line/strophe/stanza divisions, indentation, etc.).
+// Clone a word map for a new layer, dropping colour and legacy per-strophe
+// note data while keeping structural metadata (line/strophe/stanza divisions, indentation, etc.).
 const cloneWordMapWithoutColorAndNotes = (words: WordMap): WordMap => {
   const result: WordMap = {};
   for (const key of Object.keys(words)) {
     const id = Number(key);
     const { color, stropheMd, stanzaMd, ...rest } = words[id];
     // Keep structural divisions (stanzaDiv, stropheDiv, lineBreak, indent) but
-    // strip user-authored content: color, stanza title, strophe color/notes.
+    // strip user-authored content: color, stanza heading, strophe color/notes.
     const cloned: WordMetadata = structuredClone(rest);
     cloned.stanzaMd = structuredClone({
       expanded: stanzaMd?.expanded,
@@ -229,7 +254,10 @@ const StudyPane = ({
   const studyMetadataRef = useRef<StudyMetadata>(_initialStudyMetadata);
   useEffect(() => { studyMetadataRef.current = studyMetadata; }, [studyMetadata]);
 
-  const [studyNotes, setStudyNotes] = useState<string>(passageData.study.notes);
+  // Strophe notes became strophe headings: older studies keep each note's
+  // heading (its title) and lose the note body. Saved back once, below.
+  const [studyNotes, setStudyNotes] = useState<string>(() => migrateStropheNotesToHeadings(passageData.study.notes));
+  const currentHeadings = useMemo(() => headingsOf(studyNotes), [studyNotes]);
   const [scaleValue, setScaleValue] = useState(passageData.study.metadata?.scaleValue || DEFAULT_SCALE_VALUE);
   const [isHebrew, setHebrew] = useState(false);
 
@@ -278,6 +306,10 @@ const StudyPane = ({
       : new Map(),
   );
 
+  // The letter colours live further down; history snapshots read them here.
+  const currentLetterColorsRef = useRef<LetterColorState>(LETTER_COLORS_OFF);
+  const currentHeadingsRef = useRef<string>(currentHeadings);
+
   const snapshotHistoryEntry = (
     metadata: StudyMetadata,
     options?: HistorySnapshotOptions,
@@ -288,6 +320,10 @@ const StudyPane = ({
       ? { ...options.activeHighlightIds }
       : { ...activeHighlightIds },
     highlightCache: cloneHighlightCache(options?.highlightCache ?? highlightCacheRef.current),
+    letterColorsBefore: currentLetterColorsRef.current,
+    letterColors: options?.letterColors ?? currentLetterColorsRef.current,
+    headingsBefore: currentHeadingsRef.current,
+    headings: options?.headings ?? currentHeadingsRef.current,
   });
 
   const [cloneStudyOpen, setCloneStudyOpen] = useState(false);
@@ -311,14 +347,56 @@ const StudyPane = ({
   const [selectedLetterChipIds, setSelectedLetterChipIds] = useState<string[]>([]);
   const [highlightedLetterChipIds, setHighlightedLetterChipIds] = useState<string[]>([]);
   const [letterHighlightEnabled, setLetterHighlightEnabled] = useState(false);
+  const [selectedPgnAffixCodes, setSelectedPgnAffixCodes] = useState<string[]>([]);
+  const [highlightedPgnAffixCodes, setHighlightedPgnAffixCodes] = useState<string[]>([]);
+  const [pgnAffixHighlightEnabled, setPgnAffixHighlightEnabled] = useState(false);
+  // Words Clear word color took letter colours off, for the highlights named by `signature`.
+  const [letterColorsCleared, setLetterColorsCleared] = useState<{ signature: string; wordIds: number[] }>(
+    () => ({ signature: letterHighlightSignature(LETTER_COLORS_OFF), wordIds: [] }),
+  );
+  const letterSignature = letterHighlightSignature({
+    soundIds: highlightedSoundChipIds, soundOn: soundHighlightEnabled,
+    letterIds: highlightedLetterChipIds, letterOn: letterHighlightEnabled,
+    pgnCodes: highlightedPgnAffixCodes, pgnOn: pgnAffixHighlightEnabled,
+  });
+  const letterColors: LetterColorState = useMemo(() => ({
+    soundIds: highlightedSoundChipIds, soundOn: soundHighlightEnabled,
+    letterIds: highlightedLetterChipIds, letterOn: letterHighlightEnabled,
+    pgnCodes: highlightedPgnAffixCodes, pgnOn: pgnAffixHighlightEnabled,
+    clearedWordIds: letterColorsCleared.signature === letterSignature ? letterColorsCleared.wordIds : [],
+  }), [
+    highlightedSoundChipIds, soundHighlightEnabled, highlightedLetterChipIds, letterHighlightEnabled,
+    highlightedPgnAffixCodes, pgnAffixHighlightEnabled, letterColorsCleared, letterSignature,
+  ]);
+  const letterColorClearedWordIds = useMemo(
+    () => new Set(letterColors.clearedWordIds) as ReadonlySet<number>,
+    [letterColors.clearedWordIds],
+  );
+  const setLetterColors = useCallback((next: LetterColorState) => {
+    setHighlightedSoundChipIds(next.soundIds);
+    setSoundHighlightEnabled(next.soundOn);
+    setHighlightedLetterChipIds(next.letterIds);
+    setLetterHighlightEnabled(next.letterOn);
+    setHighlightedPgnAffixCodes(next.pgnCodes);
+    setPgnAffixHighlightEnabled(next.pgnOn);
+    setLetterColorsCleared({ signature: letterHighlightSignature(next), wordIds: next.clearedWordIds });
+  }, []);
+  // A letter tool changed what it colours: every word is coloured again (and
+  // going back to the earlier highlights later does not bring the clears back).
+  useEffect(() => {
+    setLetterColorsCleared((prev) =>
+      prev.signature === letterSignature ? prev : { signature: letterSignature, wordIds: [] },
+    );
+  }, [letterSignature]);
+  currentLetterColorsRef.current = letterColors;
+  currentHeadingsRef.current = currentHeadings;
   const [accentBorderWordIds, setAccentBorderWordIds] = useState<number[]>([]);
 
   const [noteBox, setNoteBox] = useState(undefined as undefined|DOMRect);
   // Each strophe keeps whether its note is open; bumping this closes them all.
-  const [closeNotesKey, setCloseNotesKey] = useState(0);
+  const [closeHeadingBoxesKey, setCloseHeadingBoxesKey] = useState(0);
   const [noteMerge, setNoteMerge] = useState(true);
   const [activeNotesPane, setActiveNotesPane] = useState<"heb" | "eng" | null>(null);
-  const [stropheNoteBtnOn, setStropheNoteBtnOn] = useState(false);
   const [readmeBtnOn, setReadmeBtnOn] = useState(false);
   const [currentSpokenWordIds, setCurrentSpokenWordIds] = useState<number[]>([]);
 
@@ -349,7 +427,14 @@ const StudyPane = ({
     } else {
       setHistory((prev) => {
         const copy = prev.slice();
-        copy[pointer] = snapshotHistoryEntry(updated, options);
+        // Keep the step's own letter colours: this only syncs the metadata.
+        copy[pointer] = {
+          ...snapshotHistoryEntry(updated, options),
+          letterColorsBefore: prev[pointer]?.letterColorsBefore,
+          letterColors: prev[pointer]?.letterColors,
+          headingsBefore: prev[pointer]?.headingsBefore,
+          headings: prev[pointer]?.headings,
+        };
         return copy;
       });
     }
@@ -401,7 +486,8 @@ const StudyPane = ({
   };
 
   // Create a new layer, copying the current layer's structural metadata (divisions,
-  // indentation, etc.) but not its colour or notes.
+  // indentation, etc.) but not its colour or notes. Undoable: undo removes the
+  // new layer and goes back to the layer you were on.
   const createLayer = (newLayer: LayerDef) => {
     const current = studyMetadataRef.current;
     const seededWords = cloneWordMapWithoutColorAndNotes(current.words);
@@ -417,7 +503,7 @@ const StudyPane = ({
       layerDefs: [...layerDefs, newLayer],
       activeLayerId: newLayer.id,
     };
-    commitLayerState(updated, false, loadLayerHighlightState(updated));
+    commitLayerState(updated, true, loadLayerHighlightState(updated));
   };
 
   // Delete a layer. This IS undoable: the pre-deletion state lives at history[pointer],
@@ -466,12 +552,6 @@ const StudyPane = ({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studyMetadata]);
-
-  useEffect(() => {
-    if (languageMode === LanguageMode.Parallel && stropheNoteBtnOn) {
-      setStropheNoteBtnOn(false);
-    }
-  }, [languageMode, stropheNoteBtnOn]);
 
   // Suppress Cmd+A / Ctrl+A when focus is NOT inside an editable element so the
   // browser doesn't select all HTML. The shortcut still works natively inside
@@ -620,15 +700,22 @@ const StudyPane = ({
     ctxSetHighlightedLetterChipIds: setHighlightedLetterChipIds,
     ctxLetterHighlightEnabled: letterHighlightEnabled,
     ctxSetLetterHighlightEnabled: setLetterHighlightEnabled,
+    ctxSelectedPgnAffixCodes: selectedPgnAffixCodes,
+    ctxSetSelectedPgnAffixCodes: setSelectedPgnAffixCodes,
+    ctxHighlightedPgnAffixCodes: highlightedPgnAffixCodes,
+    ctxSetHighlightedPgnAffixCodes: setHighlightedPgnAffixCodes,
+    ctxPgnAffixHighlightEnabled: pgnAffixHighlightEnabled,
+    ctxLetterColors: letterColors,
+    ctxSetLetterColors: setLetterColors,
+    ctxLetterColorClearedWordIds: letterColorClearedWordIds,
+    ctxSetPgnAffixHighlightEnabled: setPgnAffixHighlightEnabled,
     ctxNoteBox: noteBox,
     ctxSetNoteBox: setNoteBox,
-    ctxCloseNotesKey: closeNotesKey,
+    ctxCloseHeadingBoxesKey: closeHeadingBoxesKey,
     ctxNoteMerge: noteMerge,
     ctxSetNoteMerge: setNoteMerge,
     ctxActiveNotesPane: activeNotesPane,
     ctxSetActiveNotesPane: setActiveNotesPane,
-    ctxStropheNoteBtnOn: stropheNoteBtnOn,
-    ctxSetStropheNoteBtnOn: setStropheNoteBtnOn,
     ctxReadmeBtnOn: readmeBtnOn,
     ctxSetReadmeBtnOn: setReadmeBtnOn,
     ctxLayers: layerDefs,
@@ -695,6 +782,20 @@ const StudyPane = ({
     }
   }, [passageData.study, inViewMode]);
 
+  // Store the strophe notes -> headings migration for owners (practice
+  // studies are never saved).
+  useEffect(() => {
+    if (inViewMode || practiceMode || isPracticeMode()) return;
+    const stored = passageData.study.notes;
+    const migrated = migrateStropheNotesToHeadings(stored);
+    if (!stored || migrated === stored) return;
+    fetch("/api/noteSync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ studyId: passageData.study.id, text: migrated }),
+    }).catch((err) => console.error("Strophe heading migration save error:", err));
+  }, [passageData.study, inViewMode, practiceMode]);
+
   /*
     Practice mode: the tutorial saves the study state at the start of each step
     and puts it back on Back or after a reload (practice changes are never
@@ -704,7 +805,6 @@ const StudyPane = ({
   const capturePracticeState = (): PracticeState => ({
     metadata: structuredClone(studyMetadata),
     notes: studyNotes,
-    notesOn: stropheNoteBtnOn,
     infoPaneAction,
     openSections: { ...openSections },
     selectedWordIds: selectedWords.map((w) => w.wordId),
@@ -758,11 +858,10 @@ const StudyPane = ({
     pendingSelectionRef.current = { words: state.selectedWordIds ?? [], strophes: state.selectedStropheIds ?? [] };
 
     setStudyMetadata(metadata);
-    setStudyNotes(state.notes);
+    setStudyNotes(migrateStropheNotesToHeadings(state.notes));
     setNoteMerge(true); // re-read notes into the editors
-    // An open note hides its strophe's words: close them all.
-    setCloseNotesKey((k) => k + 1);
-    setStropheNoteBtnOn(state.notesOn);
+    // Close any open strophe heading box: the restored notes replace its text.
+    setCloseHeadingBoxesKey((k) => k + 1);
     setInfoPaneAction(state.infoPaneAction);
     // Older checkpoints have no accordion state: panels then open as they do by default.
     setOpenSections({ ...(state.openSections ?? {}) });
@@ -848,7 +947,7 @@ const StudyPane = ({
                 setColorAction(ColorActionType.none);
               },
               closeInfoPane: () => setInfoPaneAction(InfoPaneActionType.none),
-              closeNotes: () => setCloseNotesKey((k) => k + 1),
+              closeHeadingBoxes: () => setCloseHeadingBoxesKey((k) => k + 1),
               setLanguage: (language) => {
                 // As the language switch does: on the metadata too (the passage
                 // is rebuilt from it, and checkpoints keep it), not saved.

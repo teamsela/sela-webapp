@@ -1,15 +1,16 @@
-import React, { useState, useEffect, useContext, useRef, useMemo, useCallback, useLayoutEffect } from 'react';
-import { LuTextSelect, LuNotebookPen, LuChevronDown, LuChevronLeft, LuChevronRight } from "react-icons/lu";
+import React, { useState, useEffect, useContext, useRef, useMemo, useCallback } from 'react';
+import { LuTextSelect, LuChevronDown, LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, FormatContext } from '../index';
 import { CLEAR_SWATCH, hasBorderColor } from '@/lib/colors';
 import { WordBlock } from './WordBlock';
 import { ColorActionType, BoxDisplayStyle, LanguageMode } from "@/lib/types";
 import { ColorData, StropheProps } from '@/lib/data';
-import { readStropheNoteTitle } from "@/lib/counter";
+import { readStropheHeading } from "@/lib/counter";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from './PassageBlock';
 import { StropheAlignContext } from './stropheAlign';
-import { StropheNotes } from './StropheNotes';
+import { StropheHeadingEditor, useSaveStropheHeading } from './StropheHeading';
+import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
 import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
 
@@ -31,28 +32,28 @@ export const StropheBlock = ({
   }) => {
 
   const ACTION_ICON_SIZE = 22;
-  const NOTE_PANEL_WIDTH = 360;
   
   const { ctxStudyId, ctxStudyMetadata, ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxSetSelectedWords, ctxSetNumSelectedWords, ctxColorAction, ctxSelectedColor, ctxSetColorFill, ctxSetBorderColor,
-    ctxInViewMode, ctxSetNoteBox, ctxStudyNotes, ctxBoxDisplayConfig, ctxStropheNoteBtnOn, ctxLanguageMode, ctxScaleValue,
-    ctxActiveLayerId, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCloseNotesKey,
+    ctxInViewMode, ctxStudyNotes, ctxBoxDisplayConfig, ctxLanguageMode, ctxScaleValue,
+    ctxActiveLayerId, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCloseHeadingBoxesKey,
   } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext)
   const stropheAlign = useContext(StropheAlignContext);
 
   const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(stropheProps.metadata?.expanded ?? true);
-  const [showNote, setShowNote] = useState(false);
-  // Closed from outside (the tutorial, between steps and on Back): an open
-  // note hides the strophe's words, which a step may need.
+  // The heading text box: open while a heading is being added or edited.
+  const [editingHeading, setEditingHeading] = useState(false);
+  const [headingDraft, setHeadingDraft] = useState("");
+  // Closed from outside (the tutorial, between steps and on Back), dropping
+  // any unsaved edit.
   useEffect(() => {
-    if (ctxCloseNotesKey) setShowNote(false);
-  }, [ctxCloseNotesKey]);
-  const wordAreaRef = useRef<HTMLDivElement | null>(null);
-  const [wordAreaHeight, setWordAreaHeight] = useState<number | null>(null);
+    if (ctxCloseHeadingBoxesKey) setEditingHeading(false);
+  }, [ctxCloseHeadingBoxesKey]);
   const firstWordId = stropheProps.lines[0].words[0].wordId;
   const lastWordId = stropheProps.lines.at(-1)?.words.at(-1)?.wordId ?? 0;
+  const saveHeading = useSaveStropheHeading(stropheProps.stropheId, firstWordId, lastWordId);
 
   const [colorFillLocal, setColorFillLocal] = useState(() => (
     stropheProps.metadata?.color?.fill ?? DEFAULT_COLOR_FILL
@@ -65,16 +66,16 @@ export const StropheBlock = ({
     [colorFillLocal]
   );
 
-  const stropheNoteTitle = useMemo(
-    () => readStropheNoteTitle(ctxStudyNotes, ctxActiveLayerId, stropheProps.stropheId),
+  const stropheHeading = useMemo(
+    () => readStropheHeading(ctxStudyNotes, ctxActiveLayerId, stropheProps.stropheId),
     [ctxStudyNotes, stropheProps.stropheId, ctxActiveLayerId]
   );
 
-  const noteTitleWrapperClass = useMemo(
+  const headingWrapperClass = useMemo(
     () => (ctxIsHebrew ? 'pl-16 justify-end' : 'pr-16 justify-start'),
     [ctxIsHebrew]
   );
-  const noteTitleTextClass = useMemo(
+  const headingAlignClass = useMemo(
     () => (ctxIsHebrew ? 'text-right' : 'text-left'),
     [ctxIsHebrew]
   );
@@ -83,26 +84,34 @@ export const StropheBlock = ({
       // Raised while hovered or focused, so a tooltip draws over the next strophe's buttons.
       const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent';
       if (!stanzaExpanded) {
-        const shouldPinToLanguageSide = ctxStropheNoteBtnOn || ctxLanguageMode === LanguageMode.Parallel;
+        const shouldPinToLanguageSide = ctxLanguageMode === LanguageMode.Parallel;
         if (shouldPinToLanguageSide) {
           return `${base} top-[2.5] ${ctxIsHebrew ? 'left-2' : 'right-2'}`;
         }
         return `${base} inset-0 flex items-center justify-center`;
       }
-      // Select, note and collapse sit in one evenly spaced row.
+      // Select, heading and collapse sit in one evenly spaced row.
       return `${base} top-1 ${ctxIsHebrew ? 'left-0' : 'right-0'} flex items-center`;
     },
-    [ctxIsHebrew, stanzaExpanded, ctxStropheNoteBtnOn, ctxLanguageMode]
+    [ctxIsHebrew, stanzaExpanded, ctxLanguageMode]
   );
   // Each button is the same square, so icons of different sizes still line
   // up on their centres.
   const actionButtonClass = stanzaExpanded ? 'flex h-7 w-[22px] items-center justify-center rounded' : '';
 
-  const handleNoteAreaMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Stop bubbling so drag-select handler does not steal the first click
-    e.stopPropagation();
-    ctxSetNoteBox(e.currentTarget.getBoundingClientRect());
-  }
+  const startEditingHeading = () => {
+    if (ctxInViewMode) return;
+    setHeadingDraft(stropheHeading);
+    setEditingHeading(true);
+  };
+
+  // Enter (or clicking away) keeps the heading. An empty heading removes it,
+  // and the space it took closes up again.
+  const commitHeading = () => {
+    const next = headingDraft.trim();
+    if (next !== stropheHeading.trim()) saveHeading(next);
+    setEditingHeading(false);
+  };
 
   const persistStropheColor = useCallback(
     (colorUpdate: Partial<ColorData>) => {
@@ -146,7 +155,7 @@ export const StropheBlock = ({
         persistStropheColor({ border: ctxSelectedColor });
       }
       else if ((ctxColorAction === ColorActionType.resetColor && selected) || ctxColorAction == ColorActionType.resetAllColor) {
-        // The Clear color / Clear all color buttons remove the stored colour;
+        // The Clear word color / Clear workspace color buttons remove the stored colour;
         // here we only redraw. (Writing the default values back would store
         // white/grey as if they had been chosen.)
         if (colorFillLocal != DEFAULT_COLOR_FILL) {
@@ -204,113 +213,43 @@ export const StropheBlock = ({
     }    
   }, [stropheProps.metadata.expanded])
 
-  const shouldShowNote = (ctxStropheNoteBtnOn || showNote) && expanded && stanzaExpanded;
-  const shouldShowWords = expanded && stanzaExpanded && (!showNote || ctxStropheNoteBtnOn);
-  const showOverlayNote = shouldShowNote && !ctxStropheNoteBtnOn;
   const shouldRenderWordArea = expanded && stanzaExpanded;
-  const renderSideBySide = ctxStropheNoteBtnOn && shouldShowNote && shouldShowWords;
-  const shouldShowCollapsedTitle = !expanded && stanzaExpanded && Boolean(stropheNoteTitle);
-  const notePanelStyle = useMemo(() => {
-    if (!ctxStropheNoteBtnOn) {
-      return undefined;
-    }
-    const sizeStyles: React.CSSProperties = {
-      width: NOTE_PANEL_WIDTH,
-      minWidth: NOTE_PANEL_WIDTH,
-      maxWidth: NOTE_PANEL_WIDTH,
-      flexShrink: 0,
-    };
-    if (wordAreaHeight) {
-      sizeStyles.height = wordAreaHeight;
-      sizeStyles.minHeight = wordAreaHeight;
-    }
-    return sizeStyles;
-  }, [ctxStropheNoteBtnOn, wordAreaHeight]);
-  // Signature of the strophe's rendered content. Changes when lines/words are
-  // added or removed (e.g. merging or splitting strophes), which is what should
-  // trigger a re-measure of the note panel height.
-  const wordAreaSignature = useMemo(() => {
-    let words = 0;
-    stropheProps.lines.forEach((line) => { words += line.words.length; });
-    return `${stropheProps.lines.length}:${words}:${firstWordId}:${lastWordId}`;
-  }, [stropheProps, firstWordId, lastWordId]);
+  const shouldShowCollapsedHeading = !expanded && stanzaExpanded && Boolean(stropheHeading);
+  // Leaving the expanded view (collapsing the strophe or its stanza) keeps
+  // whatever was typed.
+  useEffect(() => {
+    if (!shouldRenderWordArea && editingHeading) commitHeading();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shouldRenderWordArea]);
 
-  const syncWordAreaHeight = useCallback(() => {
-    const el = wordAreaRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.height > 0) {
-      const scale = ctxScaleValue > 0 ? ctxScaleValue : 1;
-      const nextHeight = Math.ceil(rect.height / scale);
-      setWordAreaHeight((prev) => (prev === nextHeight ? prev : nextHeight));
-    }
-  }, [ctxScaleValue]);
-
-  // Callback ref so the ResizeObserver always tracks the *current* word-area node.
-  // A plain effect keyed on syncWordAreaHeight would keep observing a stale node
-  // when the layout swaps it (e.g. toggling between side-by-side and overlay
-  // note modes), so the panel height would stop updating.
-  const wordAreaObserverRef = useRef<ResizeObserver | null>(null);
-  const attachWordArea = useCallback((node: HTMLDivElement | null) => {
-    wordAreaRef.current = node;
-    if (wordAreaObserverRef.current) {
-      wordAreaObserverRef.current.disconnect();
-      wordAreaObserverRef.current = null;
-    }
-    if (node && typeof ResizeObserver !== "undefined") {
-      const observer = new ResizeObserver(() => syncWordAreaHeight());
-      observer.observe(node);
-      wordAreaObserverRef.current = observer;
-      syncWordAreaHeight();
-    }
-  }, [syncWordAreaHeight]);
-
-  useEffect(() => () => {
-    wordAreaObserverRef.current?.disconnect();
-    wordAreaObserverRef.current = null;
-  }, []);
-
-  // Re-measure after layout whenever anything that affects the word-area height
-  // changes — crucially including strophe content changes from merge/split, via
-  // wordAreaSignature (the ResizeObserver alone does not catch these reliably).
-  useLayoutEffect(() => {
-    if (!shouldRenderWordArea) return;
-    const frame = requestAnimationFrame(() => {
-      syncWordAreaHeight();
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-    };
-  }, [ctxBoxDisplayConfig.style, ctxLanguageMode, ctxStropheNoteBtnOn, shouldRenderWordArea, stropheNoteTitle, wordAreaSignature, syncWordAreaHeight]);
-
-  // Report the rendered title height to the counter column (via context) so it
+  // Report the rendered heading height to the counter column (via context) so it
   // reserves matching vertical space instead of a single placeholder line. Height
   // is divided by the zoom scale (like syncWordAreaHeight) since the counter
   // applies it in the same scaled subtree. Both parallel language columns report
   // for the same stropheId; because they share a width their heights match.
-  const reportTitleHeight = stropheAlign?.reportTitleHeight;
+  const reportHeadingHeight = stropheAlign?.reportHeadingHeight;
   const stropheId = stropheProps.stropheId;
-  const measureTitleHeight = useCallback((node: HTMLElement) => {
-    if (!reportTitleHeight) return;
+  const measureHeadingHeight = useCallback((node: HTMLElement) => {
+    if (!reportHeadingHeight) return;
     const rect = node.getBoundingClientRect();
     if (rect.height <= 0) return;
     const scale = ctxScaleValue > 0 ? ctxScaleValue : 1;
-    reportTitleHeight(stropheId, Math.ceil(rect.height / scale));
-  }, [reportTitleHeight, stropheId, ctxScaleValue]);
-  const titleAreaObserverRef = useRef<ResizeObserver | null>(null);
-  const attachTitleArea = useCallback((node: HTMLDivElement | null) => {
-    titleAreaObserverRef.current?.disconnect();
-    titleAreaObserverRef.current = null;
+    reportHeadingHeight(stropheId, Math.ceil(rect.height / scale));
+  }, [reportHeadingHeight, stropheId, ctxScaleValue]);
+  const headingAreaObserverRef = useRef<ResizeObserver | null>(null);
+  const attachHeadingArea = useCallback((node: HTMLDivElement | null) => {
+    headingAreaObserverRef.current?.disconnect();
+    headingAreaObserverRef.current = null;
     if (node && typeof ResizeObserver !== "undefined") {
-      const observer = new ResizeObserver(() => measureTitleHeight(node));
+      const observer = new ResizeObserver(() => measureHeadingHeight(node));
       observer.observe(node);
-      titleAreaObserverRef.current = observer;
-      measureTitleHeight(node);
+      headingAreaObserverRef.current = observer;
+      measureHeadingHeight(node);
     }
-  }, [measureTitleHeight]);
+  }, [measureHeadingHeight]);
   useEffect(() => () => {
-    titleAreaObserverRef.current?.disconnect();
-    titleAreaObserverRef.current = null;
+    headingAreaObserverRef.current?.disconnect();
+    headingAreaObserverRef.current = null;
   }, []);
 
   const contentWidthClass = "w-full min-w-0";
@@ -344,22 +283,50 @@ export const StropheBlock = ({
     </div>
   );
 
-  // Strophe-note title above the word rows. The single-language counter stack
-  // (CounterStropheBlock) reserves matching vertical space for it so the two
-  // stacks stay row-aligned.
-  const renderStropheTitle = () => {
-    if (!stropheNoteTitle || !shouldRenderWordArea) {
-      return null;
+  // The strophe heading above the word rows: the text box while it is being
+  // added or edited, else the heading itself (click it to edit). The
+  // single-language counter stack (CounterStropheBlock) reserves matching
+  // vertical space for it so the two stacks stay row-aligned.
+  const renderStropheHeading = () => {
+    if (!shouldRenderWordArea) return null;
+    if (editingHeading) {
+      return (
+        <div ref={attachHeadingArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
+          <StropheHeadingEditor
+            value={headingDraft}
+            onChange={setHeadingDraft}
+            onCommit={commitHeading}
+            onCancel={() => setEditingHeading(false)}
+            stropheId={stropheProps.stropheId}
+            color={contrastingForegroundColor}
+            textClassName={headingAlignClass}
+          />
+        </div>
+      );
     }
+    if (!stropheHeading) return null;
+    const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold ${headingAlignClass}`;
     return (
-      <div ref={attachTitleArea} className={`mb-2 flex w-0 min-w-full items-center ${noteTitleWrapperClass}`}>
-        <span
-          className={`block w-full whitespace-normal break-words text-base font-semibold ${noteTitleTextClass}`}
-          dir="auto"
-          style={{ color: contrastingForegroundColor }}
-        >
-          {stropheNoteTitle}
-        </span>
+      <div ref={attachHeadingArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
+        {ctxInViewMode ? (
+          <span className={headingTextClass} dir="auto" style={{ color: contrastingForegroundColor }}>
+            {stropheHeading}
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={startEditingHeading}
+            onMouseDown={(e) => e.stopPropagation()}
+            data-tour="strophe-heading-text"
+            data-strophe-id={stropheProps.stropheId}
+            title="Edit heading"
+            className={`${headingTextClass} rounded px-1 py-0.5 hover:bg-theme active:bg-transparent`}
+            dir="auto"
+            style={{ color: contrastingForegroundColor }}
+          >
+            {stropheHeading}
+          </button>
+        )}
       </div>
     );
   };
@@ -419,18 +386,20 @@ export const StropheBlock = ({
       </PassageTip>
       }
       {
-      expanded && stanzaExpanded && !ctxStropheNoteBtnOn && !ctxInViewMode ?
-      <PassageTip wrap text={showNote ? "Close strophe notes and heading" : "Open strophe notes and heading"}>
+      expanded && stanzaExpanded && !ctxInViewMode ?
+      <PassageTip wrap text={editingHeading ? "Done (Enter)" : stropheHeading ? "Edit strophe heading" : "Add strophe heading"}>
       <button
-        key={"strophe" + stropheProps.stropheId + "notepad"}
-        data-tour="strophe-note-open"
+        key={"strophe" + stropheProps.stropheId + "heading"}
+        data-tour="strophe-heading-btn"
         data-strophe-id={stropheProps.stropheId}
         className={`hover:bg-theme active:bg-transparent ${actionButtonClass}`}
-        onClick={() => setShowNote(!showNote)}
-        aria-label="Strophe note"
-        aria-pressed={showNote}
+        // Keep focus in the text box, so this click (not its blur) decides.
+        onMouseDown={(e) => { if (editingHeading) e.preventDefault(); }}
+        onClick={() => (editingHeading ? commitHeading() : startEditingHeading())}
+        aria-label="Strophe heading"
+        aria-pressed={editingHeading}
       >
-        <LuNotebookPen size={ACTION_ICON_SIZE - 2} color={contrastingForegroundColor} style={{pointerEvents:'none'}} />
+        <StropheHeadingIcon size={ACTION_ICON_SIZE - 2} style={{ color: contrastingForegroundColor, pointerEvents: 'none' }} />
       </button>
       </PassageTip>
       :
@@ -458,75 +427,20 @@ export const StropheBlock = ({
         <></>
       }
       </div>
-      {shouldShowCollapsedTitle && (
-        <div className={`flex w-0 min-w-full items-center ${noteTitleWrapperClass}`}>
+      {shouldShowCollapsedHeading && (
+        <div className={`flex w-0 min-w-full items-center ${headingWrapperClass}`}>
           <span
-            className={`block w-full truncate text-base font-semibold ${noteTitleTextClass}`}
+            className={`block w-full truncate text-base font-semibold ${headingAlignClass}`}
             dir="auto"
             style={{ color: contrastingForegroundColor }}
           >
-            {stropheNoteTitle}
+            {stropheHeading}
           </span>
         </div>
       )}
-      <div className={`${contentWidthClass} ${renderSideBySide ? 'flex flex-row gap-5' : 'flex flex-col gap-5'} ${ctxIsHebrew && renderSideBySide ? 'flex-row-reverse' : ''}`}>
-        {
-          ctxStropheNoteBtnOn ? (
-            <>
-            {
-              !ctxIsHebrew && 
-              <div
-                className={`flex flex-col gap-5.5 z-10 rounded-md shadow-sm ${shouldShowNote ? '' : 'hidden'} w-full max-w-[360px] overflow-auto`}
-                style={notePanelStyle}
-                onMouseDown={handleNoteAreaMouseDown}
-              >
-                <StropheNotes firstWordId={firstWordId} lastWordId={lastWordId} stropheId={stropheProps.stropheId}/>
-              </div>
-            }
-              <div
-                className={`${shouldShowWords ? '' : 'hidden'} flex-1 min-w-0 overflow-x-auto`}
-              >
-                <div ref={attachWordArea}>
-                  {renderStropheTitle()}
-                  {renderLines()}
-                </div>
-              </div>
-            {
-              ctxIsHebrew && 
-              <div
-                className={`flex flex-col gap-5.5 z-10 rounded-md shadow-sm ${shouldShowNote ? '' : 'hidden'} w-full max-w-[360px] overflow-auto`}
-                style={notePanelStyle}
-                onMouseDown={handleNoteAreaMouseDown}
-              >
-                <StropheNotes firstWordId={firstWordId} lastWordId={lastWordId} stropheId={stropheProps.stropheId}/>
-              </div>
-            }
-            </>
-          ) : (
-            <div className="relative">
-              <div
-                className={`${shouldRenderWordArea ? '' : 'hidden'} ${showOverlayNote ? 'invisible pointer-events-none' : ''} min-w-0 overflow-x-auto`}
-              >
-                <div ref={attachWordArea}>
-                  {renderStropheTitle()}
-                  
-                  {renderLines()}
-                </div>
-              </div>
-              {
-                showOverlayNote &&
-                <div
-                  className="absolute inset-0"
-                  onMouseDown={handleNoteAreaMouseDown}
-                >
-                  <div className="z-10 flex h-full w-full flex-col gap-5.5 rounded-md shadow-sm overflow-auto">
-                    <StropheNotes firstWordId={firstWordId} lastWordId={lastWordId} stropheId={stropheProps.stropheId}/>
-                  </div>
-                </div>
-              }
-            </div>
-          )
-        }
+      <div className={`${contentWidthClass} ${shouldRenderWordArea ? '' : 'hidden'} min-w-0 overflow-x-auto`}>
+        {renderStropheHeading()}
+        {renderLines()}
       </div>
     </div>
   )

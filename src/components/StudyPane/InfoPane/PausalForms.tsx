@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
-import { IconX } from "@tabler/icons-react";
+import { ManualInfoDialog } from "@/components/Help/ManualInfoDialog";
 import { MdInfoOutline } from "react-icons/md";
 
-import { DEFAULT_BORDER_COLOR } from "@/lib/colors";
+import { DEFAULT_BORDER_COLOR, chipBorderColor } from "@/lib/colors";
 import { WordProps } from "@/lib/data";
 import { ScanResult } from "@/lib/poeticAccents";
 import { parsePausalCatalogue, selectPausalTokens } from "@/lib/pausalForms";
@@ -24,66 +23,9 @@ const PAUSAL_BOOK = "psalms";
 // Yellow fill applied to pausal words (drawn from the app swatch set); black text
 // keeps the pointed Hebrew readable. Change these to adjust the highlight color.
 import { PAUSAL_FILL, PAUSAL_TEXT } from "@/lib/smartHighlightPalettes";
-import { INFO_BODY, INFO_NOTE, InfoTitle } from "./common/infoModalStyles";
 
 // The catalogue is embedded (see @/lib/pausalFormsData); parse it once at load.
 const PAUSAL_CATALOGUE = parsePausalCatalogue(PAUSAL_FORMS_RAW);
-
-const PAUSAL_INFO_TITLE_ID = "pausal-forms-info-title";
-
-// Reference popup describing what a pausal form is and how Smart Highlight colors
-// the words. Portaled to document.body so it overlays the whole study view.
-const PausalInfoModal = ({ onClose }: { onClose: () => void }) =>
-  createPortal(
-    <div
-      className="ClickBlock fixed inset-0 z-99999 flex items-center justify-center bg-black/60 px-4 py-8"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={PAUSAL_INFO_TITLE_ID}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="relative max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl dark:bg-gray-900">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
-          aria-label="Close"
-        >
-          <IconX size={18} stroke={2} />
-        </button>
-
-        <InfoTitle id={PAUSAL_INFO_TITLE_ID}>Pausal Forms</InfoTitle>
-        <p className={`mt-4 ${INFO_BODY}`}>
-          A <em>pausal form</em> is a word whose vowels or stress shift because it falls at a major
-          prosodic break in the verse. In the Masoretic system those breaks are marked by specific
-          cantillation accents, so a pausal form is located by the accent it carries.
-        </p>
-        <p className={`mt-4 ${INFO_BODY}`}>
-          The catalogue covers <strong>Psalms</strong> only, so the tool is enabled when a Psalms
-          study is open.
-        </p>
-
-        <p className={`mt-5 border-t border-gray-200 pt-3 dark:border-gray-700 ${INFO_NOTE}`}>
-          Source: E. J. Revell,{" "}
-          <a
-            href="http://www.pericope.net/Assets/pericope_texts/Pausal_Forms_Revell/PausalTNK.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline hover:text-primary"
-          >
-            &ldquo;A List of Pausal Forms in the TeNaK&rdquo;
-          </a>{" "}
-          (Pericope: Scripture as Written and Read in Antiquity), accompanying E. J. Revell,{" "}
-          <em>The Pausal System: Divisions in the Hebrew Biblical Text as Marked by Voweling and
-          Stress Position</em>, ed. R. de Hoop and P. Sanders, Pericope 10 (Sheffield: Sheffield
-          Phoenix Press, 2015).
-        </p>
-      </div>
-    </div>,
-    document.body,
-  );
 
 type PausalFormsProps = {
   /** Every word of the loaded passage in reading order. */
@@ -168,7 +110,7 @@ const PausalForms = ({ allWords, scan }: PausalFormsProps) => {
   // exactly like the Accents-in-Poetry category buttons.
   const uniform = count > 0 ? deriveUniformWordPalette(pausalWords, paletteOptions) : undefined;
   const activeColors = uniform?.fill
-    ? { fill: uniform.fill, border: uniform.border ?? uniform.fill, text: uniform.text ?? "#000000" }
+    ? { fill: uniform.fill, border: chipBorderColor(uniform.fill, uniform.border), text: uniform.text ?? "#000000" }
     : undefined;
 
   const highlightDisabled = ctxInViewMode || !isPsalms || count === 0;
@@ -246,7 +188,9 @@ const PausalForms = ({ allWords, scan }: PausalFormsProps) => {
         </span>
       </button>
 
-      {isMounted && showInfo && <PausalInfoModal onClose={closeInfo} />}
+      {isMounted && showInfo && (
+        <ManualInfoDialog sectionId="pausal" onClose={closeInfo} />
+      )}
 
       {isOpen && (
         <div className="space-y-4 p-4">

@@ -9,7 +9,7 @@
 8,,yes,2,אֹבֵד,heb,word,destruction,אבד,אבד,perish,,,bdb-root,active of participle of 6;,a.ac.ab
 9,,yes,4,אֲבֵדָה,heb,word,a lost thing,אבד,אבד,perish,,,bdb-root,from 6; Compare 10.,a.ac.ac
 10,,no,2,אבדה,heb,word,Destruction,אבד,אבד,perish,,,bdb-root,"the same as 9, miswritten for 11;",a.ac.af
-11,,yes,5,אֲבַדּוֹן,heb,name,Destruction,,,,אבד,,name,intensive from 6;,a.ac.af
+11,,yes,5,אֲבַדּוֹן,heb,word,Destruction,אבד,אבד,perish,,name read as a word (name_words),name,intensive from 6;,a.ac.af
 12,,yes,1,אַבְדָ֑ן,heb,word,destruction,אבד,אבד,perish,,,bdb-root,from 6;,a.ac.ae
 13,,yes,1,אׇבְדַן,heb,word,destruction,אבד,אבד,perish,,,bdb-root,from 6;,a.ac.ae
 14,,yes,54,אָבָה,heb,word,be willing,אבה I,אבה,be willing,,,bdb-root,a primitive root;,a.ad.aa
@@ -98,7 +98,7 @@
 97,,yes,1,אֶגְלַ֫יִם,heb,name,Eglaim,,,,אגל,,name,dual of 96.; a double pond;,a.au.ac
 98,,yes,9,אֲגַם,heb,word,troubled pool,אגם,אגם,troubled pool,,,bdb-root,from an unused root (meaning to collect as water);,a.av.ab
 99,,yes,1,אָגֵם,heb,word,sad,אגם ‹sad›,אגם,sad,,split from אגם (meaning),bdb-root,probably from the same as 98 (in the sense of stagnant water);,a.av.ac
-100,,yes,5,אַגְמֹן,heb,word,rush,word:אַגְמֹן,,rush,,,bdb-primary-word,"from the same as 98; a marshy pool (others from a different root, a kettle); by implication",a.av.ad
+100,,yes,5,אַגְמֹן,heb,word,rush,אגם,אגם,troubled pool,,moved from word:אַגְמֹן (audit),bdb-primary-word,"from the same as 98; a marshy pool (others from a different root, a kettle); by implication",a.av.ad
 101,,yes,3,אַגָּן,heb,word,bowl,אגן,אגן,bowl,,,bdb-root,probably from 5059;,a.aw.ab
 102,,yes,7,אֲגַף,heb,word,band,אגף,אגף,band,,,bdb-root,probably from 5062 (through the idea of impending); a cover or heap; i.e.,a.ax.ab
 103,,yes,3,אָגַר,heb,word,gather,אגר I,אגר,gather,,,bdb-root,a primitive root;,a.ay.aa
@@ -207,7 +207,7 @@
 203,,yes,1,אוֹן,heb,name,On,,,,און II,,name,the same as 202;,a.cb.ac
 204,,yes,3,אֹן,heb,name,On,,,,,,name,or (shortened); אֹן; of Egyptian derivation;,a.ea.aq
 205,,yes,79,אָ֫וֶן,heb,word,trouble,און I,און,trouble,,,bdb-root,"from an unused root perhaps meaning properly, to pant (hence, to exert oneself, usually in vain; to come to na",a.ca.ab
-206,,yes,2,אָ֫וֶן,heb,name,Aven,,,,און I,,name,the same as 205; idolatry;,a.ca.ab
+206,,yes,2,אָ֫וֶן,heb,word,Aven,און I,און,trouble,,name read as a word (name_words),name,the same as 205; idolatry;,a.ca.ab
 207,,yes,5,אוֹנוֹ,heb,name,Ono,,,,און II,,name,or (shortened) אֹנוֹ; prolonged from 202; strong;,a.cb.ad
 208,,yes,4,אוֹנָם,heb,name,Onam,,,,און II,,name,a variation of 209; strong;,a.cb.ae
 209,,yes,8,אוֹנָן,heb,name,Onan,,,,און II,,name,a variation of 207; strong;,a.cb.af
@@ -388,7 +388,7 @@
 370,,yes,16,אַ֫יִן,heb,word,whence?,word:אַי,,where?,,,bdb-primary-word,probably identical with 369 in the sense of query (compare 336),a.cu.ag
 371,,yes,1,אִין,heb,word,is it not?,אין,אין,nothing,,,bdb-root,apparently a shortened form of 369; but (like 370) an interrogative;,a.cz.ab
 372,,yes,1,אִיעֶזֶר,heb,name,Jeezer,,,,word:אִי|עזר I,,name,from 336 and 5828; helpless;,a.ae.at
-373,,yes,1,אִיעֶזְרִי,heb,word,an Iezrite,word:אִיעֶזְרִי,,an Iezrite,,,bdb-primary-word,patronymic from 372;,a.ae.au
+373,,yes,1,אִיעֶזְרִי,heb,name,an Iezrite,word:אִיעֶזְרִי,,,,name (audit),bdb-primary-word,patronymic from 372;,a.ae.au
 374,,yes,40,אֵיפָה,heb,word,ephah,word:אֵיפָה,,ephah,,,bdb-primary-word,or (shortened) אֵפָה ; of Egyptian derivation;,a.cz.ac
 375,,yes,10,אֵיפֹה,heb,word,what place?,word:אַי,,where?,,,bdb-primary-word,from 335 and 6311;,a.cu.ai
 376,,yes,2187,אִישׁ,heb,word,man,איש,אישׁ,man,,,bdb-root,contracted for 582 (or perhaps rather from an unused root meaning to be extant);,a.da.ab
@@ -454,7 +454,7 @@
 436,,yes,9,אֵלוֹן,heb,word,terebinth,אול II ‹terebinth›,אול,terebinth,,split from אול II (meaning),bdb-root,prolonged from 352;,a.bx.an
 437,,yes,8,אַלּוֹן,heb,word,oak,אלל II,אלל,oak,,,bdb-root,a variation of 436,a.dq.ac
 438,,yes,2,אַלּוֹן,heb,name,Allon,,,,אלל II,,name,the same as 437;,a.dq.ad
-439,,yes,2,אַלּוֹן בָּכוּת,heb,name,weeping,בכה,בכה,,,name (audit),bdb-root,from 437 and a variation of 1068; oak of weeping;,b.bq.ad
+439,,yes,2,אַלּוֹן בָּכוּת,heb,word,weeping,אלל II,אלל,oak,,name (audit); name in parts: אלל II + בכה (name_words),bdb-root,from 437 and a variation of 1068; oak of weeping;,b.bq.ad
 440,,yes,1,אֵלֹנִי,heb,name,Elonite,,,,אלל II,,name,or rather (shortened) אֵלֹנִי; patron from 438;,a.bx.ap
 441,a,yes,9,אַלּוּף,heb,word,tame,אלף I,אלף,learn,,,bdb-root,or (shortened) אַלֻּף; from 502;,a.ds.ac
 441,b,yes,60,אַלּוּף,heb,word,chief,אלף II,אלף,thousand,,,bdb-root,or (shortened) אַלֻּף; from 502;,a.dt.ac
@@ -505,17 +505,17 @@
 485,,yes,5,אֲלֻמָה,heb,word,sheaf,אלם II,אלם,bind,,,bdb-root,or (masculine) אָלֻם; passive participle of 481;,a.dr.ac
 486,,yes,2,אַלְמוֹדָד,heb,name,Almodad,,,,,,name,probably of foreign derivation,a.dg.ae
 487,,yes,1,אַלַּמֶּלֶךְ,heb,name,Alammelech,,,,אלל II|מלך I,,name,from 427 and 4428; oak of (the) king;,a.dq.ae
-488,,yes,1,אַלְמָן,heb,word,forsaken,word:אַלְמָן,,forsaken,,,bdb-primary-word,prolonged from 481 in the sense of bereavement;,a.dr.ah
-489,,yes,1,אַלְמֹן,heb,word,widowhood,word:אַלְמֹן,,widowhood,,,bdb-primary-word,from 481 as in 488;,a.dr.ai
-490,,yes,56,אַלְמָנָה,heb,word,widow,word:אַלְמָנָה,,widow,,,bdb-primary-word,feminine of 488;,a.dr.aj
-491,,yes,4,אַלְמָנוּת,heb,word,widowhood,word:אַלְמָנוּת,,widowhood,,,bdb-primary-word,feminine of 488;,a.dr.ak
+488,,yes,1,אַלְמָן,heb,word,forsaken,word:אַלְמָנָה,,forsaken,,moved from word:אַלְמָן (audit),bdb-primary-word,prolonged from 481 in the sense of bereavement;,a.dr.ah
+489,,yes,1,אַלְמֹן,heb,word,widowhood,word:אַלְמָנָה,,forsaken,,moved from word:אַלְמֹן (audit),bdb-primary-word,from 481 as in 488;,a.dr.ai
+490,,yes,56,אַלְמָנָה,heb,word,widow,word:אַלְמָנָה,,forsaken,,,bdb-primary-word,feminine of 488;,a.dr.aj
+491,,yes,4,אַלְמָנוּת,heb,word,widowhood,word:אַלְמָנָה,,forsaken,,moved from word:אַלְמָנוּת (audit),bdb-primary-word,feminine of 488;,a.dr.ak
 492,,yes,3,אַלְמֹנִי,heb,word,some one,word:אַלְמֹנִי,,some one,,,bdb-primary-word,from 489 in the sense of concealment;,a.dr.al
 493,,yes,1,אֶלְנָ֑עַם,heb,name,Elnaam,,,,נעם I,,name,from 410 and 5276; God (is his) delight;,a.dl.bl
 494,,yes,7,אֶלְנָתָן,heb,name,Elnathan,,,,נתן,,name,from 410 and 5414; God (is the) giver;,a.dl.bm
 495,,yes,2,אֶלָּסָר,heb,name,Ellasar,,,,,,name,probably of foreign derivation;,a.dr.am
 496,,yes,1,אֶלְעָד,heb,name,Elead,,,,עוד,,name,from 410 and 5749; God has testified;,a.dl.bn
 497,,yes,1,אֶלְעָדָה,heb,name,Eladah,,,,עדה II,,name,from 410 and 5710; God has decked;,a.dl.bo
-498,,yes,1,אֶלְעוּזַי,heb,name,Eluzai,,,,עוז|עזז,,name,from 410 and 5756 (in the sense of 5797); God (is) defensive;,a.dl.bp
+498,,yes,1,אֶלְעוּזַי,heb,name,Eluzai,,,,עזז,,name,from 410 and 5756 (in the sense of 5797); God (is) defensive;,a.dl.bp
 499,,yes,72,אֶלְעָזָר,heb,name,Eleazar,,,,עזר I,,name,from 410 and 5826; God (is) helper;,a.dl.bq
 500,,yes,5,אֶלְעָלֵא,heb,name,Elealeh,,,,עלה,,name,or (more properly) אֶלְעָלֵה; from 410 and 5927; God (is) going up;,a.dl.br
 501,,yes,6,אֶלְעָשָׂה,heb,name,Elasah,,,,עשה I,,name,from 410 and 6213; God has made;,a.dl.bs
@@ -722,7 +722,7 @@
 694,,yes,1,אֲרָב,heb,name,Arab,,,,ארב,,name,from 693; ambush;,a.fm.ac
 695,,yes,2,אֶ֫רֶב,heb,word,ambuscade,ארב,ארב,lie in wait,,,bdb-root,from 693;,a.fm.ab
 696,,yes,1,אֹ֫רֶב,heb,word,ambuscade,ארב,ארב,lie in wait,,,bdb-root,the same as 695,a.fm.ae
-697,,yes,24,אַרְבֶּה,heb,word,locust,רבה I,רבה,be much,,,bdb-root,from 7235;,t.ai.ab
+697,,yes,24,אַרְבֶּה,heb,word,locust,רבב I,רבב,be much,,moved from רבה I (audit),bdb-root,from 7235;,t.ai.ab
 698,,yes,1,אָרְבָּה,heb,word,artifice,ארב,ארב,lie in wait,,,bdb-root,feminine of 696 (only in the plural);,a.fm.af
 699,,yes,9,אֲרֻבָּה,heb,word,lattice,"ארב ‹lattice, window›",ארב,"lattice, window",,split from ארב (meaning),bdb-root,feminine participle passive of 693 (as if for lurking);,a.fm.ag
 700,,yes,1,אֲרֻבּוֹת,heb,name,Aruboth,,,,"ארב ‹lattice, window›",,name,plural of 699;,a.fm.ah
@@ -834,7 +834,7 @@
 803,,yes,2,אָשְׁיָה,heb,word,buttress,אשה,אשׁה,buttress,,,bdb-root,feminine passive participle from an unused root meaning to found;,a.gd.ab
 804,,yes,151,אַשּׁוּר,heb,name,Asshur,,,,אשר I,,name,or אַשֻּׁר; apparently from 833 (in the sense of successful);,a.gd.af
 805,a,yes,1,אַשּׁוּרִם,heb,name,Asshurim,,,,אשר I,,name,or אַשּׁוּרִי; from a patrial word of the same form as 804;,a.gd.ag
-805,b,yes,1,אֲשׁוּרִי,heb,word,an Ashurite,word:אֲשׁוּרִי,,an Ashurite,,,bdb-primary-word,or אַשּׁוּרִי; from a patrial word of the same form as 804;,a.gd.ah
+805,b,yes,1,אֲשׁוּרִי,heb,name,an Ashurite,word:אֲשׁוּרִי,,,,name (audit),bdb-primary-word,or אַשּׁוּרִי; from a patrial word of the same form as 804;,a.gd.ah
 806,,yes,2,אַשְׁחוּר,heb,name,Ashur,,,,שחר I,,name,probably from 7835; black;,v.co.af
 807,,yes,1,אֲשִׁימָא,heb,name,Ashima,,,,,,name,of foreign origin;,a.gd.aj
 808,,no,1,אָשִׁישׁ,heb,word,raisin-cake,אשש,אשׁשׁ,be a man,,,bdb-root,from the same as 784 (in the sense of pressing down firmly; compare 803);,a.gl.ab
@@ -906,8 +906,8 @@
 865,,yes,8,אֶתְמוֹל,heb,word,yesterday,word:אֶתְמוֹל,,yesterday,,,bdb-primary-word,or אִתְמוֹל; or אֶתְמוּל; probably from 853 or 854 and 4136;,w.ay.ab
 866,,yes,1,אֶתְנָה,heb,word,hire,תנה I,תנה,hire,,,bdb-root,from 8566;,w.bb.ab
 867,,yes,1,אֶתְנִי,heb,name,Ethni,,,,תנה I,,name,perhaps from 866; munificence;,a.gp.ae
-868,,yes,11,אֶתְנַן,heb,word,hire,תנן II,תנן,hire,,,bdb-root,the same as 866;,w.bf.ab
-869,,yes,1,אֶתְנַן,heb,name,Ethnan,,,,תנן II|תנה I,,name,the same as 868 in the sense of 867;,w.bf.ac
+868,,yes,11,אֶתְנַן,heb,word,hire,תנה I,תנה,hire,,moved from תנן II (audit),bdb-root,the same as 866;,w.bf.ab
+869,,yes,1,אֶתְנַן,heb,name,Ethnan,,,,תנה I,,name,the same as 868 in the sense of 867;,w.bf.ac
 870,,yes,8,אֲתַר,arc,word,place,arc:אתר,אתר,place,,,bdb-root,(Aramaic) from a root corresponding to that of 871;,xa.bk.aa
 871,,yes,1,אֲתָרִים,heb,name,spies,,,,,,name,plural from an unused root (probably meaning to step); places;,a.gp.ai
 872,,yes,1,בִּאָה,heb,word,entrance,בוא,בוא,come in,,,bdb-root,from 935;,b.ap.ab
@@ -934,7 +934,7 @@
 893,,yes,6,בֵּבַי,heb,name,Bebai,,,,,,name,probably of foreign origin;,b.ad.af
 894,,yes,262,בָּבֶ֫ל,heb,name,Babel,,,,בלל,,name,from 1101; confusion;,b.ad.ag
 895,,yes,25,בָּבֶל,arc,name,Babylon,,,,בלל,,name,(Aramaic) corresponding to 894,xb.ab.ad
-896,,yes,1,בָּֽבְלַי,arc,word,the Babylonians,word:בָּֽבְלַי (arc),,the Babylonians,,,bdb-primary-word,(Aramaic) patrial from 895;,xb.ab.ae
+896,,yes,1,בָּֽבְלַי,arc,name,the Babylonians,word:בָּֽבְלַי (arc),,,,name (audit),bdb-primary-word,(Aramaic) patrial from 895;,xb.ab.ae
 897,,yes,1,בַּג,heb,word,spoiling,בזז,בזז,spoil,,,bdb-root,a Persian word;,b.ba.ab
 898,,yes,49,בָּגַד,heb,word,act treacherously,בגד ‹treachery›,בגד,treachery,,split from בגד (meaning),bdb-root,a primitive root;,b.ae.aa
 899,a,yes,2,בֶּ֫גֶד,heb,word,treachery,בגד ‹treachery›,בגד,treachery,,split from בגד (meaning),bdb-root,from 898;,b.ae.ab
@@ -984,7 +984,7 @@
 942,,yes,1,בַּוַּי,heb,name,Bavai,,,,,,name,probably of Persian origin;,b.aq.ag
 943,,yes,3,בּוּךְ,heb,word,perplex,בוך,בוך,perplex,,,bdb-root,a primitive root;,b.ar.aa
 944,,yes,2,בּוּל,heb,word,produce,יבל,יבל,conduct,,,bdb-root,for 2981;,j.ah.ag
-945,,yes,1,בּוּל,heb,word,Bul,word:בּוּל,,Bul,,,bdb-primary-word,the same as 944 (in the sense of rain);,b.ar.ac
+945,,yes,1,בּוּל,heb,name,Bul,word:בּוּל,,,,name (audit),bdb-primary-word,the same as 944 (in the sense of rain);,b.ar.ac
 946,,yes,1,בּוּנָה,heb,name,Bunah,,,,בין,,name,from 995; discretion;,b.bo.ab
 947,,yes,12,בּוּס,heb,word,tread down,בוס,בוס,tread down,,,bdb-root,a primitive root;,b.as.aa
 948,,yes,8,בּוּץ,heb,word,byssus,word:בּוּץ,,byssus,,,bdb-primary-word,"from an unused root (of the same form) meaning to bleach, i.e. (intransitive) be white;",b.au.ac
@@ -1059,10 +1059,10 @@
 1014,,yes,2,בֵּית גָּמוּל,heb,name,Beth-gamul,,,,word:בַּ֫יִת|גמל,,name,from 1004 and the passive participle of 1576; house of (the) weaned;,b.bp.am
 1015,,yes,2,בֵּית דִּבְלָתָ֑יִם,heb,name,Beth-diblathaim,,,,word:בַּ֫יִת|דבל,,name,from 1004 and the dual of 1690; house of (the) two figcakes;,b.bp.ao
 1016,,yes,4,בֵּית־דָּגוֹן,heb,name,Beth-dagon,,,,word:בַּ֫יִת|דגה,,name,from 1004 and 1712; house of Dagon;,b.bp.ap
-1017,,yes,2,בֵּית הָאֱלִי,heb,word,the Bethelite,word:בֵּית הָאֱלִי,,the Bethelite,,,bdb-primary-word,patrial from 1008 with the article interposed;,b.bp.ae
+1017,,yes,2,בֵּית הָאֱלִי,heb,name,the Bethelite,word:בֵּית הָאֱלִי,,,,name (audit),bdb-primary-word,patrial from 1008 with the article interposed;,b.bp.ae
 1018,,yes,2,בֵּית הָאֵצֶל,heb,name,Beth-ezel,,,,word:בַּ֫יִת,,name,from 1004 and 681 with the article interposed; house of the side;,a.fj.ad
 1019,,yes,0,בֵּית הַגִּלְגָּל,heb,name,Beth-gilgal,,,,word:בַּ֫יִת|גלל II,,name,from 1004 and 1537 with the article interposed; house of Gilgal (or rolling);,c.cd.ar
-1020,,yes,8,בֵּית הַיְשִׁימוֹת,heb,name,Beth-jeshimoth,,,,word:בַּ֫יִת|ישם II,,name,from 1004 and the plural of 3451 with the article interposed; house of the deserts;,b.bp.av
+1020,,yes,8,בֵּית הַיְשִׁימוֹת,heb,name,Beth-jeshimoth,,,,word:בַּ֫יִת|שמם,,name,from 1004 and the plural of 3451 with the article interposed; house of the deserts;,b.bp.av
 1021,,yes,4,בֵּית הַכֶּ֫רֶם,heb,name,Beth-haccerem,,,,word:בַּ֫יִת|כרם,,name,from 1004 and 3754 with the article interposed; house of the vineyard;,b.bp.ax
 1022,,yes,8,בֵּית הַלַּחְמִי,heb,name,Beth-lechemite,,,,word:בַּ֫יִת|לחם II,,name,patrial from 1035 with the article inserted;,b.bp.ba
 1023,,no,2,בֵּית הַמֶּרְחָק,heb,name,place that was far off,,,,word:בַּ֫יִת|רחק,,name,from 1004 and 4801 with the article interposed; house of the breadth;,b.bp.bf
@@ -1098,7 +1098,7 @@
 1053,,yes,42,בֵּית שֶׁ֫מֶשׁ,heb,name,Beth-shemesh,,,,word:בַּ֫יִת|שמש,,name,from 1004 and 8121; house of (the) sun;,b.bp.bx
 1054,,yes,2,בֵּית־תַּפּוּחַ,heb,name,Beth-tappuah,,,,word:בַּ֫יִת|נפח ‹apple-tree›,,name,from 1004 and 8598; house of (the) apple;,b.bp.bz
 1055,,yes,3,בִּיתָן,heb,word,house,word:בַּ֫יִת,,lodge,,,bdb-primary-word,probably from 1004;,b.bp.ca
-1056,,yes,1,בָּכָא,heb,name,Baca,,,,בכה,,name,"from 1058, weeping;",b.bp.cc
+1056,,yes,1,בָּכָא,heb,word,Baca,word:בָּכָא,,balsam-tree,,name read as a word (name_words),name,"from 1058, weeping;",b.bp.cc
 1057,,yes,4,בָּכָא,heb,word,balsam-tree,word:בָּכָא,,balsam-tree,,,bdb-primary-word,the same as 1056;,b.bp.cc
 1058,,yes,116,בָּכָה,heb,word,weep,בכה,בכה,weep,,,bdb-root,a primitive root;,b.bq.aa
 1059,,yes,1,בֶּ֫כֶה,heb,word,a weeping,בכה,בכה,weep,,,bdb-root,from 1058;,b.bq.ab
@@ -1163,7 +1163,7 @@
 1114,,yes,2,בִּלְשָׁן,heb,name,Bilshan,,,,,,name,of uncertain derivation;,b.bz.ad
 1115,,yes,112,בִּלְתִּי,heb,particle,failure,exact:H1115,,,,,bdb-root,constructive feminine of 1086 (equivalent to 1097);,b.bt.aj
 1116,,yes,104,בָּמָה,heb,word,high place,word:בָּמָה,,high place,,,bdb-primary-word,from an unused root (meaning to be high);,b.bz.af
-1117,,yes,1,בָּמָה,heb,name,Bamah. See also,,,,word:בָּמָה,,name,the same as 1116;,b.bz.af
+1117,,yes,1,בָּמָה,heb,word,Bamah. See also,word:בָּמָה,,high place,,name read as a word (name_words),name,the same as 1116;,b.bz.af
 1118,,yes,1,בִּמְהָל,heb,name,Bimhal,,,,מהל,,name,probably from 4107 with prepositional prefix; with pruning;,b.bz.ah
 1119,,yes,11,בְּמוֹ,heb,particle,in,exact:H1119,,,,,bdb-primary-word,prolongation for prepositional prefix;,b.ab.ab
 1120,,yes,6,בָּמוֹת,heb,name,Bamoth,,,,word:בָּמָה|בעל,,name,plural of 1116; heights; or (fully) בָּמוֹת בַּעַל; from the same and 1168; heights of Baal;,b.bz.ag
@@ -1219,7 +1219,7 @@
 1168,b,yes,4,בַּ֫עַל,heb,name,Baal,,,,בעל,,name,the same as 1167;,b.ci.ac
 1169,,yes,3,בְּעֵל,arc,word,owner,word:בְּעֵל (arc),,owner,,,bdb-primary-word,(Aramaic) corresponding to 1167,xb.ak.ac
 1170,,yes,4,בַּעַל בְּרִית,heb,name,Baal-berith,,,,בעל|ברה II,,name,from 1168 and 1285; Baal of (the) covenant;,b.ci.ab
-1171,,yes,6,בַּ֫עַל גָּד,heb,name,Baal-gad,,,,בעל|גדד,,name,from 1168 and 1409; Baal of Fortune;,b.ci.ad
+1171,,yes,6,בַּ֫עַל גָּד,heb,name,Baal-gad,,,,בעל|גדד ‹fortune›,,name,from 1168 and 1409; Baal of Fortune;,b.ci.ad
 1172,,yes,4,בַּעֲלָה,heb,word,mistress,בעל,בעל,marry,,,bdb-root,feminine of 1167;,b.ci.ao
 1173,,yes,5,בַּעֲלָה,heb,name,Baalah,,,,בעל,,name,the same as 1172;,b.ci.ap
 1174,,yes,2,בַּ֫עַל הָמוֹן,heb,name,Baal-hamon,,,,בעל|המה,,name,from 1167 and 1995; possessor of a multitude;,b.ci.ae
@@ -1392,7 +1392,7 @@
 1333,,yes,1,בָּתַק,heb,word,cut,בתק,בתק,cut,,,bdb-root,a primitive root;,b.do.aa
 1334,,yes,2,בָּתַר,heb,word,cut in two,בתר,בתר,cut in two,,,bdb-root,"a primitive root,",b.dp.aa
 1335,,yes,3,בֶּ֫תֶר,heb,word,part,בתר,בתר,cut in two,,,bdb-root,from 1334;,b.dp.ab
-1336,,yes,1,בֶּ֫תֶר,heb,name,Bether,,,,בתר,,name,the same as 1335;,b.dp.ab
+1336,,yes,1,בֶּ֫תֶר,heb,word,Bether,בתר,בתר,cut in two,,name read as a word (name_words),name,the same as 1335;,b.dp.ab
 1337,,yes,2,בַּת־רַבִּים,heb,name,Bath-rabbim,,,,word:בֵּן|רבב I,,name,from 1323 and a masculine plural from 7227;,b.ca.au
 1338,,yes,1,בִּתְרוֹן,heb,name,Bithron,,,,בתר,,name,from 1334; (with the article) the craggy spot;,b.dp.ac
 1339,,yes,22,בַּת־שֶׁ֫בַע,heb,name,Bath-sheba,,,,word:בֵּן|שבע II ‹seven›|שבע II,,name,from 1323 and 7651 (in the sense of 7650); daughter of an oath;,b.ca.av
@@ -1418,7 +1418,7 @@
 1357,,yes,1,גֵּב,heb,word,locust,גבה I,גבה,locusts,,,bdb-root,probably from 1461 (compare 1462);,c.ag.ab
 1358,,yes,10,גֹּב,arc,word,pit,word:גֹּב (arc),,pit,,,bdb-primary-word,(Aramaic) from a root corresponding to 1461;,xc.aa.ad
 1359,,yes,2,גֹּב,heb,name,Gob,,,,גוב,,name,or (fully) גּוֹב; from 1461; pit;,c.af.ac
-1360,,yes,2,גֶּ֫בֶא,heb,word,cistern,גבא,גבא,cistern,,,bdb-root,from an unused root meaning probably to collect;,c.ae.ab
+1360,,yes,2,גֶּ֫בֶא,heb,word,cistern,גוב,גוב,dig,,moved from גבא (audit),bdb-root,from an unused root meaning probably to collect;,c.ae.ab
 1361,,yes,34,גָּבַהּ,heb,word,be high,גבה II,גבה,be high,,,bdb-root,a primitive root;,c.ah.aa
 1362,,no,4,גָּבֹהַּ,heb,word,high,גבה II,גבה,be high,,,bdb-root,from 1361;,c.ah.ab
 1363,,yes,17,גֹּ֫בַהּ,heb,word,height,גבה II,גבה,be high,,,bdb-root,from 1361;,c.ah.ac
@@ -1466,9 +1466,9 @@
 1405,,yes,6,גִּבְּתוֹן,heb,name,Gibbethon,,,,גבע,,name,intensive from 1389; a hilly spot;,c.af.ae
 1406,,yes,31,גָּג,heb,word,roof,word:גָּג,,roof,,,bdb-primary-word,probably by reduplication from 1342;,c.an.ae
 1407,,yes,2,גַּד,heb,word,coriander,גדד ‹coriander›,גדד,coriander,,split from גדד (meaning),bdb-root,from 1413 (in the sense of cutting);,c.ao.ad
-1408,,yes,1,גַּד,heb,name,that troop,,,,גדד,,name,a variation of 1409;,c.ao.ae
-1409,,no,2,גָּד,heb,word,fortune,גדד,גדד,penetrate,,,bdb-root,from 1464 (in the sense of distributing);,c.ao.ae
-1410,,yes,72,גָּד,heb,name,Gad,,,,גוד,,name,from 1464;,c.ao.af
+1408,,yes,1,גַּד,heb,name,that troop,,,,גדד ‹fortune›,,name,a variation of 1409;,c.ao.ae
+1409,,no,2,גָּד,heb,word,fortune,גדד ‹fortune›,גדד,fortune,,split from גדד (audit),bdb-root,from 1464 (in the sense of distributing);,c.ao.ae
+1410,,yes,72,גָּד,heb,name,Gad,,,,גדד,,name,from 1464;,c.ao.af
 1411,,yes,2,גְּדָֽבְרַיָּא,arc,word,treasurer,word:גְּדָֽבְרַיָּא (arc),,treasurer,,,bdb-primary-word,(Aramaic) corresponding to 1489;,xc.ab.ae
 1412,,yes,2,גֻּדְגֹּ֫דָה,heb,name,Gudgodah,,,,גדד,,name,by reduplication from 1413 (in the sense of cutting) cleft;,c.ao.am
 1413,,yes,8,גָּדַד,heb,word,penetrate,גדד,גדד,penetrate,,,bdb-root,a primitive root (compare 1464);,c.ao.aa
@@ -1483,10 +1483,10 @@
 1421,,yes,3,גִּדּוּפִים,heb,word,revilings,גדף,גדף,revile,,,bdb-root,or (shortened) גִּדֻּף; and (feminine) גִּדּוּפָהxlit giddûphâh corrected to giddûwphâh; or גִּדֻּפָה; from 14,c.as.ac
 1422,,yes,1,גְּדוּפָה,heb,word,taunt,גדף,גדף,revile,,,bdb-root,feminine passive participle of 1442;,c.as.ab
 1423,,yes,16,גְּדִי,heb,word,kid,גדה,גדה,kid,,,bdb-root,from the same as 1415;,c.ap.ad
-1424,,yes,2,גָּדִי,heb,name,Gadi,,,,גדד,,name,from 1409; fortunate;,c.ao.ah
-1425,,yes,16,גָּדִי,heb,name,Gadite,,,,גוד,,name,patronymically from 1410;,c.ao.ag
-1426,,yes,1,גַּדִּי,heb,name,Gaddi,,,,גדד,,name,intensive for 1424;,c.ao.aj
-1427,,yes,1,גַּדִּיאֵל,heb,name,Gaddiel,,,,גדד,,name,from 1409 and 410; fortune of God;,c.ao.ak
+1424,,yes,2,גָּדִי,heb,name,Gadi,,,,גדד ‹fortune›,,name,from 1409; fortunate;,c.ao.ah
+1425,,yes,16,גָּדִי,heb,name,Gadite,,,,גדד,,name,patronymically from 1410;,c.ao.ag
+1426,,yes,1,גַּדִּי,heb,name,Gaddi,,,,גדד ‹fortune›,,name,intensive for 1424;,c.ao.aj
+1427,,yes,1,גַּדִּיאֵל,heb,name,Gaddiel,,,,גדד ‹fortune›,,name,from 1409 and 410; fortune of God;,c.ao.ak
 1428,,yes,1,גִּדְיָה,heb,word,bank,גדה ‹river bank›,גדה,river bank,,split from גדה (meaning),bdb-root,or גַּדיָה; the same as 1415;,c.ap.ab
 1429,,yes,1,גְּדִיָּה,heb,word,kids,גדה,גדה,kid,,,bdb-root,feminine of 1423;,c.ap.ae
 1430,a,yes,3,גָּדִישׁ,heb,word,heap,גדש I,גדשׁ,heap,,,bdb-root,from an unused root (meaning to heap up);,c.au.ab
@@ -1527,7 +1527,7 @@
 1462,a,yes,1,גּוֹב,heb,word,locusts,גבה I,גבה,locusts,,,bdb-root,from 1461;,c.ag.ac
 1462,b,yes,2,גֹּבַי,heb,word,locusts,גבה I,גבה,locusts,,,bdb-root,from 1461;,c.ag.ad
 1463,,yes,10,גּוֹג,heb,name,Gog,,,,,,name,of uncertain derivation;,c.ay.ae
-1464,,yes,3,גּוּד,heb,word,invade,גוד,גוד,invade,,,bdb-root,a primitive root (akin to 1413);,c.az.aa
+1464,,yes,3,גּוּד,heb,word,invade,גדד,גדד,penetrate,,moved from גוד (audit),bdb-root,a primitive root (akin to 1413);,c.az.aa
 1465,,yes,1,גֵּוָה,heb,word,back,גוה,גוה,nation,,,bdb-root,feminine of 1460;,c.ba.ae
 1466,,yes,3,גֵּוָה,heb,word,pride,גאה,גאה,rise up,,,bdb-root,the same as 1465;,c.ab.ak
 1467,,yes,1,גֵּוָה,arc,word,pride,גאה,גאה,rise up,,Aramaic arc:גאה merged,bdb-root,(Aramaic) corresponding to 1466,xc.aa.ab
@@ -1535,13 +1535,13 @@
 1469,,yes,2,גּוֹזָל,heb,word,young of birds,word:גּוֹזָל,,young of birds,,,bdb-primary-word,"or (shortened) גֹזָלlemma גזָל missing vowel, corrected to גֹזָל; from 1497;",c.bm.ab
 1470,,yes,5,גּוֹזָן,heb,name,Gozan,,,,גוז,,name,probably from 1468; a quarry (as a place of cutting stones);,c.bb.ab
 1471,a,yes,565,גּוֹי,heb,word,nation,גוה,גוה,nation,,,bdb-root,rarely (shortened) גֹּי; apparently from the same root as 1465 (in the sense of massing);,c.ba.ag
-1471,b,yes,2,גּוֹיִם,heb,name,Goim,,,,גוה,,name,rarely (shortened) גֹּי; apparently from the same root as 1465 (in the sense of massing);,c.bb.af
+1471,b,yes,2,גּוֹיִם,heb,word,Goim,גוה,גוה,nation,,name read as a word (name_words),name,rarely (shortened) גֹּי; apparently from the same root as 1465 (in the sense of massing);,c.bb.af
 1472,,yes,13,גְּוִיָּה,heb,word,body,גוה,גוה,nation,,,bdb-root,prolonged for 1465;,c.ba.af
 1473,,yes,43,גּוֹלָה,heb,word,exiles,גלה,גלה,uncover,,,bdb-root,or (shortened) גֹּלָה; active participle feminine of 1540;,c.ca.ab
 1474,,yes,6,גּוֹלָן,heb,name,Golan,,,,גלה,,name,from 1473; captive;,c.bb.ah
 1475,,yes,1,גּוּמָּץ,heb,word,pit,גמץ,גמץ,pit,,,bdb-root,of uncertain derivation;,c.cl.ab
 1476,,yes,4,גּוּנִי,heb,name,Guni,,,,גנן,,name,probably from 1598; protected;,c.bc.ab
-1477,,yes,1,גּוּנִי,heb,word,Gunite,גון,גון,Guni,,,bdb-root,patronymically from 1476;,c.bc.ac
+1477,,yes,1,גּוּנִי,heb,name,Gunite,גון,גון,,,name (audit),bdb-root,patronymically from 1476;,c.bc.ac
 1478,,yes,24,גָּוַע,heb,word,expire,גוע,גוע,expire,,,bdb-root,a primitive root;,c.bd.aa
 1479,,yes,1,גּוּף,heb,word,shut,גוף ‹shut›,גוף,shut,,split from גוף (meaning),bdb-root,a primitive root;,c.be.aa
 1480,,yes,2,גּוּפָה,heb,word,body,גוף,גוף,shut,,,bdb-root,from 1479;,c.be.ab
@@ -1637,7 +1637,7 @@
 1566,,yes,3,גָּלַע,heb,word,expose,גלע,גלע,expose,,,bdb-root,a primitive root;,c.cf.aa
 1567,,yes,2,גַּלְעֵד,heb,name,Galeed,,,,גלל II|עוד,,name,from 1530 and 5707; heap of testimony;,c.cd.ad
 1568,,yes,134,גִּלְעָד,heb,name,Gilead,,,,גלל II|עוד,,name,probably from 1567;,c.cf.ac
-1569,,yes,11,גִּלְעָדִי,heb,word,Giladite,word:גִּלְעָדִי,,,,,strongs-only,patronymically from 1568;,c.cf.ad
+1569,,yes,11,גִּלְעָדִי,heb,name,Giladite,word:גִּלְעָדִי,,,,name (audit),strongs-only,patronymically from 1568;,c.cf.ad
 1570,,yes,2,גָּלַשׁ,heb,word,sit,גלש,גלשׁ,sit,,,bdb-root,a primitive root;,c.cg.aa
 1571,,yes,769,גַּם,heb,word,also,גמם,גמם,also,,,bdb-root,by contraction from an unused root meaning to gather;,c.ck.ab
 1572,,yes,2,גָּמָא,heb,word,swallow,גמא ‹swallow›,גמא,swallow,,split from גמא (meaning),bdb-root,a primitive root (literally or figuratively) to absorb,c.ch.aa
@@ -1720,7 +1720,7 @@
 1648,,yes,17,גֵּרְשׁוֹן,heb,name,Gershon,,,,גרש II,,name,or גֵּרְשׁוֹם; from 1644; a refugee;,c.di.ae
 1649,,yes,13,גֵּרְשֻׁנִּי,heb,name,Gereshonite,,,,גרש II,,name,patronymically from 1648;,c.di.af
 1650,,yes,9,גְּשׁוּר,heb,name,Geshur,,,,,,name,from an unused root (meaning to join); bridge;,c.dk.ab
-1651,,yes,6,גְּשׁוּרִי,heb,word,Geshurite,גשר,גשׁר,Geshur,,,bdb-root,patrial from 1650;,c.dk.ac
+1651,,yes,6,גְּשׁוּרִי,heb,name,Geshurite,גשר,גשׁר,,,name (audit),bdb-root,patrial from 1650;,c.dk.ac
 1652,,yes,1,גָּשַׁם,heb,word,shower violently,גשם,גשׁם,shower violently,,,bdb-root,a primitive root;,c.dj.ad
 1653,,yes,35,גֶּ֫שֶׁם,heb,word,rain,גשם,גשׁם,shower violently,,,bdb-root,from 1652;,c.dj.ac
 1654,,yes,4,גֶּ֫שֶׁם,heb,name,Geshem,,,,גשם,,name,or (prolonged) גַּשְׁמוּ; the same as 1653;,c.dj.ab
@@ -1732,7 +1732,7 @@
 1660,,yes,5,גַּת,heb,word,wine-press,יגן,יגן,wine-press,,,bdb-root,probably from 5059 (in the sense of treading out grapes);,j.an.ab
 1661,,yes,33,גַּת,heb,name,Gath,,,,יגן,,name,the same as 1660;,j.an.ac
 1662,,yes,4,גַּת הַחֵ֫פֶר,heb,name,Gath-kephr,,,,יגן|חפר I,,name,or (abridged) גִּתָּה־חֵפֶר; from 1660 and 2658 with the article inserted; wine-press of (the) well;,j.an.ad
-1663,,yes,10,גִּתִּי,heb,word,the Gittites,word:גִּתִּי,,the Gittites,,,bdb-primary-word,patrial from 1661;,j.an.af
+1663,,yes,10,גִּתִּי,heb,name,the Gittites,word:גִּתִּי,,,,name (audit),bdb-primary-word,patrial from 1661;,j.an.af
 1664,,yes,2,גִּתָּ֑יִם,heb,name,Gittaim,,,,יגן,,name,dual of 1660; double winepress;,j.an.ah
 1665,,yes,3,גִּתִּית,heb,word,Gittite harp,word:גִּתִּית,,Gittite harp,,,bdb-primary-word,feminine of 1663;,j.an.ag
 1666,,yes,2,גֶּ֫תֶר,heb,name,Gether,,,,,,name,of uncertain derivation;,c.dl.ac
@@ -2048,7 +2048,7 @@
 1960,,yes,1,הֻיְּדוֹת,heb,word,songs of praise,ידה,ידה,throw,,,bdb-root,from the same as 1959;,j.at.ac
 1961,,yes,3575,הָיָה,heb,word,fall out,היה,היה,fall out,,,bdb-root,a primitive root (compare 1933);,e.bf.aa
 1962,,yes,1,הַיָּה,heb,word,destruction,הוה,הוה,become,,,bdb-root,another form for 1943;,e.az.ac
-1963,,yes,2,הֵיךְ,heb,word,how?,היך,היך,how?,,,bdb-root,another form for 349;,e.bg.aa
+1963,,yes,2,הֵיךְ,heb,word,how?,word:אַי,היך,where?,,moved from היך (audit),bdb-root,another form for 349;,e.bg.aa
 1964,,yes,80,הֵיכָל,heb,word,palace,word:הֵיכָל,,palace,,,bdb-primary-word,probably from 3201 (in the sense of capacity);,e.bh.aa
 1965,,yes,13,הֵיכַל,arc,word,palace,word:הֵיכַל (arc),,palace,,,bdb-primary-word,(Aramaic) corresponding to 1964,xe.af.ab
 1966,,yes,1,הֵילֵל,heb,word,shining one,הלל I,הלל,shine,,,bdb-root,from 1984 (in the sense of brightness);,e.bo.ab
@@ -2128,7 +2128,7 @@
 2035,,yes,1,הֲרִיסוּת,heb,word,overthrow,הרס,הרס,throw down,,,bdb-root,from 2040;,e.ce.ad
 2036,,yes,1,הֹרָם,heb,name,Horam,,,,,,name,from an unused root (meaning to tower up); high;,e.cd.ag
 2037,,yes,1,הָרֻם,heb,name,Harum,,,,,,name,passive participle of the same as 2036; high;,e.cd.ah
-2038,,yes,1,הַרְמוֹן,heb,word,Harmon,word:הַרְמוֹן,,Harmon,,,bdb-primary-word,from the same as 2036;,e.cd.aj
+2038,,yes,1,הַרְמוֹן,heb,name,Harmon,word:הַרְמוֹן,,,,name (audit),bdb-primary-word,from the same as 2036;,e.cd.aj
 2039,,yes,7,הָרָן,heb,name,Haran,,,,הרר,,name,perhaps from 2022; mountaineer;,e.cd.al
 2040,,yes,43,הָרַס,heb,word,throw down,הרס,הרס,throw down,,,bdb-root,a primitive root;,e.ce.aa
 2041,,yes,1,הֶ֫רֶס,heb,word,overthrow,הרס,הרס,throw down,,,bdb-root,from 2040;,e.ce.ab
@@ -2166,7 +2166,7 @@
 2072,,no,1,זבוד,heb,name,Zabbud,,,,זבד,,name,a form of 2071; given;,g.ad.ae
 2073,,yes,5,זְבֻל,heb,word,elevation,זבל,זבל,exalt,,,bdb-root,or זְבֻל; from 2082;,g.af.ab
 2074,,yes,45,זְבוּלֻן,heb,name,Zebulun,,,,זבל,,name,or זְבֻלוּן; or זְבוּלֻן; from 2082; habitation;,g.af.ad
-2075,,yes,3,זְבוּלֹנִי,heb,word,the Zebulonites,word:זְבוּלֹנִי,,the Zebulonites,,,bdb-primary-word,patronymically from 2074;,g.af.ae
+2075,,yes,3,זְבוּלֹנִי,heb,name,the Zebulonites,word:זְבוּלֹנִי,,,,name (audit),bdb-primary-word,patronymically from 2074;,g.af.ae
 2076,,yes,134,זָבַח,heb,word,slaughter for sacrifice,זבח,זבח,sacrifice,,,bdb-root,a primitive root;,g.ae.aa
 2077,,yes,162,זֶ֫בַח,heb,word,sacrifice,זבח,זבח,sacrifice,,,bdb-root,from 2076;,g.ae.ab
 2078,,yes,12,זֶ֫בַח,heb,name,Zebah,,,,זבח,,name,the same as 2077; sacrifice;,g.ae.ac
@@ -2336,7 +2336,7 @@
 2231,,yes,2,זִרְמָה,heb,word,issue,זרם,זרם,pour forth in floods,,,bdb-root,feminine of 2230;,g.ck.ac
 2232,,yes,56,זָרַע,heb,word,sow,זרע I,זרע,sow,,,bdb-root,a primitive root;,g.cl.aa
 2233,,yes,229,זֶ֫רַע,heb,word,sowing,זרע I,זרע,sow,,,bdb-root,from 2232;,g.cl.ab
-2234,,yes,1,זְרַע,arc,word,seed,word:זְרַע (arc),,seed,,,bdb-primary-word,(Aramaic) corresponding to 2233;,xg.ai.ac
+2234,,yes,1,זְרַע,arc,word,seed,זרע I,,sow,,moved from word:זְרַע (arc) (audit),bdb-primary-word,(Aramaic) corresponding to 2233;,xg.ai.ac
 2235,a,yes,1,זֵרֹעַ,heb,word,vegetable,זרע I,זרע,sow,,,bdb-root,or זֵרָעֹן; from 2232;,g.cl.ad
 2235,b,yes,1,זֵֽרְעֹן,heb,word,sown,זרע I,זרע,sow,,,bdb-root,or זֵרָעֹן; from 2232;,g.cl.ae
 2236,,yes,35,זָרַק,heb,word,to toss,זרק,זרק,to toss,,,bdb-root,a primitive root;,g.co.aa
@@ -2350,13 +2350,13 @@
 2244,,yes,33,חָבָא,heb,word,withdraw,חבא,חבא,withdraw,,,bdb-root,a primitive root (compare 2245);,h.ab.aa
 2245,,yes,1,חָבַב,heb,word,love,חבב,חבב,love,,,bdb-root,"a primitive root (compare 2244, 2247);",h.ac.aa
 2246,,yes,2,חֹבָב,heb,name,Hobab,,,,חבב,,name,from 2245; cherished;,h.ac.ac
-2247,,yes,5,חָבָה,heb,word,withdraw,חבה,חבה,withdraw,,,bdb-root,a primitive root (compare 2245);,h.ad.aa
+2247,,yes,5,חָבָה,heb,word,withdraw,חבא,חבא,withdraw,,moved from חבה (audit),bdb-root,a primitive root (compare 2245);,h.ad.aa
 2248,,yes,1,חֲבוּלָא,arc,word,hurtful act,חבל II,חבל,destroy,,Aramaic arc:חבל merged,bdb-root,(Aramaic) from 2255;,xh.aa.ac
 2249,,yes,3,חָבוֹר,heb,name,Habor,,,,חבר,,name,from 2266; united;,h.ai.aq
 2250,,yes,7,חַבּוּרָה,heb,word,stripe,"חבר ‹stripe, bruise, spot›",חבר,"stripe, bruise, spot",,split from חבר (meaning),bdb-root,or חַבֻּרָה; or חֲבֻרָה; from 2266;,h.ai.aj
 2251,,yes,5,חָבַט,heb,word,beat off,חבט,חבט,beat off,,,bdb-root,a primitive root;,h.ae.aa
-2252,,yes,2,חֲבַיָה,heb,name,Habaiah,,,,חבה,,name,"or חֲבָיָהlemma חֲבָיה missing vowel, corrected to חֲבָיָה; from 2247 and 3050; Jah has hidden;",h.ad.ac
-2253,,yes,1,חֶבְיוֹן,heb,word,hiding,חבה,חבה,withdraw,,,bdb-root,from 2247;,h.ad.ab
+2252,,yes,2,חֲבַיָה,heb,name,Habaiah,,,,חבא,,name,"or חֲבָיָהlemma חֲבָיה missing vowel, corrected to חֲבָיָה; from 2247 and 3050; Jah has hidden;",h.ad.ac
+2253,,yes,1,חֶבְיוֹן,heb,word,hiding,חבא,חבא,withdraw,,moved from חבה (audit),bdb-root,from 2247;,h.ad.ab
 2254,a,yes,12,חָבַל,heb,word,bind,חבל I,חבל,bind,,,bdb-root,a primitive root;,h.af.aa
 2254,b,yes,12,חָבַל,heb,word,act (ruinously) corruptly,חבל II,חבל,destroy,,,bdb-root,a primitive root;,h.ag.aa
 2254,c,yes,3,חָבַל,heb,word,travail,"חבל I ‹pangs, travail›",חבל,"pangs, travail",,split from חבל I (meaning),bdb-root,a primitive root;,h.af.aa
@@ -2441,7 +2441,7 @@
 2324,,yes,14,חֲוָה,arc,word,declare,חוה III,חוה,tell,,Aramaic arc:חוה merged,bdb-root,(Aramaic) corresponding to 2331;,xh.ad.aa
 2325,,yes,1,חוּב,heb,word,be guilty,חוב,חוב,be guilty,,,bdb-root,also חָיַב; a primitive root;,h.ax.aa
 2326,,yes,1,חוֹב,heb,word,debt,חוב,חוב,be guilty,,,bdb-root,from 2325;,h.ax.ab
-2327,,yes,1,חוֹבָה,heb,name,Hobah,,,,חבה,,name,feminine active participle of 2247; hiding place;,h.ax.ac
+2327,,yes,1,חוֹבָה,heb,name,Hobah,,,,חבא,,name,feminine active participle of 2247; hiding place;,h.ax.ac
 2328,,yes,1,חוּג,heb,word,draw round,חוג,חוג,draw round,,,bdb-root,a primitive root (compare 2287);,h.ay.aa
 2329,,yes,3,חוּג,heb,word,vault,חוג,חוג,draw round,,,bdb-root,from 2328;,h.ay.ab
 2330,,yes,4,חוּד,heb,word,propound a riddle,חוד,חוד,riddle,,,bdb-root,a primitive root;,h.az.ac
@@ -2519,15 +2519,15 @@
 2399,,yes,35,חֵטְא,heb,word,sin,חטא,חטא,miss,,,bdb-root,from 2398;,h.bu.ab
 2400,,yes,19,חַטָּא,heb,word,sinful,חטא,חטא,miss,,,bdb-root,intensively from 2398;,h.bu.ac
 2401,,yes,8,חֲטָאָה,heb,word,sin,חטא,חטא,miss,,,bdb-root,feminine of 2399;,h.bu.ae
-2402,,no,1,חַטָּאָה,arc,word,sin-offering,word:חֲטָי (arc),,sin,,,bdb-primary-word,(Aramaic) corresponding to 2401;,xh.ag.ab
+2402,,no,1,חַטָּאָה,arc,word,sin-offering,חטא,,miss,,moved from word:חֲטָי (arc) (audit),bdb-primary-word,(Aramaic) corresponding to 2401;,xh.ag.ab
 2403,a,yes,2,חַטָּאָה,heb,word,sinful thing,חטא,חטא,miss,,,bdb-root,or חַטָּאת; from 2398;,h.bu.ad
 2403,b,yes,297,חַטָּאת,heb,word,sin,חטא,חטא,miss,,,bdb-root,or חַטָּאת; from 2398;,h.bu.af
 2404,,yes,9,חָטַב,heb,word,cut wood,חטב I,חטב,cut wood,,,bdb-root,a primitive root;,h.bv.aa
 2405,,yes,1,חֲטֻבוֹת,heb,word,dark-hued,חטב II,חטב,dark-hued,,,bdb-root,feminine passive participle of 2404;,h.bw.ab
 2406,,yes,30,חִטָּה,heb,word,wheat,חנט ‹wheat›,חנט,wheat,,split from חנט (meaning),bdb-root,of uncertain derivation;,h.dw.ac
 2407,,yes,5,חַטּוּשׁ,heb,name,Hattush,,,,,,name,from an unused root of uncertain signification;,h.cc.ab
-2408,,yes,2,חֲטָי,arc,word,sin,word:חֲטָי (arc),,sin,,,bdb-primary-word,(Aramaic) from a root corresponding to 2398;,xh.ag.aa
-2409,,yes,1,חַטָּיָא,arc,word,sin-offering,word:חֲטָי (arc),,sin,,,bdb-primary-word,(Aramaic) from the same as 2408;,xh.ag.ab
+2408,,yes,2,חֲטָי,arc,word,sin,חטא,,miss,,moved from word:חֲטָי (arc) (audit),bdb-primary-word,(Aramaic) from a root corresponding to 2398;,xh.ag.aa
+2409,,yes,1,חַטָּיָא,arc,word,sin-offering,חטא,,miss,,moved from word:חֲטָי (arc) (audit),bdb-primary-word,(Aramaic) from the same as 2408;,xh.ag.ab
 2410,,yes,2,חֲטִיטָא,heb,name,Hatita,,,,,,name,from an unused root apparently meaning to dig out; explorer;,h.bx.ab
 2411,,yes,2,חַטִּיל,heb,name,Hattil,,,,,,name,from an unused root apparently meaning to wave; fluctuating;,h.by.ab
 2412,,yes,2,חֲטִיפָא,heb,name,Hatipha,,,,חטף,,name,from 2414; robber;,h.ca.ab
@@ -2579,7 +2579,7 @@
 2453,,yes,2,חַכְמוֹנִי,heb,name,Hachmoni,,,,חכם,,name,from 2449; skilful;,h.cg.ad
 2454,,no,5,חׇכְמוֹת,heb,word,wisdom,חכם,חכם,wise man,,,bdb-root,or חַכְמוֹת; collateral forms of 2451;,h.cg.ac
 2455,,yes,7,חֹל,heb,word,profaneness,חלל II,חלל,pollute,,,bdb-root,from 2490;,h.ct.ab
-2456,,yes,1,חָלָא,heb,word,be sick,חלא I,חלא,be sick,,,bdb-root,a primitive root (compare 2470);,h.ch.aa
+2456,,yes,1,חָלָא,heb,word,be sick,חלה I,חלה,be sick,,moved from חלא I (audit),bdb-root,a primitive root (compare 2470);,h.ch.aa
 2457,,yes,5,חֶלְאָה,heb,word,rust,חלא II,חלא,rust,,,bdb-root,from 2456;,h.ci.ab
 2458,,yes,2,חֶלְאָה,heb,name,Helah,,,,חלא II,,name,the same as 2457;,h.ci.ac
 2459,,yes,92,חֵ֫לֶב,heb,word,fat,חלב II,חלב,fat,,,bdb-root,or חֵלֶב; from an unused root meaning to be fat;,h.ck.ab
@@ -2593,7 +2593,7 @@
 2467,,yes,1,חֹ֫לֶד,heb,word,weasel,חלד II,חלד,weasel,,,bdb-root,from the same as 2465;,h.cm.ac
 2468,,yes,2,חֻלְדָּה,heb,name,Huldah,,,,חלד II,,name,feminine of 2467;,h.cm.ad
 2469,,yes,2,חֶלְדַּי,heb,name,Heldai,,,,חלד I,,name,from 2466; worldliness;,h.cm.ae
-2470,a,yes,59,חָלָה,heb,word,be weak,חלה I,חלה,be weak,,,bdb-root,"a primitive root (compare 2342, 2470, 2490);",h.cn.aa
+2470,a,yes,59,חָלָה,heb,word,be weak,חלה I,חלה,be sick,,,bdb-root,"a primitive root (compare 2342, 2470, 2490);",h.cn.aa
 2470,b,yes,16,חָלָה,heb,word,mollify,חלה II,חלה,mollify,,,bdb-root,"a primitive root (compare 2342, 2470, 2490);",h.co.aa
 2471,,yes,14,חַלָּה,heb,word,a kind of cake,חלל I ‹cake›,חלל,cake,,split from חלל I (meaning),bdb-root,from 2490;,h.cs.ac
 2472,,yes,64,חֲלוֹם,heb,word,dream,חלם II,חלם,dream,,,bdb-root,or (shortened) חֲלֹם; from 2492;,h.cv.ab
@@ -2607,7 +2607,7 @@
 2480,,yes,1,חָלַט,heb,word,and they snatched it from him,חלט,חלט,and they snatched it from him,,,bdb-root,a primitive root;,h.cq.aa
 2481,,yes,2,חֲלִי,heb,word,ornament,חלה III,חלה,ornament,,,bdb-root,from 2470;,h.cp.ab
 2482,,yes,1,חֲלִי,heb,name,Hali,,,,חלה III,,name,the same as 2481;,h.cp.ac
-2483,,yes,24,חֳלִי,heb,word,sickness,חלה I,חלה,be weak,,,bdb-root,from 2470;,h.cn.ab
+2483,,yes,24,חֳלִי,heb,word,sickness,חלה I,חלה,be sick,,,bdb-root,from 2470;,h.cn.ab
 2484,,yes,1,חֶלְיָה,heb,word,jewelry,חלה III,חלה,ornament,,,bdb-root,feminine of 2481;,h.cp.ad
 2485,,yes,6,חָלִיל,heb,word,flute,חלל I,חלל,bore,,,bdb-root,from 2490;,h.cs.ae
 2486,,yes,21,חָלִ֫ילָה,heb,particle,ad profanum!,exact:H2486,,,,,bdb-root,or חָלִלָה; a directive from 2490;,h.ct.ad
@@ -2621,7 +2621,7 @@
 2491,b,yes,4,חָלָל,heb,word,profaned,חלל II,חלל,pollute,,,bdb-root,from 2490;,h.ct.ac
 2492,a,yes,2,חָלַם,heb,word,be healthy,חלם I,חלם,be healthy,,,bdb-root,a primitive root;,h.cu.aa
 2492,b,yes,28,חָלַם,heb,word,dream,חלם II,חלם,dream,,,bdb-root,a primitive root;,h.cv.aa
-2493,,yes,22,חֵ֫לֶם,arc,word,dream,word:חֵ֫לֶם (arc),,dream,,,bdb-primary-word,(Aramaic) from a root corresponding to 2492;,xh.ai.ac
+2493,,yes,22,חֵ֫לֶם,arc,word,dream,חלם II,,dream,,moved from word:חֵ֫לֶם (arc) (audit),bdb-primary-word,(Aramaic) from a root corresponding to 2492;,xh.ai.ac
 2494,,yes,1,חֵ֫לֶם,heb,name,Helem. Compare,,,,חלם II,,name,from 2492; a dream;,h.cu.ab
 2495,,yes,1,חַלָּמוּת,heb,word,purslain,word:חַלָּמוּת,,purslain,,,bdb-primary-word,from 2492 (in the sense of insipidity);,h.cv.ac
 2496,,yes,5,חַלָּמִישׁ,heb,word,flint,חלמש,חלמשׁ,flint,,,bdb-root,probably from 2492 (in the sense of hardness);,h.cw.ab
@@ -2641,7 +2641,7 @@
 2507,,yes,2,חֵ֫לֶק,heb,name,Helek,,,,חלק I,,name,the same as 2506; portion;,h.da.ac
 2508,,yes,3,חֲלָק,arc,word,portion,חלק I,חלק,divide,,Aramaic arc:חלק merged,bdb-root,(Aramaic) from a root corresponding to 2505;,xh.aj.ab
 2509,,yes,4,חָלָק,heb,word,smooth,חלק II,חלק,be smooth,,,bdb-root,from 2505;,h.db.ac
-2510,,yes,2,חָלָק,heb,name,Halak,,,,חלק II,,name,the same as 2509; bare;,h.db.ac
+2510,,yes,2,חָלָק,heb,word,Halak,חלק II,חלק,be smooth,,name read as a word (name_words),name,the same as 2509; bare;,h.db.ac
 2511,,yes,1,חַלָּק,heb,word,smooth,חלק II,חלק,be smooth,,,bdb-root,from 2505;,h.db.ac
 2512,,yes,1,חַלֻּק,heb,word,smooth,חלק II,חלק,be smooth,,,bdb-root,from 2505;,h.db.ae
 2513,a,yes,23,חֶלְקָה,heb,word,portion,חלק I,חלק,divide,,,bdb-root,feminine of 2506;,h.da.ae
@@ -2660,16 +2660,16 @@
 2525,,yes,2,חָם,heb,word,hot,חמם,חמם,be warm,,,bdb-root,from 2552;,h.di.ac
 2526,,yes,16,חָם,heb,name,Ham,,,,חמם,,name,the same as 2525; hot (from the tropical habitat);,h.dc.ad
 2527,,yes,15,חֹם,heb,word,heat,חמם,חמם,be warm,,,bdb-root,from 2552;,h.di.ab
-2528,,yes,2,חֱמָא,arc,word,rage,יחם,יחם,rage,,Aramaic arc:יחם merged,bdb-root,"(Aramaic) or חֲמָה; (Aramaic), corresponding to 2534;",xj.ae.ab
+2528,,yes,2,חֱמָא,arc,word,rage,חמם,יחם,be warm,,Aramaic arc:יחם merged; moved from יחם (audit),bdb-root,"(Aramaic) or חֲמָה; (Aramaic), corresponding to 2534;",xj.ae.ab
 2529,a,yes,10,חֶמְאָה,heb,word,curd,חמא,חמא,curd,,,bdb-root,or (shortened) חֵמָה; from the same root as 2346;,h.dd.ab
-2529,b,yes,0,חֵמָה,heb,word,heat,יחם,יחם,rage,,,bdb-root,or (shortened) חֵמָה; from the same root as 2346;,j.bg.ab
+2529,b,yes,0,חֵמָה,heb,word,heat,חמם,חמם,be warm,,moved from יחם (audit),bdb-root,or (shortened) חֵמָה; from the same root as 2346;,j.bg.ab
 2530,a,yes,21,חָמַד,heb,word,desire,חמד,חמד,desire,,,bdb-root,a primitive root;,h.de.aa
 2530,b,yes,7,חֲמוּדָה,heb,word,desirableness,חמד,חמד,desire,,,bdb-root,a primitive root;,h.de.ad
 2531,,yes,6,חֶ֫מֶד,heb,word,desire,חמד,חמד,desire,,,bdb-root,from 2530;,h.de.ab
 2532,a,yes,16,חֶמְדָּה,heb,word,desire,חמד,חמד,desire,,,bdb-root,feminine of 2531;,h.de.ac
 2532,b,yes,2,חֲמוּדָה,heb,word,desirableness,חמד,חמד,desire,,,bdb-root,feminine of 2531;,h.de.ad
 2533,,yes,1,חֶמְדָּן,heb,name,Hemdan,,,,חמד,,name,from 2531; pleasant;,h.de.ae
-2534,,yes,124,חֵמָה,heb,word,heat,יחם,יחם,rage,,,bdb-root,or (Daniel 11:44) חֵמָא; from 3179;,j.bg.ab
+2534,,yes,124,חֵמָה,heb,word,heat,חמם,חמם,be warm,,moved from יחם (audit),bdb-root,or (Daniel 11:44) חֵמָא; from 3179;,j.bg.ab
 2535,,yes,6,חַמָּה,heb,word,heat,חמם,חמם,be warm,,,bdb-root,from 2525;,h.di.ad
 2536,,yes,1,חַמּוּאֵל,heb,name,Hamuel,,,,חמם,,name,from 2535 and 410; anger of God;,h.di.aj
 2537,,yes,5,חֲמוּטַל,heb,name,Hamutal,,,,חמה ‹in-laws (father/mother-in-law)›|טלל I,,name,or חֲמִיטַל; from 2524 and 2919; father-in-law of dew;,h.df.af
@@ -2695,7 +2695,7 @@
 2556,b,yes,1,חָמַץ,heb,word,be red,חמץ II,חמץ,be red,,,bdb-root,a primitive root;,h.dl.aa
 2556,c,yes,1,חָמַץ,heb,word,be ruthless,חמץ III,חמץ,be ruthless,,,bdb-root,a primitive root;,h.dm.aa
 2557,a,yes,11,חָמֵץ,heb,word,that which is leavened,חמץ I,חמץ,be sour,,,bdb-root,from 2556;,h.dk.ab
-2557,b,yes,2,מַחְמֶ֫צֶת,heb,word,anything leavened,word:מַחְמֶ֫צֶת,,anything leavened,,,bdb-primary-word,from 2556;,h.dk.af
+2557,b,yes,2,מַחְמֶ֫צֶת,heb,word,anything leavened,חמץ I,חמץ,be sour,,moved from word:מַחְמֶ֫צֶת (audit),bdb-primary-word,from 2556;,h.dk.af
 2558,,yes,6,חֹ֫מֶץ,heb,word,vinegar,חמץ I,חמץ,be sour,,,bdb-root,from 2556;,h.dk.ac
 2559,,yes,2,חָמַק,heb,word,turn away,חמק,חמק,turn away,,,bdb-root,a primitive root;,h.dn.aa
 2560,a,yes,4,חָמַר,heb,word,ferment,"חמר I ‹ferment, wine›",חמר,"ferment, wine",,split from חמר I (meaning),bdb-root,a primitive root; also as denominative (from 2564),h.do.aa
@@ -2775,7 +2775,7 @@
 2624,,yes,6,חֲסִידָה,heb,word,stork,חסד I ‹stork›,חסד,stork,,split from חסד I (meaning),bdb-root,feminine of 2623;,h.ed.ad
 2625,,yes,6,חָסִיל,heb,word,locust,חסל,חסל,finish off,,,bdb-root,from 2628;,h.eg.ab
 2626,,yes,1,חֲסִין,heb,word,strong,חסן,חסן,be strong,,,bdb-root,from 2630;,h.ei.ad
-2627,,yes,1,חַסִּר,arc,word,lacking,word:חַסִּר (arc),,lacking,,,bdb-primary-word,(Aramaic) from a root corresponding to 2637;,xh.al.ad
+2627,,yes,1,חַסִּר,arc,word,lacking,חסר,,lacking,,moved from word:חַסִּר (arc) (audit),bdb-primary-word,(Aramaic) from a root corresponding to 2637;,xh.al.ad
 2628,,yes,1,חָסַל,heb,word,finish off,חסל,חסל,finish off,,,bdb-root,a primitive root;,h.eg.aa
 2629,,yes,2,חָסַם,heb,word,stop up,חסם,חסם,stop up,,,bdb-root,a primitive root;,h.eh.aa
 2630,,yes,1,חָסַן,heb,word,be strong,חסן,חסן,be strong,,,bdb-root,a primitive root;,h.ei.aa
@@ -2785,23 +2785,23 @@
 2634,,yes,2,חָסֹן,heb,word,strong,חסן,חסן,be strong,,,bdb-root,from 2630;,h.ei.ac
 2635,,yes,9,חֲסַף,arc,word,clay,word:חֲסַף (arc),,clay,,,bdb-primary-word,(Aramaic) from a root corresponding to that of 2636;,xh.al.ac
 2636,,yes,1,חַסְפַּס,heb,word,scaled off,חסף,חסף,scaled off,,,bdb-root,reduplicated from an unused root meaning apparently to peel;,h.ei.ae
-2637,,yes,21,חָסֵר,heb,word,lack,חסר,חסר,lack,,,bdb-root,a primitive root;,h.ej.aa
-2638,,yes,19,חָסֵר,heb,word,needy,חסר,חסר,lack,,,bdb-root,from 2637;,h.ej.ad
-2639,,yes,2,חֶ֫סֶר,heb,word,want,חסר,חסר,lack,,,bdb-root,from 2637;,h.ej.ab
-2640,,yes,3,חֹ֫סֶר,heb,word,want,חסר,חסר,lack,,,bdb-root,from 2637;,h.ej.ac
+2637,,yes,21,חָסֵר,heb,word,lack,חסר,חסר,lacking,,,bdb-root,a primitive root;,h.ej.aa
+2638,,yes,19,חָסֵר,heb,word,needy,חסר,חסר,lacking,,,bdb-root,from 2637;,h.ej.ad
+2639,,yes,2,חֶ֫סֶר,heb,word,want,חסר,חסר,lacking,,,bdb-root,from 2637;,h.ej.ab
+2640,,yes,3,חֹ֫סֶר,heb,word,want,חסר,חסר,lacking,,,bdb-root,from 2637;,h.ej.ac
 2641,,yes,1,חַסְרָה,heb,name,Hasrah,,,,חסר,,name,from 2637; want,h.ej.ae
-2642,,yes,1,חֶסְרוֹן,heb,word,thing lacking,חסר,חסר,lack,,,bdb-root,from 2637;,h.ej.af
+2642,,yes,1,חֶסְרוֹן,heb,word,thing lacking,חסר,חסר,lacking,,,bdb-root,from 2637;,h.ej.af
 2643,,yes,1,חַף,heb,word,clean,חפף II,חפף,clean,,,bdb-root,from 2653 (in the moral sense of covered from soil);,h.ep.ab
-2644,,yes,1,חָפָא,heb,word,do secretly,חפא,חפא,do secretly,,,bdb-root,an orthographical variation of 2645;,h.ek.aa
-2645,,yes,12,חָפָה,heb,word,cover,חפה,חפה,cover,,,bdb-root,"a primitive root (compare 2644, 2653);",h.el.aa
-2646,,yes,3,חֻפָּה,heb,word,canopy,חפף I,חפף,enclose,,,bdb-root,from 2645;,h.eo.ac
-2647,,yes,1,חֻפָּה,heb,name,Huppah,,,,חפף I,,name,the same as 2646;,h.eo.ad
+2644,,yes,1,חָפָא,heb,word,do secretly,חפה,חפה,do secretly,,moved from חפא (audit),bdb-root,an orthographical variation of 2645;,h.ek.aa
+2645,,yes,12,חָפָה,heb,word,cover,חפה,חפה,do secretly,,,bdb-root,"a primitive root (compare 2644, 2653);",h.el.aa
+2646,,yes,3,חֻפָּה,heb,word,canopy,חפה,חפה,do secretly,,moved from חפף I (audit),bdb-root,from 2645;,h.eo.ac
+2647,,yes,1,חֻפָּה,heb,name,Huppah,,,,חפה,,name,the same as 2646;,h.eo.ad
 2648,,yes,10,חָפַז,heb,word,be in trepidation,חפז,חפז,be in trepidation,,,bdb-root,a primitive root;,h.em.aa
 2649,,yes,3,חִפָּזוֹן,heb,word,trepidation,חפז,חפז,be in trepidation,,,bdb-root,from 2468;,h.em.ab
-2650,,yes,3,חֻפִּים,heb,name,Huppim,,,,חפף I|חפף I ‹shore›,,name,plural of 2646 (compare 2349);,h.eo.ae
+2650,,yes,3,חֻפִּים,heb,name,Huppim,,,,חפה|חפף I ‹shore›,,name,plural of 2646 (compare 2349);,h.eo.ae
 2651,,yes,6,חֹ֫פֶן,heb,word,hollow of hand,חפן,חפן,hollow of hand,,,bdb-root,from an unused root of uncertain signification;,h.en.ab
 2652,,yes,5,חׇפְנִי,heb,name,Hophni,,,,חפן,,name,from 2651; perhaps pugilist;,h.en.ac
-2653,,yes,1,חׇפַף,heb,word,enclose,חפף I,חפף,enclose,,,bdb-root,"a primitive root (compare 2645, 3182);",h.eo.aa
+2653,,yes,1,חׇפַף,heb,word,enclose,חפה,חפה,do secretly,,moved from חפף I (audit),bdb-root,"a primitive root (compare 2645, 3182);",h.eo.aa
 2654,a,yes,74,חָפֵץ,heb,word,delight in,חפץ I,חפץ,delight in,,,bdb-root,a primitive root;,h.eq.aa
 2654,b,yes,1,חָפַץ,heb,word,bend down,חפץ II,חפץ,bend down,,,bdb-root,a primitive root;,h.er.aa
 2655,,yes,11,חָפֵץ,heb,word,delighting in,חפץ I,חפץ,delight in,,,bdb-root,from 2654;,h.eq.ab
@@ -2846,7 +2846,7 @@
 2691,a,yes,145,חָצֵר,heb,word,enclosure,חצר I,חצר,enclosure,,,bdb-root,(masculine and feminine); from 2690 in its original sense;,h.fa.ab
 2691,b,yes,45,חָצֵר,heb,word,settled abode,חצר II,חצר,settled abode,,,bdb-root,(masculine and feminine); from 2690 in its original sense;,h.fb.ab
 2692,,yes,2,חֲצַר־אַדָּר,heb,name,Hazar-addar,,,,חצר I|אדר,,name,from 2691 and 146; (the) village of Addar;,h.fb.ac
-2693,,yes,2,חֲצַר גַּדָּה,heb,name,Hazar-gaddah,,,,חצר I|גדד,,name,from 2691 and a feminine of 1408; (the) village of (female) Fortune;,h.fb.ad
+2693,,yes,2,חֲצַר גַּדָּה,heb,name,Hazar-gaddah,,,,חצר I|גדד ‹fortune›,,name,from 2691 and a feminine of 1408; (the) village of (female) Fortune;,h.fb.ad
 2694,,yes,2,חֲצַר הַתִּיכוֹן,heb,name,Hazar-hatticon,,,,חצר I|word:תָּ֫וֶךְ,,name,from 2691 and 8484 with the article interposed; village of the middle;,h.fb.ah
 2695,,yes,3,חֶצְרוֹ,heb,name,Hezro,,,,חצר I,,name,by an orthographical variation for 2696; enclosure;,h.fb.al
 2696,,yes,18,חֶצְרוֹן,heb,name,Hezron,,,,חצר I,,name,from 2691; court-yard;,h.fb.am
@@ -2860,7 +2860,7 @@
 2704,,yes,6,חֲצַר עֵינוֹן,heb,name,Hazar-enan,,,,חצר I|עין I,,name,from 2691 and the same as 5881; village of springs;,h.fb.af
 2705,,yes,8,חֲצַר שׁוּעָל,heb,name,Hazar-shual,,,,חצר I|שעל II,,name,from 2691 and 7776; village of (the) fox;,h.fb.ag
 2706,,yes,128,חֹק,heb,word,something prescribed,חקק,חקק,cut in,,,bdb-root,from 2710;,h.ff.ab
-2707,,yes,4,חָקָה,heb,word,cut in,חקה,חקה,cut in,,,bdb-root,a primitive root;,h.fe.aa
+2707,,yes,4,חָקָה,heb,word,cut in,חקק,חקק,cut in,,moved from חקה (audit),bdb-root,a primitive root;,h.fe.aa
 2708,,yes,105,חֻקָּה,heb,word,something prescribed,חקק,חקק,cut in,,,bdb-root,"feminine of 2706, and meaning substantially the same",h.ff.ac
 2709,,yes,2,חֲקוּפָא,heb,name,Hakupha,,,,,,name,from an unused root probably meaning to bend; crooked;,h.fe.ac
 2710,,yes,19,חָקַק,heb,word,cut in,חקק,חקק,cut in,,,bdb-root,a primitive root;,h.ff.aa
@@ -3080,7 +3080,7 @@
 2900,,yes,18,טוֹבִיָּ֫הוּ,heb,name,Tobiah,,,,טוב,,name,or טוֹבִיָּהוּ; from 2896 and 3050; goodness of Jehovah;,i.ai.ag
 2901,,yes,2,טָוָה,heb,word,spin,טוה,טוה,spin,,,bdb-root,a primitive root;,i.aj.aa
 2902,a,yes,11,טוּחַ,heb,word,over-spread,טוח,טוח,over-spread,,,bdb-root,a primitive root;,i.ak.aa
-2902,b,yes,1,טָחַח,heb,word,be besmeared,טחח,טחח,be besmeared,,,bdb-root,a primitive root;,i.aq.aa
+2902,b,yes,1,טָחַח,heb,word,be besmeared,טוח,טוח,over-spread,,moved from טחח (audit),bdb-root,a primitive root;,i.aq.aa
 2903,,yes,3,טוֹטָפוֹת,heb,word,bands,טטף,טטף,bands,,,bdb-root,from an unused root meaning to go around or bind;,i.as.ab
 2904,,yes,14,טוּל,heb,word,hurl,טול,טול,hurl,,,bdb-root,a primitive root;,i.am.aa
 2905,,yes,26,טוּר,heb,word,row,טור,טור,row,,,bdb-root,from an unused root meaning to range in a regular manner;,i.an.ab
@@ -3162,7 +3162,7 @@
 2980,,yes,1,יָבַב,heb,word,cry shrilly,יבב,יבב,cry shrilly,,,bdb-root,a primitive root;,j.ag.aa
 2981,,yes,13,יְבוּל,heb,word,produce,יבל,יבל,conduct,,,bdb-root,from 2986;,j.ah.af
 2982,,yes,4,יְבוּס,heb,name,Jebus,,,,בוס,,name,"from 947; trodden, i.e. threshing-place;",b.as.ab
-2983,,yes,41,יְבוּסִי,heb,word,Jebusite,בוס ‹Jebusite›,בוס,Jebusite,,split from בוס (meaning),bdb-root,patrial from 2982;,b.as.ac
+2983,,yes,41,יְבוּסִי,heb,name,Jebusite,בוס ‹Jebusite›,בוס,,,split from בוס (meaning); name (audit),bdb-root,patrial from 2982;,b.as.ac
 2984,,yes,3,יִבְחָר,heb,name,Ibhar,,,,בחר,,name,from 977; choice;,b.bg.af
 2985,,yes,8,יָבִין,heb,name,Jabin,,,,בין,,name,from 995; intelligent;,b.bo.af
 2986,,yes,18,יָבַל,heb,word,conduct,יבל,יבל,conduct,,,bdb-root,a primitive root;,j.ah.aa
@@ -3342,7 +3342,7 @@
 3157,,yes,36,יִזְרְעֶאל,heb,name,Jezreel,,,,זרע I,,name,from 2232 and 410; God will sow;,g.cl.af
 3158,,yes,8,יִזְרְעֵאלִי,heb,name,Jezreelite,,,,זרע I,,name,patronymically from 3157;,g.cl.ag
 3159,,no,5,יִזְרְעֵאלִית,heb,word,a Jezreelitess,word:יִזְרְעֵאלִית,,a Jezreelitess,,,bdb-primary-word,feminine of 3158;,g.cl.ag
-3160,,yes,2,חֻבָּה,heb,name,Jehubbah,,,,חבה,,name,from 2247; hidden;,h.ac.ad
+3160,,yes,2,חֻבָּה,heb,name,Jehubbah,,,,חבא,,name,from 2247; hidden;,h.ac.ad
 3161,,yes,3,יָחַד,heb,word,be united,יחד,יחד,be united,,,bdb-root,a primitive root;,j.be.aa
 3162,a,yes,44,יַ֫חַד,heb,word,unitedness,יחד,יחד,be united,,,bdb-root,from 3161;,j.be.ac
 3162,b,yes,98,יָחְדָּו,heb,word,together,יחד,יחד,be united,,,bdb-root,from 3161;,j.be.ad
@@ -3362,9 +3362,9 @@
 3176,,yes,42,יָחַל,heb,word,wait,יחל,יחל,wait,,,bdb-root,a primitive root;,j.bf.aa
 3177,,yes,2,יַחְלְאֵל,heb,name,Jahleel,,,,יחל,,name,from 3176 and 410; expectant of God;,j.bf.ad
 3178,,yes,1,יַחְלְאֵלִי,heb,name,Jachleelite,,,,יחל,,name,patronymically from 3177;,j.bf.ae
-3179,,yes,10,יָחַם,heb,word,be hot,יחם,יחם,rage,,,bdb-root,a primitive root;,j.bg.aa
+3179,,yes,10,יָחַם,heb,word,be hot,חמם,חמם,be warm,,moved from יחם (audit),bdb-root,a primitive root;,j.bg.aa
 3180,,yes,2,יַחְמוּר,heb,word,roebuck,חמר III ‹roebuck›,חמר,roebuck,,split from חמר III (meaning),bdb-root,from 2560;,h.dq.ae
-3181,,yes,1,יַחְמַי,heb,name,Jahmai,,,,יחם,,name,probably from 3179; hot;,h.df.ae
+3181,,yes,1,יַחְמַי,heb,name,Jahmai,,,,חמם,,name,probably from 3179; hot;,h.df.ae
 3182,,yes,5,יָחֵף,heb,word,barefoot,יחף,יחף,barefoot,,,bdb-root,from an unused root meaning to take off the shoes;,j.bh.ab
 3183,,yes,2,יַחְצְאֵל,heb,name,Jahzeel. Compare,,,,חצה,,name,from 2673 and 410; God will allot;,h.ex.af
 3184,,yes,1,יַחְצְאֵלִי,heb,name,Jachtseelite,,,,חצה,,name,patronymically from 3183;,h.ex.ag
@@ -3452,9 +3452,9 @@
 3264,,no,0,יַ֫עַר,heb,word,wood,יער I,יער,wood,,,bdb-root,a variation of 3293;,j.cl.ab
 3265,,yes,2,יָעִיר,heb,name,Jair(from the margin),,,,יער I,,name,apparently the passive participle of the same as 3293; wooded;,p.bp.ah
 3266,,yes,10,יְעוּשׁ,heb,name,Jehush,,,,עוש,,name,from 5789; hasty;,p.bs.ab
-3267,,yes,1,יָעַז,heb,word,a barbarous,יעז,יעז,a barbarous,,,bdb-root,a primitive root;,j.cd.aa
-3268,,yes,1,יַעֲזִיאֵל,heb,name,Jaaziel,,,,יעז,,name,from 3267 and 410; emboldened of God;,p.bx.ap
-3269,,yes,2,יַעֲזִיָּ֫הוּ,heb,name,Jaaziah,,,,יעז,,name,from 3267 and 3050; emboldened of Jah;,p.bx.aq
+3267,,yes,1,יָעַז,heb,word,a barbarous,עזז,עזז,a barbarous,,moved from יעז (audit),bdb-root,a primitive root;,j.cd.aa
+3268,,yes,1,יַעֲזִיאֵל,heb,name,Jaaziel,,,,עזז,,name,from 3267 and 410; emboldened of God;,p.bx.ap
+3269,,yes,2,יַעֲזִיָּ֫הוּ,heb,name,Jaaziah,,,,עזז,,name,from 3267 and 3050; emboldened of Jah;,p.bx.aq
 3270,,yes,13,יַעְזֵר,heb,name,Jaazer,,,,עזר I,,name,or יַעְזֵר; from 5826; helpful;,p.bz.an
 3271,,yes,1,יָעַט,heb,word,cover,יעט,יעט,cover,,,bdb-root,a primitive root;,j.ce.aa
 3272,a,yes,1,יְעַט,arc,word,advise,word:יְעַט (arc),,advise,,,bdb-primary-word,(Aramaic) corresponding to 3289;,xj.ai.aa
@@ -3586,7 +3586,7 @@
 3394,,yes,26,יָרֵחַ,heb,word,moon,ירח,ירח,moon,,,bdb-root,from the same as 3391;,j.dk.ab
 3395,,yes,10,יְרֹחָם,heb,name,Jeroham,,,,רחם I,,name,from 7355; compassionate;,t.bz.aj
 3396,,yes,8,יְרַחְמְאֵל,heb,name,Jerahmeel,,,,רחם I,,name,from 7355 and 410; God will compassionate;,t.bz.ak
-3397,,yes,2,יְרַחְמְאֵלִי,heb,word,the Negeb of the Yeraḥmeelites,word:יְרַחְמְאֵלִי,,the Negeb of the Yeraḥmeelites,,,bdb-primary-word,patronymically from 3396;,t.bz.al
+3397,,yes,2,יְרַחְמְאֵלִי,heb,name,the Negeb of the Yeraḥmeelites,word:יְרַחְמְאֵלִי,,,,name (audit),bdb-primary-word,patronymically from 3396;,t.bz.al
 3398,,yes,2,יַרְחָע,heb,name,Jarha,,,,,,name,probably of Egyptian origin;,j.dk.ah
 3399,a,yes,1,יָרַט,heb,word,be precipitate,ירט,ירט,be precipitate,,,bdb-root,a primitive root;,j.dl.aa
 3399,b,yes,1,רָטָה,heb,word,wring out,רטה,רטה,wring out,,,bdb-root,a primitive root;,t.ci.aa
@@ -3641,13 +3641,13 @@
 3448,,yes,42,יִשַׁי,heb,name,Jesse,,,,,,name,by Aramaic אִישַׁי; from the same as 3426; extant;,j.dv.ab
 3449,,yes,7,יִשִּׁיָּהוּ,heb,name,Ishiah,,,,נשה I,,name,or יִשִּׁיָּהוּ; from 5383 and 3050; Jah will lend;,n.fu.ac
 3450,,yes,1,יְשִׁימִאֵל,heb,name,Jesimael,,,,שום I,,name,from 7760 and 410; God will place;,u.ap.ab
-3451,,yes,1,יְשִׁימָה,heb,word,desolation,ישם II,ישׁם,be desolate,,,bdb-root,from 3456;,j.dw.ab
-3452,,yes,13,יְשִׁימוֹן,heb,word,waste,ישם II,ישׁם,be desolate,,,bdb-root,from 3456;,j.dw.ac
+3451,,yes,1,יְשִׁימָה,heb,word,desolation,שמם,שׁמם,be desolate,,moved from ישם II (audit),bdb-root,from 3456;,j.dw.ab
+3452,,yes,13,יְשִׁימוֹן,heb,word,waste,שמם,שׁמם,be desolate,,moved from ישם II (audit),bdb-root,from 3456;,j.dw.ac
 3453,,yes,4,יָשִׁישׁ,heb,word,aged,ישש,ישׁשׁ,aged,,,bdb-root,from 3486;,j.ea.ac
 3454,,yes,1,יְשִׁישַׁי,heb,name,Jeshishai,,,,ישש,,name,from 3453; aged;,j.ea.ad
 3455,,yes,2,יָשַׂם,heb,word,place,ישם I,ישׂם,place,,,bdb-root,a primitive root;,j.dr.aa
-3456,,yes,4,יָשַׁם,heb,word,be desolate,ישם II,ישׁם,be desolate,,,bdb-root,a primitive root;,j.dw.aa
-3457,,yes,1,יִשְׁמָא,heb,name,Ishma,,,,ישם II,,name,from 3456; desolate;,j.dw.ad
+3456,,yes,4,יָשַׁם,heb,word,be desolate,שמם,שׁמם,be desolate,,moved from ישם II (audit),bdb-root,a primitive root;,j.dw.aa
+3457,,yes,1,יִשְׁמָא,heb,name,Ishma,,,,שמם,,name,from 3456; desolate;,j.dw.ad
 3458,,yes,48,יִשְׁמָעֵאל,heb,name,Ishmael,,,,שמע,,name,from 8085 and 410; God will hear;,v.ed.au
 3459,,yes,8,יִשְׁמְעֵאלִי,heb,name,Ishmaelites,,,,שמע,,name,patronymically from 3458;,v.ed.av
 3460,,yes,2,יִשְׁמַעְיָ֫הוּ,heb,name,Ishmaiah,,,,שמע,,name,"or יִשְׁמַעְיָהוּlemma יְשְׁמַעְיָהוּ first vowel, corrected to יִשְׁמַעְיָהוּ; from 8085 and 3050; Jah will h",v.ed.aw
@@ -3672,8 +3672,8 @@
 3478,,yes,2507,יִשְׂרָאֵל,heb,name,Israel,,,,שרה I,,name,from 8280 and 410;,u.ce.ab
 3479,,yes,8,יִשְׂרָאֵל,arc,name,Israel,,,,שרה I,,name,(Aramaic) corresponding to 3478,xj.ak.ah
 3480,,yes,1,יְשַׂרְאֵ֫לָה,heb,name,Jesharelah,,,,ישר,,name,by variation from 3477 and 410 with directive enclitic; right towards God;,j.dr.ac
-3481,,yes,2,יִשְׂרְאֵלִי,heb,word,a Jisreelite,word:יִשְׂרְאֵלִי,,a Jisreelite,,,bdb-primary-word,patronymically from 3478;,u.ce.ac
-3482,,no,3,יִשְׂרְאֵלִית,heb,name,Jisreelitess,,,,word:יִשְׂרְאֵלִי,,name,feminine of 3481;,u.ce.ac
+3481,,yes,2,יִשְׂרְאֵלִי,heb,name,a Jisreelite,word:יִשְׂרְאֵלִי,,,,name (audit),bdb-primary-word,patronymically from 3478;,u.ce.ac
+3482,,no,3,יִשְׂרְאֵלִית,heb,name,Jisreelitess,,,,,,name,feminine of 3481;,u.ce.ac
 3483,,yes,1,יְשָׁרָה,heb,word,uprightness,ישר,ישׁר,be smooth,,,bdb-root,feminine of 3477;,j.dz.ae
 3484,,yes,4,יְשֻׁרוּן,heb,name,Jeshurun,,,,ישר,,name,from 3474; upright;,j.dz.af
 3485,,yes,43,יִשָּׂשכָר,heb,name,Issachar,,,,נשא I|שכר I,,name,(strictly yis-saws-kawr'); from 5375 and 7939; he will bring a reward;,j.dr.ad
@@ -3767,8 +3767,8 @@
 3567,,yes,8,כּ֫וֹרֶשׁ,arc,name,Cyrus,,,,,,name,(Aramaic) corresponding to 3566,xk.ac.ae
 3568,a,yes,29,כּוּשׁ,heb,name,Cush,,,,,,name,probably of foreign origin;,k.az.aa
 3568,b,yes,1,כּוּשׁ,heb,name,Cush,,,,,,name,probably of foreign origin;,k.az.ab
-3569,,yes,23,כּוּשִׁי,heb,word,Cushite,כוש I,כושׁ,Cush,,,bdb-root,patronymically from 3568;,k.az.ac
-3570,,yes,2,כּוּשִׁי,heb,name,Cushi,,,,כוש I,,name,the same as 3569;,k.az.ad
+3569,,yes,23,כּוּשִׁי,heb,name,Cushite,כוש I,כושׁ,,,name (audit),bdb-root,patronymically from 3568;,k.az.ac
+3570,,yes,2,כּוּשִׁי,heb,name,Cushi,,,,,,name,the same as 3569;,k.az.ad
 3571,,no,2,כּוּשִׁית,heb,word,a Cushite woman,כוש I,כושׁ,Cush,,,bdb-root,feminine of 3569;,k.az.ac
 3572,,yes,1,כּוּשָׁן,heb,name,Cushan,,,,,,name,perhaps from 3568;,k.az.ae
 3573,,yes,8,כּוּשַׁן רִשְׁעָתַ֫יִם,heb,name,Chushan-rishathayim,,,,רשע,,name,apparently from 3572 and the dual of 7564; Cushan of double wickedness;,k.az.af
@@ -3875,8 +3875,8 @@
 3667,a,yes,90,כְּנַ֫עַן,heb,name,Canaan,,,,כנע,,name,from 3665; humiliated;,k.cd.ac
 3667,b,yes,4,כְּנַ֫עַן,heb,word,merchant,word:כְּנַעַן,,,,,strongs-only,from 3665; humiliated;,k.cd.ad
 3668,,yes,5,כְּנַעֲנָה,heb,name,Chenaanah,,,,כנע,,name,feminine of 3667;,k.cd.ag
-3669,a,yes,71,כְּנַעֲנִי,heb,word,Kenaanite,word:כְּנַעַנִי,,,,,strongs-only,patrial from 3667;,k.cd.ae
-3669,b,yes,2,כְּנַעֲנִי,heb,word,trader,word:כְּנַעַנִי,,,,,strongs-only,patrial from 3667;,k.cd.af
+3669,a,yes,71,כְּנַעֲנִי,heb,name,Kenaanite,word:כְּנַעַן,,,,moved from word:כְּנַעַנִי (audit); name (audit),strongs-only,patrial from 3667;,k.cd.ae
+3669,b,yes,2,כְּנַעֲנִי,heb,word,trader,word:כְּנַעַן,,,,moved from word:כְּנַעַנִי (audit),strongs-only,patrial from 3667;,k.cd.af
 3670,,yes,1,כָּנַף,heb,word,be cornered,כנף,כנף,be cornered,,,bdb-root,a primitive root;,k.ce.ac
 3671,,yes,111,כָּנָף,heb,word,wing,כנף,כנף,be cornered,,,bdb-root,from 3670;,k.ce.ab
 3672,,yes,7,כִּנֶּ֫רֶת,heb,name,Chinnereth,,,,כנר,,name,"or כִּנֶּרֶתlemma כִּנֶרֶת missing dagesh, corrected to כִּנֶּרֶת; respectively plural and singular feminine f",k.cf.ac
@@ -3963,8 +3963,8 @@
 3741,,yes,1,כָּרָה,heb,word,cistern,כרה I,כרה,dig,,,bdb-root,feminine of 3733;,k.cy.ab
 3742,,yes,91,כְּרוּב,heb,word,cherub,word:כְּרוּב,,cherub,,,bdb-primary-word,of uncertain derivation;,k.da.ac
 3743,,yes,2,כְּרוּב,heb,name,Cherub,,,,word:כְּרוּב,,name,the same as 3742;,k.da.ac
-3744,,yes,1,כָּרוֹז,arc,word,herald,word:כָּרוֹז (arc),,herald,,,bdb-primary-word,(Aramaic) from 3745;,xk.ah.ac
-3745,,yes,1,כְּרַז,arc,word,make proclamation,word:כְּרַז (arc),,make proclamation,,,bdb-primary-word,(Aramaic) probably of Greek origin;,xk.ah.ad
+3744,,yes,1,כָּרוֹז,arc,word,herald,word:כְּרַז (arc),,herald,,moved from word:כָּרוֹז (arc) (audit),bdb-primary-word,(Aramaic) from 3745;,xk.ah.ac
+3745,,yes,1,כְּרַז,arc,word,make proclamation,word:כְּרַז (arc),,herald,,,bdb-primary-word,(Aramaic) probably of Greek origin;,xk.ah.ad
 3746,,yes,3,כָּרִי,heb,name,Carian,,,,כרר,,name,perhaps an abridged plural of 3733 in the sense of leader (of the flock);,k.da.ad
 3747,,yes,2,כְּרִית,heb,name,Cherith,,,,כרת,,name,from 3772; a cut;,k.dh.ac
 3748,,yes,4,כְּרִיתוּת,heb,word,divorcement,כרת,כרת,cut off,,,bdb-root,from 3772;,k.dh.ab
@@ -3980,7 +3980,7 @@
 3758,,yes,3,כַּרְמִיל,heb,word,crimson,word:כַּרְמִיל,,crimson,,,bdb-primary-word,probably of foreign origin;,k.dd.ah
 3759,,yes,16,כַּרְמֶל,heb,word,plantation,word:כַּרְמֶל,,plantation,,,bdb-primary-word,from 3754;,k.dd.ae
 3760,,yes,24,כַּרְמֶל,heb,name,Carmel,,,,word:כַּרְמֶל,,name,the same as 3759;,k.dd.af
-3761,,yes,5,כַּרְמְלִי,heb,word,the Carmelite,word:כַּרְמְלִי,,the Carmelite,,,bdb-primary-word,patron from 3760;,k.dd.ag
+3761,,yes,5,כַּרְמְלִי,heb,name,the Carmelite,word:כַּרְמְלִי,,,,name (audit),bdb-primary-word,patron from 3760;,k.dd.ag
 3762,,no,2,כַּרְמְלִית,heb,word,the Carmelite,word:כַּרְמְלִית,,the Carmelite,,,bdb-primary-word,feminine of 3761;,k.dd.ag
 3763,,yes,2,כְּרָ֑ן,heb,name,Cheran,,,,,,name,of uncertain derivation;,k.dd.ai
 3764,,yes,3,כׇּרְסֵא,arc,word,throne,word:כִּסֵּא,כסא,seat,,Aramaic arc:כסא merged,bdb-root,(Aramaic) corresponding to 3678;,xk.af.ab
@@ -4263,7 +4263,7 @@
 4025,,yes,2,מַגְדִּיאֵל,heb,name,Magdiel,,,,מגד,,name,from 4022 and 410; preciousness of God;,m.aj.ad
 4026,,yes,49,מִגְדָּל,heb,word,tower,גדל,גדל,grow up,,,bdb-root,also (in plural) feminine מִגְדָּלָה; from 1431;,c.aq.am
 4027,,yes,2,מִגְדַּל־אֵל,heb,name,Migdal-el,,,,גדל,,name,from 4026 and 410; tower of God;,c.aq.an
-4028,,yes,2,מִגְדַּל־גַּד,heb,name,Migdal-gad,,,,גדל|גדד,,name,from 4026 and 1408; tower of Fortune;,c.aq.ao
+4028,,yes,2,מִגְדַּל־גַּד,heb,name,Migdal-gad,,,,גדל|גדד ‹fortune›,,name,from 4026 and 1408; tower of Fortune;,c.aq.ao
 4029,,yes,2,מִגְדַּל־עֵ֫דֶר,heb,name,Migdal-eder,,,,גדל|עדר III,,name,from 4026 and 5739; tower of a flock;,c.aq.ap
 4030,,yes,4,מִגְדָּנָה,heb,word,choice thing,מגד,מגד,excellence,,,bdb-root,from the same as 4022;,m.aj.ac
 4031,,yes,4,מָגוֹג,heb,name,Magog,,,,,,name,from 1463;,c.ay.af
@@ -4271,7 +4271,7 @@
 4033,,yes,11,מָגוֹר,heb,word,sojourning-place,גור I,גור,sojourn,,,bdb-root,or מָגֻר; from 1481 in the sense of lodging;,c.bf.ag
 4034,,yes,2,מְגוֹרָה,heb,word,fear,גור III,גור,dread,,,bdb-root,feminine of 4032;,c.bh.ac
 4035,,yes,2,מְגוּרָה,heb,word,store-house,גור I ‹granary›,גור,granary,,split from גור I (meaning),bdb-root,feminine of 4032 or of 4033;,c.bf.ah
-4036,,yes,2,מָגוֹר מִסָּבִיב,heb,name,Magormissabib,,,,גור III|סבב,,name,from 4032 and 5439 with the preposition inserted; affright from around;,o.ad.ac
+4036,,yes,2,מָגוֹר מִסָּבִיב,heb,word,Magormissabib,גור III,גור,dread,,name in parts: גור III + סבב (name_words),name,from 4032 and 5439 with the preposition inserted; affright from around;,o.ad.ac
 4037,,yes,1,מַגְזֵרָה,heb,word,cutting instrument,גזר,גזר,cut,,,bdb-root,from 1504;,c.bp.ag
 4038,,yes,2,מַגָּל,heb,word,sickle,נגל,נגל,sickle,,,bdb-root,from an unused root meaning to reap;,n.au.ab
 4039,,yes,21,מְגִלָּה,heb,word,roll,גלל II,גלל,roll,,,bdb-root,from 1556;,c.cd.at
@@ -4365,7 +4365,7 @@
 4122,,yes,8,מַהֵר שָׁלָל חָשׁ בַּז,heb,name,Maher-sha-lal-bash-baz,,,,מהר I|שלל II|חוש I|בזז,,name,"from 4118 and 7998 and 2363 and 957; hasting (is he (the enemy) to the) booty, swift (to the) prey;",m.aq.ag
 4123,,yes,1,מַֽהֲתַלּוֹת,heb,word,illusions,תלל II,תלל,deride,,,bdb-root,from 2048;,w.au.ab
 4124,,yes,181,מוֹאָב,heb,name,Moab,,,,אבה II,,name,from a prolonged form of the prepositional prefix m- and 1; from (her [the mother's]) father;,m.as.ac
-4125,,yes,16,מוֹאָבִי,heb,word,Moabitish,מאב,מאב,Moab,,,bdb-root,feminine מוֹאָבִיָּה; or מוֹאָבִיתxlit Môwâbîyth corrected to Môwʼâbîyth; patronymical from 4124;,m.as.ad
+4125,,yes,16,מוֹאָבִי,heb,name,Moabitish,מאב,מאב,,,name (audit),bdb-root,feminine מוֹאָבִיָּה; or מוֹאָבִיתxlit Môwâbîyth corrected to Môwʼâbîyth; patronymical from 4124;,m.as.ad
 4126,,yes,3,מוֹבָא,heb,word,in-coming,בוא,בוא,come in,,,bdb-root,by transp. for 3996;,b.ap.ad
 4127,,yes,17,מוּג,heb,word,melt,מוג,מוג,melt,,,bdb-root,a primitive root;,m.at.aa
 4128,,yes,1,מוד,heb,word,shake,מוד II,מוד,shake,,,bdb-root,a primitive root;,m.av.aa
@@ -4377,7 +4377,7 @@
 4134,,yes,5,מוּךְ,heb,word,be low,מוך,מוך,be low,,,bdb-root,a primitive root;,m.ax.aa
 4135,a,yes,34,מוּל,heb,word,circumcise,מול,מול,circumcise,,,bdb-root,a primitive root;,m.az.aa
 4135,b,yes,2,מָלַל,heb,word,circumcise,מלל IV,מלל,circumcise,,,bdb-root,a primitive root;,m.ci.aa
-4136,,yes,36,מוּל,heb,name,(over) against,,,,מול,,name,"or מוֹל; (Deuteronomy 1:1), or מוֹאל; (Nehemiah 12:38), or מֻל; (Numbers 22:5), from 4135;",m.ay.aa
+4136,,yes,36,מוּל,heb,word,(over) against,,,,,not a name (audit),name,"or מוֹל; (Deuteronomy 1:1), or מוֹאל; (Nehemiah 12:38), or מֻל; (Numbers 22:5), from 4135;",m.ay.aa
 4137,,yes,4,מוֹלָדָה,heb,name,Moladah,,,,ילד,,name,from 3205; birth;,j.bn.aj
 4138,,yes,22,מוֹלֶ֫דֶת,heb,word,kindred,ילד,ילד,bear,,,bdb-root,from 3205;,j.bn.ai
 4139,,yes,1,מוּלָה,heb,word,circumcision,מול,מול,circumcise,,,bdb-root,from 4135;,m.az.ab
@@ -4419,7 +4419,7 @@
 4173,,yes,3,מוֹרַג,heb,word,threshing-sledge,word:מוֹרַג,,threshing-sledge,,,bdb-primary-word,or מֹרַג; from an unused root meaning to triturate;,m.bc.ae
 4174,,yes,5,מוֹרָד,heb,word,descent,ירד,ירד,come down,,,bdb-root,from 3381;,j.dh.ac
 4175,,yes,3,מוֹרֶה,heb,word,rain,ירה I ‹rain›,ירה,rain,,split from ירה I (meaning),bdb-root,from 3384; (see 3138),j.di.ad
-4176,,yes,3,מוֹרֶה,heb,word,teacher,ירה I,ירה,throw,,,bdb-root,or מֹרֶה; the same as 4175;,j.di.ae
+4176,,yes,3,מוֹרֶה,heb,name,teacher,ירה I,ירה,,,name (audit),bdb-root,or מֹרֶה; the same as 4175;,j.di.ae
 4177,,yes,3,מוֹרָה,heb,word,razor,word:מוֹרָה,,razor,,,bdb-primary-word,from 4171 in the sense of shearing;,m.bc.ah
 4178,,no,2,מוֹרָט,heb,word,make smooth,מרט,מרט,make smooth,,,bdb-root,from 3399;,m.dm.aa
 4179,,yes,2,מֹרִיָּה,heb,name,Moriah,,,,ראה,,name,or מֹרִיָּה; from 7200 and 3050; seen of Jah;,m.dm.af
@@ -4461,7 +4461,7 @@
 4213,,yes,4,מִזְעָר,heb,word,a little,זער,זער,a little,,,bdb-root,from the same as 2191;,g.cc.ac
 4214,,yes,2,מִזְרֶה,heb,word,pitch-fork,זרה,זרה,scatter,,,bdb-root,from 2219;,g.ci.ab
 4215,,yes,1,מְזָרֶה,heb,word,scatter,זרה,זרה,scatter,,,bdb-root,apparently from 2219;,g.ci.aa
-4216,,yes,1,מַזָּרוֹת,heb,word,some noted constellation,word:מַזָּרוֹת,,some noted constellation,,,bdb-primary-word,apparently from 5144 in the sense of distinction;,m.bj.ad
+4216,,yes,1,מַזָּרוֹת,heb,word,some noted constellation,word:מַזָּלוֹת,,constellations,,moved from word:מַזָּרוֹת (audit),bdb-primary-word,apparently from 5144 in the sense of distinction;,m.bj.ad
 4217,,yes,74,מִזְרָח,heb,word,place of sunrise,זרח,זרח,rise,,,bdb-root,from 2224;,g.cj.aj
 4218,,yes,1,מִזְרָע,heb,word,place of sowing,זרע I,זרע,sow,,,bdb-root,from 2232;,g.cl.ah
 4219,,yes,32,מִזְרָק,heb,word,bowl,זרק,זרק,to toss,,,bdb-root,from 2236;,g.co.ab
@@ -4493,14 +4493,14 @@
 4242,,yes,15,מְחִיר,heb,word,price,מחר ‹price›,מחר,price,,split from מחר (meaning),bdb-root,from an unused root meaning to buy;,m.bq.ad
 4243,,yes,1,מְחִיר,heb,name,Mehir,,,,מחר ‹price›,,name,the same as 4242; price;,m.bq.ae
 4244,,yes,5,מַחְלָה,heb,name,Mahlah,,,,חלה I,,name,from 2470; sickness;,m.bn.ai
-4245,a,yes,2,מַחֲלֶה,heb,word,sickness,חלה I,חלה,be weak,,,bdb-root,or (feminine) מַחֲלָה; from 2470;,h.cn.ac
-4245,b,yes,4,מַחֲלָה,heb,word,sickness,חלה I,חלה,be weak,,,bdb-root,or (feminine) מַחֲלָה; from 2470;,h.cn.ad
+4245,a,yes,2,מַחֲלֶה,heb,word,sickness,חלה I,חלה,be sick,,,bdb-root,or (feminine) מַחֲלָה; from 2470;,h.cn.ac
+4245,b,yes,4,מַחֲלָה,heb,word,sickness,חלה I,חלה,be sick,,,bdb-root,or (feminine) מַחֲלָה; from 2470;,h.cn.ad
 4246,,yes,8,מְחוֹלָה,heb,word,dancing,חול I,חול,whirl,,,bdb-root,feminine of 4234;,h.bf.am
 4247,,yes,1,מְחִלָּה,heb,word,hole,חלל I,חלל,bore,,,bdb-root,from 2490;,h.cs.ag
 4248,,yes,4,מַחְלוֹן,heb,name,Mahlon,,,,חלה I,,name,from 2470; sick;,m.bn.am
 4249,,yes,12,מַחְלִי,heb,name,Mahli,,,,חלה I,,name,from 2470; sick;,m.bn.an
 4250,,yes,2,מַחְלִי,heb,name,Machlite,,,,חלה I,,name,patronymical from 4249;,m.bn.ao
-4251,,yes,2,מַחֲלוּי,heb,word,sickness,חלה I,חלה,be weak,,,bdb-root,from 2470;,h.cn.ae
+4251,,yes,2,מַחֲלוּי,heb,word,sickness,חלה I,חלה,be sick,,,bdb-root,from 2470;,h.cn.ae
 4252,,yes,1,מַחֲלָף,heb,word,knife,חלף ‹knife›,חלף,knife,,split from חלף (meaning),bdb-root,from 2498;,h.cx.af
 4253,,yes,2,מַחֲלָפָה,heb,word,plait,חלף,חלף,pass on,,,bdb-root,from 2498;,h.cx.ag
 4254,,yes,2,מַחֲלָצָה,heb,word,robe of state,חלץ I,חלץ,draw off,,,bdb-root,from 2502;,h.cy.ac
@@ -4508,7 +4508,7 @@
 4256,,yes,42,מַחֲלֹ֫קֶת,heb,word,division,חלק I,חלק,divide,,,bdb-root,from 2505;,h.da.ak
 4257,,yes,2,מַחֲלַת,heb,word,‘Machalath’,חלה II ‹Machalath (musical term)›,חלה,Machalath (musical term),,split from חלה II (meaning),bdb-root,from 2470; sickness;,h.co.ab
 4258,,yes,2,מַחֲלַת,heb,name,Mahalath,,,,חלה II ‹Machalath (musical term)›,,name,the same as 4257; sickness;,m.bn.av
-4259,,yes,2,מְחֹלָתִי,heb,word,the Mĕḥolathite,word:מְחֹלָתִי,,the Mĕḥolathite,,,bdb-primary-word,patrial from 65;,m.bn.ax
+4259,,yes,2,מְחֹלָתִי,heb,name,the Mĕḥolathite,word:מְחֹלָתִי,,,,name (audit),bdb-primary-word,patrial from 65;,m.bn.ax
 4260,,yes,1,מַחֲמָאֹת,heb,word,curd-like,word:מַחֲמָאֹת,,curd-like,,,bdb-primary-word,a denominative from 2529;,m.bn.ay
 4261,,yes,13,מַחְמָד,heb,word,desire,חמד,חמד,desire,,,bdb-root,from 2530;,h.de.af
 4262,,yes,2,מַחְמֹד,heb,word,desirable,חמד,חמד,desire,,,bdb-root,or מַחְמוּד; from 2530;,h.de.ag
@@ -4519,7 +4519,7 @@
 4267,,yes,1,מַחֲנָק,heb,word,strangling,חנק,חנק,strangle,,,bdb-root,from 2614;,h.ec.ab
 4268,,yes,20,מַחְסֶּה,heb,word,refuge,חסה,חסה,seek refuge,,,bdb-root,or מַחְסֶה; from 2620;,h.ef.ad
 4269,,yes,1,מַחְסוֹם,heb,word,muzzle,חסם,חסם,stop up,,,bdb-root,from 2629;,h.eh.ab
-4270,,yes,13,מַחְסוֹר,heb,word,need,חסר,חסר,lack,,,bdb-root,or מַחְסֹר; from 2637;,h.ej.ag
+4270,,yes,13,מַחְסוֹר,heb,word,need,חסר,חסר,lacking,,,bdb-root,or מַחְסֹר; from 2637;,h.ej.ag
 4271,,yes,2,מַחְסֵיָה,heb,name,Maaseiah,,,,חסה,,name,from 4268 and 3050; refuge of (i.e. in) Jah;,h.ef.ae
 4272,,yes,14,מָחַץ,heb,word,smite through,מחץ,מחץ,smite through,,,bdb-root,a primitive root;,m.bo.aa
 4273,,yes,1,מַ֫חַץ,heb,word,severe wound,מחץ,מחץ,smite through,,,bdb-root,from 4272;,m.bo.ab
@@ -4603,7 +4603,7 @@
 4351,,yes,3,מְכֹרָה,heb,word,origin,כור II,כור,bore,,,bdb-root,or מְכֹרָה; from the same as 3564 in the sense of dipping;,k.ay.ab
 4352,,yes,1,מָכִי,heb,name,Machi,,,,מוך,,name,probably from 4134; pining;,m.bw.as
 4353,,yes,22,מָכִיר,heb,name,Machir,,,,מכר,,name,from 4376; salesman;,m.by.ac
-4354,,yes,1,מָכִירִי,heb,word,the Machirites,word:מָכִירִי,,the Machirites,,,bdb-primary-word,patronymical from 4353;,m.by.ad
+4354,,yes,1,מָכִירִי,heb,name,the Machirites,word:מָכִירִי,,,,name (audit),bdb-primary-word,patronymical from 4353;,m.by.ad
 4355,,yes,3,מָכַךְ,heb,word,be low,מכך,מכך,be low,,,bdb-root,a primitive root;,m.bx.aa
 4356,,yes,3,מִכְלָה,heb,word,enclosure,כלא,כלא,shut up,,,bdb-root,or מִכְלָה; from 3607;,k.bi.ad
 4357,,yes,1,מִכְלָה,heb,word,completeness,כלה I,כלה,be complete,,,bdb-root,from 3615;,k.bk.ag
@@ -4640,7 +4640,7 @@
 4386,,yes,1,מְכִתָּה,heb,word,the crushed,כתת,כתת,beat,,,bdb-root,from 3807;,k.dv.ac
 4387,,yes,6,מִכְתָּם,heb,word,Mikhtām,כתם II,כתם,Mikhtām,,,bdb-root,from 3799;,k.dq.ab
 4388,,yes,2,מַכְתֵּשׁ,heb,word,mortar,כתש,כתשׁ,pound,,,bdb-root,from 3806;,k.du.ab
-4389,,yes,1,מַכְתֵּשׁ,heb,name,Maktesh,כתש,כתשׁ,,,name (audit),bdb-root,the same as 4388;,k.du.ab
+4389,,yes,1,מַכְתֵּשׁ,heb,word,Maktesh,כתש,כתשׁ,pound,,name (audit); name read as a word (name_words),bdb-root,the same as 4388;,k.du.ab
 4390,,yes,250,מָלֵא,heb,word,be full,מלא,מלא,be full,,,bdb-root,"or מָלָא; (Esther 7:5), a primitive root;",m.bz.aa
 4391,,yes,2,מְלָא,arc,word,fill,מלא,מלא,be full,,Aramaic arc:מלא merged,bdb-root,(Aramaic) corresponding to 4390;,xm.ae.aa
 4392,,yes,58,מָלֵא,heb,word,full,מלא,מלא,be full,,,bdb-root,from 4390;,m.bz.ab
@@ -4752,7 +4752,7 @@
 4490,,yes,14,מָנָה,heb,word,part,מנה,מנה,number,,,bdb-root,from 4487;,m.cm.ab
 4491,,yes,2,מִנְהָג,heb,word,driving,נהג I,נהג,drive,,,bdb-root,from 5090;,n.bk.ab
 4492,,yes,1,מִנְהָרָה,heb,word,channel,"נהר II ‹channel, den›",נהר,"channel, den",,split from נהר II (meaning),bdb-root,from 5102;,n.br.ac
-4493,,yes,1,מָנוֹד,heb,word,a shaking,נוד,נוד,move to and fro,,,bdb-root,from 5110,n.bu.af
+4493,,yes,1,מָנוֹד,heb,word,a shaking,נדד I,נדד,move to and fro,,moved from נוד (audit),bdb-root,from 5110,n.bu.af
 4494,,yes,6,מָנוֹחַ,heb,word,resting-place,נוח,נוח,rest,,,bdb-root,from 5117;,n.by.ak
 4495,,yes,18,מָנוֹחַ,heb,name,Manoah,,,,נוח,,name,the same as 4494; rest;,n.by.al
 4496,,yes,22,מְנוּחָה,heb,word,resting-place,נוח,נוח,rest,,,bdb-root,or מְנֻחָה; feminine of 4495;,n.by.am
@@ -4845,7 +4845,7 @@
 4578,,yes,32,מֵעֶה,heb,word,internal organs,מעה,מעה,internal organs,,,bdb-root,from an unused root probably meaning to be soft;,m.cv.ab
 4579,,yes,1,מָעָה,heb,word,grain,מעה ‹grain›,מעה,grain,,split from מעה (meaning),bdb-root,feminine of 4578;,m.cv.ac
 4580,,yes,2,מָעוֹג,heb,word,cake,עוג,עוג,bake,,,bdb-root,"from 5746; also with 3934 a table-buffoon, i.e.",p.bb.ad
-4581,,yes,37,מָעוֹז,heb,word,place of safety,עוז,עוז,take refuge,,,bdb-root,(also מָעוּז ); or מָעֹז (also מָעֻז; from 5810;,p.bf.ab
+4581,,yes,37,מָעוֹז,heb,word,place of safety,עזז,עזז,a barbarous,,moved from עוז (audit),bdb-root,(also מָעוּז ); or מָעֹז (also מָעֻז; from 5810;,p.bf.ab
 4582,,yes,1,מָעוֹךְ,heb,name,Maoch,,,,מעך,,name,from 4600; oppressed;,m.cy.ab
 4583,,yes,17,מָעוֹן,heb,word,dwelling,עון,עון,dwell,,,bdb-root,"or מָעִין; (1 Chronicles 4:41), from the same as 5772;",p.bj.ab
 4584,,yes,8,מָעוֹן,heb,name,Maon,,,,עון,,name,the same as 4583; a residence;,p.bj.ac
@@ -4854,7 +4854,7 @@
 4587,,yes,1,מְעוֹנֹתַי,heb,name,Meonothai,,,,עון,,name,plural of 4585; habitative;,p.bj.ae
 4588,,yes,1,מָעוּף,heb,word,darkness,עוף II,עוף,darkness,,,bdb-root,from 5774 in the sense of covering with shade (compare 4155);,p.bl.ae
 4589,,yes,1,מָעוֹר,heb,word,nakedness,עור III,עור,be exposed,,,bdb-root,from 5783;,p.bq.ab
-4590,,yes,2,מַעַזְיָהוּ,heb,name,Maaziah,,,,עוז,,name,or מַעַזְיָהוּ; probably from 5756 (in the sense of protection) and 3050; rescue of Jah;,m.cw.ab
+4590,,yes,2,מַעַזְיָהוּ,heb,name,Maaziah,,,,עזז,,name,or מַעַזְיָהוּ; probably from 5756 (in the sense of protection) and 3050; rescue of Jah;,m.cw.ab
 4591,,yes,22,מָעַט,heb,word,be small,מעט,מעט,be small,,,bdb-root,a primitive root;,m.cx.aa
 4592,,yes,101,מְעַט,heb,word,a little,מעט,מעט,be small,,,bdb-root,or מְעָט; from 4591;,m.cx.ab
 4593,,yes,1,מָעֹט,heb,word,make smooth,"מרט ‹lessen (מעט, misgrouped)›",מרט,"lessen (מעט, misgrouped)",,split from מרט (meaning),bdb-root,passive adjective of 4591;,m.dm.aa
@@ -4866,7 +4866,7 @@
 4599,,yes,23,מַעְיָן,heb,word,spring,עין II,עין,spring,,,bdb-root,"or מַעְיְנוֹ; (Psalm 114:8), or (feminine) מַעְיָנָה; from 5869 (as a denominative in the sense of a spring);",p.ck.at
 4600,,yes,3,מָעַךְ,heb,word,press,מעך,מעך,press,,,bdb-root,a primitive root;,m.cy.aa
 4601,,yes,23,מַעֲכָה,heb,name,Maachah,,,,מעך,,name,"or מַעֲכָת; (Joshua 13:13), from 4600; depression;",m.cy.ac
-4602,,yes,8,מַעֲכָתִי,heb,word,the Maachathites,word:מַעֲכָתִי,,the Maachathites,,,bdb-primary-word,patrial from 4601;,m.cy.ae
+4602,,yes,8,מַעֲכָתִי,heb,name,the Maachathites,word:מַעֲכָתִי,,,,name (audit),bdb-primary-word,patrial from 4601;,m.cy.ae
 4603,,yes,36,מָעַל,heb,word,act unfaithfully,מעל,מעל,act unfaithfully,,,bdb-root,a primitive root;,m.cz.aa
 4604,,yes,28,מַ֫עַל,heb,word,unfaithful,מעל,מעל,act unfaithfully,,,bdb-root,from 4603;,m.cz.ab
 4605,,yes,140,מַ֫עַל,heb,word,higher part,עלה,עלה,go up,,,bdb-root,from 5927;,p.cs.am
@@ -4875,7 +4875,7 @@
 4608,,yes,18,מַעֲלֶה,heb,word,ascent,עלה,עלה,go up,,,bdb-root,from 5927;,p.cs.al
 4609,a,yes,1,מַעֲלָה,heb,word,what comes up,עלה,עלה,go up,,,bdb-root,feminine of 4608;,p.cs.an
 4609,b,yes,49,מַעֲלָה,heb,word,step,עלה,עלה,go up,,,bdb-root,feminine of 4608;,p.cs.ao
-4610,,yes,6,מַעֲלֵה עַקְרַבִּים,heb,name,ascent,עלה,עלה,,,name (audit),bdb-root,from 4608 and (the plural of) 6137;,p.cs.al
+4610,,yes,6,מַעֲלֵה עַקְרַבִּים,heb,word,ascent,עלה,עלה,go up,,name (audit); name in parts: עלה + word:עַקְרָב (name_words),bdb-root,from 4608 and (the plural of) 6137;,p.cs.al
 4611,,yes,43,מַעֲלָל,heb,word,deed,"עלל I ‹act, deed, wantonness›",עלל,"act, deed, wantonness",,split from עלל I (meaning),bdb-root,from 5953;,p.cu.af
 4612,,yes,5,מַעֲמָד,heb,word,office,עמד,עמד,take one’s stand,,,bdb-root,from 5975;,p.df.ae
 4613,,yes,1,מׇעֳמָ֑ד,heb,word,standing-ground,עמד,עמד,take one’s stand,,,bdb-root,from 5975;,p.df.af
@@ -4897,7 +4897,7 @@
 4629,,yes,1,מַעֲרֶה,heb,word,bare,ערה,ערה,be naked,,,bdb-root,from 6168;,p.fi.ae
 4630,,yes,1,מַעֲרָה,heb,word,row,word:מַעֲרָה,,row,,,bdb-primary-word,feminine of 4629;,p.fj.ae
 4631,,yes,40,מְעָרָה,heb,word,cave,ערר I,ערר,cave,,,bdb-root,from 5783;,p.ft.ab
-4632,,yes,1,מְעָרָה,heb,name,Mearah,,,,ערר I,,name,the same as 4631; cave;,p.ft.ab
+4632,,yes,1,מְעָרָה,heb,word,Mearah,ערר I,ערר,cave,,name read as a word (name_words),name,the same as 4631; cave;,p.ft.ab
 4633,,yes,1,מַעֲרָךְ,heb,word,arrangement,ערך,ערך,arrange in order,,,bdb-root,from 6186;,p.fj.ad
 4634,,yes,20,מַעֲרָכָה,heb,word,row,ערך,ערך,arrange in order,,,bdb-root,feminine of 4633;,p.fj.ae
 4635,,yes,9,מַעֲרֶ֫כֶת,heb,word,row,ערך,ערך,arrange in order,,,bdb-root,from 6186;,p.fj.af
@@ -4944,7 +4944,7 @@
 4674,,yes,1,מֻצָּב,heb,word,palisade,נצב,נצב,take one’s stand,,,bdb-root,from 5324;,n.ep.af
 4675,,yes,2,מִצָּבָה,heb,word,guard,נצב,נצב,take one’s stand,,,bdb-root,or מִצָּבָה; feminine of 4673;,n.ep.ah
 4676,,yes,32,מַצֵּבָה,heb,word,pillar,נצב,נצב,take one’s stand,,,bdb-root,feminine (causatively) participle of 5324;,n.ep.ai
-4677,,yes,1,מְצֹבָיָה,heb,word,Metsobajah,word:מְצֹבָיָה,,Metsobajah,,,bdb-primary-word,apparently from 4672 and 3050; found of Jah;,m.db.ad
+4677,,yes,1,מְצֹבָיָה,heb,name,Metsobajah,word:מְצֹבָיָה,,,,name (audit),bdb-primary-word,apparently from 4672 and 3050; found of Jah;,m.db.ad
 4678,,yes,6,מַצֶּבֶת,heb,word,pillar,נצב,נצב,take one’s stand,,,bdb-root,from 5324;,n.ep.ai
 4679,,yes,10,מְצָד,heb,word,fastness,"צוד I ‹stronghold, siege-works›",צוד,"stronghold, siege-works",,split from צוד I (meaning),bdb-root,or מְצָד; or (feminine) מְצָדָה; from 6679;,r.ax.ad
 4680,,yes,7,מָצָה,heb,word,drain,מצה,מצה,drain,,,bdb-root,a primitive root;,m.dc.aa
@@ -4977,7 +4977,7 @@
 4703,,yes,3,מִצְעָד,heb,word,step,צעד I,צעד,step,,,bdb-root,from 6805;,r.cx.ad
 4704,,no,1,מִצְּעִירָה,heb,word,little,צער,צער,be insignificant,,,bdb-root,feminine of 4705;,r.dd.ac
 4705,,yes,5,מִצְעָר,heb,word,a small thing,צער,צער,be insignificant,,,bdb-root,from 6819;,r.dd.ah
-4706,,yes,1,מִצְעָר,heb,name,Mizar,,,,צער,,name,the same as 4705;,r.dd.ai
+4706,,yes,1,מִצְעָר,heb,word,Mizar,צער,צער,be insignificant,,name read as a word (name_words),name,the same as 4705;,r.dd.ai
 4707,,yes,2,מִצְפֶּה,heb,word,observatory,צפה I,צפה,look out,,,bdb-root,from 6822;,r.df.ag
 4708,,yes,10,מִצְפֶּה,heb,name,Mizpeh,,,,צפה I,,name,the same as 4707;,r.df.ah
 4709,,yes,36,מִצְפָּה,heb,name,Mitspah,,,,צפה I,,name,feminine of 4708;,r.df.ai
@@ -5029,7 +5029,7 @@
 4752,,yes,1,מַר,heb,word,drop,מרר II,מרר,drop,,,bdb-root,from 4843 in its original sense of distillation;,m.dr.ab
 4753,,yes,12,מֹר,heb,word,myrrh,מרר I,מרר,be bitter,,,bdb-root,or מוֹר; from 4843;,m.dq.ac
 4754,,yes,2,מָרָא,heb,word,beat,מרא I,מרא,beat,,,bdb-root,a primitive root;,m.dh.aa
-4755,,yes,1,מָרָא,heb,name,Mara,,,,מרר I,,name,for 4751 feminine; bitter;,m.dq.ab
+4755,,yes,1,מָרָא,heb,word,Mara,מרר I,מרר,be bitter,,name read as a word (name_words),name,for 4751 feminine; bitter;,m.dq.ab
 4756,,yes,6,מָרֵא,arc,word,lord,word:מָרֵא (arc),,lord,,,bdb-primary-word,(Aramaic) from a root corresponding to 4754 in the sense of domineering;,xm.al.aj
 4757,,yes,2,מְרֹדַךְ בַּלְאֲדָן,heb,name,Merodach-baladan. Compare,,,,,,name,of foreign derivation;,m.dj.af
 4758,,yes,104,מַרְאֶה,heb,word,sight,ראה,ראה,see,,,bdb-root,from 7200a;,t.ab.am
@@ -5041,9 +5041,9 @@
 4763,,yes,11,מְרַאֲשָׁוֹת,heb,word,place at the head,ראש,ראשׁ,head,,,bdb-root,formed like 4761;,t.ad.ai
 4764,,yes,3,מֵרָב,heb,name,Merab,,,,רבב I,,name,from 7231; increase;,m.di.ak
 4765,,yes,2,מַרְבָד,heb,word,spread,רבד II,רבד,be-spread,,,bdb-root,from 7234;,t.ah.ab
-4766,,yes,3,מַרְבֶה,heb,word,increasing,רבה I,רבה,be much,,,bdb-root,from 7235;,t.ai.ac
-4767,,yes,1,מִרְבָּה,heb,word,much,רבה I,רבה,be much,,,bdb-root,from 7235;,t.ai.ad
-4768,,yes,5,מַרְבִּית,heb,word,increase,רבה I,רבה,be much,,,bdb-root,from 7235;,t.ai.ae
+4766,,yes,3,מַרְבֶה,heb,word,increasing,רבב I,רבב,be much,,moved from רבה I (audit),bdb-root,from 7235;,t.ai.ac
+4767,,yes,1,מִרְבָּה,heb,word,much,רבב I,רבב,be much,,moved from רבה I (audit),bdb-root,from 7235;,t.ai.ad
+4768,,yes,5,מַרְבִּית,heb,word,increase,רבב I,רבב,be much,,moved from רבה I (audit),bdb-root,from 7235;,t.ai.ae
 4769,,yes,2,מַרְבֵּץ,heb,word,reclining place,רבץ,רבץ,stretch oneself out,,,bdb-root,from 7257;,t.an.ac
 4770,,yes,4,מַרְבֵּק,heb,word,stall,רבק,רבק,stall,,,bdb-root,from an unused root meaning to tie up;,t.ao.ab
 4771,,yes,1,מַרְגּוֹעַ,heb,word,rest,רגע II,רגע,be at rest,,,bdb-root,from 7280;,t.av.ac
@@ -5065,7 +5065,7 @@
 4787,,yes,1,מׇרָּה,heb,word,bitterness,מרר I,מרר,be bitter,,,bdb-root,a form of 4786;,m.dq.af
 4788,,yes,3,מָרוֹד,heb,word,restlessness,רוד,רוד,wander restlessly,,,bdb-root,from 7300 in the sense of maltreatment;,t.bi.ab
 4789,,yes,1,מֵרוֹז,heb,name,Meroz,,,,,,name,of uncertain derivation;,a.fq.ae
-4790,,yes,1,מְרוֹחַ,heb,word,rub,word:מְרוֹחַ,,rub,,,bdb-primary-word,from 4799;,m.dk.ah
+4790,,yes,1,מְרוֹחַ,heb,word,rub,מרח,מרח,rub,,moved from word:מְרוֹחַ (audit),bdb-primary-word,from 4799;,m.dk.ah
 4791,,yes,54,מָרוֹם,heb,word,height,רום,רום,be high,,,bdb-root,from 7311;,t.bm.ar
 4792,,yes,2,מֵרוֹם,heb,name,Merom,,,,רום,,name,formed like 4791; height;,m.dk.aj
 4793,,yes,1,מֵרוֹץ,heb,word,running,רוץ,רוץ,run,,,bdb-root,from 7323;,t.bq.ab
@@ -5099,7 +5099,7 @@
 4821,,yes,1,מִרְמָה,heb,name,Mirma,,,,רמה II,,name,the same as 4820;,m.dm.an
 4822,,yes,6,מְרֵמוֹת,heb,name,Meremoth,,,,רום,,name,plural from 7311; heights;,m.dm.ao
 4823,,yes,7,מִרְמָס,heb,word,trampling-place,רמס,רמס,trample,,,bdb-root,from 7429;,t.db.ab
-4824,,yes,2,מֵרֹנֹתִי,heb,word,the Merothonite,word:מֵרֹנֹתִי,,the Merothonite,,,bdb-primary-word,patrial from an unused noun;,m.dm.aq
+4824,,yes,2,מֵרֹנֹתִי,heb,name,the Merothonite,word:מֵרֹנֹתִי,,,,name (audit),bdb-primary-word,patrial from an unused noun;,m.dm.aq
 4825,,yes,1,מֶ֫רֶס,heb,name,Meres,,,,,,name,of foreign derivation;,m.dm.ar
 4826,,yes,1,מַרְסְנָא,heb,name,Marsena,,,,,,name,of foreign derivation;,m.dm.as
 4827,,yes,1,מֵרַע,heb,word,be evil,רעע I,רעע,be evil,,,bdb-root,from 7489;,t.dq.af
@@ -5146,13 +5146,13 @@
 4867,,yes,5,מִשְׁבָּר,heb,word,breaker,שבר III,שׁבר,break,,,bdb-root,from 7665;,v.ay.ag
 4868,,yes,1,מִשְׁבָּת,heb,word,cessation,שבת,שׁבת,cease,,,bdb-root,from 7673;,v.az.ag
 4869,a,yes,16,מִשְׂגָּב,heb,word,secure height,שגב,שׂגב,be high,,,bdb-root,from 7682;,u.ah.ac
-4869,b,yes,1,מִשְׂגָּב,heb,name,Misgab,,,,שגב,,name,from 7682;,u.ah.ad
+4869,b,yes,1,מִשְׂגָּב,heb,word,Misgab,שגב,שׂגב,be high,,name read as a word (name_words),name,from 7682;,u.ah.ad
 4870,,yes,1,מִשְׁגֶּה,heb,word,mistake,שגה II,שׁגה,go astray,,,bdb-root,from 7686;,v.bb.ac
 4871,,yes,3,מָשָׁה,heb,word,draw,משה,משׁה,draw,,,bdb-root,a primitive root;,m.ds.aa
 4872,,yes,766,מֹשֶׁה,heb,name,Moses,,,,משה,,name,"from 4871; drawing out (of the water), i.e. rescued;",m.ds.ab
 4873,,yes,1,מֹשֶׁה,arc,name,Moses,,,,משה,,name,(Aramaic) corresponding to 4872,xm.am.ab
 4874,,yes,1,מַשֶּׁה,heb,word,loan,נשה I,נשׁה,lend,,,bdb-root,from 5383;,n.ft.ac
-4875,,yes,3,מְשׁוֹאָה,heb,word,desolation,שוא II,שׁוא,devastation,,,bdb-root,or מְשֹׁאָה; from the same as 7722;,v.bm.ad
+4875,,yes,3,מְשׁוֹאָה,heb,word,desolation,שאה I,שׁאה,devastation,,moved from שוא II (audit),bdb-root,or מְשֹׁאָה; from the same as 7722;,v.bm.ad
 4876,,yes,2,מַשּׁוּאָה,heb,word,deceptions,נשא III,נשׁא,beguile,,,bdb-root,or מַשֻּׁאָה; for 4875;,n.fq.ac
 4877,,yes,1,מְשׁוֹבָב,heb,name,Meshobab,,,,שוב,,name,from 7725; returned;,v.bn.am
 4878,,yes,13,מְשׁוּבָה,heb,word,turning back,שוב,שׁוב,turn back,,,bdb-root,or מְשֻׁבָה; from 7725;,v.bn.al
@@ -5208,7 +5208,7 @@
 4920,,yes,4,מְשֶׁלֶמְיָהוּ,heb,name,Meshelemiah,,,,שלם,,name,or מְשֶׁלֶמְיָהוּ; from 7999 and 3050; ally of Jah;,v.ds.aq
 4921,,yes,1,מְשִׁלֵּמִית,heb,name,Meshillemith. Compare,,,,שלם,,name,from 7999; reconciliation;,v.ds.ap
 4922,,yes,1,מְשֻׁלֶּ֫מֶת,heb,name,Meshullemeth,,,,שלם,,name,feminine of 4918;,v.ds.as
-4923,,yes,7,מְשַׁמָּה,heb,word,waste,שמם,שׁמם,be desolated,,,bdb-root,from 8074;,v.ea.ak
+4923,,yes,7,מְשַׁמָּה,heb,word,waste,שמם,שׁמם,be desolate,,,bdb-root,from 8074;,v.ea.ak
 4924,a,yes,2,שָׁמָן,heb,word,fat,שמן I,שׁמן,grow fat,,,bdb-root,from 8080;,v.eb.ac
 4924,b,yes,4,מִשְׁמָן,heb,word,fatness,שמן I,שׁמן,grow fat,,,bdb-root,from 8080;,v.eb.af
 4924,c,yes,1,מַשְׁמָן,heb,word,fat piece,שמן I,שׁמן,grow fat,,,bdb-root,from 8080;,v.eb.ag
@@ -5244,7 +5244,7 @@
 4951,,yes,2,מִשְׂרָה,heb,word,rule,שרה II,שׂרה,rule,,,bdb-root,from 8280;,u.cf.ab
 4952,,yes,1,מִשְׁרָה,heb,word,juice,שרה IV,שׁרה,juice,,,bdb-root,from 8281 in the sense of loosening;,v.fz.ab
 4953,,yes,4,מַשְׁרוֹקִי,arc,word,pipe,שרק III,שׁרק,pipe,,Aramaic arc:שרק merged,bdb-root,(Aramaic) from a root corresponding to 8319;,xv.bf.ab
-4954,,yes,1,מִשְׁרָעִי,heb,word,the Mishra‛ites,word:מִשְׁרָעִי,,the Mishra‛ites,,,bdb-primary-word,patrial from an unused noun from an unused root; probably meaning to stretch out; extension;,m.dy.ak
+4954,,yes,1,מִשְׁרָעִי,heb,name,the Mishra‛ites,word:מִשְׁרָעִי,,,,name (audit),bdb-primary-word,patrial from an unused noun from an unused root; probably meaning to stretch out; extension;,m.dy.ak
 4955,,yes,2,מִשְׂרָפָה,heb,word,a burning,שרף,שׂרף,burn,,,bdb-root,from 8313;,u.cj.af
 4956,,yes,4,מִשְׂרְפוֹת מַיִם,heb,name,Misrephoth-mayim,,,,שרף|word:מַי,,name,from the plural of 4955 and 4325; burnings of water;,u.cj.ag
 4957,,yes,2,מַשְׂרֵקָה,heb,name,Masrekah,,,,שרק II,,name,a form for 7796 used denominatively; vineyard;,u.cl.ag
@@ -5368,9 +5368,9 @@
 5071,,yes,26,נְדָבָה,heb,word,voluntariness,נדב,נדב,incite,,,bdb-root,from 5068;,n.bc.ac
 5072,,yes,1,נְדַבְיָה,heb,name,Nedabiah,,,,נדב,,name,from 5068 and 3050; largess of Jah;,n.bc.ag
 5073,,yes,2,נִדְבָּךְ,arc,word,row,word:נִדְבָּךְ (arc),,row,,,bdb-primary-word,(Aramaic) from a root meaning to stick;,xn.ac.ab
-5074,,yes,28,נָדַד,heb,word,retreat,נדד I,נדד,retreat,,,bdb-root,a primitive root;,n.bd.aa
-5075,,yes,1,נְדַד,arc,word,flee,נדד I,נדד,retreat,,Aramaic arc:נדד merged,bdb-root,(Aramaic) corresponding to 5074;,xn.ad.aa
-5076,,yes,1,נְדוּד,heb,word,tossing,נדד I,נדד,retreat,,,bdb-root,passive participle of 5074;,n.bd.ab
+5074,,yes,28,נָדַד,heb,word,retreat,נדד I,נדד,move to and fro,,,bdb-root,a primitive root;,n.bd.aa
+5075,,yes,1,נְדַד,arc,word,flee,נדד I,נדד,move to and fro,,Aramaic arc:נדד merged,bdb-root,(Aramaic) corresponding to 5074;,xn.ad.aa
+5076,,yes,1,נְדוּד,heb,word,tossing,נדד I,נדד,move to and fro,,,bdb-root,passive participle of 5074;,n.bd.ab
 5077,a,yes,1,נָדָא,heb,word,drive away,נדא,נדא,drive away,,,bdb-root,"or נָדָא; (2 Kings 17:21), a primitive root;",n.bb.aa
 5077,b,yes,2,נָדָה,heb,word,put away,נדה I,נדה,put away,,,bdb-root,"or נָדָא; (2 Kings 17:21), a primitive root;",n.bf.aa
 5078,,yes,1,נֶ֑דֶה,heb,word,gift,נדה II,נדה,gift,,,bdb-root,from 5077 in the sense of freely flinging money;,n.bg.ab
@@ -5409,10 +5409,10 @@
 5108,a,yes,1,נוֹב,heb,word,fruit,נוב,נוב,bear fruit,,,bdb-root,or נֵיב; from 5107;,n.bt.ab
 5108,b,yes,2,נִיב,heb,word,fruit,נוב,נוב,bear fruit,,,bdb-root,or נֵיב; from 5107;,n.bt.ac
 5109,,yes,2,נוֹבָ֑י,heb,name,Nebai (from the margin),,,,נוב,,name,from 5108; fruitful;,n.bt.ad
-5110,,yes,25,נוּד,heb,word,move to and fro,נוד,נוד,move to and fro,,,bdb-root,a primitive root;,n.bu.aa
+5110,,yes,25,נוּד,heb,word,move to and fro,נדד I,נדד,move to and fro,,moved from נוד (audit),bdb-root,a primitive root;,n.bu.aa
 5111,,yes,1,נוּד,arc,word,flee,word:נוּד (arc),,flee,,,bdb-primary-word,(Aramaic) corresponding to 5116;,xn.ae.aa
-5112,,yes,1,נוֹד,heb,word,wandering,נוד,נוד,move to and fro,,,bdb-root,(only defective נֹד ); from 5110;,n.bu.ab
-5113,,yes,1,נוֹד,heb,name,Nod,,,,נוד,,name,the same as 5112; vagrancy;,n.bu.ac
+5112,,yes,1,נוֹד,heb,word,wandering,נדד I,נדד,move to and fro,,moved from נוד (audit),bdb-root,(only defective נֹד ); from 5110;,n.bu.ab
+5113,,yes,1,נוֹד,heb,name,Nod,,,,נדד I,,name,the same as 5112; vagrancy;,n.bu.ac
 5114,,yes,1,נוֹדָ֑ב,heb,name,Nodab,,,,נדב,,name,from 5068; noble;,n.bc.af
 5115,a,yes,1,נָוָה,heb,word,beautify,נוה II,נוה,beautify,,,bdb-root,a primitive root; (compare 5116),n.bw.aa
 5115,b,yes,1,נָוָה,heb,word,dwell,נוה III,נוה,dwell,,,bdb-root,a primitive root; (compare 5116),n.bx.ac
@@ -5452,7 +5452,7 @@
 5144,b,yes,5,נָזַר,heb,word,be a Nazarite,נזר,נזר,dedicate,,,bdb-root,a primitive root;,n.cn.ad
 5145,,yes,25,נֵ֫זֶר,heb,word,consecration,נזר,נזר,dedicate,,,bdb-root,or נֵזֶר; from 5144;,n.cn.ab
 5146,,yes,46,נֹחַ,heb,name,Noah,,,,נוח,,name,the same as 5118; rest;,n.by.af
-5147,,yes,1,נַחְבִּי,heb,name,Nakbi,,,,חבה,,name,from 2247; occult;,h.ad.af
+5147,,yes,1,נַחְבִּי,heb,name,Nakbi,,,,חבא,,name,from 2247; occult;,h.ad.af
 5148,,yes,39,נָחָה,heb,word,lead,נחה,נחה,lead,,,bdb-root,a primitive root;,n.co.aa
 5149,,yes,1,נְחוּם,heb,name,Nehum,,,,נחם,,name,from 5162; comforted;,n.cr.ae
 5150,,yes,3,נִחוּם,heb,word,consoled,נחם,נחם,be sorry,,,bdb-root,or נִחֻם; from 5162;,n.cr.af
@@ -5510,13 +5510,13 @@
 5198,a,yes,1,נָטָף,heb,word,drop,נטף,נטף,drop,,,bdb-root,from 5197;,n.dc.ab
 5198,b,yes,1,נָטָף,heb,word,gum,נטף,נטף,drop,,,bdb-root,from 5197;,n.dc.ac
 5199,,yes,2,נְטֹפָה,heb,name,Netophah,,,,נטף,,name,from 5197; distillation;,n.dc.ae
-5200,,yes,11,נְטֹפָתִי,heb,word,the Neṭophathite,word:נְטֹפָתִי,,the Neṭophathite,,,bdb-primary-word,patronymic from 5199;,n.dc.af
+5200,,yes,11,נְטֹפָתִי,heb,name,the Neṭophathite,word:נְטֹפָתִי,,,,name (audit),bdb-primary-word,patronymic from 5199;,n.dc.af
 5201,,yes,9,נָטַר,heb,word,keep,נטר,נטר,keep,,,bdb-root,a primitive root;,n.dd.aa
 5202,,yes,1,נְטַר,arc,word,keep,word:נְטַר (arc),,keep,,,bdb-primary-word,(Aramaic) corresponding to 5201;,xn.ai.aa
 5203,,yes,40,נָטַשׁ,heb,word,leave,נטש,נטשׁ,leave,,,bdb-root,a primitive root;,n.de.aa
 5204,,yes,1,נִי,heb,word,wailing,נהה,נהה,wail,,,bdb-root,a doubtful word; apparently from 5091;,n.bm.ad
-5205,,yes,1,נִיד,heb,word,quivering motion,נוד,נוד,move to and fro,,,bdb-root,from 5110;,n.bu.ad
-5206,,yes,1,נִידָה,heb,word,removal,נדד I,נדד,retreat,,,bdb-root,feminine of 5205;,n.bd.ad
+5205,,yes,1,נִיד,heb,word,quivering motion,נדד I,נדד,move to and fro,,moved from נוד (audit),bdb-root,from 5110;,n.bu.ad
+5206,,yes,1,נִידָה,heb,word,removal,נדד I,נדד,move to and fro,,,bdb-root,feminine of 5205;,n.bd.ad
 5207,,yes,43,נִיחֹחַ,heb,word,a quieting,נוח,נוח,rest,,,bdb-root,or נִיחֹחַ; from 5117;,n.by.ag
 5208,,yes,2,נִיחוֹחַ,arc,word,soothing,word:נִיחוֹחַ (arc),,soothing,,,bdb-primary-word,"(Aramaic) or נִיחֹחַ; (shorter) (Aramaic), corresponding to 5207;",xn.ai.ab
 5209,,yes,3,נִין,heb,word,offspring,נון,נון,propagate,,,bdb-root,from 5125;,n.cb.ac
@@ -5696,7 +5696,7 @@
 5364,,yes,1,נִקְפָּה,heb,word,encircling rope,נקף II,נקף,go around,,,bdb-root,from 5362;,n.fi.ab
 5365,,yes,6,נָקַר,heb,word,bore,נקר,נקר,bore,,,bdb-root,a primitive root;,n.fk.aa
 5366,,yes,2,נְקָרָה,heb,word,hole,נקר,נקר,bore,,,bdb-root,from 5365;,n.fk.ab
-5367,,yes,5,נָקַשׁ,heb,word,knock,נקש,נקשׁ,knock,,,bdb-root,a primitive root;,n.fl.aa
+5367,,yes,5,נָקַשׁ,heb,word,knock,יקש,יקשׁ,lay a bait,,moved from נקש (audit),bdb-root,a primitive root;,n.fl.aa
 5368,,yes,1,נְקַשׁ,arc,word,knock,נקש,נקשׁ,knock,,Aramaic arc:נקש merged,bdb-root,(Aramaic) corresponding to 5367; used in the sense of 5362;,xn.ap.aa
 5369,,yes,16,נֵר,heb,name,Ner,,,,נור,,name,the same as 5216; lamp;,n.ch.ac
 5370,,yes,1,נֵרְגָּ֑ל,heb,name,Nergal,,,,,,name,of foreign origin;,n.fl.ac
@@ -5724,7 +5724,7 @@
 5391,a,yes,12,נָשַׁךְ,heb,word,bite,נשך,נשׁך,bite,,,bdb-root,a primitive root;,n.fv.aa
 5391,b,yes,4,נָשַׁךְ,heb,word,pay,נשך,נשׁך,bite,,,bdb-root,a primitive root;,n.fv.ac
 5392,,yes,12,נֶ֫שֶׁךְ,heb,word,interest,נשך,נשׁך,bite,,,bdb-root,from 5391;,n.fv.ab
-5393,,yes,3,נִשְׁכָּה,heb,word,chamber,word:נִשְׁכָּה,,chamber,,,bdb-primary-word,for 3957;,n.fv.ad
+5393,,yes,3,נִשְׁכָּה,heb,word,chamber,לשך,לשׁך,room,,moved from word:נִשְׁכָּה (audit),bdb-primary-word,for 3957;,n.fv.ad
 5394,,yes,7,נָשַׁל,heb,word,slip off,נשל,נשׁל,slip off,,,bdb-root,a primitive root;,n.fw.aa
 5395,,yes,1,נָשַׁם,heb,word,pant,נשם,נשׁם,pant,,,bdb-root,a primitive root;,n.fx.aa
 5396,,yes,1,נִשְׁמָא,arc,word,breath,word:נִשְׁמָא (arc),,breath,,,bdb-primary-word,(Aramaic) corresponding to 5397;,xn.aq.ac
@@ -5745,7 +5745,7 @@
 5410,a,yes,6,נָתִיב,heb,word,path,נתב,נתב,path,,,bdb-root,"or (feminine) נְתִיבָה; or נְתִבָה; (Jeremiah 6:16), from an unused root meaning to tramp;",n.gd.ab
 5410,b,yes,20,נְתִיבָה,heb,word,path,נתב,נתב,path,,,bdb-root,"or (feminine) נְתִיבָה; or נְתִבָה; (Jeremiah 6:16), from an unused root meaning to tramp;",n.gd.ac
 5411,,yes,18,נְתִינִים,heb,word,Nethinim,נתן,נתן,give,,,bdb-root,"or נָתוּן (Ezra 8:17), (the proper form as passive participle), from 5414; one given, i.e. (in the plural only",n.gg.ad
-5412,,yes,1,נְתִין,arc,word,Nᵉthinîn,word:נְתִין (arc),,Nᵉthinîn,,,bdb-primary-word,(Aramaic) corresponding to 5411,xn.aq.af
+5412,,yes,1,נְתִין,arc,word,Nᵉthinîn,נתן,,give,,moved from word:נְתִין (arc) (audit),bdb-primary-word,(Aramaic) corresponding to 5411,xn.aq.af
 5413,,yes,21,נָתַךְ,heb,word,pour forth,נתך,נתך,pour forth,,,bdb-root,a primitive root;,n.gf.aa
 5414,,yes,2015,נָתַן,heb,word,give,נתן,נתן,give,,,bdb-root,a primitive root;,n.gg.aa
 5415,,yes,7,נְתַן,arc,word,give,נתן,נתן,give,,Aramaic arc:נתן merged,bdb-root,(Aramaic) corresponding to 5414;,xn.ar.aa
@@ -5753,9 +5753,9 @@
 5417,,yes,14,נְתַנְאֵל,heb,name,Nethaneel,,,,נתן,,name,from 5414 and 410; given of God;,n.gg.ae
 5418,,yes,20,נְתַנְיָ֫הוּ,heb,name,Nethaniah,,,,נתן,,name,or נְתַנְיָהוּ; from 5414 and 3050; given of Jah;,n.gg.af
 5419,,yes,2,נְתַן־מֶ֫לֶךְ,heb,name,Nathanmelech,,,,נתן|מלך I,,name,from 5414 and 4428; given of (the) king;,n.gg.ac
-5420,,yes,1,נָתַס,heb,word,tear down,נתס,נתס,tear down,,,bdb-root,a primitive root;,n.gh.aa
+5420,,yes,1,נָתַס,heb,word,tear down,נתץ,נתץ,tear down,,moved from נתס (audit),bdb-root,a primitive root;,n.gh.aa
 5421,,yes,1,נָתַע,heb,word,break,נתע,נתע,break,,,bdb-root,for 5422;,n.gi.aa
-5422,,yes,42,נָתַץ,heb,word,pull down,נתץ,נתץ,pull down,,,bdb-root,a primitive root;,n.gj.aa
+5422,,yes,42,נָתַץ,heb,word,pull down,נתץ,נתץ,tear down,,,bdb-root,a primitive root;,n.gj.aa
 5423,,yes,27,נָתַק,heb,word,pull,נתק,נתק,pull,,,bdb-root,a primitive root;,n.gk.aa
 5424,,yes,14,נֶ֫תֶק,heb,word,scab,"נתק ‹scab, scall›",נתק,"scab, scall",,split from נתק (meaning),bdb-root,from 5423;,n.gk.ab
 5425,a,yes,3,נָתַר,heb,word,spring up,נתר I,נתר,spring up,,,bdb-root,a primitive root;,n.gl.aa
@@ -5884,7 +5884,7 @@
 5535,,yes,1,סָכַת,heb,word,be silent,סכת,סכת,be silent,,,bdb-root,a primitive root to be silent;,o.bi.aa
 5536,,yes,15,סַל,heb,word,basket,סלל II,סלל,basket,,,bdb-root,from 5549;,o.bp.ab
 5537,,yes,1,סָלָא,heb,word,weigh,סלא,סלא,weigh,,,bdb-root,a primitive root;,o.bj.aa
-5538,,yes,1,סִלָּא,heb,word,Silla,word:סִלָּא,,Silla,,,bdb-primary-word,from 5549; an embankment;,o.bi.ac
+5538,,yes,1,סִלָּא,heb,name,Silla,word:סִלָּא,,,,name (audit),bdb-primary-word,from 5549; an embankment;,o.bi.ac
 5539,,yes,1,סָלַד,heb,word,spring,סלד,סלד,spring,,,bdb-root,a primitive root;,o.bk.aa
 5540,,yes,2,סֶ֫לֶד,heb,name,Seled,,,,סלד,,name,from 5539; exultation;,o.bk.ab
 5541,a,yes,2,סָלָה,heb,word,make light of,סלה I,סלה,make light of,,,bdb-root,a primitive root;,o.bl.aa
@@ -5976,7 +5976,7 @@
 5613,,yes,6,סָפִר,arc,word,secretary,ספר,ספר,count,,Aramaic arc:ספר merged,bdb-root,(Aramaic) from the same as 5609;,xo.ag.ab
 5614,,yes,1,סְפָרַ֑ד,heb,name,Sepharad,,,,,,name,of foreign derivation;,o.ck.al
 5615,,yes,1,סְפֹרָה,heb,word,number,ספר,ספר,count,,,bdb-root,from 5608;,o.ck.ag
-5616,,yes,1,סְפַרְוִי,heb,word,of Sepharvaim,word:סְפַרְוִי,,of Sepharvaim,,,bdb-primary-word,patrial from 5617;,o.ck.an
+5616,,yes,1,סְפַרְוִי,heb,name,of Sepharvaim,word:סְפַרְוִי,,,,name (audit),bdb-primary-word,patrial from 5617;,o.ck.an
 5617,,yes,7,סְפַרְוַ֫יִם,heb,name,Sepharvaim,,,,,,name,(dual); or סְפָרִים; of foreign derivation;,o.ck.am
 5618,,yes,2,סֹפֶ֫רֶת,heb,name,Sophereth,,,,ספר,,name,"feminine active participle of 5608; a scribe (properly, female);",o.ck.ak
 5619,,yes,22,סָקַל,heb,word,stone,סקל,סקל,stone,,,bdb-root,a primitive root;,o.cl.aa
@@ -5990,7 +5990,7 @@
 5627,,yes,8,סָרָה,heb,word,turning aside,סור,סור,turn aside,,,bdb-root,from 5493;,o.au.ad
 5628,,yes,7,סָרַח,heb,word,go free,סרח,סרח,go free,,,bdb-root,a primitive root;,o.cn.aa
 5629,,yes,1,סֶ֫רַח,heb,word,excess,סרח,סרח,go free,,,bdb-root,from 5628;,o.cn.ab
-5630,,yes,2,סִרְיֹן,heb,word,armour,word:סִרְיֹן,,armour,,,bdb-primary-word,for 8302;,o.cn.ac
+5630,,yes,2,סִרְיֹן,heb,word,armour,שרה VI,שׁרה,armour,,moved from word:סִרְיֹן (audit),bdb-primary-word,for 8302;,o.cn.ac
 5631,,yes,42,סָרִיס,heb,word,eunuch,word:סָרִיס,,eunuch,,,bdb-primary-word,or סָרִס; from an unused root meaning to castrate;,o.cn.ad
 5632,,yes,5,סָרֵךְ,arc,word,chief,word:סָרֵךְ (arc),,chief,,,bdb-primary-word,(Aramaic) of foreign origin;,xo.ag.ad
 5633,a,yes,21,סֶ֫רֶן,heb,word,tyrant,word:סֶ֫רֶן,,tyrant,,,bdb-primary-word,from an unused root of uncertain meaning;,o.cn.ae
@@ -6131,20 +6131,20 @@
 5753,b,yes,10,עָוָה,heb,word,commit iniquity,עוה II,עוה,commit iniquity,,,bdb-root,a primitive root;,p.be.ac
 5754,,yes,3,עַוָּה,heb,word,distortion,עוה I,עוה,bend,,,bdb-root,intensive from 5753 abbreviated;,p.bd.ab
 5755,,yes,4,עַוָּה,heb,name,Ava,,,,עוה I,,name,"or עַוָּא; (2 Kings 17:24), for 5754;",p.be.ad
-5756,,yes,4,עוּז,heb,word,take refuge,עוז,עוז,take refuge,,,bdb-root,a primitive root;,p.bf.aa
+5756,,yes,4,עוּז,heb,word,take refuge,עזז,עזז,a barbarous,,moved from עוז (audit),bdb-root,a primitive root;,p.bf.aa
 5757,,no,2,עַוִּי,heb,name,Avvite,,,,עוה I,,name,patrial from 5755;,p.be.ae
 5758,,yes,1,עֲוָיָה,arc,word,iniquity,word:עֲוָיָה (arc),,iniquity,,,bdb-primary-word,(Aramaic) from a root corresponding to 5753;,xp.ad.ab
 5759,,yes,2,עֲוִיל,heb,word,young boy,עול II,עול,young boy,,,bdb-root,from 5764;,p.bh.ab
 5760,,no,1,עֲוִיל,heb,word,unjust one,עול III,עול,act wrongfully,,,bdb-root,from 5765;,p.bi.ae
 5761,,yes,2,עַוִּים,heb,name,Avim,,,,,,name,plural of 5757;,p.bf.ad
 5762,,yes,3,עֲוִית,heb,name,Avith,,,,עוה I|עוה II,,name,or perhaps (עַיּוֹת (as if plural of 5857) (עַיוּת; from 5753; ruin;,p.bf.ae
-5763,,yes,5,עוּל,heb,word,give suck,עול I,עול,give suck,,,bdb-root,a primitive root;,p.bg.aa
-5764,,yes,3,עוּל,heb,word,sucking child,עול I,עול,give suck,,,bdb-root,from 5763;,p.bg.ab
+5763,,yes,5,עוּל,heb,word,give suck,עלל II,עלל,give suck,,moved from עול I (audit),bdb-root,a primitive root;,p.bg.aa
+5764,,yes,3,עוּל,heb,word,sucking child,עלל II,עלל,give suck,,moved from עול I (audit),bdb-root,from 5763;,p.bg.ab
 5765,,yes,2,עָוַל,heb,word,act wrongfully,עול III,עול,act wrongfully,,,bdb-root,a primitive root;,p.bi.ac
 5766,a,yes,22,עָ֫וֶל,heb,word,injustice,עול III,עול,act wrongfully,,,bdb-root,or עָוֶל; and (feminine) עַוְלָה; or עוֹלָה; or עֹלָה; from 5765;,p.bi.ab
 5766,b,yes,32,עַוְלָה,heb,word,injustice,עול III,עול,act wrongfully,,,bdb-root,or עָוֶל; and (feminine) עַוְלָה; or עוֹלָה; or עֹלָה; from 5765;,p.bi.ad
 5767,,yes,5,עַוָּל,heb,word,unjust,עול III,עול,act wrongfully,,,bdb-root,intensive from 5765;,p.bi.af
-5768,,yes,20,עוֹלֵל,heb,word,child,עלל II,עלל,act the child,,,bdb-root,or עֹלָל; from 5763;,p.cv.ab
+5768,,yes,20,עוֹלֵל,heb,word,child,עלל II,עלל,give suck,,,bdb-root,or עֹלָל; from 5763;,p.cv.ab
 5769,,yes,438,עוֹלָם,heb,word,long duration,עלם III,עלם,long duration,,,bdb-root,or עֹלָם; from 5956;,p.cz.ab
 5770,,no,1,עִין,heb,word,eye,עין I,עין,eye,,,bdb-root,denominative from 5869;,p.ck.ab
 5771,,yes,232,עָוֺן,heb,word,iniquity,עוה II,עוה,commit iniquity,,,bdb-root,"or עָווֹן; (2 Kings 7:9; Psalm 51:5 [7]), from 5753;",p.be.ab
@@ -6172,10 +6172,10 @@
 5791,,yes,11,עָוַת,heb,word,be bent,עות I,עות,be bent,,,bdb-root,a primitive root;,p.bt.aa
 5792,,yes,1,עַוָּתָה,heb,word,subversion,עות I,עות,be bent,,,bdb-root,from 5791;,p.bt.ab
 5793,,yes,2,עוּתַי,heb,name,Uthai,,,,עות II,,name,from 5790; succoring;,p.bu.ab
-5794,,yes,24,עַז,heb,word,strong,עזז,עזז,be strong,,,bdb-root,from 5810;,p.bx.ab
+5794,,yes,24,עַז,heb,word,strong,עזז,עזז,a barbarous,,,bdb-root,from 5810;,p.bx.ab
 5795,,yes,74,עֵז,heb,word,she-goat,ענז,ענז,she-goat,,,bdb-root,from 5810;,p.dx.ab
 5796,,yes,1,עֵז,arc,word,she,ענז,ענז,she-goat,,Aramaic arc:ענז merged,bdb-root,(Aramaic) corresponding to 5795,xp.ak.ab
-5797,,yes,92,עֹז,heb,word,strength,עזז,עזז,be strong,,,bdb-root,or (fully) עוֹז; from 5810;,p.bx.ac
+5797,,yes,92,עֹז,heb,word,strength,עזז,עזז,a barbarous,,,bdb-root,or (fully) עוֹז; from 5810;,p.bx.ac
 5798,a,yes,13,עֻזָּא,heb,name,Uzza,,,,עזז,,name,or עֻזָּה; feminine of 5797; strength;,p.bx.ag
 5798,b,yes,1,עֻזָּה,heb,name,Uzza,,,,עזז,,name,or עֻזָּה; feminine of 5797; strength;,p.bx.ah
 5799,,yes,4,עֲזָאזֵל,heb,word,entire removal,word:עֲזָאזֵל,,entire removal,,,bdb-primary-word,from 5795 and 235;,p.bu.ae
@@ -6183,23 +6183,23 @@
 5800,b,yes,1,עָזַב,heb,word,restore,עזב II,עזב,restore,,,bdb-root,a primitive root;,p.bw.aa
 5801,,yes,7,עִזָּבוֹן,heb,word,wares,עזב I ‹wares›,עזב,wares,,split from עזב I (meaning),bdb-root,"from 5800 in the sense of letting go (for a price, i.e. selling);",p.bv.ad
 5802,,yes,1,עַזְבּוּק,heb,name,Azbuk,,,,עזז|בוק,,name,from 5794 and the root of 950; stern depopulator;,p.bx.ar
-5803,,yes,4,עַזְגָּד,heb,name,Azgad,,,,עזז|גדד,,name,from 5794 and 1409; stern troop;,p.bx.as
+5803,,yes,4,עַזְגָּד,heb,name,Azgad,,,,עזז|גדד ‹fortune›,,name,from 5794 and 1409; stern troop;,p.bx.as
 5804,,yes,21,עַזָּה,heb,name,Azzah,,,,עזז,,name,feminine of 5794; strong;,p.bw.ac
 5805,,yes,1,עֲזוּבָה,heb,word,forsakenness,עזב I,עזב,leave,,,bdb-root,feminine passive participle of 5800;,p.bv.ab
 5806,,yes,4,עֲזוּבָה,heb,name,Azubah,,,,עזב I,,name,the same as 5805;,p.bv.ac
-5807,,yes,3,עֱזוּז,heb,word,strength,עזז,עזז,be strong,,,bdb-root,from 5810;,p.bx.ad
-5808,,yes,2,עִזּוּז,heb,word,mighty,עזז,עזז,be strong,,,bdb-root,from 5810;,p.bx.ae
+5807,,yes,3,עֱזוּז,heb,word,strength,עזז,עזז,a barbarous,,,bdb-root,from 5810;,p.bx.ad
+5808,,yes,2,עִזּוּז,heb,word,mighty,עזז,עזז,a barbarous,,,bdb-root,from 5810;,p.bx.ae
 5809,,yes,3,עַזּוּר,heb,name,Azur,,,,עזר I,,name,or עַזֻּר; from 5826; helpful;,p.bz.ah
-5810,,yes,12,עָזַז,heb,word,be strong,עזז,עזז,be strong,,,bdb-root,a primitive root;,p.bx.aa
+5810,,yes,12,עָזַז,heb,word,be strong,עזז,עזז,a barbarous,,,bdb-root,a primitive root;,p.bx.aa
 5811,,yes,1,עָזָז,heb,name,Azaz,,,,עזז,,name,from 5810; strong;,p.bx.af
 5812,,yes,3,עֲזַזְיָ֫הוּ,heb,name,Azaziah,,,,עזז,,name,from 5810 and 3050; Jah has strengthened;,p.bx.aj
 5813,,yes,11,עֻזִּי,heb,name,Uzzi,,,,עזז,,name,from 5810; forceful;,p.bx.ao
 5814,,yes,1,עֻזִּיָּא,heb,name,Uzzia,,,,עזז,,name,perhaps for 5818;,p.bx.an
-5815,,yes,1,עֲזִיאֵל,heb,name,Aziel. Compare,,,,עוז,,name,from 5756 and 410; strengthened of God;,p.bx.ap
+5815,,yes,1,עֲזִיאֵל,heb,name,Aziel. Compare,,,,עזז,,name,from 5756 and 410; strengthened of God;,p.bx.ap
 5816,,yes,16,עֻזִּיאֵל,heb,name,Uzziel,,,,עזז,,name,from 5797 and 410; strength of God;,p.bx.ak
 5817,,yes,2,עׇזִּיאֵלִי,heb,name,Uzzielite,,,,עזז,,name,patronymically from 5816;,p.bx.al
 5818,,yes,27,עֻזִּיָּהוּ,heb,name,Uzziah,,,,עזז,,name,or עֻזִּיָּהוּ; from 5797 and 3050; strength of Jah;,p.bx.am
-5819,,yes,1,עֲזִיזָא,heb,name,Aziza,,,,עוז,,name,from 5756; strengthfulness;,p.bx.ai
+5819,,yes,1,עֲזִיזָא,heb,name,Aziza,,,,עזז,,name,from 5756; strengthfulness;,p.bx.ai
 5820,,yes,8,עַזְמָ֫וֶת,heb,name,Azmaveth. See also,,,,עזז|מות,,name,from 5794 and 4194; strong one of death;,p.bx.at
 5821,,yes,1,עַזָּן,heb,name,Azzan,,,,עזז,,name,from 5794; strong one;,p.bx.av
 5822,,yes,2,עׇזְנִיָּה,heb,word,osprey,עזז ‹osprey›,עזז,osprey,,split from עזז (meaning),bdb-root,probably feminine of 5797;,p.bx.aw
@@ -6349,12 +6349,12 @@
 5952,,yes,1,עֲלִי,arc,word,roof-chamber,עלה,עלה,go up,,Aramaic arc:עלה merged,bdb-root,from 5927;,xp.ae.ae
 5953,a,yes,13,עָלַל,heb,word,act severely,"עלל I ‹act, deed, wantonness›",עלל,"act, deed, wantonness",,split from עלל I (meaning),bdb-root,a primitive root;,p.cu.aa
 5953,b,yes,5,עָלַל,heb,word,glean,עלל I,עלל,act severely,,,bdb-root,a primitive root;,p.cu.ac
-5953,c,yes,1,עָלַל,heb,word,act the child,עלל II,עלל,act the child,,,bdb-root,a primitive root;,p.cv.ac
+5953,c,yes,1,עָלַל,heb,word,act the child,עלל II,עלל,give suck,,,bdb-root,a primitive root;,p.cv.ac
 5953,d,yes,1,עָלַל,heb,word,insert,"עלל III ‹insert, thrust in›",עלל,"insert, thrust in",,split from עלל III (meaning),bdb-root,a primitive root;,p.cw.aa
 5954,,yes,17,עֲלַל,arc,word,go in,arc:עלל,עלל,go in,,,bdb-root,"(Aramaic) corresponding to 5953 (in the sense of thrusting oneself in),",xp.ag.aa
 5955,,yes,6,עֹלֵלוֹת,heb,word,gleaning,עלל I,עלל,act severely,,,bdb-root,feminine active participle of 5953;,p.cu.ab
 5956,,yes,28,עָלַם,heb,word,conceal,עלם I,עלם,conceal,,,bdb-root,a primitive root;,p.cx.aa
-5957,,yes,20,עָלַם,arc,word,perpetuity,word:עָלַם (arc),,perpetuity,,,bdb-primary-word,(Aramaic) corresponding to 5769;,xp.ag.ac
+5957,,yes,20,עָלַם,arc,word,perpetuity,עלם III,,long duration,,moved from word:עָלַם (arc) (audit),bdb-primary-word,(Aramaic) corresponding to 5769;,xp.ag.ac
 5958,,yes,2,עֶ֫לֶם,heb,word,young man,עלם II,עלם,young woman,,,bdb-root,from 5956; (compare 5959),p.cy.ab
 5959,,yes,7,עַלְמָה,heb,word,young woman,עלם II,עלם,young woman,,,bdb-root,feminine of 5958;,p.cy.ac
 5960,,yes,1,עַלְמוֹן,heb,name,Almon,,,,עלם I|ידה|word:בַּ֫יִת|דבל,,name,from 5956; hidden; See also 5963.,p.cx.ac
@@ -6383,7 +6383,7 @@
 5981,,yes,1,עֻמָּה,heb,name,Ummah,,,,,,name,the same as 5980; association;,p.dj.af
 5982,,yes,112,עַמּוּד,heb,word,pillar,עמד,עמד,take one’s stand,,,bdb-root,or עַמֻּד; from 5975;,p.df.ad
 5983,,yes,106,עַמּוֹן,heb,name,Ammon,,,,עמם I,,name,"from 5971; tribal, i.e. inbred;",p.dj.ag
-5984,,yes,18,עַמּוֹנִי,heb,word,Ammonite,word:עַמּוֹנִי,,,,,strongs-only,patronymically from 5983;,p.dj.ah
+5984,,yes,18,עַמּוֹנִי,heb,name,Ammonite,word:עַמּוֹנִי,,,,name (audit),strongs-only,patronymically from 5983;,p.dj.ah
 5985,,no,4,עַמּוֹנִית,heb,word,Ammonite,word:עַמּוֹנִית,,,,,strongs-only,feminine of 5984;,p.dj.ah
 5986,,yes,7,עָמוֹס,heb,name,Amos,,,,עמס,,name,from 6006; burdensome;,p.dl.ab
 5987,,yes,2,עָמוֹק,heb,name,Amok,,,,עמק,,name,from 6009; deep;,p.dm.af
@@ -6393,7 +6393,7 @@
 5991,,yes,1,עַמִּיחוּר,heb,name,Ammihud (from the margin),,,,עמם I|חור I,,name,from 5971 and 2353; people of nobility;,p.dj.aj
 5992,,yes,13,עַמִּינָדָב,heb,name,Amminadab,,,,עמם I|נדב,,name,from 5971 and 5068; people of liberality;,p.dj.am
 5993,,no,0,עַמִּי נָדִיב,heb,name,Amminadib,,,,עמם I|נדב,,name,from 5971 and 5081; my people (is) liberal;,p.di.ab
-5994,,yes,1,עֲמִיק,arc,word,deep,word:עֲמִיק (arc),,deep,,,bdb-primary-word,(Aramaic) corresponding to 6012;,xp.ah.ab
+5994,,yes,1,עֲמִיק,arc,word,deep,עמק,,be deep,,moved from word:עֲמִיק (arc) (audit),bdb-primary-word,(Aramaic) corresponding to 6012;,xp.ah.ab
 5995,,yes,4,עָמִיר,heb,word,swath,עמר I,עמר,bind sheaves,,,bdb-root,from 6014;,p.dn.ad
 5996,,yes,5,עַמִּישַׁדָּ֑י,heb,name,Ammishaddai,,,,עמם I|word:שַׁדַּי,,name,from 5971 and 7706; people of (the) Almighty;,p.dj.an
 5997,,yes,12,עָמִית,heb,word,associate,עמה,עמה,associate,,,bdb-root,from a primitive root meaning to associate;,p.dg.ab
@@ -6582,7 +6582,7 @@
 6162,,yes,3,עֵרָבוֹן,heb,word,pledge,ערב II,ערב,take on pledge,,,bdb-root,from 6148 (in the sense of exchange);,p.fc.ac
 6163,a,yes,2,עֲרָבִי,heb,name,steppe-dweller,ערב IV,ערב,,,name (audit),bdb-root,or עַרְבִי; patrial from 6152;,p.fe.ac
 6163,b,yes,8,עַרְבִי,heb,name,Arabian,,,,ערב IV,,name,or עַרְבִי; patrial from 6152;,p.fe.ae
-6164,,yes,2,עַרְבָתִי,heb,word,place of the depression,word:עַרְבָתִי,,place of the depression,,,bdb-primary-word,patrial from 1026;,b.bp.bo
+6164,,yes,2,עַרְבָתִי,heb,name,place of the depression,word:עַרְבָתִי,,,,name (audit),bdb-primary-word,patrial from 1026;,b.bp.bo
 6165,,yes,3,עָרַג,heb,word,long for,ערג ‹long for›,ערג,long for,,split from ערג (meaning),bdb-root,a primitive root;,p.fh.aa
 6166,a,yes,4,עֲרָד,heb,name,Arad,,,,,,name,from an unused root meaning to sequester itself; fugitive;,p.fh.ac
 6166,b,yes,1,עֲרָד,heb,name,Arad,,,,,,name,from an unused root meaning to sequester itself; fugitive;,p.fh.ad
@@ -6677,7 +6677,7 @@
 6251,,yes,4,עַשְׁתָּרוֹת,heb,word,young,word:עַשְׁתְּרָה,,,,,strongs-only,probably from 6238;,p.gh.ag
 6252,,yes,12,עַשְׁתָּרוֹת,heb,name,Asharoth,,,,,,name,or עַשְׁתָּרֹת; plural of 6251;,p.gh.ah
 6253,,yes,3,עַשְׁתֹּ֫רֶת,heb,name,Ashtoreth,,,,,,name,probably for 6251;,p.gh.ae
-6254,,yes,1,עַשְׁתְּרָתִי,heb,word,Ashterathite,word:עַשְׁתְּרָתִי,,,,,strongs-only,patrial from 6252;,p.gh.ai
+6254,,yes,1,עַשְׁתְּרָתִי,heb,name,Ashterathite,word:עַשְׁתְּרָתִי,,,,name (audit),strongs-only,patrial from 6252;,p.gh.ai
 6255,,yes,2,עַשְׁתְּרֹת קַרְנַיִם,heb,name,Ashtoreth Karnaim,,,,קרן,,name,from 6252 and the dual of 7161; Ashtaroth of (the) double horns (a symbol of the deity);,p.gh.ah
 6256,,yes,296,עֵת,heb,word,time,"ענה I ‹time, now›",ענה,"time, now",,split from ענה I (meaning),bdb-root,from 5703;,p.dt.ac
 6257,,yes,2,עָתֹד,heb,word,be ready,עתד ‹ready›,עתד,ready,,split from עתד (meaning),bdb-root,a primitive root;,p.gi.aa
@@ -6988,7 +6988,7 @@
 6544,b,yes,15,פָּרַע,heb,word,let go,פרע III,פרע,let go,,,bdb-root,a primitive root;,q.dh.aa
 6545,,yes,2,פֶּ֫רַע,heb,word,long hair,פרע II,פרע,long hair,,,bdb-root,from 6544;,q.dg.ab
 6546,,yes,2,פֶּ֫רַע,heb,word,leader,פרע I,פרע,act as leader,,,bdb-root,feminine of 6545 (in the sense of beginning);,q.df.ab
-6547,,yes,268,פַּרְעֹה,heb,word,Pharaoh,word:פַּרְעֹה,,Pharaoh,,,bdb-primary-word,of Egyptian derivation;,q.dh.ab
+6547,,yes,268,פַּרְעֹה,heb,name,Pharaoh,word:פַּרְעֹה,,,,name (audit),bdb-primary-word,of Egyptian derivation;,q.dh.ab
 6548,,yes,2,חָפְרַע,heb,name,Pharaoh-hophra,,,,,,name,of Egyptian derivation;,h.et.ab
 6549,,no,10,פַּרְעֹה נְכֹה,heb,name,Pharaoh-necho,,,,,,name,or פַּרְעֹה נְכוֹ; of Egyptian derivation;,n.dk.af
 6550,,yes,2,פַּרְעֹשׁ,heb,word,flea,word:פַּרְעֹשׁ,,flea,,,bdb-primary-word,probably from 6544 and 6211;,q.dh.ac
@@ -7000,7 +7000,7 @@
 6556,,yes,19,פֶּ֫רֶץ,heb,word,bursting forth,פרץ I,פרץ,break through,,,bdb-root,from 6555;,q.di.ab
 6557,,yes,15,פֶּ֫רֶץ,heb,name,Perez,,,,פרץ I,,name,the same as 6556;,q.di.ac
 6558,,yes,1,פַּרְצִי,heb,name,Partsite,,,,פרץ I,,name,patronymically from 6557;,q.di.ad
-6559,,yes,1,פְּרָצִים,heb,name,Perazim,,,,פרץ I,,name,plural of 6556; breaks;,q.di.ac
+6559,,yes,1,פְּרָצִים,heb,word,Perazim,פרץ I,פרץ,break through,,name read as a word (name_words),name,plural of 6556; breaks;,q.di.ac
 6560,,yes,4,פֶּרֶץ עֻזָּא,heb,name,Perezuzza,,,,פרץ I|עזז,,name,from 6556 and 5798; break of Uzza;,q.di.ac
 6561,,yes,10,פָּרַק,heb,word,tear apart,פרק,פרק,tear apart,,,bdb-root,a primitive root;,q.dk.aa
 6562,,yes,1,פְּרַק,arc,word,tear away,פרק,פרק,tear apart,,Aramaic arc:פרק merged,bdb-root,(Aramaic) corresponding to 6561;,xq.af.aa
@@ -7017,8 +7017,8 @@
 6571,a,yes,5,פָּרָשׁ,heb,word,horse,פרש V,פרשׁ,horseman,,,bdb-root,from 6567; (compare 5483),q.ds.ab
 6571,b,yes,52,פָּרָשׁ,heb,word,horseman,פרש V,פרשׁ,horseman,,,bdb-root,from 6567; (compare 5483),q.ds.ac
 6572,a,yes,1,פַּרְשֶׁ֫גֶן,heb,word,copy,word:פַּרְשֶׁ֫גֶן,,copy,,,bdb-primary-word,or פַּתְשֶׁגֶן; of foreign origin;,q.ds.ad
-6572,b,yes,3,פַּתְשֶׁ֫גֶן,heb,word,copy,word:פַּתְשֶׁ֫גֶן,,copy,,,bdb-primary-word,or פַּתְשֶׁגֶן; of foreign origin;,q.ef.ae
-6573,,yes,3,פַּרְשֶׁ֫גֶן,arc,word,copy,word:פַּרְשֶׁ֫גֶן (arc),,copy,,,bdb-primary-word,(Aramaic) corresponding to 6572,xq.ag.ab
+6572,b,yes,3,פַּתְשֶׁ֫גֶן,heb,word,copy,word:פַּרְשֶׁ֫גֶן,,copy,,moved from word:פַּתְשֶׁ֫גֶן (audit),bdb-primary-word,or פַּתְשֶׁגֶן; of foreign origin;,q.ef.ae
+6573,,yes,3,פַּרְשֶׁ֫גֶן,arc,word,copy,word:פַּרְשֶׁ֫גֶן,,copy,,moved from word:פַּרְשֶׁ֫גֶן (arc) (audit),bdb-primary-word,(Aramaic) corresponding to 6572,xq.ag.ab
 6574,,yes,1,פַּרְשְׁדֹ֑נָה,heb,word,fœces,word:פַּרְשְׁדֹ֑נָה,,fœces,,,bdb-primary-word,perhaps by compounding 6567 and 6504 (in the sense of straddling) (compare 6576);,q.ds.ae
 6575,,yes,2,פָּרָשָׁה,heb,word,exact statement,פרש II,פרשׁ,make distinct,,,bdb-root,from 6567;,q.dp.ab
 6576,,yes,1,פַּרְשֵׁז,heb,word,a spreading his cloud upon it,פרש I,פרשׂ,spread out,,,bdb-root,a root apparently formed by compounding 6567 and that of 6518 (compare 6574);,q.do.ac
@@ -7263,7 +7263,7 @@
 6789,,yes,15,צָמַת,heb,word,put an end to,צמת,צמת,put an end to,,,bdb-root,a primitive root;,r.cn.aa
 6790,,yes,10,צִן,heb,name,Zin,,,,,,name,from an unused root meaning to prick; a crag;,r.cn.ac
 6791,,yes,2,צֵן,heb,word,thorn,צנן I,צנן,thorn,,,bdb-root,from an unused root meaning to be prickly;,r.cq.ab
-6792,,yes,2,צֹנֶה,heb,word,flocks,word:צֹנֶה,,flocks,,,bdb-primary-word,or צֹנֶה; for 6629;,r.cn.ae
+6792,,yes,2,צֹנֶה,heb,word,flocks,צאן,צאן,small cattle,,moved from word:צֹנֶה (audit),bdb-primary-word,or צֹנֶה; for 6629;,r.cn.ae
 6793,a,yes,1,צִנָּה,heb,word,hook,צנן I,צנן,thorn,,,bdb-root,feminine of 6791;,r.cq.ac
 6793,b,yes,1,צִנָּה,heb,word,coolness,צנן II,צנן,coolness,,,bdb-root,feminine of 6791;,r.cr.ab
 6793,c,yes,20,צִנָּה,heb,word,shield,צנן III,צנן,shield,,,bdb-root,feminine of 6791;,r.cs.ab
@@ -7450,7 +7450,7 @@
 6957,a,yes,8,קַו,heb,word,cord,word:קַו,,cord,,,bdb-primary-word,or קָו; from 6960 (compare 6961);,s.ap.ak
 6957,b,yes,12,קַו,heb,word,line,"קוה I ‹line, cord›",קוה,"line, cord",,split from קוה I (meaning),bdb-root,or קָו; from 6960 (compare 6961);,s.aq.ab
 6958,,yes,8,קִיא,heb,word,vomit up,קיא,קיא,vomit up,,,bdb-root,"or קָיָה; (Jeremiah 25:27), a primitive root;",s.bi.aa
-6959,,yes,2,קוֹבַע,heb,word,helmet,word:קוֹבַע,,helmet,,,bdb-primary-word,a form collateral to 3553;,s.ap.am
+6959,,yes,2,קוֹבַע,heb,word,helmet,word:כּוֹבַע,,helmet,,moved from word:קוֹבַע (audit),bdb-primary-word,a form collateral to 3553;,s.ap.am
 6960,a,yes,46,קָוָה,heb,word,wait for,קוה I,קוה,wait for,,,bdb-root,a primitive root;,s.aq.aa
 6960,b,yes,3,קָוָה,heb,word,collect,קוה II,קוה,collect,,,bdb-root,a primitive root;,s.ar.aa
 6961,,yes,4,קוה,heb,word,cord,"קוה I ‹line, cord›",קוה,"line, cord",,split from קוה I (meaning),bdb-root,from 6960;,s.aq.ac
@@ -7458,7 +7458,7 @@
 6963,a,yes,505,קוֹל,heb,word,sound,קול,קול,sound,,,bdb-root,or קֹל; from an unused root meaning to call aloud;,s.au.ab
 6963,b,yes,1,קֹל,heb,word,lightness,קלל,קלל,be slight,,,bdb-root,or קֹל; from an unused root meaning to call aloud;,s.br.ac
 6964,,yes,2,קוֹלָיָה,heb,name,Kolaiah,,,,קול,,name,from 6963 and 3050; voice of Jah;,s.au.ac
-6965,a,yes,1,לֵב קָמָי,heb,name,Leb Qamay,,,,,,name,a primitive root;,l.ai.ae
+6965,a,yes,1,לֵב קָמָי,heb,word,Leb Qamay,קום,קום,arise,,name read as a word (name_words),name,a primitive root;,l.ai.ae
 6965,b,yes,627,קוּם,heb,word,arise,קום,קום,arise,,,bdb-root,a primitive root;,s.av.aa
 6966,,yes,36,קוּם,arc,word,arise,קום,קום,arise,,Aramaic arc:קום merged,bdb-root,(Aramaic) corresponding to 6965,xs.ad.aa
 6967,,yes,46,קוֹמָה,heb,word,height,קום,קום,arise,,,bdb-root,from 6965;,s.av.ab
@@ -7479,8 +7479,8 @@
 6980,,yes,2,קוּר,heb,word,thread,קור II,קור,thread,,,bdb-root,from 6979;,s.ba.ab
 6981,,yes,3,קוֹרֵא,heb,name,Kore,,,,קרא I,,name,"or קֹרֵא; (1 Chronicles 26:1), active participle of 7121; crier;",s.cy.ac
 6982,,yes,5,קוֹרָה,heb,word,rafter,"קרה ‹beams, rafters›",קרה,"beams, rafters",,split from קרה (meaning),bdb-root,or קֹרָה; from 6979;,s.dc.ae
-6983,,yes,1,קוּשׁ,heb,word,lay bait,קוש,קושׁ,lay bait,,,bdb-root,"a primitive root; to bend; used only as denominative for 3369,",s.bb.aa
-6984,,yes,1,קוּשָׁיָ֫הוּ,heb,name,Kushaiah,,,,קוש,,name,from the passive participle of 6983 and 3050; entrapped of Jah;,s.bb.ab
+6983,,yes,1,קוּשׁ,heb,word,lay bait,יקש,יקשׁ,lay a bait,,moved from קוש (audit),bdb-root,"a primitive root; to bend; used only as denominative for 3369,",s.bb.aa
+6984,,yes,1,קוּשָׁיָ֫הוּ,heb,name,Kushaiah,,,,יקש,,name,from the passive participle of 6983 and 3050; entrapped of Jah;,s.bb.ab
 6985,,yes,1,קָ֔ט,heb,word,only,word:קָ֔ט,,only,,,bdb-primary-word,from 6990 in the sense of abbreviation;,s.bb.ad
 6986,,yes,3,קֶ֫טֶב,heb,word,destruction,קטב,קטב,destruction,,,bdb-root,from an unused root meaning to cut off;,s.bc.ab
 6987,,yes,1,קֹטֶב,heb,word,destruction,קטב,קטב,destruction,,,bdb-root,from the same as 6986;,s.bc.ab
@@ -7517,7 +7517,7 @@
 7014,b,yes,16,קַ֫יִן,heb,name,Cain,,,,קין ‹spear›|קנה I,,name,the same as 7013 (with a play upon the affinity to 7069);,s.bk.ae
 7015,,yes,18,קִינָה,heb,word,elegy,קין,קין,chant an elegy,,,bdb-root,from 6969;,s.bk.ah
 7016,,yes,1,קִינָה,heb,name,Kinah,,,,קין,,name,the same as 7015;,s.bk.ad
-7017,,yes,13,קֵינִי,heb,word,Kenite,word:קֵינִי,,Kenite,,,bdb-primary-word,"or קִינִי; (1 Chronicles 2:55), patronymic from 7014;",s.bk.af
+7017,,yes,13,קֵינִי,heb,name,Kenite,word:קֵינִי,,,,name (audit),bdb-primary-word,"or קִינִי; (1 Chronicles 2:55), patronymic from 7014;",s.bk.af
 7018,,yes,6,קֵינָן,heb,name,Cainan,,,,קנן,,name,from the same as 7064; fixed;,s.bk.ag
 7019,,yes,20,קַ֫יִץ,heb,word,summer,קיץ II,קיץ,summer,,,bdb-root,from 6972;,s.bm.ab
 7020,,yes,4,קִיצוֹן,heb,word,at the end,קצץ,קצץ,cut off,,,bdb-root,from 6972;,s.cv.ad
@@ -7528,9 +7528,9 @@
 7024,b,yes,4,קִיר,heb,name,Kir,,,,word:קִיר,,name,the same as 7023; fortress;,s.bm.ah
 7025,,yes,10,קִיר חֶרֶשׂ,heb,name,Kir-haraseth,,,,word:קִיר|חרש I,,name,or (feminine of the latter word) קִיר חֲרֶשֶׂת; from 7023 and 2789; fortress of earthenware;,s.bm.ag
 7026,,yes,2,קֵרֹס,heb,name,Keros,,,,קרס,,name,or קֵרֹס; from the same as 7166; ankled;,s.dh.ad
-7027,,yes,21,קִישׁ,heb,name,Kish,,,,קוש,,name,from 6983; a bow;,s.bm.aj
-7028,,yes,6,קִישׁוֹן,heb,name,Kishon,,,,קוש,,name,from 6983; winding;,s.bm.ak
-7029,,yes,1,קִישִׁי,heb,name,Kishi,,,,קוש,,name,from 6983; bowed;,s.bb.ab
+7027,,yes,21,קִישׁ,heb,name,Kish,,,,יקש,,name,from 6983; a bow;,s.bm.aj
+7028,,yes,6,קִישׁוֹן,heb,name,Kishon,,,,יקש,,name,from 6983; winding;,s.bm.ak
+7029,,yes,1,קִישִׁי,heb,name,Kishi,,,,יקש,,name,from 6983; bowed;,s.bb.ab
 7030,,yes,8,קַתָרֹס,arc,word,lyre,word:קַתָרֹס (arc),,lyre,,,bdb-primary-word,(Aramaic) of Greek origin;,xs.af.ae
 7031,,yes,13,קַל,heb,word,light,קלל,קלל,be slight,,,bdb-root,contracted from 7043;,s.br.ab
 7032,,yes,7,קָל,arc,word,voice,קול,קול,sound,,Aramaic arc:קול merged,bdb-root,(Aramaic) corresponding to 6963,xs.ac.ab
@@ -7621,7 +7621,7 @@
 7110,b,yes,1,קֶ֫צֶף,heb,word,splinter,קצף II,קצף,a snapping,,,bdb-root,from 7107;,s.cu.ac
 7111,,yes,1,קְצָפָה,heb,word,a snapping,קצף II,קצף,a snapping,,,bdb-root,from 7107;,s.cu.ab
 7112,,yes,14,קָצַץ,heb,word,cut off,קצץ,קצץ,cut off,,,bdb-root,a primitive root;,s.cv.aa
-7113,,yes,1,קְצַץ,arc,word,cut off,קצה I,קצא,cut off,,Aramaic arc:קצא merged,bdb-root,(Aramaic) corresponding to 7112,xs.ah.aa
+7113,,yes,1,קְצַץ,arc,word,cut off,קצץ,קצא,cut off,,Aramaic arc:קצא merged; moved from קצה I (audit),bdb-root,(Aramaic) corresponding to 7112,xs.ah.aa
 7114,a,yes,15,קָצֵר,heb,word,be short,קצר I,קצר,be short,,,bdb-root,a primitive root;,s.cw.aa
 7114,b,yes,36,קָצַר,heb,word,reap,קצר II,קצר,reap,,,bdb-root,a primitive root;,s.cx.aa
 7115,,yes,1,קֹ֫צֶר,heb,word,shortness,קצר I,קצר,be short,,,bdb-root,from 7114;,s.cw.ac
@@ -7714,7 +7714,7 @@
 7197,a,yes,6,קָשַׁשׁ,heb,word,gather stubble,קשש II,קשׁשׁ,gather stubble,,,bdb-root,a primitive root; to become sapless through drought; used only as denominative from 7179;,s.dx.ac
 7197,b,yes,2,קָשַׁשׁ,heb,word,gather stubble,קשש III,קשׁשׁ,gather stubble,,,bdb-root,a primitive root; to become sapless through drought; used only as denominative from 7179;,s.dy.aa
 7198,,yes,76,קֶ֫שֶׁת,heb,word,bow,word:קֶ֫שֶׁת,,bow,,,bdb-primary-word,from 7185 in the original sense (of 6983) of bending;,s.dy.ab
-7199,,yes,1,קַשָּׁת,heb,word,bowman,word:קַשָּׁת,,bowman,,,bdb-primary-word,intensive (as denominative) from 7198;,s.dy.ac
+7199,,yes,1,קַשָּׁת,heb,word,bowman,word:קֶ֫שֶׁת,,bow,,moved from word:קַשָּׁת (audit),bdb-primary-word,intensive (as denominative) from 7198;,s.dy.ac
 7200,,yes,1314,רָאָה,heb,word,see,ראה,ראה,see,,,bdb-root,a primitive root;,t.ab.aa
 7201,,yes,1,רָאָה,heb,word,kite,דאה,דאה,fly swiftly,,,bdb-root,from 7200;,d.ad.ab
 7202,,yes,1,רָאֶה,heb,word,seeing,ראה,ראה,see,,,bdb-root,from 7200;,t.ab.ab
@@ -7744,23 +7744,23 @@
 7224,,yes,1,רִאשֹׁנִי,heb,word,first,ראש,ראשׁ,head,,,bdb-root,from 7223;,t.ad.ae
 7225,,yes,51,רֵאשִׁית,heb,word,beginning,ראש,ראשׁ,head,,,bdb-root,from the same as 7218;,t.ad.ag
 7226,,yes,1,רַאֲשֹׁת,heb,word,place at the head,ראש,ראשׁ,head,,,bdb-root,from 7218;,t.ad.ai
-7227,a,yes,433,רַב,heb,word,much,רבב I,רבב,be many,,,bdb-root,by contracted from 7231;,t.ae.ab
-7227,b,yes,28,רַב,heb,word,chief,רבב I,רבב,be many,,,bdb-root,by contracted from 7231;,t.ae.ac
+7227,a,yes,433,רַב,heb,word,much,רבב I,רבב,be much,,,bdb-root,by contracted from 7231;,t.ae.ab
+7227,b,yes,28,רַב,heb,word,chief,רבב I,רבב,be much,,,bdb-root,by contracted from 7231;,t.ae.ac
 7228,,yes,2,רַב,heb,word,archer,רבב II,רבב,shoot,,,bdb-root,by contraction from 7232; (or perhaps the same as 7227),t.af.ab
-7229,,yes,15,רַב,arc,word,great,רבב I,רבב,be many,,Aramaic arc:רבב merged,bdb-root,(Aramaic) corresponding to 7227,xt.ab.ab
-7230,,yes,150,רֹב,heb,word,multitude,רבב I,רבב,be many,,,bdb-root,from 7231;,t.ae.ae
-7231,,yes,13,רָבַב,heb,word,be many,רבב I,רבב,be many,,,bdb-root,a primitive root; (compare 7241); also as denominative from 7233;,t.ae.aa
+7229,,yes,15,רַב,arc,word,great,רבב I,רבב,be much,,Aramaic arc:רבב merged,bdb-root,(Aramaic) corresponding to 7227,xt.ab.ab
+7230,,yes,150,רֹב,heb,word,multitude,רבב I,רבב,be much,,,bdb-root,from 7231;,t.ae.ae
+7231,,yes,13,רָבַב,heb,word,be many,רבב I,רבב,be much,,,bdb-root,a primitive root; (compare 7241); also as denominative from 7233;,t.ae.aa
 7232,,yes,2,רָבַב,heb,word,shoot,רבב II,רבב,shoot,,,bdb-root,a primitive root (rather identical with 7231 through the idea of projection);,t.af.aa
-7233,,yes,18,רְבָבָה,heb,word,multitude,רבב I,רבב,be many,,,bdb-root,from 7231;,t.ae.af
+7233,,yes,18,רְבָבָה,heb,word,multitude,רבב I,רבב,be much,,,bdb-root,from 7231;,t.ae.af
 7234,,yes,1,רָבַד,heb,word,be-spread,רבד II,רבד,be-spread,,,bdb-root,a primitive root;,t.ah.aa
-7235,a,yes,234,רָבָה,heb,word,be much,רבה I,רבה,be much,,,bdb-root,a primitive root;,t.ai.aa
+7235,a,yes,234,רָבָה,heb,word,be much,רבב I,רבב,be much,,moved from רבה I (audit),bdb-root,a primitive root;,t.ai.aa
 7235,b,yes,1,רָבָה,heb,word,shoot,רבה II,רבה,shoot,,,bdb-root,a primitive root;,t.aj.aa
-7236,,yes,6,רְבָה,arc,word,grow great,רבה I,רבה,be much,,Aramaic arc:רבה merged,bdb-root,(Aramaic) corresponding to 7235,xt.ac.aa
+7236,,yes,6,רְבָה,arc,word,grow great,רבב I,רבה,be much,,Aramaic arc:רבה merged; moved from רבה I (audit),bdb-root,(Aramaic) corresponding to 7235,xt.ac.aa
 7237,,yes,15,רַבָּה,heb,name,Rabbah,,,,רבב I,,name,feminine of 7227; great;,t.ae.ad
-7238,,yes,5,רְבוּ,arc,word,greatness,רבה I,רבה,be much,,Aramaic arc:רבה merged,bdb-root,(Aramaic) from a root corresponding to 7235;,xt.ac.ab
-7239,,yes,11,רִבּוֹ,heb,word,ten thousand,רבב I,רבב,be many,,,bdb-root,from 7231; or רִבּוֹא from 7231;,t.ae.ag
-7240,,yes,3,רִבּוֹ,arc,word,myriad,רבב I,רבב,be many,,Aramaic arc:רבב merged,bdb-root,(Aramaic) corresponding to 7239,xt.ab.ac
-7241,,yes,6,רְבִיבִים,heb,word,copious showers,רבב I,רבב,be many,,,bdb-root,from 7231;,t.ae.ai
+7238,,yes,5,רְבוּ,arc,word,greatness,רבב I,רבה,be much,,Aramaic arc:רבה merged; moved from רבה I (audit),bdb-root,(Aramaic) from a root corresponding to 7235;,xt.ac.ab
+7239,,yes,11,רִבּוֹ,heb,word,ten thousand,רבב I,רבב,be much,,,bdb-root,from 7231; or רִבּוֹא from 7231;,t.ae.ag
+7240,,yes,3,רִבּוֹ,arc,word,myriad,רבב I,רבב,be much,,Aramaic arc:רבב merged,bdb-root,(Aramaic) corresponding to 7239,xt.ab.ac
+7241,,yes,6,רְבִיבִים,heb,word,copious showers,רבב I,רבב,be much,,,bdb-root,from 7231;,t.ae.ai
 7242,,yes,2,רָבִיד,heb,word,chain,רבד I,רבד,chain,,,bdb-root,from 7234;,t.ag.ab
 7243,,yes,55,רְבִיעִי,heb,word,fourth,רבע I,רבע,squared,,,bdb-root,or רְבִעִי; from 7251;,t.al.ah
 7244,,yes,10,רְבִיעִי,arc,word,fourth,רבע I,רבע,squared,,Aramaic arc:רבע merged,bdb-root,(Aramaic) corresponding to 7243,xt.ad.ac
@@ -7773,14 +7773,14 @@
 7251,,yes,12,רָבַע,heb,word,squared,רבע I,רבע,squared,,,bdb-root,a primitive root (rather identical with 7250 through the idea of sprawling 'at all fours' (or possibly the rev,t.al.ae
 7252,,yes,1,רֶבַע,heb,word,lie stretched out,רבע II,רבע,lie stretched out,,,bdb-root,from 7250;,t.am.aa
 7253,,yes,8,רֶ֫בַע,heb,word,fourth part,רבע I,רבע,squared,,,bdb-root,from 7251;,t.al.af
-7254,,yes,2,רֶ֫בַע,heb,word,Reba,word:רֶ֫בַע,,Reba,,,bdb-primary-word,the same as 7253;,t.am.ab
+7254,,yes,2,רֶ֫בַע,heb,name,Reba,word:רֶ֫בַע,,,,name (audit),bdb-primary-word,the same as 7253;,t.am.ab
 7255,,yes,2,רֹ֫בַע,heb,word,fourth part,רבע I,רבע,squared,,,bdb-root,from 7251;,t.al.ag
 7256,,yes,4,רִבֵּעַ,heb,word,pertaining to the fourth,רבע I,רבע,squared,,,bdb-root,from 7251;,t.al.ai
 7257,,yes,30,רָבַץ,heb,word,stretch oneself out,רבץ,רבץ,stretch oneself out,,,bdb-root,a primitive root;,t.an.aa
 7258,,yes,4,רֵ֫בֶץ,heb,word,place of,רבץ,רבץ,stretch oneself out,,,bdb-root,from 7257;,t.an.ab
 7259,,yes,30,רִבְקָה,heb,name,Rebekah,,,,,,name,from an unused root probably meaning to clog by tying up the fetlock; fettering (by beauty);,t.ao.ac
-7260,,yes,8,רַבְרַב,arc,word,great,רבב I,רבב,be many,,Aramaic arc:רבב merged,bdb-root,(Aramaic) from 7229;,xt.ab.ab
-7261,,yes,9,רַבְרְבָן,arc,word,lord,רבב I,רבב,be many,,Aramaic arc:רבב merged,bdb-root,(Aramaic) from 7260;,xt.ab.ad
+7260,,yes,8,רַבְרַב,arc,word,great,רבב I,רבב,be much,,Aramaic arc:רבב merged,bdb-root,(Aramaic) from 7229;,xt.ab.ab
+7261,,yes,9,רַבְרְבָן,arc,word,lord,רבב I,רבב,be much,,Aramaic arc:רבב merged,bdb-root,(Aramaic) from 7260;,xt.ab.ad
 7262,,yes,32,רַבְשָׁקֵה,heb,word,chief,word:רַבְשָׁקֵה,,chief,,,bdb-primary-word,from 7227 and 8248; chief butler;,t.ae.ac
 7263,,yes,2,רֶ֫גֶב,heb,word,clod,רגב,רגב,clod,,,bdb-root,from an unused root meaning to pile together;,t.ap.ab
 7264,,yes,41,רָגַז,heb,word,be agitated,רגז,רגז,be agitated,,,bdb-root,a primitive root;,t.aq.aa
@@ -7817,7 +7817,7 @@
 7291,,yes,144,רָדַף,heb,word,pursue,רדף,רדף,pursue,,,bdb-root,a primitive root;,t.bc.aa
 7292,,yes,4,רָהַב,heb,word,act stormily,רהב,רהב,act stormily,,,bdb-root,a primitive root;,t.bd.aa
 7293,,yes,3,רַ֫הַב,heb,word,storm,רהב,רהב,act stormily,,,bdb-root,"from 7292,",t.bd.ad
-7294,,yes,3,רַ֫הַב,heb,name,Rahab,רהב,רהב,,,name (audit),bdb-root,the same as 7293;,t.bd.ad
+7294,,yes,3,רַ֫הַב,heb,word,Rahab,רהב,רהב,act stormily,,name (audit); name read as a word (name_words),bdb-root,the same as 7293;,t.bd.ad
 7295,,yes,1,רָהָב,heb,word,proud,רהב,רהב,act stormily,,,bdb-root,from 7292;,t.bd.ab
 7296,,yes,1,רֹ֫הָב,heb,word,pride,רהב,רהב,act stormily,,,bdb-root,from 7292;,t.bd.ac
 7297,,yes,1,רָהָה,heb,word,fear,רהה,רהה,fear,,,bdb-root,a primitive root;,t.bf.aa
@@ -7944,7 +7944,7 @@
 7410,,yes,7,רָם,heb,name,Ram. See also,,,,רום,,name,active participle of 7311; high;,t.bm.af
 7411,a,yes,4,רָמָה,heb,word,cast,רמה I,רמה,cast,,,bdb-root,a primitive root;,t.cv.aa
 7411,b,yes,9,רָמָה,heb,word,beguile,רמה II,רמה,beguile,,,bdb-root,a primitive root;,t.cw.aa
-7412,,yes,12,רְמָא,arc,word,cast,word:רְמָא (arc),,cast,,,bdb-primary-word,(Aramaic) corresponding to 7411;,xt.ak.aa
+7412,,yes,12,רְמָא,arc,word,cast,רמה I,,cast,,moved from word:רְמָא (arc) (audit),bdb-primary-word,(Aramaic) corresponding to 7411;,xt.ak.aa
 7413,,yes,5,רָמָה,heb,word,height,רום,רום,be high,,,bdb-root,feminine active participle of 7311;,t.bm.ag
 7414,,yes,36,רָמָה,heb,name,Ramah,,,,רום,,name,the same as 7413;,t.bm.ah
 7415,,yes,7,רִמָּה,heb,word,worm,רמם II,רמם,be wormy,,,bdb-root,from 7426 in the sense of breeding (compare 7311);,t.da.ab
@@ -8002,7 +8002,7 @@
 7460,,yes,3,רָעַד,heb,word,tremble,רעד,רעד,tremble,,,bdb-root,a primitive root;,t.dj.aa
 7461,a,yes,2,רַ֫עַד,heb,word,trembling,רעד,רעד,tremble,,,bdb-root,or (feminine) רְעָדָהxlit rᵉâdâh corrected to rᵉʻâdâh; from 7460;,t.dj.ab
 7461,b,yes,3,רְעַדָה,heb,word,shudder,רעד,רעד,tremble,,,bdb-root,or (feminine) רְעָדָהxlit rᵉâdâh corrected to rᵉʻâdâh; from 7460;,t.dj.ac
-7462,a,yes,1,בֵּית־עֵ֫קֶד הָרֹעִים,heb,name,binding-house of the shepherds,,,,,,name,a primitive root;,b.bp.bn
+7462,a,yes,1,בֵּית־עֵ֫קֶד הָרֹעִים,heb,word,binding-house of the shepherds,רעה I,רעה,pasture,,name read as a word (name_words),name,a primitive root;,b.bp.bn
 7462,b,yes,156,רָעָה,heb,word,pasture,רעה I,רעה,pasture,,,bdb-root,a primitive root;,t.dk.aa
 7462,c,yes,6,רָעָה,heb,word,associate with,רעה II,רעה,associate with,,,bdb-root,a primitive root;,t.dl.aa
 7462,d,yes,1,רָעָה,heb,word,be a special friend,רעה II,רעה,associate with,,,bdb-root,a primitive root;,t.dl.ad
@@ -8129,16 +8129,16 @@
 7579,,yes,19,שָׁאַב,heb,word,draw,שאב,שׁאב,draw,,,bdb-root,a primitive root;,v.ac.aa
 7580,,yes,21,שָׁאַג,heb,word,roar,שאג,שׁאג,roar,,,bdb-root,a primitive root;,v.ad.aa
 7581,,yes,7,שְׁאָגָה,heb,word,roaring,שאג,שׁאג,roar,,,bdb-root,from 7580;,v.ad.ab
-7582,,yes,6,שָׁאָה,heb,word,make a din,שאה I,שׁאה,make a din,,,bdb-root,a primitive root;,v.ae.aa
+7582,,yes,6,שָׁאָה,heb,word,make a din,שאה I,שׁאה,devastation,,,bdb-root,a primitive root;,v.ae.aa
 7583,,yes,1,שָׁאָה,heb,word,gaze,שאה II,שׁאה,gaze,,,bdb-root,a primitive root (identical with through the idea of whirling to giddiness);,v.af.aa
-7584,,yes,1,שַׁאֲוָה,heb,word,tempest,שאה I,שׁאה,make a din,,,bdb-root,from 7582;,v.ae.ab
+7584,,yes,1,שַׁאֲוָה,heb,word,tempest,שאה I,שׁאה,devastation,,,bdb-root,from 7582;,v.ae.ab
 7585,,yes,66,שְׁאוֹל,heb,word,Shᵉ’ōl,שאל ‹Sheol›,שׁאל,Sheol,,split from שאל (meaning),bdb-root,or שְׁאֹל; from 7592;,v.ag.ai
 7586,,yes,406,שָׁאוּל,heb,name,Saul,,,,שאל,,name,passive participle of 7592; asked;,v.ag.ac
 7587,,yes,1,שָׁאוּלִי,heb,name,Shaülite,,,,שטן,,name,patronymic from 7856;,v.ag.ad
-7588,,yes,18,שָׁאוֹן,heb,word,roar,שאה I,שׁאה,make a din,,,bdb-root,from 7582;,v.ae.ad
+7588,,yes,18,שָׁאוֹן,heb,word,roar,שאה I,שׁאה,devastation,,,bdb-root,from 7582;,v.ae.ad
 7589,,yes,3,שְׁאָט,heb,word,despite,שוט III,שׁוט,treat with despite,,,bdb-root,from an unused root meaning to push aside;,v.bt.ab
 7590,,yes,3,שׁוּט,heb,word,treat with despite,שוט III,שׁוט,treat with despite,,,bdb-root,for active part of 7750 (compare 7589);,v.bt.aa
-7591,,yes,1,שְׁאִיָּה,heb,word,ruin,שאה I,שׁאה,make a din,,,bdb-root,from 7582;,v.ae.ac
+7591,,yes,1,שְׁאִיָּה,heb,word,ruin,שאה I,שׁאה,devastation,,,bdb-root,from 7582;,v.ae.ac
 7592,,yes,176,שָׁאַל,heb,word,ask,שאל,שׁאל,ask,,,bdb-root,or שָׁאֵל; a primitive root;,v.ag.aa
 7593,,yes,6,שְׁאֵל,arc,word,ask,שאל,שׁאל,ask,,Aramaic arc:שאל merged,bdb-root,(Aramaic) corresponding to 7592,xv.aa.aa
 7594,,yes,1,שְׁאָל,heb,name,Sheal,,,,שאל,,name,from 7592; request;,v.ag.ab
@@ -8161,7 +8161,7 @@
 7609,,yes,1,שֶׁאֱרָה,heb,name,Sherah,,,,שאר III,,name,the same as 7608;,v.al.ad
 7610,,yes,2,שְׁאָר יָשׁוּב,heb,name,Shear-jashub,,,,שאר II|שוב,,name,from 7605 and 7725; a remnant will return;,v.ak.ac
 7611,,yes,66,שְׁאֵרִית,heb,word,rest,שאר II,שׁאר,remain,,,bdb-root,from 7604;,v.ak.ad
-7612,,yes,1,שֵׁאת,heb,word,din,שאה I,שׁאה,make a din,,,bdb-root,from 7582;,v.ae.ae
+7612,,yes,1,שֵׁאת,heb,word,din,שאה I,שׁאה,devastation,,,bdb-root,from 7582;,v.ae.ae
 7613,,yes,14,שְׂאֵת,heb,word,exaltation,נשא I,נשׂא,lift,,,bdb-root,from 5375;,n.fm.am
 7614,,yes,23,שְׁבָא,heb,name,Sheba,,,,,,name,of foreign origin;,v.al.ag
 7615,,yes,1,שְׁבָאִי,heb,name,Shebaite,,,,,,name,patronymic from 7614;,v.al.ah
@@ -8281,8 +8281,8 @@
 7719,,yes,1,שֹׁ֫הַם,heb,name,Shoham,,,,word:שֹׁ֫הַם,,name,the same as 7718;,v.bk.ag
 7720,,yes,3,שַׂהֲרוֹן,heb,word,moon,שהר,שׂהר,moon,,,bdb-root,from the same as 5469;,u.al.ab
 7721,,no,1,שׂוֹא,heb,word,lift,נשא I,נשׂא,lift,,,bdb-root,from an unused root (akin to 5375 and 7722) meaning to rise;,n.fm.aa
-7722,a,yes,1,שׁוֹא,heb,word,ravage,שוא II,שׁוא,devastation,,,bdb-root,or (feminine) שׁוֹאָה; or שֹׁאָה; from an unused root meaning to rush over;,v.bm.ab
-7722,b,yes,12,שׁוֹאָה,heb,word,devastation,שוא II,שׁוא,devastation,,,bdb-root,or (feminine) שׁוֹאָה; or שֹׁאָה; from an unused root meaning to rush over;,v.bm.ac
+7722,a,yes,1,שׁוֹא,heb,word,ravage,שאה I,שׁאה,devastation,,moved from שוא II (audit),bdb-root,or (feminine) שׁוֹאָה; or שֹׁאָה; from an unused root meaning to rush over;,v.bm.ab
+7722,b,yes,12,שׁוֹאָה,heb,word,devastation,שאה I,שׁאה,devastation,,moved from שוא II (audit),bdb-root,or (feminine) שׁוֹאָה; or שֹׁאָה; from an unused root meaning to rush over;,v.bm.ac
 7723,,yes,54,שָׁוְא,heb,word,emptiness,שוא I,שׁוא,emptiness,,,bdb-root,or שַׁו; from the same as 7722 in the sense of desolating;,v.bl.ab
 7724,,yes,2,שְׁוָא,heb,name,Sheva,,,,שוא I,,name,from the same as 7723; false;,v.bk.ai
 7725,,yes,1073,שׁוּב,heb,word,turn back,שוב,שׁוב,turn back,,,bdb-root,a primitive root;,v.bn.aa
@@ -8330,7 +8330,7 @@
 7762,,yes,1,שׁוּם,heb,word,garlic,word:שׁוּם,,garlic,,,bdb-primary-word,from an unused root meaning to exhale;,v.bu.ae
 7763,,yes,2,שֹׁמֵר,heb,name,Shomer,,,,שמר I,,name,or שֹׁמֵר; active participle of 8104; keeper;,v.ef.ad
 7764,,yes,2,שׁוּנִי,heb,name,Shuni,,,,,,name,from an unused root meaning to rest; quiet;,v.bu.ag
-7765,,yes,1,שׁוּנִי,heb,word,a Shunite,word:שׁוּנִי,,a Shunite,,,bdb-primary-word,patronymic from 7764;,v.bu.ag
+7765,,yes,1,שׁוּנִי,heb,name,a Shunite,word:שׁוּנִי,,,,name (audit),bdb-primary-word,patronymic from 7764;,v.bu.ag
 7766,,yes,3,שׁוּנֵם,heb,name,Shunem,,,,,,name,probably from the same as 7764; quietly;,v.bu.ah
 7767,,yes,8,שׁוּנַמִּית,heb,name,Shunammitess,,,,,,name,patrial from 7766;,v.bu.ai
 7768,,yes,21,שָׁוַע,heb,word,cry out,שוע,שׁוע,cry out,,,bdb-root,a primitive root;,v.bv.aa
@@ -8435,7 +8435,7 @@
 7863,,yes,1,שִׂיא,heb,word,loftiness,נשא I,נשׂא,lift,,,bdb-root,from the same as 7721 by permutation;,n.fm.ak
 7864,,yes,1,שְׁיָא,heb,name,Sheva (from the margin),,,,שוא I,,name,for 7724;,v.bk.ai
 7865,,yes,1,שִׂיאֹן,heb,name,Sion,,,,נשא I,,name,from 7863; peak;,n.fm.al
-7866,,yes,1,שִׁיאוֹן,heb,name,Shihon,,,,שוא II,,name,from the same as 7722; ruin;,v.ct.ag
+7866,,yes,1,שִׁיאוֹן,heb,name,Shihon,,,,שאה I,,name,from the same as 7722; ruin;,v.ct.ag
 7867,,yes,2,שִׂיב,heb,word,be hoary,שיב,שׂיב,be hoary,,,bdb-root,a primitive root;,u.az.aa
 7868,,yes,5,שִׂיב,arc,word,be hoary,שיב,שׂיב,be hoary,,Aramaic arc:שיב merged,bdb-root,(Aramaic) corresponding to 7867,xu.ad.aa
 7869,,yes,1,שֵׂיב,heb,word,age,שיב,שׂיב,be hoary,,,bdb-root,from 7867;,u.az.ab
@@ -8458,7 +8458,7 @@
 7886,,yes,2,שִׁילֹה,heb,name,Shiloh,,,,שלה I,,name,from 7951; tranquil;,v.ct.aq
 7887,,yes,32,שִׁלוֹ,heb,name,Shiloh,,,,שלה I,,name,or שִׁלֹה; or שִׁילוֹ; or שִׁלוֹ; from the same as 7886;,v.dk.ac
 7888,,yes,6,שִׁילֹנִי,heb,name,Shilonite,,,,שלה I,,name,or שִׁילֹנִי; or שִׁלֹנִי; from 7887;,v.dk.ad
-7889,,yes,1,שִׁימוֹן,heb,name,Shimon,,,,ישם II,,name,apparently for 3452; desert;,v.ct.as
+7889,,yes,1,שִׁימוֹן,heb,name,Shimon,,,,שמם,,name,apparently for 3452; desert;,v.ct.as
 7890,,yes,2,שַׁ֫יִן,heb,word,urine,שין,שׁין,urinate,,,bdb-root,from an unused root meaning to urinate;,v.cu.ab
 7891,,yes,88,שִׁיר,heb,word,sing,שיר,שׁיר,sing,,,bdb-root,"or (the original form) שׁוּר; (1 Samuel 18:6), a primitive root (rather identical with 7788 through the idea o",v.cv.ad
 7892,a,yes,79,שִׁיר,heb,word,song,שיר,שׁיר,sing,,,bdb-root,or feminine שִׁירָה; from 7891;,v.cv.ab
@@ -8520,7 +8520,7 @@
 7943,,yes,3,שִׁכָּרוֹן,heb,word,drunkenness,שכר II,שׁכר,be drunk,,,bdb-root,from 7937;,v.df.ad
 7944,,yes,1,שַׁל,heb,word,for his hastiness,word:שַׁל,,for his hastiness,,,bdb-primary-word,from 7952 abbreviated form;,v.dg.ac
 7945,,no,3,שֶׁל,heb,particle,who,exact:H7945,,,,,bdb-primary-word,"for the rel. 834; used with prepositional prefix, and often followed by some pronominal affix;",v.ab.aa
-7946,,yes,1,שַׁלְאֲנָן,heb,word,tranquil,word:שַׁלְאֲנָן,,tranquil,,,bdb-primary-word,for 7600;,v.dg.ae
+7946,,yes,1,שַׁלְאֲנָן,heb,word,tranquil,שאן,שׁאן,be at ease,,moved from word:שַׁלְאֲנָן (audit),bdb-primary-word,for 7600;,v.dg.ae
 7947,,yes,2,שָׁלַב,heb,word,be bound,שלב,שׁלב,be bound,,,bdb-root,a primitive root;,v.dh.aa
 7948,,yes,3,שַׁלָבִּים,heb,word,joinings,שלב,שׁלב,be bound,,,bdb-root,from 7947;,v.dh.ab
 7949,,yes,1,שָׁלַג,heb,word,snow,שלג,שׁלג,snow,,,bdb-root,"a primitive root; properly, meaning to be white; used only as denominative from 7950;",v.di.ac
@@ -8528,7 +8528,7 @@
 7951,,yes,5,שָׁלָה,heb,word,be quiet,שלה I,שׁלה,be quiet,,,bdb-root,"or שָׁלַו; (Job 3:26), a primitive root;",v.dj.aa
 7952,,yes,2,שָׁלָה,heb,word,be quiet,שלה I,שׁלה,be quiet,,,bdb-root,a primitive root (probably identical with 7953 through the idea of educing);,v.dj.aa
 7953,,yes,1,שָׁלָה,heb,word,draw out,שלה II,שׁלה,draw out,,,bdb-root,"a primitive root (rather cognate (by contraction) to the base of 5394, 7997 and their congeners through the id",v.dk.aa
-7954,,yes,1,שְׁלֵה,arc,word,at ease,word:שׁלה (arc),,,,,bdb-primary-word,(Aramaic) corresponding to 7951;,xv.aq.ab
+7954,,yes,1,שְׁלֵה,arc,word,at ease,שלה I,,be quiet,,moved from word:שׁלה (arc) (audit),bdb-primary-word,(Aramaic) corresponding to 7951;,xv.aq.ab
 7955,,yes,1,שָׁלָה,arc,word,neglect,word:שָׁלָה (arc),,neglect,,,bdb-primary-word,(Aramaic) from a root corresponding to 7952;,xv.aq.ac
 7956,,yes,8,שֵׁלָה,heb,name,Shelah,,,,שאל,,name,the same as 7596 (shortened); request;,v.dj.ae
 7957,,yes,3,שַׁלְהֶ֫בֶת,heb,word,flame,להב,להב,flame,,,bdb-root,from the same as 3851 with sibilant prefix;,l.am.ae
@@ -8537,7 +8537,7 @@
 7960,,yes,4,שָׁלוּ,arc,word,neglect,word:שָׁלוּ (arc),,neglect,,,bdb-primary-word,"(Aramaic) or שָׁלוּת; (Aramaic), from the same as 7955;",xv.aq.ac
 7961,,yes,8,שָׁלֵו,heb,word,quiet,שלה I,שׁלה,be quiet,,,bdb-root,or שָׁלֵיו; feminine שְׁלֵוָה; from 7951;,v.dj.ag
 7962,,yes,8,שַׁלְוָה,heb,word,quietness,שלה I,שׁלה,be quiet,,,bdb-root,from 7951;,v.dj.ah
-7963,,yes,1,שְׁלֵוָה,arc,word,ease,word:שׁלה (arc),,,,,bdb-primary-word,(Aramaic) corresponding to 7962;,xv.aq.ad
+7963,,yes,1,שְׁלֵוָה,arc,word,ease,שלה I,,be quiet,,moved from word:שׁלה (arc) (audit),bdb-primary-word,(Aramaic) corresponding to 7962;,xv.aq.ad
 7964,,yes,3,שִׁלּוּחִים,heb,word,sending away,שלח I,שׁלח,send,,,bdb-root,or שִׁלֻּחַ; from 7971;,v.dl.ah
 7965,,yes,237,שָׁלוֹם,heb,word,completeness,שלם,שׁלם,be complete,,,bdb-root,or שָׁלֹם; from 7999;,v.ds.ab
 7966,,yes,3,שִׁלּוּם,heb,word,requital,שלם,שׁלם,be complete,,,bdb-root,or שִׁלֻּם; from 7999;,v.ds.ak
@@ -8627,7 +8627,7 @@
 8044,,yes,2,שַׁמְגַּר,heb,name,Shamgar,,,,,,name,of uncertain derivation;,v.dw.af
 8045,,yes,90,שָׁמַד,heb,word,be exterminated,שמד,שׁמד,be exterminated,,,bdb-root,a primitive root;,v.dx.aa
 8046,,yes,1,שְׁמַד,arc,word,destroy,שמד,שׁמד,be exterminated,,Aramaic arc:שמד merged,bdb-root,(Aramaic) corresponding to 8045,xv.au.aa
-8047,,yes,40,שַׁמָּה,heb,word,waste,שמם,שׁמם,be desolated,,,bdb-root,from 8074;,v.ea.af
+8047,,yes,40,שַׁמָּה,heb,word,waste,שמם,שׁמם,be desolate,,,bdb-root,from 8074;,v.ea.af
 8048,,yes,7,שַׁמָּה,heb,name,Shammah,,,,שמם,,name,the same as 8047;,v.ea.ag
 8049,,yes,1,שַׁמְהוּת,heb,name,Shamhuth,,,,שמם,,name,for 8048; desolation;,v.dy.ae
 8050,,yes,140,שְׁמוּאֵל,heb,name,Samuel,,,,שמע,,name,from the passive participle of 8085 and 410; heard of God;,v.dv.ae
@@ -8654,12 +8654,12 @@
 8071,,yes,31,שִׂמְלָה,heb,word,wrapper,שמל,שׂמל,wrapper,,,bdb-root,perhaps by permutation for the feminine of 5566 (through the idea of a cover assuming the shape of the object ,u.bo.ab
 8072,,yes,4,שַׂמְלָה,heb,name,Samlah,,,,שמל,,name,probably for the same as 8071;,u.bo.ac
 8073,,yes,1,שַׁמְלַי,heb,name,Shalmai (from the margin),,,,שמל,,name,for 8014;,u.bk.al
-8074,,yes,86,שָׁמֵם,heb,word,be desolated,שמם,שׁמם,be desolated,,,bdb-root,a primitive root;,v.ea.aa
-8075,,yes,1,שְׁמַם,arc,word,be appalled,שמם,שׁמם,be desolated,,Aramaic arc:שמם merged,bdb-root,(Aramaic) corresponding to 8074,xv.av.aa
-8076,,yes,6,שָׁמֵם,heb,word,devastated,שמם,שׁמם,be desolated,,,bdb-root,from 8074;,v.ea.ab
-8077,a,yes,57,שְׁמָמָה,heb,word,a devastation,שמם,שׁמם,be desolated,,,bdb-root,or שִׁמָמָה; feminine of 8076;,v.ea.ac
-8077,b,yes,1,שִׁמָמָה,heb,word,devastation,שמם,שׁמם,be desolated,,,bdb-root,or שִׁמָמָה; feminine of 8076;,v.ea.ad
-8078,,yes,2,שִׁמָּמוֹן,heb,word,appalment,שמם,שׁמם,be desolated,,,bdb-root,from 8074;,v.ea.aj
+8074,,yes,86,שָׁמֵם,heb,word,be desolated,שמם,שׁמם,be desolate,,,bdb-root,a primitive root;,v.ea.aa
+8075,,yes,1,שְׁמַם,arc,word,be appalled,שמם,שׁמם,be desolate,,Aramaic arc:שמם merged,bdb-root,(Aramaic) corresponding to 8074,xv.av.aa
+8076,,yes,6,שָׁמֵם,heb,word,devastated,שמם,שׁמם,be desolate,,,bdb-root,from 8074;,v.ea.ab
+8077,a,yes,57,שְׁמָמָה,heb,word,a devastation,שמם,שׁמם,be desolate,,,bdb-root,or שִׁמָמָה; feminine of 8076;,v.ea.ac
+8077,b,yes,1,שִׁמָמָה,heb,word,devastation,שמם,שׁמם,be desolate,,,bdb-root,or שִׁמָמָה; feminine of 8076;,v.ea.ad
+8078,,yes,2,שִׁמָּמוֹן,heb,word,appalment,שמם,שׁמם,be desolate,,,bdb-root,from 8074;,v.ea.aj
 8079,,yes,1,שְׂמָמִית,heb,word,lizard,word:שְׂמָמִית,,lizard,,,bdb-primary-word,probably from 8074 (in the sense of poisoning);,u.bo.ag
 8080,,yes,5,שָׁמֵן,heb,word,grow fat,שמן I,שׁמן,grow fat,,,bdb-root,a primitive root;,v.eb.aa
 8081,,yes,193,שֶׁ֫מֶן,heb,word,fat,שמן I,שׁמן,grow fat,,,bdb-root,from 8080;,v.eb.ad
@@ -8738,7 +8738,7 @@
 8151,,yes,1,שָׁנַס,heb,word,gird up,שנס,שׁנס,gird up,,,bdb-root,a primitive root;,v.eo.aa
 8152,,yes,8,שִׁנְעָר,heb,name,Shinar,,,,,,name,probably of foreign derivation;,v.eo.ac
 8153,,yes,1,שְׁנָת,heb,word,sleep,ישן,ישׁן,sleep,,,bdb-root,from 3462;,j.dx.af
-8154,,yes,11,שָׁסָה,heb,word,spoil,שסה,שׁסה,spoil,,,bdb-root,"or שָׁשָׂה; (Isaiah 10:13), a primitive root;",v.ep.aa
+8154,,yes,11,שָׁסָה,heb,word,spoil,שסס,שׁסס,plunder,,moved from שסה (audit),bdb-root,"or שָׁשָׂה; (Isaiah 10:13), a primitive root;",v.ep.aa
 8155,,yes,5,שָׁסַס,heb,word,plunder,שסס,שׁסס,plunder,,,bdb-root,a primitive root;,v.eq.aa
 8156,,yes,9,שָׁסַע,heb,word,divide,שסע,שׁסע,divide,,,bdb-root,a primitive root;,v.er.aa
 8157,,yes,4,שֶׁ֫סַע,heb,word,cleft,שסע,שׁסע,divide,,,bdb-root,from 8156;,v.er.ab
@@ -8764,17 +8764,17 @@
 8173,b,yes,6,שָׁעַע,heb,word,sport,שעע II,שׁעע,sport,,,bdb-root,a primitive root;,v.ez.aa
 8174,,yes,2,שַׁ֫עַף,heb,name,Shaaph,,,,סעף,,name,from 5586; fluctuation;,v.ez.ac
 8175,a,yes,3,שָׂעַר,heb,word,bristle,שער I,שׂער,bristle,,,bdb-root,a primitive root;,u.bs.ad
-8175,b,yes,4,שָׂעַר,heb,word,sweep away,שער II,שׂער,sweep away,,,bdb-root,a primitive root;,u.bt.aa
+8175,b,yes,4,שָׂעַר,heb,word,sweep away,סער,סער,storm,,moved from שער II (audit),bdb-root,a primitive root;,u.bt.aa
 8175,c,yes,1,שָׂעַר,heb,word,be acquainted with,שער III,שׂער,be acquainted with,,,bdb-root,a primitive root;,u.bu.aa
 8176,,yes,1,שָׁעַר,heb,word,calculate,שער VI,שׁער,calculate,,,bdb-root,"a primitive root; to split or open, i.e. (literally, but only as denominative from 8179); compare see 7778",v.fb.aa
 8177,,yes,3,שְׂעַר,arc,word,hair,word:שְׂעַר (arc),,hair,,,bdb-primary-word,(Aramaic) corresponding to 8181;,xu.af.ab
 8178,a,yes,3,שַׂ֫עַר,heb,word,horror,שער I,שׂער,bristle,,,bdb-root,from 8175;,u.bs.ae
-8178,b,yes,1,שַׂ֫עַר,heb,word,storm,שער II,שׂער,sweep away,,,bdb-root,from 8175;,u.bt.ab
+8178,b,yes,1,שַׂ֫עַר,heb,word,storm,סער,סער,storm,,moved from שער II (audit),bdb-root,from 8175;,u.bt.ab
 8179,,yes,375,שַׁ֫עַר,heb,word,gate,שער V,שׁער,gate,,,bdb-root,from 8176 in its original sense;,v.fa.ab
 8180,,yes,1,שַׁ֫עַר,heb,word,measure,שער VI,שׁער,calculate,,,bdb-root,from 8176;,v.fb.ab
 8181,,yes,28,שֵׂעָר,heb,word,hair,שער I,שׂער,bristle,,,bdb-root,"or שַׂעַר; (Isaiah 7:20), from 8175 in the sense of dishevelling;",u.bs.ab
 8182,,yes,1,שֹׁעָר,heb,word,horrid,שער VII,שׁער,fearful,,,bdb-root,from 8176;,v.fc.ab
-8183,,yes,2,שְׂעָרָה,heb,word,hurricane,שער II,שׂער,sweep away,,,bdb-root,feminine of 8178;,u.bt.ac
+8183,,yes,2,שְׂעָרָה,heb,word,hurricane,סער,סער,storm,,moved from שער II (audit),bdb-root,feminine of 8178;,u.bt.ac
 8184,,yes,34,שְׂעֹרָה,heb,word,barley,שער I ‹barley›,שׂער,barley,,split from שער I (meaning),bdb-root,or שְׂעוֹרָה (feminine meaning the plant); and (masculine meaning the grain); also שְׂעֹר; or שְׂעוֹר; from 81,u.bs.ak
 8185,,yes,7,שַׂעֲרָה,heb,word,a hair,שער I,שׂער,bristle,,,bdb-root,feminine of 8181;,u.bs.ac
 8186,a,yes,2,שַׁעֲרוּרָה,heb,word,horror,שער VII,שׁער,fearful,,,bdb-root,or שַׁעֲרִירִיָּה; or שַׁעֲרֻרִת; feminine from 8176 in the sense of 8175;,v.fc.ac
@@ -8815,7 +8815,7 @@
 8219,,yes,20,שְׁפֵלָה,heb,word,lowland,שפל,שׁפל,be low,,,bdb-root,from 8213;,v.fi.ae
 8220,,yes,1,שִׁפְלוּת,heb,word,sinking,שפל,שׁפל,be low,,,bdb-root,from 8213;,v.fi.af
 8221,,yes,2,שְׁפָם,heb,name,Shepham,,,,שפה II,,name,probably from 8192; bare spot;,v.fi.ah
-8222,,yes,5,שָׂפָם,heb,word,moustache,word:שָׂפָם,,moustache,,,bdb-primary-word,from 8193;,u.bw.ac
+8222,,yes,5,שָׂפָם,heb,word,moustache,שפה I,שׂפה,lip,,moved from word:שָׂפָם (audit),bdb-primary-word,from 8193;,u.bw.ac
 8223,,yes,1,שָׁפָם,heb,name,Shapham,,,,שפה II,,name,formed like 8221; baldly;,v.fi.ag
 8224,,yes,1,שִׂפְמוֹת,heb,name,Siphmoth,,,,שפה II,,name,feminine plural of 8221;,v.fi.aj
 8225,,yes,1,שִׁפְמִי,heb,name,Shiphmite,,,,שפה II,,name,patrial from 8221;,v.fi.ak
@@ -8866,7 +8866,7 @@
 8268,,yes,2,שֹׁ֫קֶת,heb,word,watering-trough,שקה,שׁקה,cause to drink water,,,bdb-root,from 8248;,v.fo.ac
 8269,,yes,421,שַׂר,heb,word,chieftain,שרר I,שׂרר,be prince,,,bdb-root,from 8323;,u.cm.ab
 8270,,yes,2,שֹׁר,heb,word,navel-string,"שרר II ‹navel-string, sinew, cord›",שׁרר,"navel-string, sinew, cord",,split from שרר II (meaning),bdb-root,from 8324; (compare 8306),v.ge.ab
-8271,,yes,6,שְׁרָא,arc,word,loosen,word:שְׁרָא (arc),,loosen,,,bdb-primary-word,(Aramaic) a root corresponding to that of 8293;,xv.be.aa
+8271,,yes,6,שְׁרָא,arc,word,loosen,שרה III,,loosen,,moved from word:שְׁרָא (arc) (audit),bdb-primary-word,(Aramaic) a root corresponding to that of 8293;,xv.be.aa
 8272,,yes,4,שַׁרְאֶ֫צֶר,heb,name,Sharezer,,,,,,name,of foreign derivation;,u.ca.ac
 8273,,yes,2,שָׁרָב,heb,word,glow,שרב,שׁרב,glow,,,bdb-root,from an unused root meaning to glare;,v.fx.ab
 8274,,yes,8,שֵׁרֵֽבְיָה,heb,name,Sherebiah,,,,שרב,,name,from 8273 and 3050; Jah has brought heat;,v.fx.ac
@@ -8876,19 +8876,19 @@
 8278,,yes,4,שְׂרָד,heb,word,plaited work,שרד II,שׂרד,plaited work,,,bdb-root,from 8277;,u.cd.ab
 8279,,yes,1,שֶׂ֫רֶד,heb,word,stylus,שרד II ‹stylus›,שׂרד,stylus,,split from שרד II (meaning),bdb-root,from 8277;,u.cd.ac
 8280,,yes,2,שָׂרָה,heb,word,persist,שרה I,שׂרה,persist,,,bdb-root,a primitive root;,u.ce.aa
-8281,,yes,1,שָׁרָה,heb,word,let loose,שרה III,שׁרה,let loose,,,bdb-root,a primitive root;,v.fy.aa
+8281,,yes,1,שָׁרָה,heb,word,let loose,שרה III,שׁרה,loosen,,,bdb-root,a primitive root;,v.fy.aa
 8282,,yes,5,שָׂרָה,heb,word,princess,שרר I,שׂרר,be prince,,,bdb-root,feminine of 8269;,u.cm.ad
 8283,,yes,38,שָׂרָה,heb,name,Sarah,,,,שרר I,,name,the same as 8282;,u.cm.ae
 8284,,yes,1,שָׁרָה,heb,word,row,"שור IV ‹wall, row›",שׁור,"wall, row",,split from שור IV (meaning),bdb-root,probably feminine of 7791;,v.cc.ae
 8285,,yes,1,שֵׁרָה,heb,word,bracelet,"שרר II ‹navel-string, sinew, cord›",שׁרר,"navel-string, sinew, cord",,split from שרר II (meaning),bdb-root,from 8324 in its original sense of pressing;,v.ge.ac
 8286,,yes,5,שְׂרוּג,heb,name,Serug,,,,שרג,,name,from 8276; tendril;,u.cb.ac
-8287,,yes,1,שָׁרוּחֶ֑ן,heb,name,Sharuhen,,,,שרה III|word:שְׁרָא (arc)|חנן I,,name,probably from 8281 (in the sense of dwelling (compare 8271) and 2580; abode of pleasure;,v.gb.ad
+8287,,yes,1,שָׁרוּחֶ֑ן,heb,name,Sharuhen,,,,שרה III|חנן I,,name,probably from 8281 (in the sense of dwelling (compare 8271) and 2580; abode of pleasure;,v.gb.ad
 8288,,yes,2,שְׂרוֹךְ,heb,word,thong,שרך,שׂרך,twist,,,bdb-root,from 8308;,u.ch.ab
 8289,,yes,7,שָׁרוֹן,heb,name,Lasharon,,,,ישר,,name,probably abridged from 3474; plain;,j.dz.ai
 8290,,yes,1,שָׁרוֹנִי,heb,name,Sharonite,,,,ישר,,name,patrial from 8289;,j.dz.aj
 8291,,yes,1,שָׂרֹק,heb,word,vine-tendrils,שרק II,שׂרק,vine,,,bdb-root,passive participle from the same as 8321;,u.cl.ac
 8292,,yes,2,שְׁרִיקָה,heb,word,hissing,שרק III,שׁרק,pipe,,,bdb-root,or (by permutation) שְׁרִיקָה; feminine passive participle of 8319;,v.gd.ac
-8293,,no,1,שֵׁרוּת,heb,word,let loose,שרה III,שׁרה,let loose,,,bdb-root,from 8281 abbreviated;,v.fy.aa
+8293,,no,1,שֵׁרוּת,heb,word,let loose,שרה III,שׁרה,loosen,,,bdb-root,from 8281 abbreviated;,v.fy.aa
 8294,,yes,3,שֶׂ֫רַח,heb,name,Sarah,,,,סרח,,name,by permutation for 5629; superfluity;,u.cf.ac
 8295,,yes,3,שָׂרַט,heb,word,incise,שרט,שׂרט,incise,,,bdb-root,a primitive root;,u.cg.aa
 8296,a,yes,1,שֶׂ֫רֶט,heb,word,incision,שרט,שׂרט,incise,,,bdb-root,and שָׂרֶטֶת; from 8295;,u.cg.ab
@@ -8899,7 +8899,7 @@
 8300,,yes,29,שָׂרִיד,heb,word,survivor,שרד I,שׂרד,escape,,,bdb-root,from 8277;,u.cc.ab
 8301,,yes,2,שָׂרִיד,heb,name,Sarid,,,,שרד I,,name,the same as 8300;,u.cc.ac
 8302,a,yes,1,שִׁרְיָה,heb,word,lance,שרה V,שׁרה,lance,,,bdb-root,or שִׁרְיֹן; and שִׁרְיָן; also (feminine) שִׁרְיָה; and שִׁרְיֹנָה; from 8281 in the original sense of turnin,v.ga.ab
-8302,b,yes,8,שִׁרְיוֹן,heb,word,body-armour,שרה VI,שׁרה,body-armour,,,bdb-root,or שִׁרְיֹן; and שִׁרְיָן; also (feminine) שִׁרְיָה; and שִׁרְיֹנָה; from 8281 in the original sense of turnin,v.gb.ab
+8302,b,yes,8,שִׁרְיוֹן,heb,word,body-armour,שרה VI,שׁרה,armour,,,bdb-root,or שִׁרְיֹן; and שִׁרְיָן; also (feminine) שִׁרְיָה; and שִׁרְיֹנָה; from 8281 in the original sense of turnin,v.gb.ab
 8303,,yes,2,שִׂרְיֹן,heb,name,Sirion,,,,שרה VI,,name,and שִׂרְיֹן; the same as 8302 (i.e. sheeted with snow);,u.cg.af
 8304,,yes,20,שְׂרָיָהוּ,heb,name,Seraiah,,,,שרה I,,name,or שְׂרָיָהוּ; from 8280 and 3050; Jah has prevailed;,u.ce.ad
 8305,,yes,1,שָׂרִיק,heb,word,carded,שרק I,שׂרק,carded,,,bdb-root,from the same as 8321 in the original sense of piercing;,u.ck.ab
@@ -8951,7 +8951,7 @@
 8348,,yes,5,שֵׁשָׁן,heb,name,Sheshan,,,,word:שׁוּשַׁן,,name,perhaps for 7799; lily;,v.gh.ah
 8349,,yes,2,שָׁשָׁק,heb,name,Shashak,,,,שוק I,,name,probably from the base of 7785; pedestrian;,v.gh.ai
 8350,,yes,2,שָׁשֵׁר,heb,word,red colour,word:שָׁשֵׁר,,red colour,,,bdb-primary-word,perhaps from the base of 8324 in the sense of that of 8320;,v.gh.aj
-8351,,yes,1,שֵׁת,heb,word,din,שאה I,שׁאה,make a din,,,bdb-root,(Numbers 24:17) from 7582;,v.ae.ae
+8351,,yes,1,שֵׁת,heb,word,din,שאה I,שׁאה,devastation,,,bdb-root,(Numbers 24:17) from 7582;,v.ae.ae
 8352,,yes,8,שֵׁת,heb,name,Seth,,,,שית,,name,"from 7896; put, i.e. substituted;",v.cx.ac
 8353,,yes,2,שֵׁת,arc,word,six,שדש,שׁדת,give sixth part of,,Aramaic arc:שדת merged,bdb-root,"(Aramaic) or שִׁת; (Aramaic), corresponding to 8337;",xv.ah.ab
 8354,,yes,217,שָׁתָה,heb,word,drink,שתה I,שׁתה,drink,,,bdb-root,a primitive root;,v.gi.aa
@@ -9058,7 +9058,7 @@
 8451,,yes,222,תּוֹרָה,heb,word,direction,ירה I,ירה,throw,,,bdb-root,or תֹּרָה; from 3384;,j.di.af
 8452,,no,1,תּוֹרָה,heb,word,direction,ירה I,ירה,throw,,,bdb-root,probably feminine of 8448;,j.di.af
 8453,a,yes,13,תּוֹשָׁב,heb,word,sojourner,ישב,ישׁב,sit,,,bdb-root,"or תֹּשָׁב; (1 Kings 17:1), from 3427;",j.ds.aj
-8453,b,yes,1,תִּשְׁבֶּה,heb,name,foreigner,,,,ישב,,name,"or תֹּשָׁב; (1 Kings 17:1), from 3427;",v.ao.aj
+8453,b,yes,1,תִּשְׁבֶּה,heb,word,foreigner,ישב,ישׁב,sit,,name read as a word (name_words),name,"or תֹּשָׁב; (1 Kings 17:1), from 3427;",v.ao.aj
 8454,,yes,12,תּוּשִׁיָּה,heb,word,sound,ישה,ישׁה,sound,,,bdb-root,or תֻּשִׁיָּה; from an unused root probably meaning to substantiate;,j.dt.ab
 8455,,yes,1,תּוֹתָ֑ח,heb,word,club,יתח,יתח,club,,,bdb-root,from an unused root meaning to smite;,j.ec.ab
 8456,,yes,1,תָּזַז,heb,word,strike away,תזז,תזז,strike away,,,bdb-root,a primitive root;,w.am.aa
@@ -9068,7 +9068,7 @@
 8460,,yes,4,תְּחוֹת,arc,particle,under,exact:H8460,,,,,bdb-primary-word,"(Aramaic) or תּחֹת; (Aramaic), corresponding to 8478;",xw.ac.ac
 8461,,yes,1,תַּחְכְּמֹנִי,heb,name,Tachmonite,,,,חכם,,name,probably for 2453; sagacious;,h.cg.ae
 8462,,yes,23,תְּחִלָּה,heb,word,beginning,חלל II ‹beginning›,חלל,beginning,,split from חלל II (meaning),bdb-root,from 2490 in the sense of opening;,h.ct.ae
-8463,,yes,5,תַּחֲלֻאִים,heb,word,diseases,חלא I,חלא,be sick,,,bdb-root,or תַּחֲלֻא; from 2456;,h.ch.ab
+8463,,yes,5,תַּחֲלֻאִים,heb,word,diseases,חלה I,חלה,be sick,,moved from חלא I (audit),bdb-root,or תַּחֲלֻא; from 2456;,h.ch.ab
 8464,,yes,2,תַּחְמָס,heb,word,male ostrich,חמס ‹ostrich (bird)›,חמס,ostrich (bird),,split from חמס (meaning),bdb-root,from 2554;,h.dj.ac
 8465,,yes,2,תַּ֫חַן,heb,name,Tahan,,,,חנה,,name,probably from 2583; station;,h.dv.ag
 8466,,yes,1,תַּחֲנָה,heb,word,encamping,חנה,חנה,decline,,,bdb-root,from 2583;,h.dv.ai
@@ -9156,11 +9156,11 @@
 8547,,yes,2,תָּ֑מַח,heb,name,Tamah,,,,,,name,of uncertain derivation;,w.ax.ag
 8548,,yes,104,תָּמִיד,heb,word,continuity,מוד I,מוד,continuity,,,bdb-root,from an unused root meaning to stretch;,m.au.ab
 8549,,yes,91,תָּמִים,heb,word,complete,תמם,תמם,be complete,,,bdb-root,from 8552;,w.az.ae
-8550,,yes,5,תֻּמִּים,heb,name,Thummim,,,,תמם,,name,plural of 8537;,w.az.ab
+8550,,yes,5,תֻּמִּים,heb,word,Thummim,תמם,תמם,be complete,,name read as a word (name_words),name,plural of 8537;,w.az.ab
 8551,,yes,21,תָּמַךְ,heb,word,grasp,תמך,תמך,grasp,,,bdb-root,a primitive root;,w.ay.aa
 8552,,yes,63,תָּמַם,heb,word,be complete,תמם,תמם,be complete,,,bdb-root,a primitive root;,w.az.aa
 8553,,yes,12,תִּמְנָה,heb,name,Timnah,,,,מנה,,name,from 4487; a portion assigned;,m.cm.ag
-8554,,yes,1,תִּמְנִי,heb,word,the Timnite,word:תִּמְנִי,,the Timnite,,,bdb-primary-word,patrial from 8553;,m.cm.ah
+8554,,yes,1,תִּמְנִי,heb,name,the Timnite,word:תִּמְנִי,,,,name (audit),bdb-primary-word,patrial from 8553;,m.cm.ah
 8555,,yes,6,תִּמְנָע,heb,name,Timna,,,,מנע,,name,from 4513; restraint;,m.cp.ac
 8556,a,yes,2,תִּמְנַת חֶרֶס,heb,name,Timnath-heres,,,,מנה|חרס,,name,or תִּמְנַת סֶרַח; from 8553 and 2775; portion of (the) sun;,m.cm.ai
 8556,b,yes,4,תִּמְנַת סֶ֫רַח,heb,name,Timnath-serah,,,,מנה|חרס,,name,or תִּמְנַת סֶרַח; from 8553 and 2775; portion of (the) sun;,m.cm.aj
@@ -9234,7 +9234,7 @@
 8619,,yes,1,תָּקוֹעַ,heb,word,blast-instrument,תקע,תקע,thrust,,,bdb-root,from 8628 (in the musical sense);,w.bp.ac
 8620,,yes,7,תְּקוֹעַ,heb,name,Tekoa,,,,תקע,,name,a form of 8619;,w.bp.ad
 8621,,yes,7,תְּקוֹעִי,heb,name,Tekoite,,,,תקע,,name,or תְּקֹעִי; patronymically from 8620;,w.bp.ae
-8622,,yes,4,תְּקוּפָה,heb,word,coming round,קוף,קוף,coming round,,,bdb-root,or תְּקֻפָה; from 5362;,s.aw.ab
+8622,,yes,4,תְּקוּפָה,heb,word,coming round,נקף II,נקף,go around,,moved from קוף (audit),bdb-root,or תְּקֻפָה; from 5362;,s.aw.ab
 8623,,no,1,תַּקִּיף,heb,word,mighty,תקף,תקף,prevail over,,,bdb-root,from 8630;,w.bq.ac
 8624,,yes,5,תַּקִּיף,arc,word,strong,תקף,תקף,prevail over,,Aramaic arc:תקף merged,bdb-root,(Aramaic) corresponding to 8623,xw.ai.ad
 8625,a,yes,1,תְּקַל,arc,word,weigh,שקל,תקל,weigh,,Aramaic arc:תקל merged,bdb-root,(Aramaic) corresponding to 8254;,xw.ag.aa
@@ -9249,8 +9249,8 @@
 8632,b,yes,1,תְּקֹף,arc,word,power,תקף,תקף,prevail over,,Aramaic arc:תקף merged,bdb-root,(Aramaic) corresponding to 8633;,xw.ai.ac
 8633,,yes,3,תֹּ֫קֶף,heb,word,power,תקף,תקף,prevail over,,,bdb-root,from 8630;,w.bq.ab
 8634,,yes,1,תַּרְאֲלָה,heb,name,Taralah,,,,רעל,,name,probably for 8653; a reeling;,w.bq.ae
-8635,,yes,1,תַּרְבּוּת,heb,word,increase,רבה I,רבה,be much,,,bdb-root,from 7235;,t.ai.af
-8636,,yes,7,תַּרְבִּית,heb,word,increment,רבה I,רבה,be much,,,bdb-root,from 7235;,t.ai.ag
+8635,,yes,1,תַּרְבּוּת,heb,word,increase,רבב I,רבב,be much,,moved from רבה I (audit),bdb-root,from 7235;,t.ai.af
+8636,,yes,7,תַּרְבִּית,heb,word,increment,רבב I,רבב,be much,,moved from רבה I (audit),bdb-root,from 7235;,t.ai.ag
 8637,,yes,1,תִּרְגַּל,heb,word,foot it,רגל,רגל,foot it,,,bdb-root,a denominative from 7270;,t.ar.ab
 8638,,yes,1,תִּרְגֵּם,heb,word,interpret,רגם II,רגם,interpret,,,bdb-root,a denominative from 7275 in the sense of throwing over;,w.bq.ah
 8639,,yes,7,תַּרְדֵּמָה,heb,word,deep sleep,רדם,רדם,be in,,,bdb-root,from 7290;,t.bb.ab
@@ -9258,7 +9258,7 @@
 8641,,yes,76,תְּרוּמָה,heb,word,contribution,רום,רום,be high,,,bdb-root,"or תְּרֻמָה; (Deuteronomy 12:11), from 7311;",t.bm.as
 8642,,yes,1,תְּרוּמִיָּה,heb,word,what belongs to a contribution,רום,רום,be high,,,bdb-root,formed as 8641;,t.bm.at
 8643,,yes,36,תְּרוּעָה,heb,word,shout of war,רוע,רוע,raise a shout,,,bdb-root,from 7321;,t.bo.ac
-8644,,yes,1,תְּרוּפָה,heb,word,healing,רוף,רוף,healing,,,bdb-root,from 7322 in the sense of its congener 7495;,t.bp.ab
+8644,,yes,1,תְּרוּפָה,heb,word,healing,רפא,רפא,heal,,moved from רוף (audit),bdb-root,from 7322 in the sense of its congener 7495;,t.bp.ab
 8645,,yes,1,תִּרְזָה,heb,word,cypress,word:תִּרְזָה,,cypress,,,bdb-primary-word,probably from 7329;,w.bq.an
 8646,,yes,13,תֶּ֫רַח,heb,name,Tarah,,,,,,name,of uncertain derivation;,w.bq.ao
 8647,,yes,1,תִּרְחֲנָה,heb,name,Tirhanah,,,,,,name,of uncertain derivation;,t.cb.ab
@@ -9278,7 +9278,7 @@
 8660,,yes,5,תִּרְשָׁתָא,heb,word,Tirshathâ,word:תִּרְשָׁתָא,,Tirshathâ,,,bdb-primary-word,of foreign derivation;,w.bq.az
 8661,,yes,2,תַּרְתָּן,heb,word,field-marshal,word:תַּרְתָּן,,field-marshal,,,bdb-primary-word,of foreign derivation;,w.bq.ba
 8662,,yes,1,תַּרְתָּ֑ק,heb,name,Tartak,,,,,,name,of foreign derivation;,w.bq.bb
-8663,,yes,4,תְּשֻׁאָה,heb,word,noise,שוא II,שׁוא,devastation,,,bdb-root,from 7722;,v.bm.ae
+8663,,yes,4,תְּשֻׁאָה,heb,word,noise,שאה I,שׁאה,devastation,,moved from שוא II (audit),bdb-root,from 7722;,v.bm.ae
 8664,,yes,6,תִּשְׁבִּי,heb,name,Tishbite,,,,,,name,patrial from an unused name meaning recourse;,v.ao.ak
 8665,,yes,1,תַּשְׁבֵּץ,heb,word,chequered,שבץ,שׁבץ,weave in chequer,,,bdb-root,from 7660;,v.aw.ad
 8666,,yes,8,תְּשׁוּבָה,heb,word,return,שוב,שׁוב,turn back,,,bdb-root,or תְּשֻׁבָה; from 7725;,v.bn.an
@@ -9286,7 +9286,7 @@
 8668,,yes,34,תְּשׁוּעָה,heb,word,deliverance,ישע,ישׁע,deliver,,,bdb-root,or תְּשֻׁעָה; from 7768 in the sense of 3467;,j.dy.aq
 8669,,yes,3,תְּשׁוּקָה,heb,word,longing,שוק III,שׁוק,longing,,,bdb-root,from 7783 in the original sense of stretching out after;,v.bz.ab
 8670,,yes,1,תְּשׁוּרָה,heb,word,gift,שור II ‹gift›,שׁור,gift,,split from שור II (meaning),bdb-root,from 7788 in the sense of arrival;,v.ca.ab
-8671,,yes,18,תְּשִׁיעִי,heb,word,ninth,word:תְּשִׁיעִי,,ninth,,,bdb-primary-word,ordinal from 8672;,w.bq.bo
-8672,,yes,58,תֵּ֫שַׁע,heb,word,a nine,word:תֵּ֫שַׁע,,a nine,,,bdb-primary-word,or (masculine) תִּשְׁעָה; perhaps from 8159 through the idea of a turn to the next or full number ten;,w.bq.bn
+8671,,yes,18,תְּשִׁיעִי,heb,word,ninth,word:תֵּ֫שַׁע,,ninth,,moved from word:תְּשִׁיעִי (audit),bdb-primary-word,ordinal from 8672;,w.bq.bo
+8672,,yes,58,תֵּ֫שַׁע,heb,word,a nine,word:תֵּ֫שַׁע,,ninth,,,bdb-primary-word,or (masculine) תִּשְׁעָה; perhaps from 8159 through the idea of a turn to the next or full number ten;,w.bq.bn
 8673,,yes,20,תִּשְׁעִים,heb,word,ninety,word:תִּשְׁעִים,,ninety,,,bdb-primary-word,multiple from 8672;,w.bq.bp
 8674,,yes,4,תַּתְּנַי,arc,name,Tatnai,,,,,,name,of foreign derivation;,xw.ah.ah

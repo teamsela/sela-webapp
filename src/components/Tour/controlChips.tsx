@@ -1,19 +1,18 @@
 import { Fragment, type ReactNode } from "react";
 import {
   LuChevronDown,
-  LuIndentDecrease,
-  LuIndentIncrease,
   LuInfo,
-  LuNotebookPen,
   LuPaintBucket,
-  LuTextCursorInput,
   LuTextSelect,
 } from "react-icons/lu";
 
 import {
   BorderColorIcon,
   FontColorIcon,
+  IndentIcon,
+  StropheHeadingIcon,
   StructureIcon,
+  EditGlossIcon,
   UniformWidthIcon,
   WordBoxesIcon,
   type StructureAction,
@@ -79,11 +78,10 @@ const RULES: Rule[] = [
   { re: /(Font|Text) color/g, render: (m) => <Chip icon={<FontColorIcon size={ICON} />} label={m} /> },
   { re: /Enable uniform boxes|Uniform boxes|Enable uniform width|Uniform width/g, render: (m) => <Chip icon={<UniformWidthIcon size={ICON} />} label={m} /> },
   { re: /the box button/g, render: () => <>the <Chip icon={<WordBoxesIcon size={ICON} />} label="Boxes" /> button</> },
-  { re: /Add indent/g, render: (m) => <Chip icon={<LuIndentIncrease size={ICON} />} label={m} /> },
-  { re: /Remove indent/g, render: (m) => <Chip icon={<LuIndentDecrease size={ICON} />} label={m} /> },
-  { re: /Edit English gloss/g, render: (m) => <Chip icon={<LuTextCursorInput size={ICON} />} label={m} /> },
-  { re: /the notes button/g, render: () => <>the <Chip icon={<LuNotebookPen size={ICON} />} label="Notes" /> button</> },
-  { re: /(this|the) pencil|the note button/g, render: (m) => <>{m.startsWith("this") ? "this " : "the "}<Chip icon={<LuNotebookPen size={ICON} />} label="Note" /> button</> },
+  { re: /Add indent/g, render: (m) => <Chip icon={<IndentIcon action="add" size={ICON} />} label={m} /> },
+  { re: /Remove indent/g, render: (m) => <Chip icon={<IndentIcon action="remove" size={ICON} />} label={m} /> },
+  { re: /Edit English gloss/g, render: (m) => <Chip icon={<EditGlossIcon size={ICON} />} label={m} /> },
+  { re: /the heading button/g, render: () => <>the <Chip icon={<StropheHeadingIcon size={ICON} />} label="Heading" /> button</> },
   { re: /Word Information/g, render: (m) => <Chip icon={<LuInfo size={ICON} />} label={m} className={`${chip} rounded-full border-primary/40 bg-white text-body`} /> },
   // Only where it's the button to press ("Click Smart Highlight", "(now Clear Highlight)").
   { re: /(?<=\b(?:Click|click|now) )Smart Highlight\b/g, render: (m) => <Chip label={m} className={`${chip} rounded-full border-primary bg-primary text-white`} /> },

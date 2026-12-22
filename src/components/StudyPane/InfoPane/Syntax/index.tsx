@@ -12,10 +12,19 @@ import SyntaxLabel, { LabelPalette } from "./SyntaxLabel";
 import SyntaxSmartHighlight from "./SmartHighlight";
 import { HighlightGroup, useHighlightManager } from "../useHighlightManager";
 import { PRESERVE_CUSTOM_COLORS_ON_SMART_HIGHLIGHT } from "@/lib/featureFlags";
+import PgnAffixes from "./PgnAffixes";
 import PersonGenderNumber from "./PersonGenderNumber";
 import VerbConjugationsInfo from "./VerbConjugationsInfo";
 import { decideSmartHighlight, isClearHighlightState } from "../smartHighlight";
 import { usePanelSection } from "../common/usePanelSection";
+import { ManualInfoButton } from "@/components/Help/ManualInfoDialog";
+
+const PartsOfSpeechInfo = () => (
+  <ManualInfoButton sectionId="parts-of-speech" label="About parts of speech" />
+);
+const VerbalStemsInfo = () => (
+  <ManualInfoButton sectionId="verbal-stems" label="About verbal stems" />
+);
 
 export type MorphFeatures = {
   tokens: Set<string>;
@@ -367,6 +376,7 @@ const syntaxSections: SyntaxSectionDefinition[] = [
     type: SyntaxType.partsOfSpeech,
     title: "Parts of Speech",
     labels: partsOfSpeechLabels,
+    Info: PartsOfSpeechInfo,
     highlightable: true,
   },
   {
@@ -382,6 +392,7 @@ const syntaxSections: SyntaxSectionDefinition[] = [
     type: SyntaxType.verbalStems,
     title: "Verbal Stems",
     labels: verbalStemLabels,
+    Info: VerbalStemsInfo,
     highlightable: true,
   },
 ];
@@ -776,6 +787,11 @@ const Syntax = () => {
           onToggle={() => toggleSection(SyntaxType.personsGenderNumber)}
           activeHighlightId={activeHighlightId}
           onHighlight={handleHighlightToggle}
+        />
+        <PgnAffixes
+          words={allWords}
+          isOpen={openSection === SyntaxType.pgnAffixes}
+          onToggle={() => toggleSection(SyntaxType.pgnAffixes)}
         />
       </div>
     </div>

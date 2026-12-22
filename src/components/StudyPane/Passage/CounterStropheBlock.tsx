@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "../index";
 import { StropheProps } from "@/lib/data";
 import { BoxDisplayStyle } from "@/lib/types";
-import { countLineUnits, readStropheNoteTitle } from "@/lib/counter";
+import { countLineUnits, readStropheHeading } from "@/lib/counter";
 import { StropheAlignContext } from "./stropheAlign";
 
 // Vertical geometry of a single word cell, mirrored from WordBlock + StropheBlock
@@ -33,10 +33,10 @@ const buildCellGeometry = (style: BoxDisplayStyle) => {
   };
 };
 
-// A blank line the color of the strophe fill, sized like a real strophe-note
-// title, used to reserve the extra vertical space a titled strophe takes so its
+// A blank line the color of the strophe fill, sized like a real strophe
+// heading, used to reserve the extra vertical space a strophe with a heading takes so its
 // counts stay row-aligned with its words.
-const TITLE_PLACEHOLDER = "\u00A0";
+const HEADING_PLACEHOLDER = "\u00A0";
 
 export const CounterStropheBlock = ({
   stropheProps,
@@ -58,16 +58,16 @@ export const CounterStropheBlock = ({
   const expanded = stropheProps.metadata?.expanded ?? true;
   const shouldRender = expanded && stanzaExpanded;
 
-  // Reserve the same vertical space the passage gives a strophe-note title so a
-  // titled strophe's counts don't drift up relative to its words. Same bold/size
-  // styling as the real title (see StropheBlock), painted in the fill color.
-  const hasStropheTitle = Boolean(
-    readStropheNoteTitle(ctxStudyNotes, ctxActiveLayerId, stropheProps.stropheId)
+  // Reserve the same vertical space the passage gives a strophe heading so a
+  // headed strophe's counts don't drift up relative to its words. Same bold/size
+  // styling as the real heading (see StropheBlock), painted in the fill color.
+  const hasStropheHeading = Boolean(
+    readStropheHeading(ctxStudyNotes, ctxActiveLayerId, stropheProps.stropheId)
   );
-  // The real, measured title height reported by the language StropheBlock. When
-  // available we reserve exactly that (a long title can wrap to several lines);
+  // The real, measured heading height reported by the language StropheBlock. When
+  // available we reserve exactly that (a long heading can wrap to several lines);
   // until it arrives, fall back to a single placeholder line.
-  const measuredTitleHeight = stropheAlign?.titleHeights[stropheProps.stropheId];
+  const measuredHeadingHeight = stropheAlign?.headingHeights[stropheProps.stropheId];
 
   const cell = buildCellGeometry(ctxBoxDisplayConfig.style);
 
@@ -103,11 +103,11 @@ export const CounterStropheBlock = ({
           <div className="relative">
             <div className="min-w-0 overflow-x-auto">
               <div>
-                {hasStropheTitle && (
-                  measuredTitleHeight ? (
+                {hasStropheHeading && (
+                  measuredHeadingHeight ? (
                     <div
                       className="mb-2 w-full"
-                      style={{ height: measuredTitleHeight }}
+                      style={{ height: measuredHeadingHeight }}
                       aria-hidden="true"
                     />
                   ) : (
@@ -117,7 +117,7 @@ export const CounterStropheBlock = ({
                         style={{ color: DEFAULT_COLOR_FILL }}
                         aria-hidden="true"
                       >
-                        {TITLE_PLACEHOLDER}
+                        {HEADING_PLACEHOLDER}
                       </span>
                     </div>
                   )

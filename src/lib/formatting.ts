@@ -4,7 +4,7 @@ import { setPersonGenderNumberHighlightScope } from "@/lib/personGenderNumber";
 const hasEntries = (record: object) => Object.keys(record).length > 0;
 
 /**
- * True when "Clear all color" has anything to clear: a word colour, a strophe
+ * True when "Clear workspace color" has anything to clear: a word colour, a strophe
  * fill or border, a highlight in the colour map, or person/gender/number
  * highlights on the active layer. Mirrors what clearAllFormattingState removes.
  */
