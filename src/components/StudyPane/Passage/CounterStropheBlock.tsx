@@ -3,7 +3,7 @@ import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "../inde
 import { StropheProps } from "@/lib/data";
 import { BoxDisplayStyle } from "@/lib/types";
 import { countLineUnits, readStropheHeading } from "@/lib/counter";
-import { StropheAlignContext } from "./stropheAlign";
+import { StropheAlignContext, useHeadingDraftHeight } from "./stropheAlign";
 
 // Vertical geometry of a single word cell, mirrored from WordBlock + StropheBlock
 // so a count sits at exactly the same height as the word row beside it. The count
@@ -61,13 +61,15 @@ export const CounterStropheBlock = ({
   // Reserve the same vertical space the passage gives a strophe heading so a
   // headed strophe's counts don't drift up relative to its words. Same bold/size
   // styling as the real heading (see StropheBlock), painted in the fill color.
-  const hasStropheHeading = Boolean(
+  // A heading still being typed counts too.
+  const draftHeight = useHeadingDraftHeight(stropheProps.stropheId);
+  const hasStropheHeading = draftHeight !== null || Boolean(
     readStropheHeading(ctxStudyNotes, ctxActiveLayerId, stropheProps.stropheId)
   );
   // The real, measured heading height reported by the language StropheBlock. When
   // available we reserve exactly that (a long heading can wrap to several lines);
   // until it arrives, fall back to a single placeholder line.
-  const measuredHeadingHeight = stropheAlign?.headingHeights[stropheProps.stropheId];
+  const measuredHeadingHeight = draftHeight ?? stropheAlign?.headingHeights[stropheProps.stropheId];
 
   const cell = buildCellGeometry(ctxBoxDisplayConfig.style);
 

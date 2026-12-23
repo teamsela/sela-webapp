@@ -35,11 +35,18 @@ import { isPracticeMode } from "@/lib/practiceMode";
   after a step, plus the letter colours and strophe headings just before and
   just after it; those two are only put back on steps that changed them.
   When the step belongs to another layer, the passage switches to it and a
-  short notice at the bottom of the screen says so.
+  short notice at the bottom of the screen says so. How the passage is shown
+  (language display, word boxes, zoom) is not a step: it stays as it is now.
 */
+const withDisplaySettingsOf = (metadata: StudyMetadata, current: StudyMetadata): StudyMetadata => {
+  const { lang, nonEnglishDisplayMode, boxStyle, scaleValue } = current;
+  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, scaleValue };
+};
+
 const useHistoryStep = (direction: "undo" | "redo") => {
   const {
     ctxStudyId,
+    ctxStudyMetadata,
     ctxSetStudyMetadata,
     ctxHistory,
     ctxPointer,
@@ -72,7 +79,7 @@ const useHistoryStep = (direction: "undo" | "redo") => {
       direction === "undo" ? before : after;
 
     ctxSetPointer(newPointer);
-    const metadataClone = structuredClone(entry.metadata);
+    const metadataClone = withDisplaySettingsOf(structuredClone(entry.metadata), ctxStudyMetadata);
     if (!metadataClone.words) {
       metadataClone.words = {};
     }
@@ -460,6 +467,24 @@ export const ColorActionBtn: React.FC<ColorPickerProps> = ({
     : colorAction === ColorActionType.borderColor ? ["Border color", "border-color"]
     : ["Font color", "font-color"];
 
+  // Pressing the mouse anywhere off the open palette closes it. Clearing the
+  // selection closes it too, but not every click off does that (another word,
+  // the side panel or the header can leave the selection as it is).
+  useEffect(() => {
+    if (!pickerOpen) return;
+    const closeOnOutsidePress = (event: MouseEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      // This button (which toggles the palette itself) and the palette inside
+      // it, or the tutorial's bubble, which isn't the page.
+      if (target.closest(`[data-tour="${tourKey}"], [data-tour-ui]`)) return;
+      setColorAction(ColorActionType.none);
+      setSelectedColor("");
+    };
+    document.addEventListener("mousedown", closeOnOutsidePress, true);
+    return () => document.removeEventListener("mousedown", closeOnOutsidePress, true);
+  }, [pickerOpen, tourKey, setColorAction, setSelectedColor]);
+
   return (
     <ToolbarButton
       label={label}
@@ -631,7 +656,7 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
 
   return (
     <ToolbarButton
-      label="Clear word color"
+      label="Clear color"
      
       availability={clearFormatAvailability({ words: ctxNumSelectedWords, strophes: ctxNumSelectedStrophes })}
       onClick={handleClick}

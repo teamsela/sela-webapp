@@ -8,8 +8,8 @@ import { ColorData, StropheProps } from '@/lib/data';
 import { readStropheHeading } from "@/lib/counter";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from './PassageBlock';
-import { StropheAlignContext } from './stropheAlign';
-import { StropheHeadingEditor, useSaveStropheHeading } from './StropheHeading';
+import { StropheAlignContext, useHeadingDraftHeight } from './stropheAlign';
+import { StropheHeadingEditor, StropheHeadingMirror, useSaveStropheHeading } from './StropheHeading';
 import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
 import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
@@ -46,6 +46,8 @@ export const StropheBlock = ({
   // The heading text box: open while a heading is being added or edited.
   const [editingHeading, setEditingHeading] = useState(false);
   const [headingDraft, setHeadingDraft] = useState("");
+  // True while this strophe's heading is being typed, in either language column.
+  const headingDraftOpen = useHeadingDraftHeight(stropheProps.stropheId) !== null;
   // Closed from outside (the tutorial, between steps and on Back), dropping
   // any unsaved edit.
   useEffect(() => {
@@ -155,7 +157,7 @@ export const StropheBlock = ({
         persistStropheColor({ border: ctxSelectedColor });
       }
       else if ((ctxColorAction === ColorActionType.resetColor && selected) || ctxColorAction == ColorActionType.resetAllColor) {
-        // The Clear word color / Clear workspace color buttons remove the stored colour;
+        // The Clear color / Clear workspace color buttons remove the stored colour;
         // here we only redraw. (Writing the default values back would store
         // white/grey as if they had been chosen.)
         if (colorFillLocal != DEFAULT_COLOR_FILL) {
@@ -297,6 +299,18 @@ export const StropheBlock = ({
             onChange={setHeadingDraft}
             onCommit={commitHeading}
             onCancel={() => setEditingHeading(false)}
+            stropheId={stropheProps.stropheId}
+            color={contrastingForegroundColor}
+            textClassName={headingAlignClass}
+          />
+        </div>
+      );
+    }
+    // Being typed in the other language column: make the same space here.
+    if (headingDraftOpen) {
+      return (
+        <div className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
+          <StropheHeadingMirror
             stropheId={stropheProps.stropheId}
             color={contrastingForegroundColor}
             textClassName={headingAlignClass}
