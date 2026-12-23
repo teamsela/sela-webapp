@@ -896,9 +896,12 @@ const StudyPane = ({
           isDemo={isDemo}
         />
 
-        {/* Main Content */}
-        <div className="relative flex flex-1 overflow-hidden pt-32 pb-14 max-[645px]:!pb-0">
-          <main data-tour="passage-area" className={`flex flex-row overflow-y-auto overflow-x-auto relative h-full flex-1 ${languageMode == LanguageMode.Hebrew && nonEnglishDisplayMode == NonEnglishDisplayMode.Hebrew ? "hbFont" : ""}`}>
+        {/* Main Content: takes the height the footer leaves, so the passage's
+            horizontal scroll bar always sits above it. */}
+        <div className="relative flex flex-1 overflow-hidden pt-32">
+          {/* Hebrew alone, in Hebrew letters or transliteration, runs from the
+              right, so what doesn't fit scrolls off to the left. */}
+          <main data-tour="passage-area" className={`flex flex-row overflow-y-auto overflow-x-auto relative h-full flex-1 ${languageMode == LanguageMode.Hebrew ? "hbFont" : ""}`}>
             {/* Scrollable Passage Pane */}
             <Passage bibleData={passageData.bibleData}/>
             {
