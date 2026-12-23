@@ -35,11 +35,18 @@ import { isPracticeMode } from "@/lib/practiceMode";
   after a step, plus the letter colours and strophe headings just before and
   just after it; those two are only put back on steps that changed them.
   When the step belongs to another layer, the passage switches to it and a
-  short notice at the bottom of the screen says so.
+  short notice at the bottom of the screen says so. How the passage is shown
+  (language display, word boxes, zoom) is not a step: it stays as it is now.
 */
+const withDisplaySettingsOf = (metadata: StudyMetadata, current: StudyMetadata): StudyMetadata => {
+  const { lang, nonEnglishDisplayMode, boxStyle, scaleValue } = current;
+  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, scaleValue };
+};
+
 const useHistoryStep = (direction: "undo" | "redo") => {
   const {
     ctxStudyId,
+    ctxStudyMetadata,
     ctxSetStudyMetadata,
     ctxHistory,
     ctxPointer,
@@ -72,7 +79,7 @@ const useHistoryStep = (direction: "undo" | "redo") => {
       direction === "undo" ? before : after;
 
     ctxSetPointer(newPointer);
-    const metadataClone = structuredClone(entry.metadata);
+    const metadataClone = withDisplaySettingsOf(structuredClone(entry.metadata), ctxStudyMetadata);
     if (!metadataClone.words) {
       metadataClone.words = {};
     }

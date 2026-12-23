@@ -1,6 +1,8 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, fireEvent, screen } from "@testing-library/react";
+import { BoxDisplayStyle, LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
+import type { StudyMetadata } from "@/lib/data";
 import { LETTER_COLORS_OFF, type LetterColorState } from "@/lib/letterColors";
 
 vi.mock("../index", async () => {
@@ -14,6 +16,7 @@ vi.mock("../index", async () => {
 vi.mock("@/lib/studyPersistence", () => ({ updateMetadataInDb: vi.fn() }));
 
 import { UndoBtn, RedoBtn } from "./Buttons";
+import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { FormatContext } from "../index";
 
 const heading = (title: string, firstWordId: number, lastWordId: number) => ({ title, text: "", firstWordId, lastWordId });
@@ -43,6 +46,7 @@ const entry = (
 
 const context = (history: ReturnType<typeof entry>[], pointer: number, activeLayerId = 0) => ({
   ctxStudyId: "s1",
+  ctxStudyMetadata: { words: {} } as StudyMetadata,
   ctxSetStudyMetadata: vi.fn(),
   ctxHistory: history,
   ctxPointer: pointer,
@@ -113,5 +117,39 @@ describe("Undo / Redo and letter colours", () => {
     const history = [entry(), entry()];
     click(UndoBtn, context(history, 1));
     expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
+describe("Undo / Redo and how the passage is shown", () => {
+  const single = { lang: LanguageMode.English };
+  const parallel = {
+    lang: LanguageMode.Parallel,
+    nonEnglishDisplayMode: NonEnglishDisplayMode.HebrewTransliteration,
+    boxStyle: { style: BoxDisplayStyle.noBox },
+    scaleValue: 0.8,
+  };
+
+  it.each([
+    ["Undo", "parallel", UndoBtn, single, parallel],
+    ["Undo", "single", UndoBtn, parallel, single],
+    ["Redo", "parallel", RedoBtn, single, parallel],
+    ["Redo", "single", RedoBtn, parallel, single],
+  ])("%s keeps the current %s display and still puts the step back", (_name, _display, Btn, saved, current) => {
+    // Every step was made in the other display.
+    const history = [1, 2, 3].map((wordId) => {
+      const step = entry();
+      return { ...step, metadata: { ...step.metadata, ...saved, words: { [wordId]: { color: { fill: "#FF0000" } } } } };
+    });
+    const ctx = { ...context(history, 1), ctxStudyMetadata: { words: {}, ...current } as StudyMetadata };
+    click(Btn as React.FC, ctx);
+
+    const restored = ctx.ctxSetStudyMetadata.mock.calls[0][0] as StudyMetadata;
+    expect(Object.keys(restored.words)).toEqual([Btn === UndoBtn ? "1" : "3"]);
+    const { lang, nonEnglishDisplayMode, boxStyle, scaleValue } = restored;
+    expect({ lang, nonEnglishDisplayMode, boxStyle, scaleValue }).toEqual({
+      nonEnglishDisplayMode: undefined, boxStyle: undefined, scaleValue: undefined, ...current,
+    });
+    // What is saved matches what is shown.
+    expect(vi.mocked(updateMetadataInDb).mock.calls.at(-1)![1]).toBe(restored);
   });
 });

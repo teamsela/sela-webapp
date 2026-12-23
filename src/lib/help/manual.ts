@@ -258,6 +258,7 @@ export const MANUAL: ManualPart[] = [
               "Each color you pick is its own step.",
               "Undo also brings back colors removed by Smart Highlight, {{clear}} Clear color or {{clear-all}} Clear workspace color, letter colors included.",
               "Undoing a merge splits the strophes or stanzas again and puts their headings back.",
+              "Undo and Redo leave the display as it is: language, word boxes and zoom.",
               "If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.",
               "Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.",
             ],
