@@ -19,7 +19,7 @@ import { SBL_HEBREW_URL, hebrewFontFace } from "@/lib/export/slides";
   lines (all, or the strophes chosen), references, Hebrew and glosses, and
   (when asked) notes and a key. "Copy for Word" pastes real tables into Word,
   Google Docs or Pages; "Download .docx" gives a Word file with named styles.
-  The menu matches Print / PDF and Slides: Layers, Show, Colours, Layout.
+  The menu matches Picture and Slides: Layers, Show, Colours, Layout.
 */
 
 /** The table's settings as the menu holds them (the model's options are worked out from them). */

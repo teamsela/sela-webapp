@@ -18,7 +18,7 @@ import LayerPicker, { useContentSummary, type Exclude } from "./LayerPicker";
 import ColourNames, { withDrafts, type Drafts } from "./ColourNames";
 
 /*
-  Print / PDF and Slides: the study as it looks in Sela, with the chosen
+  Picture (pages or a figure) and Slides: the study as it looks in Sela, with the chosen
   layers and strophes, colours (or letters for them), highlights, titles and
   notes, and a key naming the colours. Colour names are saved with the study
   so every export uses them.
@@ -41,6 +41,8 @@ export type StudyPanelState = Omit<StudyExportOptions, "layerIds" | "exclude" | 
   /** The slides' Hebrew font: SBL Hebrew (Keynote, PowerPoint) or Noto Serif Hebrew (Google Slides). */
   hebrewFont: HebrewFont;
   slide: number;
+  /** A picture as pages (to print or save as PDF), or as one figure (SVG, PNG, PDF). */
+  picture: "page" | "figure";
   /** The figure: its width (a journal column, a page, or wider), type size, and what it draws. */
   figWidth: keyof typeof FIGURE_WIDTHS;
   figSize: "small" | "medium" | "large";
@@ -65,6 +67,7 @@ export const DEFAULT_STUDY_PANEL_STATE: StudyPanelState = {
   notes: "speaker",
   hebrewFont: "sbl",
   slide: 0,
+  picture: "page",
   figWidth: "page",
   figSize: "medium",
   figBoxes: true,
@@ -76,9 +79,10 @@ export const DEFAULT_STUDY_PANEL_STATE: StudyPanelState = {
 
 const FIG_SIZES = { small: 11, medium: 14, large: 18 } as const;
 
-const StudyExportPanel = ({ study, output, state, setState, status, setStatus, exclude, setExclude }: {
+const StudyExportPanel = ({ study, output: kind, state, setState, status, setStatus, exclude, setExclude }: {
   study: StudyData;
-  output: "print" | "slides" | "figure";
+  /** A picture of the study (pages to print, or a figure), or slides. */
+  output: "picture" | "slides";
   state: StudyPanelState;
   setState: (f: (s: StudyPanelState) => StudyPanelState) => void;
   status: string;
@@ -91,6 +95,7 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
     ctxWordsColorMap, ctxStudyBook, ctxBoxDisplayConfig,
   } = useContext(FormatContext);
   const uniform = state.uniform ?? ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes;
+  const output = kind === "slides" ? "slides" : state.picture === "page" ? "print" : "figure";
   // The colour being named, lit up in the preview.
   const [spot, setSpot] = useState<string | null>(null);
   const { vocalization: preferred } = useUserPreferences();
@@ -270,15 +275,24 @@ const StudyExportPanel = ({ study, output, state, setState, status, setStatus, e
         summary={
           output === "figure"
             ? summaryOf(
+                "A figure",
                 { column: "Column width", page: "Page width", wide: "Wide" }[state.figWidth],
                 { small: "Small type", medium: "Medium type", large: "Large type" }[state.figSize],
                 state.figGrey && "Greys"
               )
             : output === "print"
-            ? summaryOf(state.paper === "a4" ? "A4" : "Letter", view.layers.length > 1 && state.sideBySide && "Side by side", state.stropheNotes && (state.notesAt === "margin" ? "Notes in margin" : "Notes below"))
+            ? summaryOf("Pages", state.paper === "a4" ? "A4" : "Letter", view.layers.length > 1 && state.sideBySide && "Side by side", state.stropheNotes && (state.notesAt === "margin" ? "Notes in margin" : "Notes below"))
             : summaryOf(state.per === "strophe" ? "A slide per strophe" : "A slide per stanza", state.stropheNotes && (state.notes === "speaker" ? "Speaker notes" : "Notes on slide"), HEBREW_FONTS[state.hebrewFont].name)
         }
       >
+        {kind === "picture" && (
+          <Section label="Make">
+            <Segmented label="Make" value={state.picture} onChange={(v) => set("picture", v)} options={[{ value: "page", label: "Pages" }, { value: "figure", label: "A figure" }]} />
+            <span className="text-xs leading-snug text-body dark:text-bodydark">
+              {state.picture === "page" ? "Letter or A4 pages, with notes, to print or save as PDF." : "One picture for a paper or book, with a caption: SVG, PNG or PDF."}
+            </span>
+          </Section>
+        )}
         {output === "figure" ? (
           <>
             <Section label="Width">

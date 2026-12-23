@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { StudyData } from "@/lib/data";
@@ -10,37 +10,106 @@ import StudyExportPanel, { DEFAULT_STUDY_PANEL_STATE, type StudyPanelState } fro
 import type { Exclude } from "./LayerPicker";
 
 /*
-  The export window: a table for a paper, the study laid out for print or
-  PDF, or the study as a slide deck. Each output keeps its own settings while
-  the window is open.
+  The export window: a table for a paper, a picture of the study (pages to
+  print or save as PDF, or a figure), or the study as a slide deck. What to
+  show (layers and strophes, words, titles, notes, colours) is chosen once
+  for all three: a choice made in one output holds in the others. Until it
+  is made, each output starts from its own defaults (the table, for a
+  journal, without colours or vowel points).
 */
 
-type Output = "table" | "print" | "slides" | "figure";
+type Output = "table" | "picture" | "slides";
 
 const OUTPUTS: { id: Output; label: string; hint: string }[] = [
   { id: "table", label: "Table", hint: "A table for a paper or book (Word, Google Docs)" },
-  { id: "print", label: "Print / PDF", hint: "The study as it looks in Sela" },
+  { id: "picture", label: "Picture", hint: "The study as it looks in Sela: pages to print or save as PDF, or a figure (SVG, PNG, PDF)" },
   { id: "slides", label: "Slides", hint: "A PowerPoint deck" },
-  { id: "figure", label: "Figure", hint: "A picture of the study for a paper or book (SVG, PNG, PDF)" },
 ];
+
+/* The choices the outputs share, as the table and the other outputs name them. */
+type Shared = {
+  layers?: number[];
+  show?: StudyPanelState["show"];
+  pointed?: boolean;
+  titles?: boolean;
+  stropheNotes?: boolean;
+  layerNotes?: boolean;
+  uniform?: boolean | null;
+  colours?: boolean;
+  highlights?: boolean;
+  marks?: StudyPanelState["marks"];
+  letterStyle?: StudyPanelState["letterStyle"];
+};
+const fromTable = (t: TableState): Shared => ({
+  show: t.words, pointed: t.pointed, titles: t.stanzaTitles || t.stropheTitles, stropheNotes: t.stropheNotes, layerNotes: t.layerNotes,
+  uniform: t.indents, colours: t.ownColours, highlights: t.highlights, marks: t.marks, letterStyle: t.letterStyle,
+});
+const toTable = (t: TableState, s: Shared): TableState => ({
+  ...t,
+  ...(s.show !== undefined ? { words: s.show } : {}),
+  ...(s.pointed !== undefined ? { pointed: s.pointed } : {}),
+  ...(s.titles !== undefined ? { stanzaTitles: s.titles, stropheTitles: s.titles } : {}),
+  ...(s.stropheNotes !== undefined ? { stropheNotes: s.stropheNotes } : {}),
+  ...(s.layerNotes !== undefined ? { layerNotes: s.layerNotes } : {}),
+  ...(s.uniform !== undefined ? { indents: s.uniform } : {}),
+  ...(s.colours !== undefined ? { ownColours: s.colours } : {}),
+  ...(s.highlights !== undefined ? { highlights: s.highlights } : {}),
+  ...(s.marks !== undefined ? { marks: s.marks } : {}),
+  ...(s.letterStyle !== undefined ? { letterStyle: s.letterStyle } : {}),
+});
+const fromStudy = (p: StudyPanelState): Shared => ({
+  show: p.show, pointed: p.pointed, titles: p.titles, stropheNotes: p.stropheNotes, layerNotes: p.layerNotes,
+  uniform: p.uniform, colours: p.colours, highlights: p.highlights, marks: p.marks, letterStyle: p.letterStyle,
+});
+const toStudy = (p: StudyPanelState, s: Shared): StudyPanelState => ({
+  ...p,
+  ...Object.fromEntries(Object.entries(s).filter(([k, v]) => k !== "layers" && v !== undefined)),
+});
+/** The shared choices that differ between two states of one output (what the user just changed). */
+const changed = (a: Shared, b: Shared): Shared =>
+  Object.fromEntries(Object.entries(b).filter(([k, v]) => a[k as keyof Shared] !== v)) as Shared;
 
 const TAB_ICONS: Record<Output, React.ReactNode> = {
   table: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 10v10" /></>,
-  print: <><path d="M7 9V3h10v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7z" /></>,
+  picture: <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 8h4M7 12h10M7 16h7" /></>,
   slides: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M12 16v4M8 20h8" /></>,
-  figure: <><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 8h4M7 12h10M7 16h7" /></>,
 };
 
 export { exportFileName } from "./TablePanel";
 
 const ExportDialog = ({ study: studyData, onClose }: { study: StudyData; onClose: () => void }) => {
   const [output, setOutput] = useState<Output>("table");
-  const [tableOptions, setTableOptions] = useState<TableState>(DEFAULT_TABLE_STATE);
-  const [study, setStudy] = useState<StudyPanelState>(DEFAULT_STUDY_PANEL_STATE);
+  const [tableOptions, setTableRaw] = useState<TableState>(DEFAULT_TABLE_STATE);
+  const [study, setStudyRaw] = useState<StudyPanelState>(DEFAULT_STUDY_PANEL_STATE);
   const [status, setStatus] = useState<string>("");
   // Shared by all three outputs: the strophes left out of each layer, and the table's layer.
   const [exclude, setExclude] = useState<Exclude>({});
-  const [tableLayers, setTableLayers] = useState<number[] | null>(null);
+  const [tableLayers, setTableLayersRaw] = useState<number[] | null>(null);
+
+  // A shared choice made in one output is carried to the others.
+  const latest = useRef({ table: tableOptions, study });
+  latest.current = { table: tableOptions, study };
+  const setTableOptions = (f: (t: TableState) => TableState) => {
+    const prev = latest.current.table;
+    const next = f(prev);
+    latest.current.table = next;
+    setTableRaw(next);
+    const diff = changed(fromTable(prev), fromTable(next));
+    if (Object.keys(diff).length) setStudyRaw((p) => toStudy(p, diff));
+  };
+  const setStudy = (f: (p: StudyPanelState) => StudyPanelState) => {
+    const prev = latest.current.study;
+    const next = f(prev);
+    latest.current.study = next;
+    setStudyRaw(next);
+    const diff = changed(fromStudy(prev), fromStudy(next));
+    if (Object.keys(diff).length) setTableRaw((t) => toTable(t, diff));
+    if (next.layerIds !== prev.layerIds && next.layerIds) setTableLayersRaw(next.layerIds);
+  };
+  const setTableLayers = (ids: number[]) => {
+    setTableLayersRaw(ids);
+    setStudyRaw((p) => ({ ...p, layerIds: ids }));
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();

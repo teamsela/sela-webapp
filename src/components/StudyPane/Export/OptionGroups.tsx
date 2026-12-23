@@ -7,7 +7,7 @@ import { Group, LETTER_STYLES, Section, Segmented, Toggle, summaryOf } from "./c
 import ColourNames, { type Drafts } from "./ColourNames";
 
 /*
-  The option groups every output shares, so Table, Print / PDF and Slides
+  The option groups every output shares, so Table, Picture and Slides
   offer the same choices in the same places: Layers, Show, Colours, Layout.
   Only Layout differs (each output's own page or slide settings).
 */
