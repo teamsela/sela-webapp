@@ -118,7 +118,7 @@ The buttons above the passage. Select first, then click. A greyed-out button can
 **Good to know:**
 
 - Each color you pick is its own step.
-- Undo also brings back colors removed by Smart Highlight, `Clear selection's color` or `Clear workspace color`, letter colors included.
+- Undo also brings back colors removed by Smart Highlight, `Clear color` or `Clear workspace color`, letter colors included.
 - Undoing a merge splits the strophes or stanzas again and puts their headings back.
 - If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.
 - Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.
@@ -138,6 +138,8 @@ The buttons above the passage. Select first, then click. A greyed-out button can
 ### Color
 
 Mark what you notice: a repeated word, a speaker, a parallel idea. Colors belong to the current layer.
+
+The color palette stays open so you can try another color. Click anywhere off it to close it.
 
 #### How do I color words?
 
@@ -178,7 +180,7 @@ Mark what you notice: a repeated word, a speaker, a parallel idea. Colors belong
 #### How do I remove color from some words or a strophe?
 
 1. Select the words or strophe.
-2. Click `Clear selection's color`.
+2. Click `Clear color`.
 
 **You'll see:** Fill, border and font color are removed from the selection, and so are letter colors from the letter tools (PGN Hebrew Affixes, Sound and Letters Distribution) on those words.
 
@@ -372,6 +374,7 @@ Each strophe is a white box with `Select` select, `Strophe heading` heading and 
 
 **Good to know:**
 
+- In Parallel, the heading shows on both sides as you type.
 - To remove a heading, click it, delete the text and press Enter.
 - Each layer has its own strophe headings.
 - Merging strophes joins their headings with " | ".
@@ -506,7 +509,7 @@ PGN Hebrew Affixes, Hebrew Sound Distribution and Hebrew Letters Distribution co
 
 - They use fixed colors and leave yours alone.
 - Only one shows at a time, and it isn't saved with the study.
-- `Clear selection's color` takes them off the selected words; `Clear workspace color` turns them off.
+- `Clear color` takes them off the selected words; `Clear workspace color` turns them off.
 - They show only on Hebrew text: Sound Distribution and PGN Hebrew Affixes also in transliteration, Letters Distribution in Hebrew only.
 
 ## 4. Layers

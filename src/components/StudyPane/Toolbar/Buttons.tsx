@@ -649,7 +649,7 @@ export const ClearFormatBtn = ({ setColorAction }: { setColorAction: (arg: numbe
 
   return (
     <ToolbarButton
-      label="Clear selection's color"
+      label="Clear color"
      
       availability={clearFormatAvailability({ words: ctxNumSelectedWords, strophes: ctxNumSelectedStrophes })}
       onClick={handleClick}
