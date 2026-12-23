@@ -7,7 +7,7 @@ import {
   findTargets, isRendered, measure, outlinePads, plainSelector, reveal, sameMeasure, sameRect,
   type Measured, type Rect,
 } from "./tourMeasure";
-import { placeBubble } from "./bubblePlacement";
+import { keepBubbleClear, placeBubble } from "./bubblePlacement";
 import { IconArrowDown, IconArrowUp, IconCheck, IconChevronDown, IconChevronUp, IconCircle, IconCircleCheckFilled, IconHandFinger, IconX } from "@tabler/icons-react";
 
 /*
@@ -140,6 +140,22 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
     const next = keepClear ? measure([keepClear, target].filter(Boolean).join(", "), false).boxes : [];
     setAvoid((prev) => (prev.length === next.length && prev.every((r, i) => sameRect(r, next[i])) ? prev : next));
   }, true, [keepClear, target]);
+  // What the bubble must never cover, on every step, piece by piece: the
+  // target's pieces (the word to click and the button to press), the step's
+  // other usable spots (allow), the lit pieces once done, and the keepClear
+  // above. Big areas (a whole panel or the passage) can't be avoided and
+  // aren't counted.
+  const [mustSee, setMustSee] = useState<Rect[]>([]);
+  useTourTick(() => {
+    const area = window.innerWidth * window.innerHeight;
+    const small = (r: Rect) => r.width * r.height < area * 0.25;
+    const next = [
+      ...(target ? measure(target, false).boxes : []),
+      ...(allow ? measure(allow, false).boxes.filter(small) : []),
+      ...(tone === "result" && highlight ? measure(highlight, false).boxes.filter(small) : []),
+    ];
+    setMustSee((prev) => (prev.length === next.length && prev.every((r, i) => sameRect(r, next[i])) ? prev : next));
+  }, true, [target, allow, highlight, tone]);
   // "over" steps: where the element the bubble sits on is.
   const [overRect, setOverRect] = useState<Rect | null>(null);
   useTourTick(() => {
@@ -262,6 +278,11 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   useEffect(() => setMissRects(null), [missGlow]);
 
   const [bubbleHeight, setBubbleHeight] = useState(180);
+  // The full bubble's height (measured while it is full), and whether the
+  // user opened a bubble that had shrunk to one line to stay clear.
+  const [fullHeight, setFullHeight] = useState(180);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => setExpanded(false), [title]);
   // The user's choice to keep the bubble small (one line), on every screen;
   // it stays so on the next steps, and across reloads, until they expand it.
   const [minimized, setMinimizedState] = useState(() => {
@@ -319,7 +340,8 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
     if (!bubbleRef.current) return;
     const h = bubbleRef.current.offsetHeight;
     setBubbleHeight((prev) => (prev === h ? prev : h));
-  }, [title, body, lead, rect, anchor, offscreen, done, checklist]);
+    if (bubbleRef.current.dataset.compact !== "true") setFullHeight((prev) => (prev === h ? prev : h));
+  }, [title, body, lead, rect, anchor, offscreen, done, checklist, expanded, minimized]);
 
   // The bubble sits by the target (anchor), not by the result, and never on
   // top of the side panel: `rightLimit` is how far right it may reach.
@@ -331,7 +353,7 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   // result (lit in green) once it's done.
   const showingResult = tone === "result" && !!rect;
 
-  const bubbleStyle: React.CSSProperties = placeBubble({
+  const placed: React.CSSProperties = placeBubble({
     place,
     rect,
     anchor,
@@ -350,8 +372,21 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
     viewport: { width: window.innerWidth, height: window.innerHeight },
   });
 
+  // Never over what the user must see or use (see keepBubbleClear). If the
+  // full bubble can't be placed clear of it (a small window, a high zoom),
+  // it shrinks to one line, unless the user opened it or the step is done
+  // (then what changed is the point).
+  const viewport = { width: window.innerWidth, height: window.innerHeight };
+  const keep = [...avoid, ...mustSee];
+  const full = keepBubbleClear(placed, { keep, bubbleHeight: fullHeight, viewport, rightLimit });
+  const autoCompact = full.covered > 0 && !done && !expanded && !minimized;
+  const COMPACT_HEIGHT = 72;
+  const cleared = autoCompact || minimized ? keepBubbleClear(placed, { keep, bubbleHeight: COMPACT_HEIGHT, viewport, rightLimit }) : full;
+  // A bubble taller than the window scrolls inside it.
+  const bubbleStyle: React.CSSProperties = { ...cleared.style, maxHeight: viewport.height - 2 * EDGE, overflowY: "auto" };
+
   // The user shrank it: one line on every step until they expand it again.
-  const compact = minimized;
+  const compact = minimized || autoCompact;
 
   return (
     <>
@@ -442,7 +477,10 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setMinimized(false)}
+              onClick={() => {
+                setMinimized(false);
+                setExpanded(true);
+              }}
               aria-expanded={false}
               className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2.5 text-left"
             >
