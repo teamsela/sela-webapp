@@ -53,6 +53,7 @@ import { useDragToSelect } from "@/hooks/useDragToSelect";
 import { getPersonGenderNumberHighlightState } from "@/lib/personGenderNumber";
 import { FormatContext } from "../..";
 import { WordBlock } from "../../Passage/WordBlock";
+import { LETTER_COLORS_OFF } from "@/lib/letterColors";
 import Syntax, { buildMorphFeatures, verbConjugationLabels } from ".";
 
 type FormatState = ContextType<typeof FormatContext>;
@@ -309,13 +310,11 @@ function Harness({
     ctxSetPgnAffixHighlightEnabled: noop,
     ctxNoteBox: undefined,
     ctxSetNoteBox: noop,
-    ctxCloseNotesKey: 0,
+    ctxCloseHeadingBoxesKey: 0,
     ctxNoteMerge: true,
     ctxSetNoteMerge: noop,
     ctxActiveNotesPane: null,
     ctxSetActiveNotesPane: noop,
-    ctxStropheNoteBtnOn: false,
-    ctxSetStropheNoteBtnOn: noop,
     ctxReadmeBtnOn: false,
     ctxSetReadmeBtnOn: noop,
     ctxLayers: [{ id: 0, name: "Default", fill: "#D9D9D9", border: "transparent", text: "#000000" }],
@@ -331,6 +330,9 @@ function Harness({
     ctxBibleData: [],
     ctxLegendOn: false,
     ctxSetLegendOn: () => {},
+    ctxLetterColors: LETTER_COLORS_OFF,
+    ctxSetLetterColors: noop,
+    ctxLetterColorClearedWordIds: new Set<number>(),
   };
 
   useLayoutEffect(() => onContext(context));

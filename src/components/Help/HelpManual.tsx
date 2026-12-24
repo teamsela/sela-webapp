@@ -15,8 +15,6 @@ const FIRST_SECTION = MANUAL[0].sections[0].id;
 // backdrop, so the study stays clickable while they follow the steps.
 const MINI_WIDTH = 380;
 const MINI_MARGIN = 12;
-/** "Structure: Accents in Poetry" -> "Accents in Poetry", for the small window's title bar. */
-const shortTitle = (title: string) => title.slice(title.indexOf(": ") + 1).trim();
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), Math.max(min, max));
 
@@ -197,7 +195,7 @@ export const HelpManual = ({
           <LuGripVertical className="shrink-0 text-body" aria-hidden="true" />
           <LuBookOpen className="shrink-0 text-primary" aria-hidden="true" />
           <h2 id={titleId} className="min-w-0 flex-1 truncate text-sm font-semibold text-black dark:text-white">
-            {searching ? `Search: ${query.trim()}` : shortTitle(current.section.title)}
+            {searching ? `Search: ${query.trim()}` : current.section.title}
           </h2>
           <button
             type="button"
@@ -280,13 +278,24 @@ export const HelpManual = ({
 
         <div className="flex min-h-0 flex-1">
           {/* Contents */}
-          <nav aria-label="Manual contents" className="hidden w-60 shrink-0 overflow-y-auto border-r border-stroke px-3 py-4 dark:border-strokedark md:block">
+          <nav aria-label="Manual contents" className="hidden w-64 shrink-0 overflow-y-auto border-r border-stroke px-3 py-4 dark:border-strokedark md:block">
             {MANUAL.map((part, i) => (
-              <div key={part.id} className="mb-4">
-                <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-body">
-                  {i + 1}. {part.title}
+              // Each part is a clear heading (numbered badge, dark bold text),
+              // set apart by a rule, with its sections indented under a guide line.
+              <div key={part.id} className={i > 0 ? "mt-3 border-t border-stroke pt-3 dark:border-strokedark" : ""}>
+                <p className="flex items-center gap-2 px-2 pb-1.5 text-[15px] font-bold text-black dark:text-white">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-bold leading-none text-white"
+                  >
+                    {i + 1}
+                  </span>
+                  <span>
+                    <span className="sr-only">{i + 1}. </span>
+                    {part.title}
+                  </span>
                 </p>
-                <ul>
+                <ul className="ml-[18px] border-l border-stroke pl-1.5 dark:border-strokedark">
                   {part.sections.map((section) => {
                     const active = !searching && section.id === current.section.id;
                     return (

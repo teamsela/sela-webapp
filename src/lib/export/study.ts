@@ -1,5 +1,5 @@
 import type { ColorData, LayerDef, PassageProps, StudyMetadata, WordProps } from "@/lib/data";
-import type { StropheNote, StudyNotes } from "@/lib/types";
+import type { StropheHeading, StudyNotes } from "@/lib/types";
 import { toRichDoc, type RichNode } from "@/lib/richText";
 import { applyVocalization, type Vocalization } from "@/lib/vocalization";
 import { DEFAULT_TEXT_COLOR, hasBorderColor } from "@/lib/colors";
@@ -43,7 +43,8 @@ export const DEFAULT_STUDY_EXPORT_OPTIONS: Omit<StudyExportOptions, "layerIds"> 
   titles: true,
   colours: true,
   highlights: true,
-  stropheNotes: true,
+  // Strophe notes became strophe headings (their text is always empty now): off, with no switch.
+  stropheNotes: false,
   layerNotes: true,
   colourKey: true,
   show: "both",
@@ -121,7 +122,7 @@ const parseNotes = (notes: string): Partial<StudyNotes> => {
 
 /** A strophe's note for a layer: its title (the first line) and the rest. */
 const stropheNote = (parsed: Partial<StudyNotes>, layerId: number, stropheId: number): { title: string; body: string[] } => {
-  const note: StropheNote | undefined =
+  const note: StropheHeading | undefined =
     parsed.layerStrophes?.[String(layerId)]?.[stropheId] ??
     (layerId === 0 && Array.isArray(parsed.strophes) ? parsed.strophes[stropheId] : undefined);
   if (!note) return { title: "", body: [] };

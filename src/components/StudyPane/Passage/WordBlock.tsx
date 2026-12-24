@@ -68,6 +68,7 @@ export const WordBlock = ({
     ctxSelectedSoundChipIds, ctxHighlightedSoundChipIds, ctxSoundHighlightEnabled,
     ctxSelectedLetterChipIds, ctxHighlightedLetterChipIds, ctxLetterHighlightEnabled,
     ctxHighlightedPgnAffixCodes, ctxPgnAffixHighlightEnabled,
+    ctxLetterColorClearedWordIds,
   } = useContext(FormatContext)
 
   const { ctxIsHebrew, ctxDisplayMode } = useContext(LanguageContext)
@@ -371,15 +372,17 @@ export const WordBlock = ({
     );
   };
 
-  const selectedSoundIds = ctxSoundHighlightEnabled
+  // Clear color took the letter colours off this word.
+  const letterColorsCleared = ctxLetterColorClearedWordIds?.has(wordProps.wordId) ?? false;
+  const selectedSoundIds = ctxSoundHighlightEnabled && !letterColorsCleared
     ? new Set(ctxHighlightedSoundChipIds)
     : new Set<string>();
-  const selectedLetterIds = ctxLetterHighlightEnabled
+  const selectedLetterIds = ctxLetterHighlightEnabled && !letterColorsCleared
     ? new Set(ctxHighlightedLetterChipIds)
     : new Set<string>();
 
   // PGN Hebrew Affixes: colour only the letters carrying person/gender/number.
-  const pgnCodes = ctxPgnAffixHighlightEnabled
+  const pgnCodes = ctxPgnAffixHighlightEnabled && !letterColorsCleared
     ? new Set(ctxHighlightedPgnAffixCodes)
     : new Set<string>();
 

@@ -256,7 +256,6 @@ const StudyExportPanel = ({ study, output: kind, state, setState, status, setSta
         words={{ value: state.show, set: (v) => set("show", v) }}
         pointed={{ value: state.pointed, set: (v) => set("pointed", v) }}
         titles={{ value: state.titles, set: (v) => set("titles", v) }}
-        stropheNotes={output === "figure" ? undefined : { value: state.stropheNotes, set: (v) => set("stropheNotes", v) }}
         layerNotes={output === "figure" ? undefined : { value: state.layerNotes, set: (v) => set("layerNotes", v) }}
         boxes={{ value: uniform, set: (v) => set("uniform", v), label: "Uniform boxes & indents" }}
       />

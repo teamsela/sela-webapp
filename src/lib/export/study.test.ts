@@ -44,7 +44,7 @@ const view = (opts: Partial<StudyExportOptions> = {}, highlights = new Map<numbe
   buildStudyView({
     bibleData: bible(), metadata: metadata(), notes, layers, activeLayerId: 0, highlights,
     book: "psalms", passage: "Ps 1:1–2", vocalization: "full",
-    options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, layerIds: [0], ...opts },
+    options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, stropheNotes: true, layerIds: [0], ...opts },
   });
 
 describe("study view", () => {

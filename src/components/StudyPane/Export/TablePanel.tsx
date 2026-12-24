@@ -2,7 +2,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { FormatContext } from "../index";
 import { BoxDisplayStyle } from "@/lib/types";
-import { readStropheNoteTitle } from "@/lib/counter";
+import { readStropheHeading } from "@/lib/counter";
 import { DEFAULT_EXPORT_OPTIONS, buildExportModel, type ExportModel, type ExportOptions } from "@/lib/export/model";
 import { layerNotes, passageForLayer, type Shown } from "@/lib/export/study";
 import { DOCX_MIME, modelToDocx } from "@/lib/export/docx";
@@ -112,7 +112,7 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
           passage: passageForLayer(ctxBibleData, ctxStudyMetadata, layerId, ctxActiveLayerId),
           book: ctxStudyBook,
           layerName: ctxLayers.length > 1 ? ctxLayers.find((l) => l.id === layerId)?.name : undefined,
-          stropheTitle: (id) => readStropheNoteTitle(ctxStudyNotes, layerId, id),
+          stropheTitle: (id) => readStropheHeading(ctxStudyNotes, layerId, id),
           // As the word blocks show them: each colour from the highlight if it sets it, else the layer's own.
           highlights: options.highlights ? ctxWordsColorMap : new Map(),
           ownColours: options.ownColours,
@@ -170,7 +170,6 @@ const TablePanel = ({ options, setOptions, setStatus, status, layerIds: chosen, 
             words={{ value: options.words, set: (v) => set("words", v) }}
             pointed={{ value: options.pointed, set: (v) => set("pointed", v) }}
             titles={{ value: options.stanzaTitles || options.stropheTitles, set: (v) => setOptions((o) => ({ ...o, stanzaTitles: v, stropheTitles: v })) }}
-            stropheNotes={{ value: options.stropheNotes, set: (v) => set("stropheNotes", v) }}
             layerNotes={{ value: options.layerNotes, set: (v) => set("layerNotes", v) }}
             boxes={{ value: indents, set: (v) => set("indents", v), label: "Indents" }}
           />

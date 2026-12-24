@@ -40,15 +40,15 @@ export const CounterStanzaBlock = ({
     // Mirrors StanzaBlock's root so the counter column tracks each stanza's
     // vertical extent (flex-1 + border) and its strophes stay row-aligned.
     <div className={`relative flex flex-col ${expanded ? "flex-1" : ""} rounded border bg-white`}>
-      {/* Title row — mirrors the stanza title row (always present when expanded so
+      {/* Heading row — mirrors the stanza heading row (always present when expanded so
           every stanza reserves the same space). Only the first EXPANDED stanza
           shows the visible Words/Units label — a blue pill (bg-primary, like the
           study toolbar buttons), centered. The rest reserve the same row
           invisibly (transparent text) so there is a single label aligned to the
-          first visible stanza title. `py-1 text-base` keeps the pill at the
-          stanza-title row height so the strophes below stay row-aligned. */}
+          first visible stanza heading. `py-1 text-base` keeps the pill at the
+          stanza-heading row height so the strophes below stay row-aligned. */}
       {expanded && stanzaProps.strophes.length > 0 && (
-        // Fixed h-8 (32px) matches the stanza-title row height, so the small
+        // Fixed h-8 (32px) matches the stanza-heading row height, so the small
         // text-[10px] pill (same size as the single-language counter label) no
         // longer drives the row height and the strophes below stay row-aligned.
         // No `mx-1`/`w-full`: combined they overflow the w-fit stanza and shift
@@ -56,8 +56,8 @@ export const CounterStanzaBlock = ({
         // keeps the pill on the same axis as the numbers below.
         <div className="flex h-8 items-center justify-center">
           <span
-            // h-8 (32px) matches the stanza-title button height so the pill's
-            // background covers the same vertical space as the title's hover
+            // h-8 (32px) matches the stanza-heading button height so the pill's
+            // background covers the same vertical space as the heading's hover
             // highlight; grid + place-items-center keeps the small label centered.
             // Both labels share one grid cell so the pill always sizes to the
             // wider word (WORDS) and its width stays fixed when toggling
