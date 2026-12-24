@@ -1,3 +1,5 @@
+import type { LineProps, PassageProps } from "@/lib/data";
+
 /*
   Scripture references for exports, in the house style a journal asks for.
 
@@ -91,4 +93,16 @@ export const letterLines = (lines: LineSpan[]): { start: RefPoint; end: RefPoint
     const end = same ? start : { chapter: last.chapter, verse: last.verse, letter: letterFor(last.chapter, last.verse) };
     return { start, end };
   });
+};
+
+/** Each line of a passage (with words) and the reference it gets (1:1a, 1:1b–2a …), in reading order. */
+export const lineRefs = (passage: PassageProps): Map<LineProps, { start: RefPoint; end: RefPoint }> => {
+  const lines = passage.stanzaProps.flatMap((z) => z.strophes.flatMap((s) => s.lines)).filter((l) => l.words.length > 0);
+  const points = letterLines(
+    lines.map((l) => ({
+      first: { chapter: l.words[0].chapter, verse: l.words[0].verse },
+      last: { chapter: l.words[l.words.length - 1].chapter, verse: l.words[l.words.length - 1].verse },
+    }))
+  );
+  return new Map(lines.map((l, i) => [l, points[i]]));
 };

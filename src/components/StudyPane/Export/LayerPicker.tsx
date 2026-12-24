@@ -19,7 +19,7 @@ export const useOutlines = () => {
     const view = buildStudyView({
       bibleData: ctxBibleData, metadata: ctxStudyMetadata, notes: ctxStudyNotes, layers: ctxLayers, activeLayerId: ctxActiveLayerId,
       highlights: new Map(), book: ctxStudyBook, passage: "", vocalization: "consonants",
-      options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, layerIds: ctxLayers.map((l) => l.id), colours: false, highlights: false, stropheNotes: false, layerNotes: false, colourKey: false },
+      options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, layerIds: ctxLayers.map((l) => l.id), colours: false, highlights: false, layerNotes: false, colourKey: false },
     });
     return new Map<number, ViewStanza[]>(view.layers.map((l) => [l.id, l.stanzas]));
   }, [ctxBibleData, ctxStudyMetadata, ctxStudyNotes, ctxLayers, ctxActiveLayerId, ctxStudyBook]);

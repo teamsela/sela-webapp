@@ -14,10 +14,8 @@ export type PrintOptions = {
   paper: "letter" | "a4";
   /** Two or more layers next to each other on a landscape page, or one after another. */
   sideBySide: boolean;
-  notesAt: "margin" | "below";
   show: Shown;
   title: string;
-  /** Where the Hebrew web font is served (absolute URL), so the page uses the same Hebrew as Sela. */
   /** Where Sela's copy of the Hebrew font is served from (the site's origin), for the page to use when it isn't installed. */
   fontOrigin?: string;
   /** How colour letters are set (when the study's colours are shown as letters). */
@@ -54,22 +52,18 @@ export const swatchHtml = (k: Pick<KeyEntry, "kind" | "hex">) =>
       ? `<span class="sw" style="border:2px solid ${k.hex}"></span>`
       : `<span class="sw" style="background:${k.hex}"></span>`;
 
-const stropheHtml = (s: ViewStrophe, show: Shown, margin: boolean, ls: LetterStyle, uniform: boolean) => {
-  const box =
+const stropheHtml = (s: ViewStrophe, show: Shown, ls: LetterStyle, uniform: boolean) =>
     `<div class="box"${marksAttr(s.marks)} style="${s.fill ? `background:${s.fill};` : ""}${s.border ? `border-color:${s.border};` : ""}">` +
     (s.title || s.letters?.length
       ? `<div class="st">${s.title ? `${esc(s.title)} <span class="rg">(${esc(s.range)})</span>` : ""}${lettersHtml(s.letters, ls)}</div>`
       : "") +
     s.lines.map((l) => `<div class="ln"><span class="ref">${esc(l.ref)}</span><div class="ws" dir="rtl">${l.words.map((w) => wordHtml(w, show, ls, uniform)).join("")}</div></div>`).join("") +
     `</div>`;
-  const note = s.note.length ? `<div class="note">${s.note.map((p) => `<p>${esc(p)}</p>`).join("")}</div>` : "";
-  return `<div class="strophe ${margin && note ? "m" : ""}">${box}${note}</div>`;
-};
 
-const layerHtml = (L: ViewLayer, o: PrintOptions, margin: boolean) =>
+const layerHtml = (L: ViewLayer, o: PrintOptions) =>
   `<section class="layer">` +
   `<h2><span class="lsw" style="background:${L.swatch}"></span>${esc(L.name)}</h2>` +
-  L.stanzas.map((z) => `<div class="stanza">${z.title ? `<h3>${esc(z.title)}</h3>` : ""}${z.strophes.map((s) => stropheHtml(s, o.show, margin, o.letterStyle ?? "sup", !!o.uniform)).join("")}</div>`).join("") +
+  L.stanzas.map((z) => `<div class="stanza">${z.title ? `<h3>${esc(z.title)}</h3>` : ""}${z.strophes.map((s) => `<div class="strophe">${stropheHtml(s, o.show, o.letterStyle ?? "sup", !!o.uniform)}</div>`).join("")}</div>`).join("") +
   (L.key.length
     ? `<div class="key"><b>Key</b>${L.key.map((k) => `<span class="ke">${k.letter ? `<b class="kl">${esc(k.letter)}</b>` : (k.members ?? [k]).map(swatchHtml).join("")}${esc(k.label)}</span>`).join("")}</div>`
     : "") +
@@ -78,7 +72,6 @@ const layerHtml = (L: ViewLayer, o: PrintOptions, margin: boolean) =>
 
 export const studyToPrintHtml = (view: StudyView, o: PrintOptions): string => {
   const landscape = o.sideBySide && view.layers.length > 1;
-  const margin = o.notesAt === "margin" && !landscape;
   const [w, h] = o.paper === "a4" ? [8.27, 11.69] : [8.5, 11];
   const [pageW, pageH] = landscape ? [h, w] : [w, h];
   const font = o.fontOrigin ? hebrewFontFace("sbl", o.fontOrigin) : "";
@@ -95,7 +88,6 @@ h2{font:700 11pt/1.2 Helvetica,Arial,sans-serif;margin:0;display:flex;align-item
 h3{font-size:10pt;margin:0 0 4pt;break-after:avoid}
 .stanza{display:flex;flex-direction:column;gap:6pt}
 .strophe{break-inside:avoid;display:flex;flex-direction:column;gap:3pt}
-.strophe.m{flex-direction:row;gap:9pt;align-items:flex-start}
 .box{flex:1;min-width:0;border:1.5px solid #CBD5E1;border-radius:5pt;padding:5pt 7pt;display:flex;flex-direction:column;gap:3pt}
 .st{font-style:italic;font-size:9pt;color:#334155}.rg{font-style:normal;color:#64748B}
 .ln{display:flex;gap:5pt;align-items:flex-start}
@@ -105,9 +97,6 @@ h3{font-size:10pt;margin:0 0 4pt;break-after:avoid}
 .h{font-family:'Sela SBL Hebrew','SBL Hebrew','Times New Roman',serif;font-size:13pt;line-height:1.2}
 .g{font-size:7pt;line-height:1.15}
 .v{position:absolute;top:-1pt;right:1pt;font-size:5.5pt;color:#64748B}
-.note{font-size:8.5pt;color:#334155}
-.strophe.m .note{width:1.7in;flex-shrink:0;border-left:1.5pt solid #E2E8F0;padding-left:6pt}
-.note p{margin:0 0 2pt}
 .key{display:flex;flex-wrap:wrap;gap:4pt 10pt;font-size:8pt;align-items:center;color:#334155}
 .ke{display:inline-flex;align-items:center;gap:3pt}
 .sw{display:inline-block;width:10pt;height:7pt;border-radius:1.5pt;border:1px solid #94A3B8}
@@ -118,7 +107,7 @@ h3{font-size:10pt;margin:0 0 4pt;break-after:avoid}
 .kl{font:700 8pt Helvetica,Arial,sans-serif;min-width:8pt}
 .w.u{width:60pt;justify-content:center}.w.u .g{white-space:normal;text-align:center;overflow-wrap:anywhere}
 .w.ind{border-color:transparent;background:transparent}
-body[data-spot] .w:not(.lit),body[data-spot] .note,body[data-spot] .key,body[data-spot] .lnote{opacity:.22;transition:opacity .15s}
+body[data-spot] .w:not(.lit),body[data-spot] .key,body[data-spot] .lnote{opacity:.22;transition:opacity .15s}
 body[data-spot=strophe] .w:not(.lit){opacity:1}
 body[data-spot=strophe] .box:not(.lit){opacity:.25}
 .w.lit{box-shadow:0 0 0 2.5px #FFC300,0 0 0 6px rgba(255,195,0,.35)}
@@ -129,7 +118,7 @@ footer{margin-top:14pt;border-top:1px solid #E2E8F0;padding-top:4pt;display:flex
   return (
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(o.title)}</title><style>${css}</style></head><body>` +
     `<header><span>${esc(o.title)}</span><span>${esc(view.passage)}</span></header>` +
-    `<div class="layers">${view.layers.map((L) => layerHtml(L, o, margin)).join("")}</div>` +
+    `<div class="layers">${view.layers.map((L) => layerHtml(L, o)).join("")}</div>` +
     `<footer><span>${o.show !== "hebrew" ? esc(GLOSS_CREDIT) : ""}</span><span>${o.credit ? SELA_CREDIT : ""}</span></footer>` +
     `</body></html>`
   );

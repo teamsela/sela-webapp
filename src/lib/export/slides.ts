@@ -18,7 +18,7 @@ export const SLIDE_H = 7.5;
 const MARGIN = 0.6;
 
 export type SlideOptions = {
-  per: "strophe" | "stanza"; notes: "speaker" | "slide"; show: Shown; title: string; letterStyle?: LetterStyle;
+  per: "strophe" | "stanza"; show: Shown; title: string; letterStyle?: LetterStyle;
   /** Word boxes of one width, with the study's indents (as Sela's uniform boxes). */
   uniform?: boolean;
   /** "Prepared with Sela." on the title slide. */
@@ -42,7 +42,7 @@ export type WordShape = {
 };
 export type Shape = TextShape | BoxShape | WordShape;
 /** `scale` is how far a strophe slide's words were shrunk to fit (1 = full size). */
-export type SlideSpec = { label: string; shapes: Shape[]; speakerNotes: string; scale?: number };
+export type SlideSpec = { label: string; shapes: Shape[]; scale?: number };
 
 // Hebrew points and accents take no width of their own.
 const MARKS = /[\u0591-\u05AF\u05B0-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
@@ -193,7 +193,6 @@ const fitStrophes = (strophes: ViewStrophe[], top: number, bottom: number, start
   }
 };
 
-const noteLines = (text: string, size: number, width: number) => Math.max(1, Math.ceil(latinWidth(text, size) / width));
 
 export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
   const ls = o.letterStyle ?? "sup";
@@ -201,7 +200,6 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
   const first = view.layers[0]?.stanzas[0]?.strophes[0]?.lines[0];
   slides.push({
     label: "Title",
-    speakerNotes: "",
     shapes: [
       ...(first && o.show !== "gloss"
         ? [{ type: "text", x: MARGIN, y: 2.0, w: SLIDE_W - MARGIN * 2, h: 0.9, text: first.words.map((w) => w.hebrew).join(" "), size: 36, color: "1C2434", font: "hebrew", align: "left", rtl: true } as TextShape]
@@ -225,17 +223,12 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
     groups.forEach((g) => {
       const withTitles = o.per === "stanza";
       const top = 1.35;
-      const noteOf = (parts: ViewStrophe[]) => parts.flatMap((s) => s.note);
-      const reserve = (parts: ViewStrophe[]) => {
-        const noteText = noteOf(parts).join(" ");
-        const noteH = o.notes === "slide" && noteText ? noteLines(noteText, 16, SLIDE_W - MARGIN * 2) * 0.32 + 0.15 : 0;
-        const keyH = keyFor(L, parts).length ? 0.4 : 0;
-        return SLIDE_H - MARGIN - keyH - noteH;
-      };
+      // The room for the strophes: down to the key, if the slide has one.
+      const reserve = (parts: ViewStrophe[]) => SLIDE_H - MARGIN - (keyFor(L, parts).length ? 0.4 : 0);
       const fits = (parts: ViewStrophe[]) => layoutAt(parts, top, MIN_SCALE, o.show, withTitles, ls, uw).bottom <= reserve(parts);
 
       // A strophe too long for one slide at a readable size goes on over
-      // several, by whole lines; its note stays with the first part.
+      // several, by whole lines.
       const units: ViewStrophe[] = g.strophes.flatMap((s) => {
         if (fits([s]) || s.lines.length < 2) return [s];
         const parts: ViewStrophe[] = [];
@@ -244,7 +237,7 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
           const next = { ...cur, lines: [...cur.lines, line] };
           if (cur.lines.length && !fits([next])) {
             parts.push(cur);
-            cur = { ...s, title: s.title ? `${s.title} (cont.)` : "", note: [], lines: [line] };
+            cur = { ...s, title: s.title ? `${s.title} (cont.)` : "", lines: [line] };
           } else cur = next;
         });
         parts.push(cur);
@@ -263,9 +256,6 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
       });
 
       pages.forEach((parts, pi) => {
-        const notes = noteOf(parts);
-        const noteText = notes.join(" ");
-        const onSlide = o.notes === "slide" && noteText;
         const key = keyFor(L, parts);
         const bottom = reserve(parts);
         const fitted = fitStrophes(parts, top, bottom, o.per === "stanza" ? 0.8 : 1, o.show, withTitles, ls, uw);
@@ -278,15 +268,13 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
           heading({ x: SLIDE_W - MARGIN - 3.2, y: 0.45, w: 3.2, h: 0.65, text: `${L.name} · ${range}`, color: "64748B", font: "sans", align: "right", valign: "middle" }, 13, 9),
           ...fitted.shapes,
         ];
-        if (onSlide) shapes.push({ type: "text", x: MARGIN, y: fitted.bottom + 0.15, w: SLIDE_W - MARGIN * 2, h: Math.max(0.3, bottom - fitted.bottom + (SLIDE_H - MARGIN - (key.length ? 0.4 : 0) - bottom) - 0.15), text: noteText, size: 16, color: "334155", font: "serif" });
         if (key.length) shapes.push(...keyShapes(key, SLIDE_H - MARGIN - 0.3));
-        slides.push({ label: base + of, shapes, speakerNotes: o.notes === "speaker" ? notes.join("\n\n") : "", scale: fitted.scale });
+        slides.push({ label: base + of, shapes, scale: fitted.scale });
       });
     });
     if (L.note.length) {
       slides.push({
         label: `${L.name}: notes`,
-        speakerNotes: "",
         shapes: [
           heading({ x: MARGIN, y: 0.45, w: SLIDE_W - MARGIN * 2, h: 0.65, text: `${L.name}: notes`, bold: true, color: "1C2434", font: "sans", valign: "middle" }, 28, 14),
           { type: "text", x: MARGIN, y: 1.35, w: SLIDE_W - MARGIN * 2, h: SLIDE_H - 1.35 - MARGIN, text: L.note.join("\n"), size: 20, color: "1C2434", font: "serif" },
@@ -348,7 +336,6 @@ export const slidesToPptx = async (slides: SlideSpec[], title: string, output: "
           slide.addText(String(s.verse), { x: s.x + s.w - 0.22, y: s.y - 0.12, w: 0.22, h: 0.18, margin: 0, fontFace: FACE.sans, fontSize: Math.max(7, s.glossSize * 0.7), color: "64748B", align: "right" });
       }
     });
-    if (spec.speakerNotes) slide.addNotes(spec.speakerNotes);
   });
   return uniqueShapeIds((await pptx.write({ outputType: "arraybuffer" })) as ArrayBuffer, output);
 };

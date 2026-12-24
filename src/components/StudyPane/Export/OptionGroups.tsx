@@ -5,6 +5,9 @@ import type { ColourMark, LetterStyle } from "@/lib/export/letters";
 import type { WordBorders } from "@/lib/export/model";
 import { Group, LETTER_STYLES, Section, Segmented, Toggle, summaryOf } from "./controls";
 import ColourNames, { type Drafts } from "./ColourNames";
+import LayerPicker, { useContentSummary } from "./LayerPicker";
+import type { ShowChoices } from "./settings";
+import type { Layers } from "./useExport";
 
 /*
   The option groups every output shares, so Table, Picture and Slides
@@ -21,13 +24,12 @@ export const SHOW: { value: Shown; label: string }[] = [
   { value: "gloss", label: "Gloss" },
 ];
 
-export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNotes, boxes }: {
+export const ShowGroup = ({ group, words, pointed, titles, layerNotes, boxes }: {
   group: Accordion;
   words: Setting<Shown>;
   pointed: Setting<boolean>;
   titles: Setting<boolean>;
-  /** Notes (not for a figure). */
-  stropheNotes?: Setting<boolean>;
+  /** The layer's note (not for a figure). */
   layerNotes?: Setting<boolean>;
   /** Uniform boxes and indents (in the table, indents only). */
   boxes: Setting<boolean> & { label: string };
@@ -40,7 +42,7 @@ export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNo
       SHOW.find((o) => o.value === words.value)?.label,
       pointed.value ? "Pointed" : "Unpointed",
       titles.value && "Titles",
-      (stropheNotes?.value || layerNotes?.value) && "Notes",
+      layerNotes?.value && "Notes",
       boxes.value && boxes.label
     )}
   >
@@ -48,7 +50,6 @@ export const ShowGroup = ({ group, words, pointed, titles, stropheNotes, layerNo
     <div className="flex flex-col">
       <Toggle label="Vowel points" checked={pointed.value} onChange={pointed.set} />
       <Toggle label="Titles" checked={titles.value} onChange={titles.set} />
-      {stropheNotes && <Toggle label="Strophe notes" checked={stropheNotes.value} onChange={stropheNotes.set} />}
       {layerNotes && <Toggle label="Layer notes" checked={layerNotes.value} onChange={layerNotes.set} />}
       <Toggle label={boxes.label} checked={boxes.value} onChange={boxes.set} />
     </div>
@@ -124,3 +125,51 @@ export const LayoutGroup = ({ group, summary, credit, children }: { group: Accor
     <Toggle label="Attribute Sela" hint="Adds “Prepared with Sela.”" checked={credit.value} onChange={credit.set} />
   </Group>
 );
+
+/**
+  The groups every output shares, for the choices made once for all of
+  them: Layers, Show and Colours. `boxes` names the uniform-boxes switch
+  (the table only has indents); `layerNotes` and `layersHint` are where an
+  output differs; `outlines` adds the table's word-outline choices.
+*/
+export const SharedGroups = ({ group, layers, choices, set, boxes, layerNotes = true, layersHint, outlines, names, keyed }: {
+  group: (id: string) => Accordion;
+  layers: Layers;
+  choices: ShowChoices;
+  set: <F extends keyof ShowChoices>(field: F, value: ShowChoices[F]) => void;
+  boxes: string;
+  layerNotes?: boolean;
+  layersHint?: ReactNode;
+  outlines?: { wordBorders?: Setting<WordBorders>; outlineMark?: Setting<"dot" | "asterisk">; marksOnly?: boolean };
+  names: { colours: (ColourMark & { letter?: string })[]; drafts: Drafts; setDrafts: (f: (d: Drafts) => Drafts) => void; onSpot: (id: string | null) => void };
+  keyed: boolean;
+}) => {
+  const summary = useContentSummary(layers.layerIds, layers.exclude);
+  const setting = <F extends keyof ShowChoices>(field: F): Setting<ShowChoices[F]> => ({ value: choices[field], set: (v) => set(field, v) });
+  return (
+    <>
+      <Group {...group("layers")} icon="content" label="Layers" summary={summary}>
+        <LayerPicker multiple selected={layers.layerIds} onToggle={layers.toggle} exclude={layers.exclude} setExclude={layers.setExclude} />
+        {layersHint}
+      </Group>
+      <ShowGroup
+        group={group("show")}
+        words={setting("show")}
+        pointed={setting("pointed")}
+        titles={setting("titles")}
+        layerNotes={layerNotes ? setting("layerNotes") : undefined}
+        boxes={{ ...setting("uniform"), label: boxes }}
+      />
+      <ColoursGroup
+        group={group("colours")}
+        colours={setting("colours")}
+        highlights={setting("highlights")}
+        marks={setting("marks")}
+        letterStyle={setting("letterStyle")}
+        {...outlines}
+        names={names}
+        keyed={keyed}
+      />
+    </>
+  );
+};

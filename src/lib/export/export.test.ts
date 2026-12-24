@@ -202,8 +202,8 @@ describe("colours", () => {
     w2.metadata = { color: { fill: "#FFFFFF", border: "#D9D9D9" } }; // white fill, resting grey: no colour
     return p;
   };
-  const make = (options: Partial<ExportOptions>, wordColor?: (id: number) => any) =>
-    buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", wordColor, options: { ...DEFAULT_EXPORT_OPTIONS, ...options } });
+  const make = (options: Partial<ExportOptions>) =>
+    buildExportModel({ passage: coloured(), book: "psalms", stropheTitle: () => "", options: { ...DEFAULT_EXPORT_OPTIONS, ...options } });
 
   it("leaves colours out by default", () => {
     const m = make({});
@@ -228,7 +228,10 @@ describe("colours", () => {
   });
 
   it("prefers the colours the passage shows (highlights) over the word's own", () => {
-    const line = make({ colours: "all" }, () => ({ fill: "#000" })).stanzas[0].strophes[0].lines[0];
+    const p = coloured();
+    const ids = p.stanzaProps.flatMap((z) => z.strophes.flatMap((st) => st.lines.flatMap((l) => l.words.map((w) => w.wordId))));
+    const highlights = new Map(ids.map((id) => [id, { fill: "#000" }]));
+    const line = buildExportModel({ passage: p, book: "psalms", stropheTitle: () => "", highlights, options: { ...DEFAULT_EXPORT_OPTIONS, colours: "all" } }).stanzas[0].strophes[0].lines[0];
     expect(line.hebrew.every((p) => p.color?.fill === "000000")).toBe(true);
   });
 
@@ -435,21 +438,17 @@ describe("several tables", () => {
 });
 
 describe("notes, columns, indents and attribution", () => {
-  const notes = { strophe: (id: number) => (id === 0 ? ["Walk, stand, sit."] : []), layer: ["Two ways side by side."] };
   const make = (options: Partial<ExportOptions>, p = passage()) =>
-    buildExportModel({ passage: p, book: "psalms", stropheTitle: () => "", notes, options: { ...DEFAULT_EXPORT_OPTIONS, ...options } });
+    buildExportModel({ passage: p, book: "psalms", stropheTitle: () => "", layerNote: ["Two ways side by side."], options: { ...DEFAULT_EXPORT_OPTIONS, ...options } });
 
-  it("puts a strophe's note in a row under it, and the layer's note under the table", () => {
-    const m = make({ stropheNotes: true, layerNotes: true });
-    expect(m.stanzas[0].strophes[0].note).toEqual(["Walk, stand, sit."]);
-    expect(m.stanzas[1].strophes[0].note).toBeUndefined();
+  it("puts the layer's note under the table", () => {
+    const m = make({ layerNotes: true });
     const html = modelToHtml(m);
-    expect(html).toContain('<td colspan="3" style="padding:3pt 5pt;vertical-align:top;font-size:9pt;">Walk, stand, sit.</td>');
     expect(html).toContain("<i>Notes.</i> Two ways side by side.");
-    expect(documentXml(m)).toContain('<w:t xml:space="preserve">Walk, stand, sit.</w:t>');
+    expect(documentXml(m)).toContain("Two ways side by side.");
     expect(modelToText(m)).toContain("Notes. Two ways side by side.");
     // off by default
-    expect(modelToHtml(make({}))).not.toContain("Walk, stand");
+    expect(modelToHtml(make({}))).not.toContain("Two ways side by side");
   });
 
   it("can leave out the Hebrew or the gloss column", () => {

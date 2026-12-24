@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useDeferredValue, useEffect, useRef, type CSSProperties } from "react";
 
 import { SLIDE_H, type Shape, type SlideSpec, type WordShape } from "@/lib/export/slides";
 import { HEBREW_FONTS, hebrewFontFace, type HebrewFont } from "@/lib/export/fonts";
@@ -121,6 +121,8 @@ const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = 
   const slide = slides[index];
   const canvas = useRef<HTMLDivElement>(null);
   const strip = useRef<HTMLOListElement>(null);
+  // The small pictures of all slides follow a step behind, so typing (a colour's name, say) stays quick.
+  const thumbs = useDeferredValue(slides);
   useEffect(() => applySpotlight(canvas.current, spot), [spot, slide]);
   // The current slide's picture is kept in view in the list of all slides (which scrolls on its own).
   useEffect(() => {
@@ -170,18 +172,12 @@ const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = 
           ))}
         </div>
       </div>
-      {slide.speakerNotes && (
-        <div className="max-h-28 shrink-0 overflow-y-auto rounded-lg bg-white p-4 text-sm leading-snug text-black shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-stroke dark:bg-boxdark dark:text-white dark:ring-strokedark">
-          <span className="text-xs font-semibold uppercase tracking-wider text-body dark:text-bodydark">Speaker notes</span>
-          <p className="mt-1 whitespace-pre-line">{slide.speakerNotes}</p>
-        </div>
-      )}
       {/* Every slide at once, as small pictures of the slides, wrapping onto as many rows as needed. */}
       <div className="flex flex-col gap-2 border-t border-stroke pt-3 dark:border-strokedark md:min-h-0 md:flex-1">
         <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-body dark:text-bodydark">All slides ({slides.length})</span>
         <div className="md:-mx-1 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-1 md:pb-1 md:pt-0.5">
         <ol ref={strip} className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3" style={fontVar}>
-          {slides.map((s, i) => (
+          {thumbs.map((s, i) => (
             <li key={i}>
               <button
                 type="button"

@@ -9,6 +9,7 @@ import {
   type KeyEntry,
 } from "@/lib/colourKey";
 import { Swatch } from "./Export/ColourNames";
+import { useDraggablePanel } from "./useDraggablePanel";
 import { suggestNames } from "@/lib/legendSuggest";
 
 /*
@@ -76,79 +77,9 @@ const Legend = ({ right, onClose }: { right: number; onClose: () => void }) => {
 
   const [collapsed, setCollapsed] = useState(false);
 
-  // Where the legend sits, once dragged by its header: its top-left corner in the passage area, kept
-  // inside it and remembered (in this browser). Until then, the bottom-right corner. Double-click resets.
+  // Where the legend sits: dragged by its header (or moved with the arrow keys), remembered in this browser.
   const panel = useRef<HTMLElement>(null);
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(() => {
-    try {
-      const saved = JSON.parse(window.localStorage.getItem(POS_KEY) ?? "null");
-      return saved && typeof saved.x === "number" && typeof saved.y === "number" ? saved : null;
-    } catch {
-      return null;
-    }
-  });
-  const clamp = (p: { x: number; y: number }) => {
-    const el = panel.current;
-    const box = el?.offsetParent as HTMLElement | null;
-    if (!el || !box) return p;
-    // The area's padding is where the header, toolbar and footer sit over it.
-    const cs = getComputedStyle(box);
-    // The fixed header (with the toolbar) can reach further down than the padding.
-    const header = document.getElementById("selaHeader")?.getBoundingClientRect().bottom ?? 0;
-    const top = Math.max(parseFloat(cs.paddingTop) || 0, header - box.getBoundingClientRect().top);
-    const bottom = parseFloat(cs.paddingBottom) || 0;
-    return {
-      x: Math.max(8, Math.min(p.x, box.clientWidth - el.offsetWidth - 8)),
-      y: Math.max(top + 8, Math.min(p.y, box.clientHeight - bottom - Math.min(el.offsetHeight, 120) - 8)),
-    };
-  };
-  const remember = (p: { x: number; y: number } | null) => {
-    try {
-      if (p) window.localStorage.setItem(POS_KEY, JSON.stringify(p));
-      else window.localStorage.removeItem(POS_KEY);
-    } catch {
-      // not remembered; it still moves
-    }
-  };
-  // Kept in view when the window (or the side panel) changes size.
-  useEffect(() => {
-    const fit = () => setPos((p) => (p ? clamp(p) : p));
-    fit();
-    window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [right]);
-  const startDrag = (ev: React.PointerEvent<HTMLElement>) => {
-    if (ev.button !== 0 || (ev.target as Element).closest("button, input")) return;
-    const el = panel.current;
-    if (!el) return;
-    ev.preventDefault();
-    const from = { x: ev.clientX, y: ev.clientY, left: el.offsetLeft, top: el.offsetTop };
-    let last = { x: from.left, y: from.top };
-    const move = (m: PointerEvent) => {
-      last = clamp({ x: from.left + m.clientX - from.x, y: from.top + m.clientY - from.y });
-      setPos(last);
-    };
-    const up = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      remember(last);
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-  };
-  // With the keyboard: arrow keys on the header move it.
-  const nudge = (ev: React.KeyboardEvent<HTMLElement>) => {
-    const step = ev.shiftKey ? 48 : 16;
-    const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[ev.key];
-    if (!d || (ev.target as Element).closest("button, input")) return;
-    ev.preventDefault();
-    const el = panel.current;
-    if (!el) return;
-    const next = clamp({ x: el.offsetLeft + d[0], y: el.offsetTop + d[1] });
-    setPos(next);
-    remember(next);
-  };
+  const { pos, startDrag, nudge, reset } = useDraggablePanel(panel, POS_KEY, right);
   const [showOut, setShowOut] = useState(false);
   const [spot, setSpot] = useState<KeyEntry | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
@@ -211,8 +142,7 @@ const Legend = ({ right, onClose }: { right: number; onClose: () => void }) => {
           onKeyDown={nudge}
           onDoubleClick={(ev) => {
             if ((ev.target as Element).closest("button, input")) return;
-            setPos(null);
-            remember(null);
+            reset();
           }}
         >
           <span className="min-w-0 flex-1">

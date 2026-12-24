@@ -1,21 +1,21 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type { StudyData } from "@/lib/data";
 
-import TablePanel, { DEFAULT_TABLE_STATE, type TableState } from "./TablePanel";
-import StudyExportPanel, { DEFAULT_STUDY_PANEL_STATE, type StudyPanelState } from "./StudyExportPanel";
-import type { Exclude } from "./LayerPicker";
+import TablePanel from "./TablePanel";
+import PicturePanel from "./PicturePanel";
+import SlidesPanel from "./SlidesPanel";
+import { DEFAULT_SETTINGS, type ExportSettings, type Update } from "./settings";
 
 /*
   The export window: a table for a paper, a picture of the study (pages to
   print or save as PDF, or a figure), or the study as a slide deck. What to
   show (layers and strophes, words, titles, notes, colours) is chosen once
-  for all three: a choice made in one output holds in the others. Until it
-  is made, each output starts from its own defaults (the table, for a
-  journal, without colours or vowel points).
+  for all three (see settings.ts); each output keeps its own layout
+  settings. All of it lasts while the window is open.
 */
 
 type Output = "table" | "picture" | "slides";
@@ -25,49 +25,6 @@ const OUTPUTS: { id: Output; label: string; hint: string }[] = [
   { id: "picture", label: "Picture", hint: "The study as it looks in Sela: pages to print or save as PDF, or a figure (SVG, PNG, PDF)" },
   { id: "slides", label: "Slides", hint: "A PowerPoint deck" },
 ];
-
-/* The choices the outputs share, as the table and the other outputs name them. */
-type Shared = {
-  layers?: number[];
-  show?: StudyPanelState["show"];
-  pointed?: boolean;
-  titles?: boolean;
-  stropheNotes?: boolean;
-  layerNotes?: boolean;
-  uniform?: boolean | null;
-  colours?: boolean;
-  highlights?: boolean;
-  marks?: StudyPanelState["marks"];
-  letterStyle?: StudyPanelState["letterStyle"];
-};
-const fromTable = (t: TableState): Shared => ({
-  show: t.words, pointed: t.pointed, titles: t.stanzaTitles || t.stropheTitles, stropheNotes: t.stropheNotes, layerNotes: t.layerNotes,
-  uniform: t.indents, colours: t.ownColours, highlights: t.highlights, marks: t.marks, letterStyle: t.letterStyle,
-});
-const toTable = (t: TableState, s: Shared): TableState => ({
-  ...t,
-  ...(s.show !== undefined ? { words: s.show } : {}),
-  ...(s.pointed !== undefined ? { pointed: s.pointed } : {}),
-  ...(s.titles !== undefined ? { stanzaTitles: s.titles, stropheTitles: s.titles } : {}),
-  ...(s.stropheNotes !== undefined ? { stropheNotes: s.stropheNotes } : {}),
-  ...(s.layerNotes !== undefined ? { layerNotes: s.layerNotes } : {}),
-  ...(s.uniform !== undefined ? { indents: s.uniform } : {}),
-  ...(s.colours !== undefined ? { ownColours: s.colours } : {}),
-  ...(s.highlights !== undefined ? { highlights: s.highlights } : {}),
-  ...(s.marks !== undefined ? { marks: s.marks } : {}),
-  ...(s.letterStyle !== undefined ? { letterStyle: s.letterStyle } : {}),
-});
-const fromStudy = (p: StudyPanelState): Shared => ({
-  show: p.show, pointed: p.pointed, titles: p.titles, stropheNotes: p.stropheNotes, layerNotes: p.layerNotes,
-  uniform: p.uniform, colours: p.colours, highlights: p.highlights, marks: p.marks, letterStyle: p.letterStyle,
-});
-const toStudy = (p: StudyPanelState, s: Shared): StudyPanelState => ({
-  ...p,
-  ...Object.fromEntries(Object.entries(s).filter(([k, v]) => k !== "layers" && v !== undefined)),
-});
-/** The shared choices that differ between two states of one output (what the user just changed). */
-const changed = (a: Shared, b: Shared): Shared =>
-  Object.fromEntries(Object.entries(b).filter(([k, v]) => a[k as keyof Shared] !== v)) as Shared;
 
 const TAB_ICONS: Record<Output, React.ReactNode> = {
   table: <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 10v10" /></>,
@@ -79,40 +36,21 @@ export { exportFileName } from "./TablePanel";
 
 const ExportDialog = ({ study: studyData, onClose }: { study: StudyData; onClose: () => void }) => {
   const [output, setOutput] = useState<Output>("table");
-  const [tableOptions, setTableRaw] = useState<TableState>(DEFAULT_TABLE_STATE);
-  const [study, setStudyRaw] = useState<StudyPanelState>(DEFAULT_STUDY_PANEL_STATE);
+  const [settings, setSettings] = useState<ExportSettings>(DEFAULT_SETTINGS);
+  const update: Update = useCallback((f) => setSettings(f), []);
   const [status, setStatus] = useState<string>("");
-  // Shared by all three outputs: the strophes left out of each layer, and the table's layer.
-  const [exclude, setExclude] = useState<Exclude>({});
-  const [tableLayers, setTableLayersRaw] = useState<number[] | null>(null);
-
-  // A shared choice made in one output is carried to the others.
-  const latest = useRef({ table: tableOptions, study });
-  latest.current = { table: tableOptions, study };
-  const setTableOptions = (f: (t: TableState) => TableState) => {
-    const prev = latest.current.table;
-    const next = f(prev);
-    latest.current.table = next;
-    setTableRaw(next);
-    const diff = changed(fromTable(prev), fromTable(next));
-    if (Object.keys(diff).length) setStudyRaw((p) => toStudy(p, diff));
-  };
-  const setStudy = (f: (p: StudyPanelState) => StudyPanelState) => {
-    const prev = latest.current.study;
-    const next = f(prev);
-    latest.current.study = next;
-    setStudyRaw(next);
-    const diff = changed(fromStudy(prev), fromStudy(next));
-    if (Object.keys(diff).length) setTableRaw((t) => toTable(t, diff));
-    if (next.layerIds !== prev.layerIds && next.layerIds) setTableLayersRaw(next.layerIds);
-  };
-  const setTableLayers = (ids: number[]) => {
-    setTableLayersRaw(ids);
-    setStudyRaw((p) => ({ ...p, layerIds: ids }));
-  };
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    // Escape closes the window, but first only leaves a box being typed in (so a caption or a colour's name isn't lost by reflex).
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const el = document.activeElement as HTMLElement | null;
+      if (el && el.closest('[role="dialog"]') && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) {
+        el.blur();
+        return;
+      }
+      onClose();
+    };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
@@ -143,7 +81,19 @@ const ExportDialog = ({ study: studyData, onClose }: { study: StudyData; onClose
                     key={o.id}
                     type="button"
                     role="tab"
+                    id={`export-tab-${o.id}`}
+                    aria-controls="export-panel"
                     aria-selected={on}
+                    tabIndex={on ? 0 : -1}
+                    onKeyDown={(e) => {
+                      // Left and right arrows move between the tabs.
+                      const i = OUTPUTS.findIndex((x) => x.id === o.id);
+                      const to = e.key === "ArrowRight" ? OUTPUTS[(i + 1) % OUTPUTS.length] : e.key === "ArrowLeft" ? OUTPUTS[(i + OUTPUTS.length - 1) % OUTPUTS.length] : null;
+                      if (!to) return;
+                      e.preventDefault();
+                      setOutput(to.id);
+                      document.getElementById(`export-tab-${to.id}`)?.focus();
+                    }}
                     title={o.hint}
                     onClick={() => setOutput(o.id)}
                     className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
@@ -165,17 +115,15 @@ const ExportDialog = ({ study: studyData, onClose }: { study: StudyData; onClose
             </button>
           </div>
         </div>
-        {output === "table" ? (
-          <TablePanel
-            options={tableOptions} setOptions={setTableOptions} status={status} setStatus={setStatus}
-            layerIds={tableLayers} setLayerIds={setTableLayers} exclude={exclude} setExclude={setExclude}
-          />
-        ) : (
-          <StudyExportPanel
-            study={studyData} output={output} state={study} setState={setStudy} status={status} setStatus={setStatus}
-            exclude={exclude} setExclude={setExclude}
-          />
-        )}
+        <div id="export-panel" role="tabpanel" aria-labelledby={`export-tab-${output}`} className="flex min-h-0 flex-1 flex-col">
+          {output === "table" ? (
+            <TablePanel settings={settings} update={update} status={status} setStatus={setStatus} />
+          ) : output === "picture" ? (
+            <PicturePanel study={studyData} settings={settings} update={update} status={status} setStatus={setStatus} />
+          ) : (
+            <SlidesPanel study={studyData} settings={settings} update={update} status={status} setStatus={setStatus} />
+          )}
+        </div>
       </div>
     </div>,
     document.body

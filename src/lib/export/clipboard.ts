@@ -128,9 +128,6 @@ const tableHtml = (model: ExportModel, later: boolean): string => {
             `</tr>`
         );
       });
-      // The strophe's note, in a row of its own under its lines.
-      if (strophe.note?.length)
-        rows.push(`<tr${sc}><td colspan="${cols}" style="${CELL}font-size:9pt;${box(strophe.lines.length, 0, 1)}">${strophe.note.map(esc).join("<br>")}</td></tr>`);
     });
   });
   const table = "border-collapse:collapse;border-top:1.5px solid #000;border-bottom:1.5px solid #000;";
@@ -162,7 +159,6 @@ const tableText = (model: ExportModel): string => {
         if (gloss) cells.push(textParts(line.gloss));
         out.push(cells.join("\t"));
       });
-      if (strophe.note?.length) out.push(...strophe.note);
     });
   });
   const key = keyText(model);

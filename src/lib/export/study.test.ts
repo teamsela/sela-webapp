@@ -44,7 +44,7 @@ const view = (opts: Partial<StudyExportOptions> = {}, highlights = new Map<numbe
   buildStudyView({
     bibleData: bible(), metadata: metadata(), notes, layers, activeLayerId: 0, highlights,
     book: "psalms", passage: "Ps 1:1–2", vocalization: "full",
-    options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, stropheNotes: true, layerIds: [0], ...opts },
+    options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, layerIds: [0], ...opts },
   });
 
 describe("study view", () => {
@@ -62,12 +62,11 @@ describe("study view", () => {
     expect(data[2].metadata).toEqual({});
   });
 
-  it("carries titles, notes, colours and verse numbers", () => {
+  it("carries titles, the layer's note, colours and verse numbers", () => {
     const L = view().layers[0];
     expect(L.stanzas[0].title).toBe("Stanza 1: The two ways");
     const [s1, s2] = L.stanzas[0].strophes;
     expect(s1.title).toBe("Strophe 1: What he refuses");
-    expect(s1.note).toEqual(["Walk, stand, sit."]);
     expect(s2).toMatchObject({ title: "Strophe 2", fill: "#EEF4FF", border: "#3C50E0", range: "1:2" });
     const w = s1.lines[1].words;
     expect(w[0].fill).toBe("#E3E6F7");
@@ -94,10 +93,9 @@ describe("study view", () => {
   });
 
   it("leaves out what is switched off", () => {
-    const L = view({ titles: false, colours: false, stropheNotes: false, layerNotes: false }).layers[0];
+    const L = view({ titles: false, colours: false, layerNotes: false }).layers[0];
     const s1 = L.stanzas[0].strophes[0];
     expect(s1.title).toBe("");
-    expect(s1.note).toEqual([]);
     expect(s1.lines[1].words[0].fill).toBeUndefined();
     expect(L.note).toEqual([]);
   });
@@ -109,12 +107,12 @@ describe("study view", () => {
 });
 
 describe("print page", () => {
-  it("is a printable page with the boxes, key, notes and credit", () => {
-    const html = studyToPrintHtml(view(), { paper: "a4", sideBySide: false, notesAt: "margin", show: "both", title: "Psalm 1" });
+  it("is a printable page with the boxes, key, layer note and credit", () => {
+    const html = studyToPrintHtml(view(), { paper: "a4", sideBySide: false, show: "both", title: "Psalm 1" });
     expect(html).toContain("@page{size:A4 portrait");
     expect(html).toContain('lang="he" dir="rtl">אֲשֶׁר</span>');
     expect(html).toContain("background:#E3E6F7");
-    expect(html).toContain("Walk, stand, sit.");
+    expect(html).toContain("Two ways side by side.");
     expect(html).toContain("<b>Key</b>");
     expect(html).toContain("Discovery Bible");
     expect(html).not.toContain("<script");
@@ -123,7 +121,7 @@ describe("print page", () => {
   it("goes landscape for layers side by side, and escapes text", () => {
     const v = view({ layerIds: [0, 1] });
     v.layers[0].name = "A <b>";
-    const html = studyToPrintHtml(v, { paper: "letter", sideBySide: true, notesAt: "margin", show: "hebrew", title: "T" });
+    const html = studyToPrintHtml(v, { paper: "letter", sideBySide: true, show: "hebrew", title: "T" });
     expect(html).toContain("letter landscape");
     expect(html).toContain("A &lt;b&gt;");
     expect(html).not.toContain("Discovery Bible");
@@ -150,15 +148,14 @@ describe("slides", () => {
   it("keeps a long strophe title on the slide", () => {
     const v = view();
     v.layers[0].stanzas[0].strophes[0].title = "What he refuses, and the long road of the wicked who walk, stand and sit";
-    const slides = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "Psalm 1" });
+    const slides = buildSlides(v, { per: "strophe", show: "both", title: "Psalm 1" });
     const head = slides[1].shapes[0];
     expect(head.type === "text" && head.size).toBeLessThan(28);
   });
 
   it("makes a title slide, a slide per strophe and a notes slide", () => {
-    const slides = buildSlides(view(), { per: "strophe", notes: "speaker", show: "both", title: "Psalm 1" });
+    const slides = buildSlides(view(), { per: "strophe", show: "both", title: "Psalm 1" });
     expect(slides.map((s) => s.label)).toEqual(["Title", "Strophe 1: What he refuses", "Strophe 2", "Main reading: notes"]);
-    expect(slides[1].speakerNotes).toBe("Walk, stand, sit.");
     const words = slides[1].shapes.filter((s) => s.type === "word");
     expect(words).toHaveLength(5);
     // right to left: the line's first word is furthest right
@@ -172,11 +169,8 @@ describe("slides", () => {
     }));
   });
 
-  it("puts notes on the slide when asked, and one slide per stanza", () => {
-    const onSlide = buildSlides(view(), { per: "strophe", notes: "slide", show: "both", title: "P" })[1];
-    expect(onSlide.speakerNotes).toBe("");
-    expect(onSlide.shapes.some((s) => s.type === "text" && s.text === "Walk, stand, sit.")).toBe(true);
-    const stanza = buildSlides(view(), { per: "stanza", notes: "speaker", show: "both", title: "P" });
+  it("makes one slide per stanza when asked", () => {
+    const stanza = buildSlides(view(), { per: "stanza", show: "both", title: "P" });
     expect(stanza.map((s) => s.label)).toEqual(["Title", "Stanza 1: The two ways", "Main reading: notes"]);
     expect(stanza[1].shapes.some((s) => s.type === "text" && s.text === "Main reading · 1:1a–2")).toBe(true);
   });
@@ -185,12 +179,10 @@ describe("slides", () => {
     const v = view();
     const s = v.layers[0].stanzas[0].strophes[0];
     s.lines = Array.from({ length: 12 }, () => s.lines[1]);
-    const slides = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "P" });
+    const slides = buildSlides(v, { per: "strophe", show: "both", title: "P" });
     const parts = slides.filter((x) => x.label.startsWith("Strophe 1"));
     expect(parts.length).toBeGreaterThan(1);
     expect(parts[0].label).toBe(`Strophe 1: What he refuses (1 of ${parts.length})`);
-    expect(parts[0].speakerNotes).toBe("Walk, stand, sit.");
-    expect(parts[1].speakerNotes).toBe("");
     expect(parts.reduce((n, p) => n + p.shapes.filter((x) => x.type === "word").length, 0)).toBe(12 * 3);
     parts.forEach((p) => {
       expect(p.scale).toBeGreaterThanOrEqual(0.69);
@@ -207,13 +199,13 @@ describe("slides", () => {
     const v = view();
     const z = v.layers[0].stanzas[0];
     z.strophes = [z.strophes[0], { ...z.strophes[0], title: "Strophe 3" }, { ...z.strophes[0], title: "Strophe 4" }, z.strophes[1]];
-    const slides = buildSlides(v, { per: "stanza", notes: "speaker", show: "both", title: "P" }).filter((x) => x.label.startsWith("Stanza"));
+    const slides = buildSlides(v, { per: "stanza", show: "both", title: "P" }).filter((x) => x.label.startsWith("Stanza"));
     expect(slides.length).toBeGreaterThan(1);
     slides.forEach((p) => expect(p.scale).toBeGreaterThanOrEqual(0.69));
   });
 
   it("writes a PowerPoint file with speaker notes", async () => {
-    const slides = buildSlides(view(), { per: "strophe", notes: "speaker", show: "both", title: "Psalm 1" });
+    const slides = buildSlides(view(), { per: "strophe", show: "both", title: "Psalm 1" });
     const buf = (await slidesToPptx(slides, "Psalm 1", "nodebuffer")) as Buffer;
     const JSZip = (await import("jszip")).default;
     const zip = await JSZip.loadAsync(buf);
@@ -231,7 +223,7 @@ describe("slides", () => {
   });
 
   it("prints one slide a page for a PDF, positioned as in the deck", () => {
-    const slides = buildSlides(view(), { per: "strophe", notes: "speaker", show: "both", title: "Psalm 1" });
+    const slides = buildSlides(view(), { per: "strophe", show: "both", title: "Psalm 1" });
     const html = slidesToHtml(slides, "Psalm 1 <x>");
     expect(html).toContain("@page{size:13.333in 7.5in;margin:0}");
     expect(html.match(/<section class="slide">/g)).toHaveLength(slides.length);
@@ -260,10 +252,10 @@ describe("colours as letters", () => {
 
   it("sets the letters in the print page and on the slides", () => {
     const v = view({ marks: "letters" });
-    const html = studyToPrintHtml(v, { paper: "letter", sideBySide: false, notesAt: "margin", show: "both", title: "T", letterStyle: "sub" });
+    const html = studyToPrintHtml(v, { paper: "letter", sideBySide: false, show: "both", title: "T", letterStyle: "sub" });
     expect(html).toContain('<span class="lt sub" dir="ltr">b</span>');
     expect(html).toContain('<b class="kl">a</b>Places');
-    const slides = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "T", letterStyle: "paren" });
+    const slides = buildSlides(v, { per: "strophe", show: "both", title: "T", letterStyle: "paren" });
     const word = slides[1].shapes.find((s) => s.type === "word" && s.letters);
     expect(word && word.type === "word" && word.letters).toBe("(a)");
     expect(slides[2].shapes.some((s) => s.type === "text" && s.text === "(c)")).toBe(true);
@@ -286,11 +278,11 @@ describe("uniform boxes, attribution and the spotlight", () => {
       options: { ...DEFAULT_STUDY_EXPORT_OPTIONS, layerIds: [0], uniform: true } });
     const w = v.layers[0].stanzas[0].strophes[0].lines[1].words[0];
     expect(w).toMatchObject({ indent: 1, marks: ["0/fill|#E3E6F7"] });
-    const html = studyToPrintHtml(v, { paper: "letter", sideBySide: false, notesAt: "margin", show: "both", title: "T", uniform: true, credit: true });
+    const html = studyToPrintHtml(v, { paper: "letter", sideBySide: false, show: "both", title: "T", uniform: true, credit: true });
     expect(html).toContain('<span class="w u ind" aria-hidden="true"></span><span class="w u" data-c="0/fill|#E3E6F7"');
     expect(html).toContain("Prepared with Sela.");
-    expect(studyToPrintHtml(v, { paper: "letter", sideBySide: false, notesAt: "margin", show: "both", title: "T" })).not.toContain("Prepared with Sela");
-    const slides = buildSlides(v, { per: "strophe", notes: "speaker", show: "both", title: "T", uniform: true, credit: true });
+    expect(studyToPrintHtml(v, { paper: "letter", sideBySide: false, show: "both", title: "T" })).not.toContain("Prepared with Sela");
+    const slides = buildSlides(v, { per: "strophe", show: "both", title: "T", uniform: true, credit: true });
     const words = slides[1].shapes.filter((s) => s.type === "word");
     expect(new Set(words.map((s) => s.w.toFixed(4))).size).toBe(1);
     expect(words.some((s) => s.type === "word" && s.marks?.includes("0/fill|#E3E6F7"))).toBe(true);
@@ -300,7 +292,7 @@ describe("uniform boxes, attribution and the spotlight", () => {
 
 describe("the slides' Hebrew font", () => {
   it("names SBL Hebrew by default, or Noto Serif Hebrew for Google Slides", async () => {
-    const slides = buildSlides(view(), { per: "strophe", notes: "speaker", show: "both", title: "T" });
+    const slides = buildSlides(view(), { per: "strophe", show: "both", title: "T" });
     const read = async (font?: "sbl" | "noto") => {
       const buf = (await slidesToPptx(slides, "T", "nodebuffer", font)) as Buffer;
       const JSZip = (await import("jszip")).default;

@@ -2,10 +2,11 @@ import type { ColorData, LayerDef, PassageProps, StudyMetadata, WordProps } from
 import type { StropheHeading, StudyNotes } from "@/lib/types";
 import { toRichDoc, type RichNode } from "@/lib/richText";
 import { applyVocalization, type Vocalization } from "@/lib/vocalization";
-import { DEFAULT_TEXT_COLOR, hasBorderColor } from "@/lib/colors";
-import { buildKey, colourKey, colourUsage, entryOfColour, hexOf, wordColours, type KeyEntry as LegendEntry } from "@/lib/colourKey";
+import { DEFAULT_TEXT_COLOR } from "@/lib/colors";
+import { colourKey, hexOf, wordColours, type KeyEntry as LegendEntry } from "@/lib/colourKey";
+import { colourMarker } from "./colourMarks";
 import { mergeData } from "@/lib/utils";
-import { bookAbbreviation, formatRange, letterLines, type RefPoint } from "./references";
+import { formatRange, lineRefs, type RefPoint } from "./references";
 import { COLOUR_KIND_NAMES, lettering, type ColourKind, type LetterStyle } from "./letters";
 
 export { COLOUR_KIND_NAMES, colourKey, wordColours, type ColourKind };
@@ -14,7 +15,7 @@ export { COLOUR_KIND_NAMES, colourKey, wordColours, type ColourKind };
   The study as it looks in Sela, for the print/PDF and slide exports: for
   each chosen layer, its stanzas, strophes and lines of word boxes, with the
   colours the passage shows (Smart Highlights over the layer's own colours),
-  titles, strophe notes and the layer's note. Also the list of colours in use,
+  titles and the layer's note. Also the list of colours in use,
   so the user can name them for a key.
 */
 
@@ -25,7 +26,6 @@ export type StudyExportOptions = {
   titles: boolean;
   colours: boolean;
   highlights: boolean;
-  stropheNotes: boolean;
   layerNotes: boolean;
   /** A key naming the colours used (only colours that have a name; with letters, every colour). */
   colourKey: boolean;
@@ -43,8 +43,6 @@ export const DEFAULT_STUDY_EXPORT_OPTIONS: Omit<StudyExportOptions, "layerIds"> 
   titles: true,
   colours: true,
   highlights: true,
-  // Strophe notes became strophe headings (their text is always empty now): off, with no switch.
-  stropheNotes: false,
   layerNotes: true,
   colourKey: true,
   show: "both",
@@ -60,7 +58,7 @@ type Hex = string;
 export type WordBox = { id: number; hebrew: string; gloss: string; fill?: Hex; border?: Hex; text: Hex; verse?: number; letters?: string[]; marks?: string[]; indent?: number };
 export type ViewLine = { ref: string; from: RefPoint; to: RefPoint; words: WordBox[] };
 /** `no`: the strophe's number in its layer, kept when others are left out. */
-export type ViewStrophe = { no: number; title: string; note: string[]; fill?: Hex; border?: Hex; letters?: string[]; marks?: string[]; range: string; from: RefPoint; to: RefPoint; lines: ViewLine[] };
+export type ViewStrophe = { no: number; title: string; fill?: Hex; border?: Hex; letters?: string[]; marks?: string[]; range: string; from: RefPoint; to: RefPoint; lines: ViewLine[] };
 export type ViewStanza = { no: number; title: string; strophes: ViewStrophe[] };
 /** `letter`: set when colours are shown as letters; `members`: every colour of a combined entry (the first is kind/hex). */
 export type KeyEntry = { key: string; kind: ColourKind; hex: Hex; label: string; letter?: string; members?: { kind: ColourKind; hex: Hex }[] };
@@ -90,7 +88,6 @@ export type StudyViewInput = {
   options: StudyExportOptions;
 };
 
-const hex = hexOf;
 
 /** A note's paragraphs as plain text. */
 export const noteParagraphs = (value: unknown): string[] => {
@@ -120,25 +117,20 @@ const parseNotes = (notes: string): Partial<StudyNotes> => {
   }
 };
 
-/** A strophe's note for a layer: its title (the first line) and the rest. */
-const stropheNote = (parsed: Partial<StudyNotes>, layerId: number, stropheId: number): { title: string; body: string[] } => {
-  const note: StropheHeading | undefined =
+/** A strophe's heading for a layer (its root entry stands in for layer 0, as in the passage); "" for none. */
+const stropheHeading = (parsed: Partial<StudyNotes>, layerId: number, stropheId: number): string => {
+  const h: StropheHeading | undefined =
     parsed.layerStrophes?.[String(layerId)]?.[stropheId] ??
     (layerId === 0 && Array.isArray(parsed.strophes) ? parsed.strophes[stropheId] : undefined);
-  if (!note) return { title: "", body: [] };
-  const title = typeof note.title === "string" ? note.title.trim() : "";
-  const paras = noteParagraphs(note.text);
-  return { title, body: paras.length && paras[0] === title ? paras.slice(1) : paras };
+  return typeof h?.title === "string" ? h.title.trim() : "";
 };
 
-/** A layer's notes for the table: each strophe's note paragraphs (without its title), and the layer's note. */
-export const layerNotes = (notes: string, layerId: number) => {
-  const parsed = parseNotes(notes);
-  return {
-    strophe: (stropheId: number) => stropheNote(parsed, layerId, stropheId).body,
-    layer: noteParagraphs(parsed.layerNotes?.[String(layerId)] ?? (layerId === 0 ? parsed.main : undefined)),
-  };
-};
+/** A layer's note, as paragraphs (layer 0's is the study's main note when it has none of its own). */
+const layerNoteOf = (parsed: Partial<StudyNotes>, layerId: number) =>
+  noteParagraphs(parsed.layerNotes?.[String(layerId)] ?? (layerId === 0 ? parsed.main : undefined));
+
+/** A layer's note, as paragraphs, from the study's notes. */
+export const layerNote = (notes: string, layerId: number) => layerNoteOf(parseNotes(notes), layerId);
 
 /** The passage as one layer divides it (and colours it). */
 export const passageForLayer = (bibleData: WordProps[], metadata: StudyMetadata, layerId: number, activeLayerId: number): PassageProps => {
@@ -163,54 +155,27 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
     .map((layer) => {
       const scope = String(layer.id);
       const passage = passageForLayer(bibleData, metadata, layer.id, activeLayerId);
-      // The legend's entries for this layer: what its colours mean, as the study's legend groups them.
-      const entries = buildKey(
-        colourUsage(passage, layer.id, highlights, { own: options.colours, smart: options.highlights }),
-        metadata.colorKey?.[scope],
-        labels
-      );
-      const entryOf = entryOfColour(entries);
       const used: LegendEntry[] = [];
-      /** A colour's entry (none if left out of the key): its id and, as letters, its letter. */
-      const note = (scopeOf: string, key: string) => {
-        const e = entryOf.get(`${scopeOf}/${key}`);
-        if (!e || e.out) return null;
-        if (!used.includes(e)) used.push(e);
-        if (!seen.has(e.id)) {
+      // The colours marking each word and strophe, by the layer's legend.
+      const marker = colourMarker({
+        passage, layerId: layer.id, highlights, own: options.colours, smart: options.highlights,
+        settings: metadata.colorKey?.[scope], labels, letters,
+        onUse: (e) => {
+          if (!used.includes(e)) used.push(e);
+          if (seen.has(e.id)) return;
           seen.add(e.id);
           colours.push({ scope: e.scope, key: e.key, kind: e.members[0].kind, hex: e.members[0].hex, source: e.scope === "highlights" ? "highlight" : "layer", members: e.members.map((m) => ({ kind: m.kind, hex: m.hex })) });
-        }
-        return { id: e.id, letter: letters?.of({ scope: e.scope, key: e.key, kind: e.members[0].kind, hex: e.members[0].hex }) };
-      };
+        },
+      });
       const excluded = new Set(options.exclude?.[scope] ?? []);
-
-      const lines = passage.stanzaProps.flatMap((z) => z.strophes.flatMap((s) => s.lines)).filter((l) => l.words.length);
-      const points = letterLines(lines.map((l) => ({
-        first: { chapter: l.words[0].chapter, verse: l.words[0].verse },
-        last: { chapter: l.words[l.words.length - 1].chapter, verse: l.words[l.words.length - 1].verse },
-      })));
-      const refOf = new Map(lines.map((l, i) => [l, points[i]]));
+      const refOf = lineRefs(passage);
 
       const box = (w: WordProps): WordBox => {
-        const hl = options.highlights ? highlights.get(w.wordId) : undefined;
-        const own = options.colours ? w.metadata?.color : undefined;
-        const c = wordColours(hl, own);
-        const marked: string[] = [];
-        const ids: string[] = [];
-        const record = (kind: ColourKind, m: { hex: Hex; hl: boolean } | undefined) => {
-          if (!m) return;
-          const n = m.hl ? note("highlights", colourKey(kind, m.hex, "highlight", hl?.source)) : note(scope, colourKey(kind, m.hex, "layer"));
-          if (!n) return;
-          if (n.letter && !marked.includes(n.letter)) marked.push(n.letter);
-          if (!ids.includes(n.id)) ids.push(n.id);
-        };
-        record("fill", c.fill);
-        record("border", c.border);
-        record("text", c.text);
+        const m = marker.word(w);
         const newVerse = w.showVerseNum ? w.verse : undefined;
         const indent = options.uniform ? Math.max(0, Math.min(3, w.metadata?.indent ?? 0)) : 0;
         const base = {
-          ...(ids.length ? { marks: ids } : {}),
+          ...(m.ids.length ? { marks: m.ids } : {}),
           ...(indent ? { indent } : {}),
           id: w.wordId,
           hebrew: applyVocalization(w.wlcWord || w.wordInformation?.hebrew || "", input.vocalization).trim(),
@@ -218,13 +183,8 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
           ...(newVerse !== undefined ? { verse: newVerse } : {}),
         };
         // As letters: no colours on the box, only its letters.
-        if (letters) return { ...base, text: DEFAULT_TEXT_COLOR.toUpperCase(), ...(marked.length ? { letters: marked } : {}) };
-        return {
-          ...base,
-          ...(c.fill ? { fill: c.fill.hex } : {}),
-          ...(c.border ? { border: c.border.hex } : {}),
-          text: c.text?.hex ?? DEFAULT_TEXT_COLOR.toUpperCase(),
-        };
+        if (letters) return { ...base, text: DEFAULT_TEXT_COLOR.toUpperCase(), ...(m.letters.length ? { letters: m.letters } : {}) };
+        return { ...base, ...(m.fill ? { fill: m.fill } : {}), ...(m.border ? { border: m.border } : {}), text: m.text ?? DEFAULT_TEXT_COLOR.toUpperCase() };
       };
 
       let stropheNo = 0;
@@ -236,25 +196,15 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
           .map(({ s, no }): ViewStrophe => {
             const own = s.lines.filter((l) => l.words.length);
             const first = refOf.get(own[0])!.start, last = refOf.get(own[own.length - 1])!.end;
-            const range = formatRange(first, last, "sbl");
-            const n = stropheNote(parsed, layer.id, s.stropheId);
-            const sFill = options.colours ? hex(s.metadata?.color?.fill) : undefined;
-            const sBorder = options.colours ? hex(s.metadata?.color?.border) : undefined;
-            const fill = sFill && sFill !== "#FFFFFF" ? sFill : undefined;
-            const border = sBorder && hasBorderColor(sBorder) ? sBorder : undefined;
-            const sNotes = [
-              fill ? note(scope, colourKey("sfill", fill, "layer")) : null,
-              border ? note(scope, colourKey("sborder", border, "layer")) : null,
-            ].filter((x): x is NonNullable<typeof x> => !!x);
-            const sLetters = [...new Set(sNotes.map((x) => x.letter).filter((l): l is string => !!l))];
-            const sMarks = [...new Set(sNotes.map((x) => x.id))];
+            const heading = stropheHeading(parsed, layer.id, s.stropheId);
+            // The strophe's own colours come before its words' (for the order of letters).
+            const sm = marker.strophe(s);
             return {
               no,
-              title: options.titles ? (n.title ? `Strophe ${no}: ${n.title}` : `Strophe ${no}`) : "",
-              note: options.stropheNotes ? n.body : [],
-              ...(sMarks.length ? { marks: sMarks } : {}),
-              ...(letters ? (sLetters.length ? { letters: sLetters } : {}) : { ...(fill ? { fill } : {}), ...(border ? { border } : {}) }),
-              range,
+              title: options.titles ? (heading ? `Strophe ${no}: ${heading}` : `Strophe ${no}`) : "",
+              ...(sm.ids.length ? { marks: sm.ids } : {}),
+              ...(letters ? (sm.letters.length ? { letters: sm.letters } : {}) : { ...(sm.fill ? { fill: sm.fill } : {}), ...(sm.border ? { border: sm.border } : {}) }),
+              range: formatRange(first, last, "sbl"),
               from: first,
               to: last,
               lines: own.map((l) => {
@@ -267,7 +217,7 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
         return { no: zi + 1, title: options.titles ? (title ? `Stanza ${zi + 1}: ${title}` : "") : "", strophes };
       });
 
-      const layerNote = options.layerNotes ? noteParagraphs(parsed.layerNotes?.[scope] ?? (layer.id === 0 ? parsed.main : undefined)) : [];
+      const layerNote = options.layerNotes ? layerNoteOf(parsed, layer.id) : [];
       const key: KeyEntry[] = [];
       // With letters the key is made once every layer has handed out its letters.
       if (letters) usedBy.set(layer.id, used);
@@ -277,7 +227,7 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
           if (e.label) key.push({ key: e.id, kind: e.members[0].kind, hex: e.members[0].hex, label: e.label, members: e.members.map((m) => ({ kind: m.kind, hex: m.hex })) });
         });
       }
-      return { id: layer.id, name: layer.name, swatch: hex(layer.fill) ?? "#3C50E0", note: layerNote, stanzas: stanzas.filter((z) => z.strophes.length), key };
+      return { id: layer.id, name: layer.name, swatch: hexOf(layer.fill) ?? "#3C50E0", note: layerNote, stanzas: stanzas.filter((z) => z.strophes.length), key };
     });
 
   if (letters) {

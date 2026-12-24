@@ -163,11 +163,6 @@ const tableXml = (model: ExportModel, later: boolean): string => {
           )
         );
       });
-      // The strophe's note, in a row of its own under its lines.
-      if (strophe.note?.length)
-        rows.push(
-          row(cell(PAGE_WIDTH, strophe.note.map((p) => para("SelaNote", run(p))).join(""), { span: cols, fill, rules: outlineRules(edge, outline(strophe.lines.length, 0, 1)) }))
-        );
     });
   });
 
