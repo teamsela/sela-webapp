@@ -119,7 +119,17 @@ const ShapeView = ({ s, slideW }: { s: Shape; slideW: number }) => {
 const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = "sbl" }: { slides: SlideSpec[]; index: number; onPick: (i: number) => void; width: number; spot?: string | null; hebrewFont?: HebrewFont }) => {
   const slide = slides[index];
   const canvas = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLOListElement>(null);
   useEffect(() => applySpotlight(canvas.current, spot), [spot, slide]);
+  // The current slide's picture is kept in view in the list of all slides (which scrolls on its own).
+  useEffect(() => {
+    const el = strip.current?.children[index] as HTMLElement | undefined;
+    const box = strip.current?.parentElement;
+    if (!el || !box || box.scrollHeight <= box.clientHeight) return;
+    const b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.top < b.top) box.scrollBy({ top: r.top - b.top - 8, behavior: "smooth" });
+    else if (r.bottom > b.bottom) box.scrollBy({ top: r.bottom - b.bottom + 8, behavior: "smooth" });
+  }, [index]);
   if (!slide) return <p className="p-4 text-sm text-body dark:text-bodydark">Choose a layer to see the slides.</p>;
   // The arrow keys (and Home / End) move between slides while the preview has focus.
   const onKey = (e: React.KeyboardEvent) => {
@@ -131,8 +141,9 @@ const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = 
   };
   const fontVar = { ["--sela-slide-hebrew" as string]: HEBREW_FONTS[hebrewFont].css };
   return (
-    <div className="flex flex-col gap-3" onKeyDown={onKey}>
-      <div className="flex items-center justify-between text-xs text-body dark:text-bodydark">
+    // On wide screens the current slide stays put at the top, and only the list of all slides below it scrolls.
+    <div className="flex flex-col gap-3 md:h-full md:min-h-0" onKeyDown={onKey}>
+      <div className="flex shrink-0 items-center justify-between text-xs text-body dark:text-bodydark">
         <span>
           Slide {index + 1} of {slides.length} · 16:9
         </span>
@@ -142,7 +153,7 @@ const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = 
         </div>
       </div>
       {/* At most about half the window's height, so the row of all slides shows below it without scrolling. */}
-      <div style={{ containerType: "inline-size", maxWidth: `calc(52vh * ${width} / ${SLIDE_H})` }} className="mx-auto w-full">
+      <div style={{ containerType: "inline-size", maxWidth: `calc(42vh * ${width} / ${SLIDE_H})` }} className="mx-auto w-full shrink-0">
         <style>{SPOT_CSS + (typeof window !== "undefined" ? hebrewFontFace(hebrewFont, window.location.origin) : "")}</style>
         <div
           ref={canvas}
@@ -159,15 +170,16 @@ const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = 
         </div>
       </div>
       {slide.speakerNotes && (
-        <div className="rounded-lg bg-white p-4 text-sm leading-snug text-black shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-stroke dark:bg-boxdark dark:text-white dark:ring-strokedark">
+        <div className="max-h-28 shrink-0 overflow-y-auto rounded-lg bg-white p-4 text-sm leading-snug text-black shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-stroke dark:bg-boxdark dark:text-white dark:ring-strokedark">
           <span className="text-xs font-semibold uppercase tracking-wider text-body dark:text-bodydark">Speaker notes</span>
           <p className="mt-1 whitespace-pre-line">{slide.speakerNotes}</p>
         </div>
       )}
       {/* Every slide at once, as small pictures of the slides, wrapping onto as many rows as needed. */}
-      <div className="flex flex-col gap-2 border-t border-stroke pt-3 dark:border-strokedark">
-        <span className="text-xs font-semibold uppercase tracking-wider text-body dark:text-bodydark">All slides ({slides.length})</span>
-        <ol className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-3" style={fontVar}>
+      <div className="flex flex-col gap-2 border-t border-stroke pt-3 dark:border-strokedark md:min-h-0 md:flex-1">
+        <span className="shrink-0 text-xs font-semibold uppercase tracking-wider text-body dark:text-bodydark">All slides ({slides.length})</span>
+        <div className="md:-mx-1 md:min-h-0 md:flex-1 md:overflow-y-auto md:px-1 md:pb-1 md:pt-0.5">
+        <ol ref={strip} className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-3" style={fontVar}>
           {slides.map((s, i) => (
             <li key={i}>
               <button
@@ -197,6 +209,7 @@ const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = 
             </li>
           ))}
         </ol>
+        </div>
       </div>
     </div>
   );
