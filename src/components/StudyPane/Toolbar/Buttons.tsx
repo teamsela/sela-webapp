@@ -1,6 +1,6 @@
 "use client";
 
-import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser } from "react-icons/lu";
+import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser, LuSwatchBook } from "react-icons/lu";
 import { CgEreader } from "react-icons/cg";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
 import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
@@ -939,6 +939,16 @@ export const CloneStudyBtn = ({
       </button>
     </div>
     </>   
+  );
+};
+
+/** Shows or hides the floating legend: what the study's colours mean. */
+export const LegendBtn = () => {
+  const { ctxLegendOn, ctxSetLegendOn } = useContext(FormatContext);
+  return (
+    <ToolbarButton label={ctxLegendOn ? "Hide legend" : "Legend"} pressed={ctxLegendOn} onClick={() => ctxSetLegendOn(!ctxLegendOn)} dataTour="legend">
+      <LuSwatchBook fontSize="1.5em" />
+    </ToolbarButton>
   );
 };
 

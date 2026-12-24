@@ -1,0 +1,62 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import type { Measure } from "@/lib/export/figure";
+import { HEBREW_FONTS, hebrewFontFace, type HebrewFont } from "@/lib/export/fonts";
+import { revealSpot, spotStyle } from "./spotlight";
+
+/*
+  The figure as it will come out (the same SVG as the file), scaled to the
+  preview, with the colour being named lit up.
+*/
+
+const spotCss = (spot: string | null) =>
+  ".sela-fig [data-c]{transition:opacity .15s}" +
+  spotStyle(spot, (m, kind) =>
+    (kind === "word" ? `.sela-fig [data-w]:not(${m}){opacity:.3}` : `.sela-fig rect[data-sw]:not(${m}){opacity:.3}`) +
+    `.sela-fig ${m}>rect:first-child,.sela-fig rect${m}{stroke:#FFC300;stroke-width:2.5}`
+  );
+
+/** Text widths from the browser, in the figure's fonts (once the Hebrew font has loaded). */
+export const useFigureMeasure = (font: HebrewFont): Measure | undefined => {
+  const [ready, setReady] = useState(0);
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const family = `Sela ${HEBREW_FONTS[font].name}`;
+    const style = document.createElement("style");
+    style.textContent = hebrewFontFace(font, window.location.origin);
+    document.head.appendChild(style);
+    let live = true;
+    document.fonts
+      .load(`16px '${family}'`, "אבג")
+      .catch(() => [])
+      .then(() => live && setReady((n) => n + 1));
+    return () => {
+      live = false;
+      style.remove();
+    };
+  }, [font]);
+  return useMemo(() => {
+    if (!ready || typeof document === "undefined") return undefined;
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return undefined;
+    const fam = { hebrew: `'Sela ${HEBREW_FONTS[font].name}', 'Times New Roman', serif`, serif: "'Times New Roman', Times, serif", sans: "Arial, Helvetica, sans-serif" };
+    return (text, f, size, style) => {
+      ctx.font = `${style?.italic ? "italic " : ""}${style?.bold ? "700 " : ""}${size}px ${fam[f]}`;
+      return ctx.measureText(text).width;
+    };
+  }, [ready, font]);
+};
+
+const FigurePreview = ({ svg, width, spot }: { svg: string; width: number; spot: string | null }) => {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => revealSpot(root.current, spot), [spot]);
+  return (
+    <div className="mx-auto rounded-lg bg-white p-3 shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5 sm:p-5" style={{ maxWidth: width * (96 / 72) + 40 }}>
+      <style>{spotCss(spot) + ".sela-fig svg{display:block;width:100%;height:auto}"}</style>
+      {/* figureToSvg escapes all text it writes. */}
+      <div ref={root} className="sela-fig" dangerouslySetInnerHTML={{ __html: svg }} />
+    </div>
+  );
+};
+
+export default FigurePreview;

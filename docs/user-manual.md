@@ -205,6 +205,24 @@ The color palette stays open so you can try another color. Click anywhere off it
 
 **Works when:** Some color in the passage.
 
+#### How do I say what each color means?
+
+The Legend lists the colors in the current layer, so you can name what each one marks. Exports use it for their key.
+
+1. Click Legend, at the end of the Color tools.
+2. Type a name beside a color (for example "Places").
+3. Hover over a color to light up what it marks in the passage.
+
+**You'll see:** Named colors appear in the key of every export: the table, print, slides and figure.
+
+**Good to know:**
+
+- Colors that always mark the same words are combined into one entry. Drag one entry onto another to combine them yourself, or use ⋯ to split them.
+- Plain colors (black or grey text, grey outlines) are left out. Click the eye to leave out a color, or bring one back from "Not in legend".
+- Drag the Legend by its header to move it. Double-click the header to put it back.
+
+**Works when:** Always available. Only the study's owner can change it.
+
 ### Word Box
 
 Change how the boxes look, line up parallel words, and edit a gloss.

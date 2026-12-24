@@ -6,6 +6,7 @@ import Header from "./Header";
 import Passage from "./Passage";
 import CloneStudyModal from '../Modals/CloneStudy';
 import InfoPane from "./InfoPane";
+import Legend from "./Legend";
 import { Footer } from "./Footer";
 
 import { ColorData, ColorSource, PassageData, PassageStaticData, PassageProps, StropheProps, WordProps, StudyMetadata, StanzaMetadata, StropheMetadata, WordMetadata, LayerDef, WordMap } from '@/lib/data';
@@ -91,6 +92,8 @@ export const FormatContext = createContext({
   ctxStudyNotes: "",
   ctxSetStudyNotes: (args: string) => {},
   ctxStudyBook: "" as string,
+  /** The passage's words as loaded (for laying out other layers, e.g. in exports). */
+  ctxBibleData: [] as WordProps[],
   ctxPassageProps: {} as PassageProps,
   ctxSetPassageProps: (arg: PassageProps) => {},
   ctxScaleValue: DEFAULT_SCALE_VALUE,
@@ -177,6 +180,8 @@ export const FormatContext = createContext({
   ctxSetNoteMerge: (arg: boolean) => {},
   ctxActiveNotesPane: null as "heb" | "eng" | null,
   ctxSetActiveNotesPane: (arg: "heb" | "eng" | null) => {},
+  ctxLegendOn: false,
+  ctxSetLegendOn: (arg: boolean) => {},
   ctxReadmeBtnOn: false,
   ctxSetReadmeBtnOn: (arg: boolean) => {},
   ctxLayers: [INITIAL_LAYER_DEF] as LayerDef[],
@@ -397,6 +402,8 @@ const StudyPane = ({
   const [closeHeadingBoxesKey, setCloseHeadingBoxesKey] = useState(0);
   const [noteMerge, setNoteMerge] = useState(true);
   const [activeNotesPane, setActiveNotesPane] = useState<"heb" | "eng" | null>(null);
+  // The floating legend (what the colours mean), toggled from the toolbar.
+  const [legendOn, setLegendOn] = useState(false);
   const [readmeBtnOn, setReadmeBtnOn] = useState(false);
   const [currentSpokenWordIds, setCurrentSpokenWordIds] = useState<number[]>([]);
 
@@ -634,6 +641,7 @@ const StudyPane = ({
     ctxStudyNotes: studyNotes,
     ctxSetStudyNotes: setStudyNotes,
     ctxStudyBook: passageData.study.book,
+    ctxBibleData: passageData.bibleData,
     ctxPassageProps: passageProps,
     ctxSetPassageProps: setPassageProps,
     ctxScaleValue: scaleValue,
@@ -716,6 +724,8 @@ const StudyPane = ({
     ctxSetNoteMerge: setNoteMerge,
     ctxActiveNotesPane: activeNotesPane,
     ctxSetActiveNotesPane: setActiveNotesPane,
+    ctxLegendOn: legendOn,
+    ctxSetLegendOn: setLegendOn,
     ctxReadmeBtnOn: readmeBtnOn,
     ctxSetReadmeBtnOn: setReadmeBtnOn,
     ctxLayers: layerDefs,
@@ -914,6 +924,9 @@ const StudyPane = ({
             }
           </main>
 
+          {legendOn && (
+            <Legend right={infoPaneAction !== InfoPaneActionType.none ? infoPaneWidth : 0} onClose={() => setLegendOn(false)} />
+          )}
           {
               infoPaneAction !== InfoPaneActionType.none && (
                 /* Scrollable Info Pane */

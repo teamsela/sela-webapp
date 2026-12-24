@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FaBible } from "react-icons/fa";
@@ -10,6 +11,10 @@ import Tabs from "./Tabs";
 import SettingsMenu from "./SettingsMenu";
 import Title from "./Title";
 import Toolbar from "../Toolbar";
+import dynamic from "next/dynamic";
+
+// The export window (and its PowerPoint and Word code) loads only when it is opened.
+const ExportDialog = dynamic(() => import("../Export/ExportDialog"), { ssr: false });
 import { BoxDisplayConfig, InfoPaneActionType } from "@/lib/types";
 
 const Header = ({
@@ -36,6 +41,7 @@ const Header = ({
   isDemo?: boolean;
 }) => {
 
+  const [exportOpen, setExportOpen] = useState(false);
   const capitalizedBook = study.book.charAt(0).toUpperCase() + study.book.slice(1);
 
   return (
@@ -82,7 +88,8 @@ const Header = ({
               )}
 
               {/* Settings (Hebrew font, export, account) — replaces the Clerk avatar */}
-              <SettingsMenu />
+              <SettingsMenu onExport={() => setExportOpen(true)} />
+              {exportOpen && <ExportDialog study={study} onClose={() => setExportOpen(false)} />}
           </div>
         </div>
       </div>

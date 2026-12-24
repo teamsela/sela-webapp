@@ -129,6 +129,32 @@ describe("SettingsMenu vocalization", () => {
   });
 });
 
+describe("SettingsMenu export", () => {
+  beforeEach(() => {
+    currentUser = makeUser({});
+  });
+
+  it("opens the export when the study can be exported, and closes the menu", async () => {
+    const onExport = vi.fn();
+    render(
+      <UserPreferencesProvider>
+        <SettingsMenu onExport={onExport} />
+      </UserPreferencesProvider>,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Account and settings" }));
+    await user.click(screen.getByRole("menuitem", { name: "Export study…" }));
+    expect(onExport).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu", { name: "Settings" })).toBeNull();
+  });
+
+  it("shows export as coming soon where there is nothing to export", async () => {
+    renderApp();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Account and settings" }));
+    expect(screen.getByRole("menuitem", { name: /Export study…/ })).toBeDisabled();
+  });
+});
+
 describe("SettingsMenu: the one-time manual announcement", () => {
   beforeEach(() => {
     window.localStorage.clear();

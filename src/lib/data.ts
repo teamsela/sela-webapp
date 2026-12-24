@@ -70,6 +70,31 @@ export type StudyMetadata = {
     layerWordMaps?: Record<string, WordMap>;
     activeLayerId?: number;
     personGenderNumberHighlights?: Record<string, PersonGenderNumberCode[]>;
+    /**
+      Names for the colours a study uses, shown in the key of print and slide
+      exports. Keyed by layer id, or "highlights" for Smart Highlight colours;
+      within that by colour key ("fill|#E3E6F7", "sborder|#3C50E0", see
+      lib/export/study).
+    */
+    colorLabels?: Record<string, Record<string, string>>;
+    /**
+      How the colours make up the key (the legend), by layer id: colours left
+      out or kept in, colours combined into one entry, and colours kept from
+      being combined automatically. See lib/colourKey.
+    */
+    colorKey?: Record<string, ColourKeySettings>;
+}
+
+/** A layer's legend settings. Colours are named "scope/key" ("0/fill|#E3E6F7", "highlights/syntax:fill|#F8BBD0"). */
+export type ColourKeySettings = {
+    /** Left out of the key by the user. */
+    out?: string[];
+    /** Kept in by the user, though the legend would leave them out (neutral colours). */
+    keep?: string[];
+    /** Combined by the user into one entry; the first colour holds the entry's name. */
+    groups?: string[][];
+    /** Never combined automatically (the user split them). */
+    apart?: string[];
 }
 
 export interface StudyProps {

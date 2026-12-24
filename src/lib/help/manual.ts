@@ -344,6 +344,25 @@ export const MANUAL: ManualPart[] = [
             needs: "Some color in the passage.",
             keywords: ["erase all", "reset colors", "start over", "clear all color", "clear workspace"],
           },
+          {
+            id: "legend",
+            title: "How do I say what each color means?",
+            button: "Legend",
+            summary: "The Legend lists the colors in the current layer, so you can name what each one marks. Exports use it for their key.",
+            steps: [
+              "Click Legend, at the end of the Color tools.",
+              "Type a name beside a color (for example \"Places\").",
+              "Hover over a color to light up what it marks in the passage.",
+            ],
+            result: "Named colors appear in the key of every export: the table, print, slides and figure.",
+            details: [
+              "Colors that always mark the same words are combined into one entry. Drag one entry onto another to combine them yourself, or use ⋯ to split them.",
+              "Plain colors (black or grey text, grey outlines) are left out. Click the eye to leave out a color, or bring one back from \"Not in legend\".",
+              "Drag the Legend by its header to move it. Double-click the header to put it back.",
+            ],
+            needs: "Always available. Only the study's owner can change it.",
+            keywords: ["key", "legend", "name colors", "meaning", "export key"],
+          },
         ],
       },
       {
