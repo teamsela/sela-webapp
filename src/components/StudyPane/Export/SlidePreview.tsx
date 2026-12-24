@@ -121,8 +121,17 @@ const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = 
   const canvas = useRef<HTMLDivElement>(null);
   useEffect(() => applySpotlight(canvas.current, spot), [spot, slide]);
   if (!slide) return <p className="p-4 text-sm text-body dark:text-bodydark">Choose a layer to see the slides.</p>;
+  // The arrow keys (and Home / End) move between slides while the preview has focus.
+  const onKey = (e: React.KeyboardEvent) => {
+    if ((e.target as Element).closest("input, textarea, select")) return;
+    const to = e.key === "ArrowRight" || e.key === "ArrowDown" ? index + 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? index - 1 : e.key === "Home" ? 0 : e.key === "End" ? slides.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    onPick(Math.max(0, Math.min(slides.length - 1, to)));
+  };
+  const fontVar = { ["--sela-slide-hebrew" as string]: HEBREW_FONTS[hebrewFont].css };
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3" onKeyDown={onKey}>
       <div className="flex items-center justify-between text-xs text-body dark:text-bodydark">
         <span>
           Slide {index + 1} of {slides.length} · 16:9
@@ -132,9 +141,18 @@ const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = 
           <button type="button" aria-label="Next slide" disabled={index >= slides.length - 1} onClick={() => onPick(index + 1)} className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-base text-black shadow-[0_1px_2px_rgba(16,24,40,0.05)] ring-1 ring-inset ring-stroke transition hover:bg-gray-2 disabled:text-bodydark2 disabled:hover:bg-white dark:bg-boxdark dark:text-white dark:ring-strokedark">›</button>
         </div>
       </div>
-      <div style={{ containerType: "inline-size" }} className="w-full">
+      {/* At most about half the window's height, so the row of all slides shows below it without scrolling. */}
+      <div style={{ containerType: "inline-size", maxWidth: `calc(52vh * ${width} / ${SLIDE_H})` }} className="mx-auto w-full">
         <style>{SPOT_CSS + (typeof window !== "undefined" ? hebrewFontFace(hebrewFont, window.location.origin) : "")}</style>
-        <div ref={canvas} className="sela-slide relative w-full overflow-hidden rounded-lg bg-white shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5" style={{ aspectRatio: `${width} / ${SLIDE_H}`, ["--sela-slide-hebrew" as string]: HEBREW_FONTS[hebrewFont].css }}>
+        <div
+          ref={canvas}
+          tabIndex={0}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`Slide ${index + 1} of ${slides.length}: ${slide.label}. Use the arrow keys for the others.`}
+          className="sela-slide relative w-full overflow-hidden rounded-lg bg-white shadow-[0_8px_24px_-8px_rgba(16,24,40,0.18)] ring-1 ring-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+          style={{ aspectRatio: `${width} / ${SLIDE_H}`, ...fontVar }}
+        >
           {slide.shapes.map((s, i) => (
             <ShapeView key={i} s={s} slideW={width} />
           ))}
@@ -146,21 +164,39 @@ const SlidePreview = ({ slides, index, onPick, width, spot = null, hebrewFont = 
           <p className="mt-1 whitespace-pre-line">{slide.speakerNotes}</p>
         </div>
       )}
-      <div className="flex gap-2 overflow-x-auto p-0.5 pb-1">
-        {slides.map((s, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => onPick(i)}
-            aria-current={i === index ? "true" : undefined}
-            title={s.label}
-            className={`flex w-36 shrink-0 flex-col items-start gap-1 self-start rounded-lg bg-white px-2.5 py-2 text-left transition dark:bg-boxdark ${i === index ? "ring-2 ring-primary" : "ring-1 ring-stroke hover:ring-bodydark dark:ring-strokedark"}`}
-          >
-            <span className="text-[10px] leading-none text-body dark:text-bodydark">{i + 1}</span>
-            {/* Two lines at most, cut with "…"; the box grows to fit them. */}
-            <span className="line-clamp-2 w-full break-words text-xs font-medium leading-snug text-black dark:text-white">{s.label}</span>
-          </button>
-        ))}
+      {/* Every slide at once, as small pictures of the slides, wrapping onto as many rows as needed. */}
+      <div className="flex flex-col gap-2 border-t border-stroke pt-3 dark:border-strokedark">
+        <span className="text-xs font-semibold uppercase tracking-wider text-body dark:text-bodydark">All slides ({slides.length})</span>
+        <ol className="grid grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-3" style={fontVar}>
+          {slides.map((s, i) => (
+            <li key={i}>
+              <button
+                type="button"
+                onClick={() => onPick(i)}
+                aria-current={i === index ? "true" : undefined}
+                aria-label={`Slide ${i + 1}: ${s.label}`}
+                title={s.label}
+                className="group flex w-full flex-col gap-1 text-left focus:outline-none"
+              >
+                <span style={{ containerType: "inline-size" }} className="block w-full">
+                  <span
+                    aria-hidden="true"
+                    className={`relative block w-full overflow-hidden rounded-md bg-white transition ${i === index ? "ring-2 ring-primary" : "ring-1 ring-stroke group-hover:ring-bodydark group-focus-visible:ring-2 group-focus-visible:ring-primary/50 dark:ring-strokedark"}`}
+                    style={{ aspectRatio: `${width} / ${SLIDE_H}` }}
+                  >
+                    {s.shapes.map((sh, k) => (
+                      <ShapeView key={k} s={sh} slideW={width} />
+                    ))}
+                  </span>
+                </span>
+                <span className="flex min-w-0 items-baseline gap-1.5 text-xs">
+                  <span className={`shrink-0 tabular-nums ${i === index ? "font-semibold text-primary" : "text-body dark:text-bodydark"}`}>{i + 1}</span>
+                  <span className={`truncate ${i === index ? "font-medium text-black dark:text-white" : "text-body dark:text-bodydark"}`}>{s.label}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   );
