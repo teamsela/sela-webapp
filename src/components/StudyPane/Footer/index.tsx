@@ -92,8 +92,9 @@ export const Footer = () => {
   return (
     <>
       {/* ClickBlock: clicks in the footer (the word information bar and its buttons) keep the current
-          selection, which the bar describes */}
-      <footer className="ClickBlock fixed max-[645px]:!relative bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 py-3 shadow-inner backdrop-blur dark:border-slate-700 dark:bg-gray-900/95">
+          selection, which the bar describes. In the page's flow, not floating over it: it grows
+          when it wraps, and would cover the passage's horizontal scroll bar. */}
+      <footer className="ClickBlock relative shrink-0 z-40 border-t border-slate-200 bg-white/95 py-3 shadow-inner backdrop-blur dark:border-slate-700 dark:bg-gray-900/95">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <button

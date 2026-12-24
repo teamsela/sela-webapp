@@ -165,7 +165,7 @@ export const FormatContext = createContext({
   ctxPgnAffixHighlightEnabled: false,
   ctxSetPgnAffixHighlightEnabled: (arg: boolean) => {},
   // Letter colours from Sounds, Letters and PGN Hebrew Affixes, as one value,
-  // and the words Clear word color took them off.
+  // and the words Clear color took them off.
   ctxLetterColors: LETTER_COLORS_OFF as LetterColorState,
   ctxSetLetterColors: (_arg: LetterColorState) => {},
   ctxLetterColorClearedWordIds: new Set<number>() as ReadonlySet<number>,
@@ -350,7 +350,7 @@ const StudyPane = ({
   const [selectedPgnAffixCodes, setSelectedPgnAffixCodes] = useState<string[]>([]);
   const [highlightedPgnAffixCodes, setHighlightedPgnAffixCodes] = useState<string[]>([]);
   const [pgnAffixHighlightEnabled, setPgnAffixHighlightEnabled] = useState(false);
-  // Words Clear word color took letter colours off, for the highlights named by `signature`.
+  // Words Clear color took letter colours off, for the highlights named by `signature`.
   const [letterColorsCleared, setLetterColorsCleared] = useState<{ signature: string; wordIds: number[] }>(
     () => ({ signature: letterHighlightSignature(LETTER_COLORS_OFF), wordIds: [] }),
   );
@@ -896,9 +896,12 @@ const StudyPane = ({
           isDemo={isDemo}
         />
 
-        {/* Main Content */}
-        <div className="relative flex flex-1 overflow-hidden pt-32 pb-14 max-[645px]:!pb-0">
-          <main data-tour="passage-area" className={`flex flex-row overflow-y-auto overflow-x-auto relative h-full flex-1 ${languageMode == LanguageMode.Hebrew && nonEnglishDisplayMode == NonEnglishDisplayMode.Hebrew ? "hbFont" : ""}`}>
+        {/* Main Content: takes the height the footer leaves, so the passage's
+            horizontal scroll bar always sits above it. */}
+        <div className="relative flex flex-1 overflow-hidden pt-32">
+          {/* Hebrew alone, in Hebrew letters or transliteration, runs from the
+              right, so what doesn't fit scrolls off to the left. */}
+          <main data-tour="passage-area" className={`flex flex-row overflow-y-auto overflow-x-auto relative h-full flex-1 ${languageMode == LanguageMode.Hebrew ? "hbFont" : ""}`}>
             {/* Scrollable Passage Pane */}
             <Passage bibleData={passageData.bibleData}/>
             {

@@ -372,7 +372,7 @@ export const WordBlock = ({
     );
   };
 
-  // Clear word color took the letter colours off this word.
+  // Clear color took the letter colours off this word.
   const letterColorsCleared = ctxLetterColorClearedWordIds?.has(wordProps.wordId) ?? false;
   const selectedSoundIds = ctxSoundHighlightEnabled && !letterColorsCleared
     ? new Set(ctxHighlightedSoundChipIds)

@@ -2,7 +2,7 @@ import React, { useEffect, useContext, useMemo, useCallback, useLayoutEffect } f
 
 import { FormatContext } from '../index';
 import { PassageBlock } from './PassageBlock';
-import { StropheAlignContext } from './stropheAlign';
+import { StropheAlignContext, createHeadingDraftStore, useHeadingDraft } from './stropheAlign';
 
 import { WordProps } from '@/lib/data';
 import { StropheHeading, StructureUpdateType, StudyNotes, LanguageMode, NonEnglishDisplayMode } from '@/lib/types';
@@ -94,12 +94,18 @@ const Passage = ({
     );
   }, [ctxStudyNotes, ctxActiveLayerId, ctxPassageProps]);
 
+  // A heading being typed counts as one, so the columns already share a width
+  // while the box is open and don't shift when it is saved.
+  const [headingDrafts] = useState(createHeadingDraftStore);
+  const headingDraftOpen = useHeadingDraft(headingDrafts, (draft) => draft !== null);
+  const needsSharedWidth = hasAnyStropheHeading || headingDraftOpen;
+
   const [hebColNode, setHebColNode] = useState<HTMLDivElement | null>(null);
   const [glossColNode, setGlossColNode] = useState<HTMLDivElement | null>(null);
   const [sharedColWidth, setSharedColWidth] = useState<number | null>(null);
 
   useLayoutEffect(() => {
-    if (!isParallel || !hasAnyStropheHeading || !hebColNode || !glossColNode) {
+    if (!isParallel || !needsSharedWidth || !hebColNode || !glossColNode) {
       setSharedColWidth(null);
       return;
     }
@@ -126,7 +132,7 @@ const Passage = ({
       observer.disconnect();
     };
     // Recompute from scratch when anything that changes natural width changes.
-  }, [isParallel, hasAnyStropheHeading, hebColNode, glossColNode, ctxPassageProps, ctxReadmeBtnOn, nonEnglishDisplayMode]);
+  }, [isParallel, needsSharedWidth, hebColNode, glossColNode, ctxPassageProps, ctxReadmeBtnOn, nonEnglishDisplayMode]);
 
   // Per-strophe measured heading height, reported by the language StropheBlock and
   // consumed by the counter column so it reserves matching vertical space instead
@@ -142,8 +148,8 @@ const Passage = ({
     });
   }, []);
   const alignContextValue = useMemo(
-    () => ({ headingHeights, reportHeadingHeight }),
-    [headingHeights, reportHeadingHeight]
+    () => ({ headingHeights, reportHeadingHeight, headingDrafts }),
+    [headingHeights, reportHeadingHeight, headingDrafts]
   );
 
   // Build a map from wordId to stanza index for heading merging
