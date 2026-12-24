@@ -1,5 +1,5 @@
 import { crc32 } from "./zip";
-import { HEBREW_FONTS, type HebrewFont } from "./slides";
+import { HEBREW_FONTS, type HebrewFont } from "./fonts";
 
 /*
   The figure's files in the browser: the Hebrew font carried inside the SVG

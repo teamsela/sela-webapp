@@ -2,6 +2,8 @@ import type { KeyEntry, Shown, StudyView, ViewLayer, ViewStrophe, WordBox } from
 import { GLOSS_CREDIT, SELA_CREDIT } from "./model";
 import { formatRange } from "./references";
 import { lettersText, type LetterStyle } from "./letters";
+import { escapeXml as escHtml } from "./escape";
+import { HEBREW_FONTS, hebrewFontFace, type HebrewFont } from "./fonts";
 
 /*
   The study as a 16:9 deck. Layout is worked out here, in inches, as plain
@@ -295,26 +297,6 @@ export const buildSlides = (view: StudyView, o: SlideOptions): SlideSpec[] => {
   return slides;
 };
 
-/**
-  The Hebrew font the deck names. PowerPoint, Keynote and Google Slides
-  don't use fonts carried in a .pptx: SBL Hebrew shows only where it is
-  installed (Keynote and PowerPoint, once downloaded from the SBL), and
-  Google Slides offers only Google Fonts, so Noto Serif Hebrew (a Google
-  Font with every vowel point and accent) is the choice for Google Slides.
-  The preview and the slides PDF use the same font from Sela's own copy.
-*/
-export type HebrewFont = "sbl" | "noto";
-export const HEBREW_FONTS: Record<HebrewFont, { name: string; css: string; file: string; format: string; local: string[] }> = {
-  sbl: { name: "SBL Hebrew", css: "'Sela SBL Hebrew','SBL Hebrew','Times New Roman',serif", file: "/fonts/SBL_BLit.ttf", format: "truetype", local: ["SBL Hebrew", "SBLHebrew", "SBL BibLit"] },
-  noto: { name: "Noto Serif Hebrew", css: "'Sela Noto Serif Hebrew','Noto Serif Hebrew','Times New Roman',serif", file: "/fonts/NotoSerifHebrew-Regular.woff2", format: "woff2", local: ["Noto Serif Hebrew", "NotoSerifHebrew-Regular"] },
-};
-/** The @font-face for a Hebrew font, from Sela's own copy at `origin` (installed copies first). */
-export const hebrewFontFace = (f: HebrewFont, origin: string) => {
-  const h = HEBREW_FONTS[f];
-  return `@font-face{font-family:'Sela ${h.name}';src:${h.local.map((l) => `local('${l}')`).join(",")},url('${origin}${h.file}') format('${h.format}');unicode-range:U+0590-05FF,U+FB1D-FB4F;}`;
-};
-/** Where to get SBL Hebrew (free for non-commercial use). */
-export const SBL_HEBREW_URL = "https://sbl-site.org/educational/BiblicalFonts_SBLHebrew.aspx";
 
 
 /** The deck as a PowerPoint file. */
@@ -402,7 +384,6 @@ const CSS_FONT: Record<Font, string> = {
   sans: "Arial,Helvetica,sans-serif",
 };
 
-const escHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const at = (s: Shape) => `position:absolute;left:${s.x}in;top:${s.y}in;width:${s.w}in;height:${s.h}in;`;
 

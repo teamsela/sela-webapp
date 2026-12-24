@@ -298,9 +298,3 @@ export const buildStudyView = (input: StudyViewInput): StudyView => {
   return { book: input.book, passage: input.passage, layers: view, colours, letters: letterOf };
 };
 
-/** "Psalm 1:1–2" / "Ps 1:1–2" for headers. */
-export const passageTitle = (book: string, passage: string) => `${bookAbbreviation(book, "sbl")} ${passage}`;
-
-/** Colours in use with their current names, grouped for the naming panel. */
-export const namedColours = (view: StudyView, metadata: StudyMetadata) =>
-  view.colours.map((c) => ({ ...c, label: metadata.colorLabels?.[c.scope]?.[c.key] ?? "" }));

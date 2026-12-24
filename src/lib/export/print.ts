@@ -1,6 +1,8 @@
 import type { KeyEntry, Shown, StudyView, ViewLayer, ViewStrophe, WordBox } from "./study";
 import { GLOSS_CREDIT, SELA_CREDIT } from "./model";
 import { lettersText, type LetterStyle } from "./letters";
+import { escapeXml as esc } from "./escape";
+import { hebrewFontFace } from "./fonts";
 
 /*
   The study as a printable page: a complete HTML document with print CSS,
@@ -16,7 +18,8 @@ export type PrintOptions = {
   show: Shown;
   title: string;
   /** Where the Hebrew web font is served (absolute URL), so the page uses the same Hebrew as Sela. */
-  hebrewFontUrl?: string;
+  /** Where Sela's copy of the Hebrew font is served from (the site's origin), for the page to use when it isn't installed. */
+  fontOrigin?: string;
   /** How colour letters are set (when the study's colours are shown as letters). */
   letterStyle?: LetterStyle;
   /** Word boxes of one width, with the study's indents (as Sela's uniform boxes). */
@@ -25,7 +28,6 @@ export type PrintOptions = {
   credit?: boolean;
 };
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Colour letters after a word or title: raised, lowered or in brackets, always left to right. */
 export const lettersHtml = (letters: string[] | undefined, style: LetterStyle = "sup") =>
@@ -79,9 +81,7 @@ export const studyToPrintHtml = (view: StudyView, o: PrintOptions): string => {
   const margin = o.notesAt === "margin" && !landscape;
   const [w, h] = o.paper === "a4" ? [8.27, 11.69] : [8.5, 11];
   const [pageW, pageH] = landscape ? [h, w] : [w, h];
-  const font = o.hebrewFontUrl
-    ? `@font-face{font-family:'Sela SBL Hebrew';src:local('SBL Hebrew'),local('SBLHebrew'),local('SBL BibLit'),url('${o.hebrewFontUrl}') format('truetype');unicode-range:U+0590-05FF,U+FB1D-FB4F;}`
-    : "";
+  const font = o.fontOrigin ? hebrewFontFace("sbl", o.fontOrigin) : "";
   const css = `${font}
 @page{size:${o.paper === "a4" ? "A4" : "letter"} ${landscape ? "landscape" : "portrait"};margin:0.6in}
 *{box-sizing:border-box}

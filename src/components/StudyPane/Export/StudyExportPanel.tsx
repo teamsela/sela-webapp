@@ -6,7 +6,8 @@ import { useUserPreferences } from "@/components/Settings/UserPreferencesProvide
 import { BoxDisplayStyle } from "@/lib/types";
 import { DEFAULT_STUDY_EXPORT_OPTIONS, buildStudyView, type StudyExportOptions } from "@/lib/export/study";
 import { printHtml, studyToPrintHtml } from "@/lib/export/print";
-import { HEBREW_FONTS, PPTX_MIME, SBL_HEBREW_URL, SLIDE_W, buildSlides, slidesToHtml, slidesToPptx, type HebrewFont } from "@/lib/export/slides";
+import { PPTX_MIME, SLIDE_W, buildSlides, slidesToHtml, slidesToPptx } from "@/lib/export/slides";
+import { HEBREW_FONTS, SBL_HEBREW_URL, type HebrewFont } from "@/lib/export/fonts";
 import { Checks, Group, PanelLayout, Section, Segmented, Toggle, downloadBlob, fileStem, primaryButton, secondaryButton, summaryOf, useAccordion } from "./controls";
 import { ColoursGroup, LayoutGroup, ShowGroup } from "./OptionGroups";
 import SlidePreview from "./SlidePreview";
@@ -130,7 +131,7 @@ const StudyExportPanel = ({ study, output: kind, state, setState, status, setSta
         ? studyToPrintHtml(view, {
             paper: state.paper, sideBySide: state.sideBySide, notesAt: state.notesAt, show: state.show, title, letterStyle: state.letterStyle,
             uniform, credit: state.credit,
-            hebrewFontUrl: typeof window !== "undefined" ? `${window.location.origin}/fonts/SBL_BLit.ttf` : undefined,
+            fontOrigin: typeof window !== "undefined" ? window.location.origin : undefined,
           })
         : "",
     [output, view, state.paper, state.sideBySide, state.notesAt, state.show, state.letterStyle, uniform, state.credit, title]

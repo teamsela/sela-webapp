@@ -1,6 +1,7 @@
 import { asList, columnsOf, hebrewFontName, outlineMarkOf, type WordBorders, indentText, stropheOutline, type Edges, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { zip } from "./zip";
 import { lettersText, type LetterStyle } from "./letters";
+import { escapeXml as esc } from "./escape";
 
 /*
   The export model as a Word document (.docx): a captioned table whose rows
@@ -14,8 +15,6 @@ import { lettersText, type LetterStyle } from "./letters";
 */
 const PAGE_WIDTH = 9360; // twips: US Letter less 1-inch margins
 
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const run = (text: string, rPr = "") =>
   `<w:r>${rPr ? `<w:rPr>${rPr}</w:rPr>` : ""}<w:t xml:space="preserve">${esc(text)}</w:t></w:r>`;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { Measure } from "@/lib/export/figure";
-import { HEBREW_FONTS, hebrewFontFace, type HebrewFont } from "@/lib/export/slides";
+import { HEBREW_FONTS, hebrewFontFace, type HebrewFont } from "@/lib/export/fonts";
 import { revealSpot, spotStyle } from "./spotlight";
 
 /*

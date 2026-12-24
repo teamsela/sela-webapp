@@ -12,7 +12,7 @@ import LayerPicker, { useContentSummary, type Exclude } from "./LayerPicker";
 import { withDrafts, type Drafts } from "./ColourNames";
 import { ColoursGroup, LayoutGroup, ShowGroup } from "./OptionGroups";
 import { revealSpot, spotStyle } from "./spotlight";
-import { SBL_HEBREW_URL, hebrewFontFace } from "@/lib/export/slides";
+import { SBL_HEBREW_URL, hebrewFontFace } from "@/lib/export/fonts";
 
 /*
   Tables for a paper: one per chosen layer, with its stanzas, strophes and

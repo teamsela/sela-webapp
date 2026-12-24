@@ -1,5 +1,6 @@
 import { asList, columnsOf, hebrewFontName, outlineMarkOf, type WordBorders, indentText, keyText, stropheOutline, type ExportColor, type ExportModel, type TextPart } from "./model";
 import { lettersText, type LetterStyle } from "./letters";
+import { escapeXml as esc } from "./escape";
 
 /*
   The export model for the clipboard: an HTML table that Word, Google Docs
@@ -7,8 +8,6 @@ import { lettersText, type LetterStyle } from "./letters";
   text, tab separated, for anywhere else.
 */
 
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** Inline CSS for a coloured word: Word turns a span's border into a text border when pasting. */
 export const wordCss = (c: ExportColor | undefined, borders: WordBorders): string =>

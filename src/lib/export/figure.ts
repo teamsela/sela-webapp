@@ -1,6 +1,7 @@
 import type { KeyEntry, Shown, StudyView, ViewLayer, ViewStrophe, WordBox } from "./study";
 import { lettersText, type LetterStyle } from "./letters";
 import { SELA_CREDIT } from "./model";
+import { escapeXml as esc } from "./escape";
 
 /*
   A figure for a paper or book: the study laid out as one picture, as a
@@ -300,7 +301,6 @@ const shift = (item: FigureItem, d: number): FigureItem => {
 
 /* ---------- SVG ---------- */
 
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const n = (v: number) => String(Math.round(v * 100) / 100);
 const FAMILY: Record<FigureFont, string> = {
   // The font installed (for editing in Illustrator or Inkscape), then the copy carried in the file.

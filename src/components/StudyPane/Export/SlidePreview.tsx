@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 
-import { HEBREW_FONTS, SLIDE_H, hebrewFontFace, type HebrewFont, type Shape, type SlideSpec, type WordShape } from "@/lib/export/slides";
+import { SLIDE_H, type Shape, type SlideSpec, type WordShape } from "@/lib/export/slides";
+import { HEBREW_FONTS, hebrewFontFace, type HebrewFont } from "@/lib/export/fonts";
 import { applySpotlight } from "./spotlight";
 
 /** The colours marking a shape, for lighting it up while a colour is named. */

@@ -3,8 +3,7 @@ import { CLEAR_SWATCH, hasBorderColor } from "@/lib/colors";
 import { applyVocalization } from "@/lib/vocalization";
 import { RefPoint, RefStyle, bookAbbreviation, formatRange, formatVerses, letterLines } from "./references";
 import { COLOUR_KIND_NAMES, keyLine, lettering, type ColourKind, type LetterStyle, type Lettered } from "./letters";
-import { colourKey, wordColours } from "./study";
-import { buildKey, colourUsage, entryOfColour } from "@/lib/colourKey";
+import { buildKey, colourKey, colourUsage, entryOfColour, wordColours } from "@/lib/colourKey";
 import type { ColourKeySettings } from "@/lib/data";
 
 /*
