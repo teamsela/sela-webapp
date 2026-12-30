@@ -7,8 +7,8 @@
   of rows.
 */
 
-/** English always gets at least half, and Hebrew at least 35%. */
-const MIN_SHARE = 0.35;
+/** English always gets at least half, and Hebrew at least two fifths. */
+const MIN_SHARE = 0.4;
 const MAX_SHARE = 0.5;
 /** Steps of 5%, so collapsing a strophe or a small edit doesn't shift the columns. */
 const STEP = 0.05;
