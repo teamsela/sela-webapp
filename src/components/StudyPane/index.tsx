@@ -180,6 +180,9 @@ export const FormatContext = createContext({
   // Long lines wrap to fit the screen; off, they run on and the page scrolls.
   ctxWrapText: true,
   ctxSetWrapText: (arg: boolean) => {},
+  // One language: stanzas one under another instead of side by side.
+  ctxStackStanzas: false,
+  ctxSetStackStanzas: (arg: boolean) => {},
   ctxLayers: [INITIAL_LAYER_DEF] as LayerDef[],
   ctxSetLayers: (_arg: LayerDef[]) => {},
   ctxActiveLayerId: 0,
@@ -399,6 +402,7 @@ const StudyPane = ({
   const [noteMerge, setNoteMerge] = useState(true);
   const [activeNotesPane, setActiveNotesPane] = useState<"heb" | "eng" | null>(null);
   const [wrapText, setWrapText] = useState(true);
+  const [stackStanzas, setStackStanzas] = useState(false);
   const [currentSpokenWordIds, setCurrentSpokenWordIds] = useState<number[]>([]);
 
   const addToHistory = (
@@ -719,6 +723,8 @@ const StudyPane = ({
     ctxSetActiveNotesPane: setActiveNotesPane,
     ctxWrapText: wrapText,
     ctxSetWrapText: setWrapText,
+    ctxStackStanzas: stackStanzas,
+    ctxSetStackStanzas: setStackStanzas,
     ctxLayers: layerDefs,
     ctxSetLayers: handleSetLayers,
     ctxActiveLayerId: activeLayerId,
@@ -762,6 +768,7 @@ const StudyPane = ({
     
     setBoxDisplayConfig(boxConfig || { style: BoxDisplayStyle.box });
     setWrapText(studyMetadata.wrapText ?? true);
+    setStackStanzas(studyMetadata.stackStanzas ?? false);
     setLanguageMode(studyMetadata.lang || LanguageMode.English);
     setNonEnglishDisplayMode(
       studyMetadata.nonEnglishDisplayMode ?? NonEnglishDisplayMode.Hebrew,

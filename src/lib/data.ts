@@ -65,6 +65,7 @@ export type StudyMetadata = {
     scaleValue?: number;
     boxStyle?: BoxDisplayConfig;
     wrapText?: boolean; // on unless false
+    stackStanzas?: boolean; // side by side unless true
     lang?: LanguageMode;
     nonEnglishDisplayMode?: NonEnglishDisplayMode;
     layerDefs?: LayerDef[];

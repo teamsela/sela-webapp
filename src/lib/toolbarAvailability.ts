@@ -15,6 +15,12 @@ export type Availability = { enabled: boolean; reason?: string };
 const OK: Availability = { enabled: true };
 const no = (reason: string): Availability => ({ enabled: false, reason });
 
+export const stackStanzasAvailability = (input: { isParallel: boolean; stanzaCount: number }): Availability => {
+  if (input.isParallel) return no("Stanzas always stack when English and Hebrew are side by side.");
+  if (input.stanzaCount < 2) return no("This passage has only one stanza.");
+  return OK;
+};
+
 export const areWordsContiguous = (words: WordProps[]): boolean => {
   if (words.length <= 1) return true;
   const sorted = [...words].sort((a, b) => a.wordId - b.wordId);

@@ -16,6 +16,7 @@ export const PassageBlock = ({
   displayMode,
   columnRef,
   sharedMinWidth,
+  widthShare,
 }: {
   displayMode: PassageDisplayMode;
   // Set by Passage on the two parallel language columns: a callback ref to the
@@ -24,9 +25,11 @@ export const PassageBlock = ({
   // heading wraps identically in each. Undefined for single-language columns.
   columnRef?: (node: HTMLDivElement | null) => void;
   sharedMinWidth?: number | null;
+  /** Wrapped parallel text: this column's share of the screen's width. */
+  widthShare?: number;
 }) => {
 
-  const { ctxPassageProps, ctxLanguageMode, ctxWrapText, ctxInTextCounterOn } = useContext(FormatContext);
+  const { ctxPassageProps, ctxLanguageMode, ctxWrapText, ctxStackStanzas, ctxInTextCounterOn } = useContext(FormatContext);
 
   const [isNarrow, setIsNarrow] = useState(false);
   const isHebrew = displayMode === "hebrew";
@@ -55,18 +58,23 @@ export const PassageBlock = ({
 
   const isParallel = ctxLanguageMode == LanguageMode.Parallel;
   // Parallel stacks the stanzas. A single language sets them side by side as
-  // columns in one row: read a stanza top to bottom, then go to the next.
-  // Wrapped, parallel splits the screen evenly between the two languages, and
-  // each side-by-side stanza limits its own width (see StanzaBlock).
+  // columns in one row (read a stanza top to bottom, then go to the next),
+  // unless the user stacks them; a lone stanza is laid out the same either way.
+  // Wrapped, parallel shares the screen between the two languages (widthShare),
+  // and each side-by-side stanza limits its own width (see StanzaBlock).
+  const isStacked = !isParallel && ctxStackStanzas && ctxPassageProps.stanzaProps.length > 1;
   const stanzaLayoutClass = isParallel
     ? `flex-col gap-2 ${ctxWrapText ? 'w-full min-w-0' : 'w-fit max-w-none'}`
+    : isStacked
+    ? `flex-col gap-2 ${ctxWrapText ? 'w-full min-w-0' : 'w-max min-w-full shrink-0'}`
     : `flex-row ${ctxWrapText ? 'w-full min-w-0' : 'max-w-[600px]'}`;
-  const passageWidthClass = isParallel && ctxWrapText && displayMode !== "counter"
-    ? `flex-1 basis-0 min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
+  const sharesScreen = isParallel && ctxWrapText && displayMode !== "counter";
+  const passageWidthClass = sharesScreen
+    ? `basis-0 min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
     : ctxWrapText && !isParallel
     ? `w-full min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
     : isNonEnglish
-    ? `hbFont ${isParallel ? 'w-fit max-w-none shrink-0' : 'w-[70%]'}`
+    ? `hbFont ${isParallel ? 'w-fit max-w-none shrink-0' : isStacked ? 'w-[100%]' : 'w-[70%]'}`
     : isParallel ? 'w-fit max-w-none shrink-0' : 'w-[100%]';
 
   // The counter column auto-sizes (w-fit via passageWidthClass) to its widest
@@ -88,7 +96,7 @@ export const PassageBlock = ({
     {/* In parallel mode each column uses half the horizontal padding (px-1) so
         the gap between two adjacent columns is 8px instead of a doubled 16px; the
         parallel wrapper adds a matching px-1 so the outer edges stay at 8px too. */}
-    <div id={`selaPassage_${displayMode}`} className={`${passageWidthClass} max-w-full flex relative ${isParallel ? 'px-1' : 'px-2'} py-4 ${counterWrapperClass}`}>
+    <div id={`selaPassage_${displayMode}`} className={`${passageWidthClass} max-w-full flex relative ${isParallel ? 'px-1' : 'px-2'} py-4 ${counterWrapperClass}`} style={sharesScreen ? { flexGrow: 100 * (widthShare ?? 0.5) } : undefined}>
         {/* min-width equalizes the two parallel language columns. Both the
             measuring ref and the min-width live on THIS shrink-to-content (w-fit)
             container so measure and constraint use the same box (converges instead

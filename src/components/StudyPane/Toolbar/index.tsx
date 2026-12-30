@@ -3,7 +3,7 @@ import React, { useContext, useState } from "react";
 import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn, 
   IndentBtn, UniformWidthBtn, StructureUpdateBtn, CloneStudyBtn, 
   ClearAllFormatBtn, EditWordBtn, BoxlessBtn,
-  WrapTextBtn} from "./Buttons";
+  StackStanzasBtn, WrapTextBtn} from "./Buttons";
 import ScaleDropDown from "./ScaleDropDown";
 import { FormatContext } from '../index';
 import { ColorActionType, StructureUpdateType, BoxDisplayConfig, LanguageMode } from "@/lib/types";
@@ -74,6 +74,7 @@ const Toolbar = ({
               <div className="flex h-8 basis-1/3 items-center justify-left">
                 <ScaleDropDown setScaleValue={setScaleValue} />
                 <UniformWidthBtn setBoxStyle={setBoxStyle} />
+                <StackStanzasBtn />
               </div>
               <div className="flex h-8 basis-2/3 items-center justify-end gap-3">
                 <WrapTextBtn />
@@ -126,6 +127,7 @@ const Toolbar = ({
                   <StructureUpdateBtn updateType={StructureUpdateType.newStanza} toolTip="New stanza" />
                   <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithNextStanza : StructureUpdateType.mergeWithPrevStanza} toolTip={isHebrew ? "Merge with next stanza" : "Merge with previous stanza"} />
                   <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithPrevStanza : StructureUpdateType.mergeWithNextStanza} toolTip={isHebrew ? "Merge with previous stanza" : "Merge with next stanza"} />
+                  <StackStanzasBtn />
                 </Group>
               </div>
               <div className="flex h-10 flex-row items-center">

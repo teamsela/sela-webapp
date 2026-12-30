@@ -27,7 +27,7 @@ export const StanzaBlock = ({
   stanzaProps: StanzaProps,
 }) => {
 
-  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxWrapText, ctxPassageProps, ctxInTextCounterOn, ctxCounterMode } = useContext(FormatContext);
+  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxWrapText, ctxStackStanzas, ctxPassageProps, ctxInTextCounterOn, ctxCounterMode } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext);
   const [expanded, setExpanded] = useState(stanzaProps.metadata?.expanded ?? true);
   const [isEditingHeading, setIsEditingHeading] = useState(false);
@@ -42,8 +42,9 @@ export const StanzaBlock = ({
     []
   );
 
-  const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel;
-  const wrapsSideBySide = ctxWrapText && ctxLanguageMode != LanguageMode.Parallel;
+  const isStackedSingle = ctxLanguageMode != LanguageMode.Parallel && ctxStackStanzas && ctxPassageProps.stanzaProps.length > 1;
+  const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel || isStackedSingle;
+  const wrapsSideBySide = ctxWrapText && !shouldStackStanzas;
   const isParallelMode = ctxLanguageMode == LanguageMode.Parallel;
   // With wrapped text an expanded stanza gives its side margin to the text: the
   // collapse button only needs the heading row.
@@ -270,7 +271,7 @@ export const StanzaBlock = ({
       key={"stanza_" + stanzaProps.stanzaId}
       data-stanza-block={stanzaProps.stanzaId}
       style={wrapsSideBySide ? sideBySideWidth(ctxPassageProps.stanzaProps.length, Boolean(ctxPassageProps.isPoetry), expanded) : undefined}
-      className={`relative flex flex-col ${ctxLanguageMode == LanguageMode.Parallel || useCounterColumns ? '' : 'pt-10'} ${wrapsSideBySide ? 'flex-none' : `grow-0 ${expanded ? 'flex-1' : ''}`} ${stanzaHorizontalPaddingClass} rounded border`}
+      className={`relative flex flex-col ${ctxLanguageMode == LanguageMode.Parallel || useCounterColumns ? '' : 'pt-10'} ${isStackedSingle ? 'w-full min-w-0' : wrapsSideBySide ? 'flex-none' : `grow-0 ${expanded ? 'flex-1' : ''}`} ${stanzaHorizontalPaddingClass} rounded border`}
       >
       <div
         // Raised while hovered or focused, so its tooltip draws over the
@@ -368,7 +369,7 @@ export const StanzaBlock = ({
           </div>
         </div>
       ) : (
-        <div className={`flex flex-col ${ctxLanguageMode == LanguageMode.Parallel ? 'w-full min-w-0' : ''}`}>
+        <div className={`flex flex-col ${shouldStackStanzas ? 'w-full min-w-0' : ''}`}>
         {
             stanzaProps.strophes.map((strophe) => {
                 return (

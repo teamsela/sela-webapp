@@ -4,6 +4,7 @@ import { FormatContext } from '../index';
 import { PassageBlock } from './PassageBlock';
 import { StropheAlignContext, createHeadingDraftStore, useHeadingDraft } from './stropheAlign';
 
+import { hebrewShare } from '@/lib/columnSplit';
 import { WordProps } from '@/lib/data';
 import { StropheHeading, StructureUpdateType, StudyNotes, LanguageMode, NonEnglishDisplayMode } from '@/lib/types';
 import { RichDoc, mergeRichDocs } from '@/lib/richText';
@@ -36,7 +37,7 @@ const Passage = ({
     ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxStructureUpdateType, ctxSetStructureUpdateType, ctxAddToHistory, 
     ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxWrapText,
-    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode, ctxStudyBook,
+    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode, ctxStudyBook, ctxStackStanzas, ctxBoxDisplayConfig,
   } = useContext(FormatContext);
 
   const nonEnglishDisplayMode =
@@ -83,12 +84,13 @@ const Passage = ({
   // while the box is open and don't shift when it is saved.
   const [headingDrafts] = useState(createHeadingDraftStore);
   const headingDraftOpen = useHeadingDraft(headingDrafts, (draft) => draft !== null);
-  // Wrapped text needs none of this: its columns split the screen evenly.
+  // Wrapped columns fill the screen, and lock their headings' heights instead
+  // (see VerseRow).
   const needsSharedWidth = !ctxWrapText && (hasAnyStropheHeading || headingDraftOpen);
   const [rowLock] = useState(createRowLock);
   // Clipped, so the hidden tooltips at the edges can't let it scroll sideways.
   // Side-by-side stanzas do scroll when they don't all fit.
-  const fitsScreen = isParallel || ctxPassageProps.stanzaProps.length === 1;
+  const fitsScreen = isParallel || ctxStackStanzas || ctxPassageProps.stanzaProps.length === 1;
 
   const [hebColNode, setHebColNode] = useState<HTMLDivElement | null>(null);
   const [glossColNode, setGlossColNode] = useState<HTMLDivElement | null>(null);
@@ -124,6 +126,29 @@ const Passage = ({
     // Recompute from scratch when anything that changes natural width changes.
   }, [isParallel, needsSharedWidth, hebColNode, glossColNode, ctxPassageProps, ctxWrapText, nonEnglishDisplayMode]);
 
+  // Wrapped, the screen is shared by how much room each language's words need
+  // (see hebrewShare). A word's own width doesn't depend on its column's, so
+  // measuring once per change is enough.
+  const [hebShare, setHebShare] = useState(0.5);
+  useLayoutEffect(() => {
+    if (!isParallel || !ctxWrapText || !hebColNode || !glossColNode) return;
+    let current = true;
+    const measure = () => {
+      if (!current) return;
+      const wordsWidth = (column: HTMLElement) =>
+        Array.from(column.querySelectorAll<HTMLElement>("[data-word-id]"))
+          .reduce((total, word) => total + word.offsetWidth, 0);
+      const hebrew = wordsWidth(hebColNode);
+      const english = wordsWidth(glossColNode);
+      // With everything collapsed there is nothing to measure: keep the split.
+      if (hebrew > 0 && english > 0) setHebShare(hebrewShare(hebrew, english));
+    };
+    measure();
+    // Fonts that arrive later change the widths.
+    document.fonts?.ready.then(measure);
+    return () => { current = false; };
+  }, [isParallel, ctxWrapText, hebColNode, glossColNode, ctxPassageProps, ctxBoxDisplayConfig, nonEnglishDisplayMode]);
+
   // Per-strophe measured heading height, reported by the language StropheBlock and
   // consumed by the counter column so it reserves matching vertical space instead
   // of a single placeholder line (a long heading can wrap to several lines).
@@ -131,7 +156,8 @@ const Passage = ({
   const reportHeadingHeight = useCallback((stropheId: number, height: number) => {
     setHeadingHeights((prev) => {
       const cur = prev[stropheId];
-      // The two language columns share a width, so they report the same height;
+      // Unwrapped, the two language columns share a width and report the same
+      // height; wrapped, VerseRow raises both to the taller one;
       // last-writer-wins is fine and lets the value shrink on zoom-out.
       if (cur !== undefined && Math.abs(cur - height) < 0.5) return prev;
       return { ...prev, [stropheId]: height };
@@ -700,9 +726,9 @@ const Passage = ({
           // px-1 pairs with the columns' px-1 so the outer edges keep the same 8px
           // as the (now un-doubled) 8px gaps between columns.
           <div className={`flex flex-row mx-auto px-1 ${ctxWrapText ? 'w-full min-w-0' : 'w-fit max-w-full'}`}>
-            <PassageBlock displayMode={nonEnglishDisplayMode} columnRef={setHebColNode} sharedMinWidth={sharedColWidth}/>
+            <PassageBlock displayMode={nonEnglishDisplayMode} columnRef={setHebColNode} sharedMinWidth={sharedColWidth} widthShare={hebShare}/>
             <PassageBlock displayMode="counter"/>
-            <PassageBlock displayMode="gloss" columnRef={setGlossColNode} sharedMinWidth={sharedColWidth}/>
+            <PassageBlock displayMode="gloss" columnRef={setGlossColNode} sharedMinWidth={sharedColWidth} widthShare={1 - hebShare}/>
           </div>
         }
         { ctxLanguageMode == LanguageMode.Hebrew && 

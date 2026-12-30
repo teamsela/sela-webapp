@@ -1,7 +1,7 @@
 "use client";
 
 import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser } from "react-icons/lu";
-import { LuWrapText } from "react-icons/lu";
+import { LuStretchHorizontal, LuWrapText } from "react-icons/lu";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
 import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
 import {
@@ -14,6 +14,7 @@ import {
   stanzaTargets,
   structureAvailability,
   undoAvailability,
+  stackStanzasAvailability,
 } from "@/lib/toolbarAvailability";
 
 import { SwatchesPicker } from 'react-color';
@@ -36,11 +37,12 @@ import { isPracticeMode } from "@/lib/practiceMode";
   just after it; those two are only put back on steps that changed them.
   When the step belongs to another layer, the passage switches to it and a
   short notice at the bottom of the screen says so. How the passage is shown
-  (language display, word boxes, text wrap, zoom) is not a step: it stays as it is now.
+  (language display, word boxes, text wrap,
+  stacked stanzas, zoom) is not a step: it stays as it is now.
 */
 const withDisplaySettingsOf = (metadata: StudyMetadata, current: StudyMetadata): StudyMetadata => {
-  const { lang, nonEnglishDisplayMode, boxStyle, wrapText, scaleValue } = current;
-  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, wrapText, scaleValue };
+  const { lang, nonEnglishDisplayMode, boxStyle, wrapText, stackStanzas, scaleValue } = current;
+  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, wrapText, stackStanzas, scaleValue };
 };
 
 const useHistoryStep = (direction: "undo" | "redo") => {
@@ -939,6 +941,33 @@ export const CloneStudyBtn = ({
       </button>
     </div>
     </>   
+  );
+};
+
+export const StackStanzasBtn = () => {
+  const { ctxStackStanzas, ctxSetStackStanzas, ctxLanguageMode, ctxPassageProps, ctxStudyId, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
+
+  const handleClick = () => {
+    ctxStudyMetadata.stackStanzas = !ctxStackStanzas;
+    ctxSetStackStanzas(!ctxStackStanzas);
+    if (!ctxInViewMode) {
+      updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
+    }
+  };
+
+  const availability = stackStanzasAvailability({
+    isParallel: ctxLanguageMode === LanguageMode.Parallel,
+    stanzaCount: ctxPassageProps.stanzaProps.length,
+  });
+  return (
+    <ToolbarButton
+      label={ctxStackStanzas ? "Show stanzas side by side" : "Stack stanzas"}
+      availability={availability}
+      pressed={availability.enabled && ctxStackStanzas}
+      onClick={handleClick}
+    >
+      <LuStretchHorizontal size="1.5em" />
+    </ToolbarButton>
   );
 };
 

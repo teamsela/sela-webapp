@@ -230,7 +230,8 @@ export const StropheBlock = ({
   // reserves matching vertical space instead of a single placeholder line. Height
   // is divided by the zoom scale (like syncWordAreaHeight) since the counter
   // applies it in the same scaled subtree. Both parallel language columns report
-  // for the same stropheId; because they share a width their heights match.
+  // for the same stropheId; wrapped columns differ in width, so VerseRow locks
+  // the taller height.
   const reportHeadingHeight = stropheAlign?.reportHeadingHeight;
   const stropheId = stropheProps.stropheId;
   const measureHeadingHeight = useCallback((node: HTMLElement) => {
@@ -460,7 +461,11 @@ export const StropheBlock = ({
         </div>
       )}
       <div className={`${contentWidthClass} ${shouldRenderWordArea ? '' : 'hidden'} min-w-0 overflow-x-auto`}>
-        {renderStropheHeading()}
+        {/* Wrapped, the columns differ in width, so a heading can take more rows
+            in one: keep its height, like the verses', the same in both. */}
+        {ctxWrapText && (stropheHeading || editingHeading || headingDraftOpen)
+          ? <VerseRow rowKey={-firstWordId}>{renderStropheHeading()}</VerseRow>
+          : renderStropheHeading()}
         {renderLines()}
       </div>
     </div>

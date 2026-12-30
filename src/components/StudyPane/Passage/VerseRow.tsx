@@ -61,7 +61,7 @@ export const createRowLock = () => {
 export const RowLockContext = createContext<ReturnType<typeof createRowLock> | null>(null);
 
 export const VerseRow = ({ rowKey, children }: {
-  /** The row's first word id: the same in every column. */
+  /** The row's first word id: the same in every column. A strophe's heading uses its first word id, negated. */
   rowKey: number;
   children: React.ReactNode;
 }) => {

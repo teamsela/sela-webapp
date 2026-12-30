@@ -74,6 +74,16 @@ export const CounterStropheBlock = ({
 
   const cell = buildCellGeometry(ctxBoxDisplayConfig.style);
 
+  const headingSpacer = measuredHeadingHeight ? (
+    <div className="mb-2 w-full" style={{ height: measuredHeadingHeight }} aria-hidden="true" />
+  ) : (
+    <div className="mb-2 flex w-full items-center justify-center">
+      <span className="block text-base font-semibold" style={{ color: DEFAULT_COLOR_FILL }} aria-hidden="true">
+        {HEADING_PLACEHOLDER}
+      </span>
+    </div>
+  );
+
   return (
     <div
       // w-full + min-w-0 make the box stretch to (and never exceed) the counter
@@ -106,25 +116,9 @@ export const CounterStropheBlock = ({
           <div className="relative">
             <div className="min-w-0 overflow-x-auto">
               <div>
-                {hasStropheHeading && (
-                  measuredHeadingHeight ? (
-                    <div
-                      className="mb-2 w-full"
-                      style={{ height: measuredHeadingHeight }}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <div className="mb-2 flex w-full items-center justify-center">
-                      <span
-                        className="block text-base font-semibold"
-                        style={{ color: DEFAULT_COLOR_FILL }}
-                        aria-hidden="true"
-                      >
-                        {HEADING_PLACEHOLDER}
-                      </span>
-                    </div>
-                  )
-                )}
+                {hasStropheHeading && (ctxWrapText
+                  ? <VerseRow rowKey={-stropheProps.lines[0].words[0].wordId}>{headingSpacer}</VerseRow>
+                  : headingSpacer)}
                 {stropheProps.lines.map((line, lineId) => {
                   const lineKey = `counter-strophe-${stropheProps.stropheId}-line-${lineId}`;
                   const row = (
