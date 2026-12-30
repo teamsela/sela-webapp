@@ -564,7 +564,7 @@ export const MANUAL: ManualPart[] = [
         intro: [
           "A stanza is a larger section of one or more strophes, marked by a bigger shift in theme, image or speaker. It shows as a grey box, with room for a heading at the top.",
           "Stanza buttons move whole strophes, so first make at least two strophes.",
-          "In the A and א views stanzas sit side by side, or stack if you choose; in Aא they always stack.",
+          "With one language showing, stanzas sit side by side, or stack if you choose. With both, they always stack.",
         ],
         significance: [
           "A stanza is a larger collection of related ideas: a group of strophes that belong together.",
@@ -667,9 +667,9 @@ export const MANUAL: ManualPart[] = [
             result: "Side by side (how a study starts), you can compare stanzas. Stacked, you can read straight down the passage.",
             details: [
               "The choice is saved with the study. It only changes the view, not your divisions.",
-              "In Parallel, stanzas always stack. Your choice returns in the A and א views.",
+              "In Parallel, stanzas always stack. Your choice returns when you go back to one language.",
             ],
-            needs: "The A or א view, and at least two stanzas.",
+            needs: "Only one language showing, and at least two stanzas.",
             keywords: ["vertical", "horizontal", "columns", "rows", "layout"],
           },
         ],
@@ -677,17 +677,20 @@ export const MANUAL: ManualPart[] = [
       {
         id: "language-display",
         title: "Language Display",
-        intro: ["The A, Aא and א buttons change which text is shown, not the study."],
+        intro: ["The א (Hebrew) and A (English) buttons change which text is shown, not the study. Turn both on to see them side by side."],
         topics: [
           {
             id: "language",
             title: "How do I switch between English and Hebrew?",
             steps: [
-              "Click A (English), Aא (both) or א (Hebrew).",
-              "Click the arrow beside Aא or א to show Hebrew text or a transliteration.",
+              "Click א (Hebrew) or A (English) to turn it on or off. With both on, they sit side by side.",
+              "Click the arrow beside א to choose Hebrew text or a transliteration.",
             ],
             result: "Your colors and divisions are the same in every view.",
-            details: ["Sound, letter and affix highlights show only in the Hebrew or transliteration."],
+            details: [
+              "One language is always on: turning off the only one switches to the other.",
+              "Sound, letter and affix highlights show only in the Hebrew or transliteration.",
+            ],
             keywords: ["english", "hebrew", "parallel", "transliteration", "OHB", "language"],
           },
         ],
@@ -1293,7 +1296,7 @@ export const MANUAL: ManualPart[] = [
             id: "affixes-use",
             title: "How do I highlight affix letters?",
             steps: [
-              "Switch to the Aא or א view.",
+              "Turn on א (Hebrew).",
               "Open Syntax > PGN Hebrew Affixes.",
               "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
             ],
@@ -1377,7 +1380,7 @@ export const MANUAL: ManualPart[] = [
             id: "letters-use",
             title: "How do I find letter patterns?",
             steps: [
-              "Switch to the Aא or א view.",
+              "Turn on א (Hebrew).",
               "Open Sounds > Hebrew Letters Distribution.",
               "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
             ],
