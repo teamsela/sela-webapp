@@ -4,7 +4,7 @@ import { FormatContext } from '../index';
 import { PassageBlock } from './PassageBlock';
 import { StropheAlignContext, createHeadingDraftStore, useHeadingDraft } from './stropheAlign';
 
-import { hebrewShare } from '@/lib/columnSplit';
+import { hebrewShare, type Line } from '@/lib/columnSplit';
 import { WordProps } from '@/lib/data';
 import { StropheHeading, StructureUpdateType, StudyNotes, LanguageMode, NonEnglishDisplayMode } from '@/lib/types';
 import { RichDoc, mergeRichDocs } from '@/lib/richText';
@@ -25,6 +25,26 @@ const hasLineBreakCandidate = (word: WordProps, metadata: WordProps["metadata"] 
 
 const hasActiveLineBreak = (word: WordProps, metadata: WordProps["metadata"] | undefined) =>
   Boolean(metadata?.lineBreak) || (!metadata?.ignoreNewLine && startsSourceLine(word));
+
+// The words' widths in each verse of a wrapped column, by row key (see
+// VerseRow), and how much of the column's width isn't available to text.
+const measureVerses = (column: HTMLElement) => {
+  // Zooming scales what getBoundingClientRect reports, but not offsetWidth.
+  const zoom = column.getBoundingClientRect().width / column.offsetWidth || 1;
+  const verses = new Map<number, Line[]>();
+  let frame = 0;
+  column.querySelectorAll<HTMLElement>("[data-verse-row]").forEach((row) => {
+    const lines = Array.from(row.querySelectorAll<HTMLElement>("[data-strophe-line]"), (line) => {
+      frame = column.offsetWidth - line.offsetWidth;
+      return {
+        words: Array.from(line.children, (word) => word.getBoundingClientRect().width / zoom),
+        indent: parseFloat(getComputedStyle(line).paddingInlineStart) || 0,
+      };
+    });
+    if (lines.length > 0) verses.set(Number(row.dataset.verseRow), lines);
+  });
+  return { verses, frame };
+};
 
 const Passage = ({
   bibleData,
@@ -126,27 +146,49 @@ const Passage = ({
     // Recompute from scratch when anything that changes natural width changes.
   }, [isParallel, needsSharedWidth, hebColNode, glossColNode, ctxPassageProps, ctxWrapText, nonEnglishDisplayMode]);
 
-  // Wrapped, the screen is shared by how much room each language's words need
-  // (see hebrewShare). A word's own width doesn't depend on its column's, so
-  // measuring once per change is enough.
-  const [hebShare, setHebShare] = useState(0.5);
+  // Wrapped, the screen is split so that most verses take the same number of
+  // rows in both languages (see hebrewShare). A word's own width doesn't depend
+  // on its column's, so changing the split doesn't change what is measured.
+  const [hebShare, setHebShare] = useState(0.45);
   useLayoutEffect(() => {
     if (!isParallel || !ctxWrapText || !hebColNode || !glossColNode) return;
     let current = true;
+    let measuredWidth = 0;
+    const totalWidth = () => hebColNode.offsetWidth + glossColNode.offsetWidth;
     const measure = () => {
       if (!current) return;
-      const wordsWidth = (column: HTMLElement) =>
-        Array.from(column.querySelectorAll<HTMLElement>("[data-word-id]"))
-          .reduce((total, word) => total + word.offsetWidth, 0);
-      const hebrew = wordsWidth(hebColNode);
-      const english = wordsWidth(glossColNode);
+      measuredWidth = totalWidth();
+      const hebrew = measureVerses(hebColNode);
+      const english = measureVerses(glossColNode);
+      const verses = Array.from(hebrew.verses).flatMap(([rowKey, lines]) => {
+        const other = english.verses.get(rowKey);
+        return other ? [{ hebrew: lines, english: other }] : [];
+      });
       // With everything collapsed there is nothing to measure: keep the split.
-      if (hebrew > 0 && english > 0) setHebShare(hebrewShare(hebrew, english));
+      if (verses.length > 0) setHebShare(hebrewShare(verses, measuredWidth, hebrew.frame));
     };
     measure();
     // Fonts that arrive later change the widths.
     document.fonts?.ready.then(measure);
-    return () => { current = false; };
+    // The window, the side panel or the zoom can change the room there is. The
+    // split waits until that stops, so it doesn't waver while the panel is
+    // dragged. Small changes are ignored: a scrollbar coming or going must not
+    // move it.
+    if (typeof ResizeObserver === "undefined") return () => { current = false; };
+    let settled: ReturnType<typeof setTimeout> | undefined;
+    const observer = new ResizeObserver(() => {
+      clearTimeout(settled);
+      settled = setTimeout(() => {
+        if (Math.abs(totalWidth() - measuredWidth) > 24) measure();
+      }, 150);
+    });
+    observer.observe(hebColNode);
+    observer.observe(glossColNode);
+    return () => {
+      current = false;
+      clearTimeout(settled);
+      observer.disconnect();
+    };
   }, [isParallel, ctxWrapText, hebColNode, glossColNode, ctxPassageProps, ctxBoxDisplayConfig, nonEnglishDisplayMode]);
 
   // Per-strophe measured heading height, reported by the language StropheBlock and
