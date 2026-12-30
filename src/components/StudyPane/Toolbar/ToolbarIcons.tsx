@@ -208,7 +208,8 @@ export const EditGlossIcon = (p: IconProps) => (
 
 /*
   Stanza layout: two stanza boxes, stacked or (turned a quarter) side by side.
-  The line of text in each box stays horizontal, the way the text reads.
+  The line in each box is its heading: across the top of a column, and a
+  short dash at the top left of a row.
 */
 export const StanzaLayoutIcon = ({ stacked, ...p }: IconProps & { stacked: boolean }) => (
   <Svg {...p}>
@@ -219,6 +220,6 @@ export const StanzaLayoutIcon = ({ stacked, ...p }: IconProps & { stacked: boole
       <rect x="2.5" y="2.5" width="19" height="8" rx="2" />
       <rect x="2.5" y="13.5" width="19" height="8" rx="2" />
     </g>
-    <path d={stacked ? "M6 6.5h12M6 17.5h12" : "M5.4 12h2.2M16.4 12h2.2"} strokeWidth={1.8} />
+    <path d={stacked ? "M6 6h4.5M6 17h4.5" : "M5.4 6.5h2.2M16.4 6.5h2.2"} strokeWidth={1.8} />
   </Svg>
 );
