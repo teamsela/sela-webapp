@@ -22,7 +22,8 @@ const Header = ({
   setSelectedColor,
   setBoxStyle,
   setCloneStudyOpen,
-  isDemo = false
+  isDemo = false,
+  isGuest = false
 }: {
   study: StudyData;
   setInfoPaneAction: (arg: InfoPaneActionType) => void;
@@ -34,6 +35,7 @@ const Header = ({
   setBoxStyle: (arg: BoxDisplayConfig) => void;
   setCloneStudyOpen: (arg: boolean) => void;
   isDemo?: boolean;
+  isGuest?: boolean;
 }) => {
 
   const capitalizedBook = study.book.charAt(0).toUpperCase() + study.book.slice(1);
@@ -81,8 +83,9 @@ const Header = ({
                 </Link>
               )}
 
-              {/* Settings (Hebrew font, export, account) — replaces the Clerk avatar */}
-              <SettingsMenu />
+              {/* Settings (Hebrew font, export, account) — replaces the Clerk avatar.
+                  Guests see a "Guest · Not saved" button here instead of the avatar. */}
+              <SettingsMenu isGuest={isGuest} />
           </div>
         </div>
       </div>

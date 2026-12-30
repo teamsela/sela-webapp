@@ -1221,6 +1221,21 @@ const getBibleData = unstable_cache(
   { revalidate: false, tags: ['bible-data'] }
 );
 
+/*
+  The Hebrew text and reference data for a passage, without any study. Open to
+  guests (see app/guest): it only reads public reference tables.
+*/
+export async function fetchBibleData(book: string, passage: string): Promise<WordProps[]> {
+  const bibleData = await getBibleData(book, passage);
+  if (!bibleData.length) return bibleData;
+
+  // Semantic domains are added after the cache (cheap in-memory lookup), so
+  // passages cached before the data existed get them too.
+  const { withSemanticDomains } = await import('./semanticDomains');
+  const passageInfo = parsePassageInfo(passage, book);
+  return withSemanticDomains(bibleData, (passageInfo instanceof Error ? undefined : passageInfo.book) ?? book);
+}
+
 export async function fetchPassageData(studyId: string) {
   try {
     const currentStudy = await db
@@ -1248,15 +1263,7 @@ export async function fetchPassageData(studyId: string) {
     // passage's reference data goes through getBibleData.
     const book = currentStudy?.book || 'psalms';
     const passage = currentStudy?.passage || '';
-    let bibleData = currentStudy ? await getBibleData(book, passage) : [];
-
-    // Semantic domains are added after the cache (cheap in-memory lookup), so
-    // passages cached before the data existed get them too.
-    if (bibleData.length) {
-      const { withSemanticDomains } = await import('./semanticDomains');
-      const passageInfo = parsePassageInfo(passage, book);
-      bibleData = withSemanticDomains(bibleData, (passageInfo instanceof Error ? undefined : passageInfo.book) ?? book);
-    }
+    const bibleData = currentStudy ? await fetchBibleData(book, passage) : [];
 
     const passageData: PassageStaticData = { study: studyData, bibleData };
     return passageData;

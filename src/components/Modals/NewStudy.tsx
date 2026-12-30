@@ -5,9 +5,13 @@ import { parsePassageInfo } from '@/lib/utils';
 interface NewStudyModalProps {
     open: boolean;
     setOpen: (arg: boolean) => void;
+    /** Opens the chosen passage instead of creating a saved study (guests). */
+    onStart?: (book: string, passage: string) => void;
+    /** A line under the heading. */
+    note?: string;
 }
 
-export default function NewStudyModal({ open, setOpen }: NewStudyModalProps) {
+export default function NewStudyModal({ open, setOpen, onStart, note }: NewStudyModalProps) {
 
     const [passage, setPassage] = useState('');
     const [book, setBook] = useState('');
@@ -36,10 +40,20 @@ export default function NewStudyModal({ open, setOpen }: NewStudyModalProps) {
         event.preventDefault();
         setIsLoading(true);
         setError(null); // Clear previous errors when a new request starts
+        if (!book) {
+            // parsePassageInfo throws without a book, which left the form stuck on "Loading..."
+            setError("Choose a book");
+            setIsLoading(false);
+            return;
+        }
         const passageInfo = parsePassageInfo(passage, book);
         if (passageInfo instanceof Error) {
             setError(passageInfo.message);
             setIsLoading(false);
+            return;
+        } else if (onStart) {
+            // Stays open, showing "Loading...", until the study page replaces this one.
+            onStart(book, passage);
             return;
         } else {
             setOpen(false);
@@ -70,6 +84,7 @@ export default function NewStudyModal({ open, setOpen }: NewStudyModalProps) {
                     Start a study...
                 </h3>
                 <span className="mx-auto mb-6 inline-block h-1 w-22.5 rounded bg-primary"></span>
+                {note && <p className="text-body">{note}</p>}
                 <form onSubmit={onSubmit}>
                     <div className='w-full py-4'>
                     {/* <label htmlFor='bookName'>Book</label> */}

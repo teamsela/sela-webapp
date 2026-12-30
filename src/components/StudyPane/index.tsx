@@ -216,7 +216,7 @@ const cloneWordMapWithoutColorAndNotes = (words: WordMap): WordMap => {
 };
 
 const StudyPane = ({
-  passageData, inViewMode, isDemo = false, practiceMode = false
+  passageData, inViewMode, isDemo = false, practiceMode = false, isGuest = false
 }: {
   passageData: PassageStaticData, // heb word data
   inViewMode: boolean;
@@ -224,9 +224,12 @@ const StudyPane = ({
   // Practice mode: a non-owner using every tool on a tutorial study. Nothing
   // is saved (see lib/studyPersistence) and the guided tour runs.
   practiceMode?: boolean;
+  // Guest study: a visitor without an account. Nothing is saved, no tour runs.
+  isGuest?: boolean;
 }) => {
   // Set during render so it is in place before any child component saves.
-  setPracticeMode(practiceMode);
+  const neverSaves = practiceMode || isGuest;
+  setPracticeMode(neverSaves);
 
   const [passageProps, setPassageProps] = useState<PassageProps>({ stanzaProps: [], stanzaCount: 0, stropheCount: 0 });
 
@@ -666,7 +669,7 @@ const StudyPane = ({
     ctxSetIndentNum: setIndentNum,
     ctxInViewMode: inViewMode,
     ctxVocalization: vocalization,
-    ctxPracticeMode: practiceMode,
+    ctxPracticeMode: neverSaves,
     ctxEditingWordId: editingWordId,
     ctxSetEditingWordId: setEditingWordId,
     ctxStructureUpdateType: structureUpdateType,
@@ -785,7 +788,7 @@ const StudyPane = ({
   // Store the strophe notes -> headings migration for owners (practice
   // studies are never saved).
   useEffect(() => {
-    if (inViewMode || practiceMode || isPracticeMode()) return;
+    if (inViewMode || neverSaves || isPracticeMode()) return;
     const stored = passageData.study.notes;
     const migrated = migrateStropheNotesToHeadings(stored);
     if (!stored || migrated === stored) return;
@@ -794,7 +797,7 @@ const StudyPane = ({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ studyId: passageData.study.id, text: migrated }),
     }).catch((err) => console.error("Strophe heading migration save error:", err));
-  }, [passageData.study, inViewMode, practiceMode]);
+  }, [passageData.study, inViewMode, neverSaves]);
 
   /*
     Practice mode: the tutorial saves the study state at the start of each step
@@ -894,6 +897,7 @@ const StudyPane = ({
           setBoxStyle={setBoxDisplayConfig}
           setCloneStudyOpen={setCloneStudyOpen}
           isDemo={isDemo}
+          isGuest={isGuest}
         />
 
         {/* Main Content: takes the height the footer leaves, so the passage's
