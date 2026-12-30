@@ -8,7 +8,7 @@ import { LanguageMode } from "@/lib/types";
 const ScaleDropDown = ({setScaleValue}: {
   setScaleValue:(value:number) => void;
 }) => {
-  const { ctxStudyId, ctxLanguageMode, ctxScaleValue, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
+  const { ctxStudyId, ctxLanguageMode, ctxScaleValue, ctxStudyMetadata, ctxInViewMode, ctxWrapText } = useContext(FormatContext);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [fitScreen, setFitScreen] = useState(false);
@@ -20,11 +20,12 @@ const ScaleDropDown = ({setScaleValue}: {
   const PRESET_SCALE_LEVELS:[number,string][] = [[0.25, '25%'], [0.5, '50%'], [0.75, '75%'],
         [0.9, '90%'], [1, '100%'], [1.25, '125%'], [1.5, '150%'], [2, '200%']];
 
+  // The width that fills the screen once scaled. Unwrapped text zoomed out
+  // keeps its own width: it runs as long as its lines.
+  const passageWidth = (scale: number) => (scale >= 1 || ctxWrapText ? `${100 / scale}%` : '');
   const passageDiv = document.getElementById('selaPassage');
   if (passageDiv) {
-    if (ctxScaleValue >= 1) { // override the width of the passage to avoid
-      passageDiv.style.width = `${100 / ctxScaleValue}%`;  
-    }
+    passageDiv.style.width = passageWidth(ctxScaleValue);
     passageDiv.style.height = `${passageDiv.offsetHeight * ctxScaleValue}`;
     passageDiv.style.transform = `scale(${ctxScaleValue})`;
     passageDiv.style.transformOrigin = ctxLanguageMode == LanguageMode.Hebrew ? "100% 0": "0 0";
@@ -81,9 +82,7 @@ const ScaleDropDown = ({setScaleValue}: {
       console.error("Can not find the passage division.");
       return;
     }
-    if (scale >= 1) { // override the width of the passage to avoid
-      passageDiv.style.width = `${100 / scale}%`;  
-    }
+    passageDiv.style.width = passageWidth(scale);
     passageDiv.style.height = `${passageDiv.offsetHeight * scale}`;
     passageDiv.style.transform = `scale(${scale})`;
     passageDiv.style.transformOrigin = ctxLanguageMode == LanguageMode.Hebrew ? "100% 0": "0 0";

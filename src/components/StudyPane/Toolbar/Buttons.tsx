@@ -1,7 +1,7 @@
 "use client";
 
 import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser } from "react-icons/lu";
-import { CgEreader } from "react-icons/cg";
+import { LuWrapText } from "react-icons/lu";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
 import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
 import {
@@ -36,11 +36,11 @@ import { isPracticeMode } from "@/lib/practiceMode";
   just after it; those two are only put back on steps that changed them.
   When the step belongs to another layer, the passage switches to it and a
   short notice at the bottom of the screen says so. How the passage is shown
-  (language display, word boxes, zoom) is not a step: it stays as it is now.
+  (language display, word boxes, text wrap, zoom) is not a step: it stays as it is now.
 */
 const withDisplaySettingsOf = (metadata: StudyMetadata, current: StudyMetadata): StudyMetadata => {
-  const { lang, nonEnglishDisplayMode, boxStyle, scaleValue } = current;
-  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, scaleValue };
+  const { lang, nonEnglishDisplayMode, boxStyle, wrapText, scaleValue } = current;
+  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, wrapText, scaleValue };
 };
 
 const useHistoryStep = (direction: "undo" | "redo") => {
@@ -942,18 +942,27 @@ export const CloneStudyBtn = ({
   );
 };
 
-export const ReadmeBtn = () => {
-  const { ctxReadmeBtnOn, ctxSetReadmeBtnOn } = useContext(FormatContext)
+export const WrapTextBtn = () => {
+  const { ctxWrapText, ctxSetWrapText, ctxStudyId, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
+
+  const handleClick = () => {
+    ctxStudyMetadata.wrapText = !ctxWrapText;
+    ctxSetWrapText(!ctxWrapText);
+    if (!ctxInViewMode) {
+      updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
+    }
+  };
+
   return (
     <div className="p-2">
       <button
-        className={`${ctxReadmeBtnOn ? 'bg-white': ''} py-2 px-2 rounded-[5px] bg-[#F2F2F2] border-[2px] border-[#D9D9D9] top-0 w-full h-[40px] place-content-around items-center`}
-        onClick={() => {ctxSetReadmeBtnOn(!ctxReadmeBtnOn)}}
-        aria-label="Reader view"
-        aria-pressed={ctxReadmeBtnOn}
-        title={ctxReadmeBtnOn ? "Back to the study layout" : "Reader view: read the passage as plain text"}
+        className={`${ctxWrapText ? 'bg-white' : 'bg-[#F2F2F2]'} py-2 px-2 rounded-[5px] border-[2px] border-[#D9D9D9] top-0 w-full h-[40px] place-content-around items-center`}
+        onClick={handleClick}
+        aria-label="Wrap text"
+        aria-pressed={ctxWrapText}
+        title={ctxWrapText ? "Stop wrapping: let long lines run on" : "Wrap text: fit long lines to the screen"}
       >
-        <CgEreader />
+        <LuWrapText />
       </button>
     </div>
   );

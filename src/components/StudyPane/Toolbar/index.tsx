@@ -3,7 +3,7 @@ import React, { useContext, useState } from "react";
 import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn, 
   IndentBtn, UniformWidthBtn, StructureUpdateBtn, CloneStudyBtn, 
   ClearAllFormatBtn, EditWordBtn, BoxlessBtn,
-  ReadmeBtn} from "./Buttons";
+  WrapTextBtn} from "./Buttons";
 import ScaleDropDown from "./ScaleDropDown";
 import { FormatContext } from '../index';
 import { ColorActionType, StructureUpdateType, BoxDisplayConfig, LanguageMode } from "@/lib/types";
@@ -76,6 +76,7 @@ const Toolbar = ({
                 <UniformWidthBtn setBoxStyle={setBoxStyle} />
               </div>
               <div className="flex h-8 basis-2/3 items-center justify-end gap-3">
+                <WrapTextBtn />
                 <LanguageSwitcher />
                 {
                   (study.model || study.scriptura || study.tutorial) &&
@@ -128,7 +129,7 @@ const Toolbar = ({
                 </Group>
               </div>
               <div className="flex h-10 flex-row items-center">
-                <ReadmeBtn />
+                <WrapTextBtn />
                 <LanguageSwitcher />
                 {ctxPracticeMode && (
                   <div className="ml-3">

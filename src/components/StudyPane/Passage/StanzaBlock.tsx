@@ -10,6 +10,11 @@ import { LanguageContext } from "./PassageBlock";
 import { getReadableTextColor } from "@/lib/color";
 import { PassageTip } from './PassageTip';
 
+// Side-by-side stanzas with wrapped text: each takes the width of its longest
+// line, up to half the screen, so one long line can't push its neighbour onto
+// the next row. Under 1100px half is too narrow to read, so it may take it all.
+const SIDE_BY_SIDE_MAX_WIDTH = "clamp(50%, (1100px - 100%) * 9999, 100%)";
+
 export const StanzaBlock = ({
   stanzaProps,
   showCounterLabel = true,
@@ -17,11 +22,11 @@ export const StanzaBlock = ({
   stanzaProps: StanzaProps,
   // Whether this stanza's counter stack shows the WORDS/UNITS pill. False for
   // all but the first non-collapsed stanza when stanzas are stacked vertically
-  // (reader mode), where one label at the top is enough.
+  // (narrative), where one label at the top is enough.
   showCounterLabel?: boolean,
 }) => {
 
-  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCounterMode } = useContext(FormatContext);
+  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxWrapText, ctxPassageProps, ctxInTextCounterOn, ctxCounterMode } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext);
   const [expanded, setExpanded] = useState(stanzaProps.metadata?.expanded ?? true);
   const [isEditingHeading, setIsEditingHeading] = useState(false);
@@ -37,11 +42,13 @@ export const StanzaBlock = ({
   );
 
   const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel;
-  const shouldStretchReadmeStanza = ctxReadmeBtnOn && ctxLanguageMode != LanguageMode.Parallel;
+  // Narrative stanzas stack at full width; poetry's sit side by side (see PassageBlock).
+  const isStretched = ctxLanguageMode != LanguageMode.Parallel && !ctxPassageProps.isPoetry;
+  const flowsOntoRows = ctxLanguageMode != LanguageMode.Parallel && !isStretched && ctxWrapText;
   const isParallelMode = ctxLanguageMode == LanguageMode.Parallel;
-  // In reader view an expanded stanza gives its side margin to the text: the
+  // With wrapped text an expanded stanza gives its side margin to the text: the
   // collapse button only needs the heading row.
-  const stanzaHorizontalPaddingClass = isParallelMode && ctxReadmeBtnOn && expanded
+  const stanzaHorizontalPaddingClass = isParallelMode && ctxWrapText && expanded
     ? 'px-2'
     : isParallelMode
     ? (ctxIsHebrew ? 'pl-10 pr-2' : 'pr-10 pl-2')
@@ -263,7 +270,8 @@ export const StanzaBlock = ({
       <div
       key={"stanza_" + stanzaProps.stanzaId}
       data-stanza-block={stanzaProps.stanzaId}
-      className={`relative flex flex-col ${ctxLanguageMode == LanguageMode.Parallel || useCounterColumns ? '' : 'pt-10'} ${shouldStretchReadmeStanza ? 'w-full min-w-0 flex-1 grow' : 'grow-0'} ${expanded ? 'flex-1' : ''} ${stanzaHorizontalPaddingClass} rounded border`}
+      style={flowsOntoRows && ctxPassageProps.stanzaProps.length > 1 ? { maxWidth: SIDE_BY_SIDE_MAX_WIDTH } : undefined}
+      className={`relative flex flex-col ${ctxLanguageMode == LanguageMode.Parallel || useCounterColumns ? '' : 'pt-10'} ${isStretched ? 'w-full min-w-0 flex-1 grow' : flowsOntoRows ? 'max-w-full min-w-0 flex-[0_1_auto]' : 'grow-0'} ${expanded && !flowsOntoRows ? 'flex-1' : ''} ${stanzaHorizontalPaddingClass} rounded border`}
       >
       <div
         // Raised while hovered or focused, so its tooltip draws over the
@@ -363,7 +371,7 @@ export const StanzaBlock = ({
           </div>
         </div>
       ) : (
-        <div className={`flex flex-col ${ctxLanguageMode == LanguageMode.Parallel || shouldStretchReadmeStanza ? 'w-full min-w-0' : ''}`}>
+        <div className={`flex flex-col ${ctxLanguageMode == LanguageMode.Parallel || isStretched ? 'w-full min-w-0' : ''}`}>
         {
             stanzaProps.strophes.map((strophe) => {
                 return (

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
-import { ReaderRow, RowLockContext, createRowLock } from "./ReaderRow";
+import { VerseRow, RowLockContext, createRowLock } from "./VerseRow";
 
 let resize: (heights: Map<Element, number>) => void;
 beforeEach(() => {
@@ -22,12 +22,12 @@ it("gives each verse the height of its taller side, and lets it shrink again", (
   const rowLock = createRowLock();
   const Columns = ({ english }: { english: boolean }) => (
     <RowLockContext.Provider value={rowLock}>
-      {[1, 9].map((key) => <ReaderRow key={key} rowKey={key}>heb</ReaderRow>)}
-      {english && [1, 9].map((key) => <ReaderRow key={key} rowKey={key}>eng</ReaderRow>)}
+      {[1, 9].map((key) => <VerseRow key={key} rowKey={key}>heb</VerseRow>)}
+      {english && [1, 9].map((key) => <VerseRow key={key} rowKey={key}>eng</VerseRow>)}
     </RowLockContext.Provider>
   );
   const { container, rerender } = render(<Columns english />);
-  const rows = Array.from(container.querySelectorAll<HTMLElement>("[data-reader-row]"));
+  const rows = Array.from(container.querySelectorAll<HTMLElement>("[data-verse-row]"));
   const heights = () => rows.map((row) => row.style.minHeight);
   const inner = rows.map((row) => row.firstElementChild!);
 

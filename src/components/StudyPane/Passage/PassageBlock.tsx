@@ -26,7 +26,7 @@ export const PassageBlock = ({
   sharedMinWidth?: number | null;
 }) => {
 
-  const { ctxPassageProps, ctxLanguageMode, ctxReadmeBtnOn, ctxInTextCounterOn } = useContext(FormatContext);
+  const { ctxPassageProps, ctxLanguageMode, ctxWrapText, ctxInTextCounterOn } = useContext(FormatContext);
 
   const [isNarrow, setIsNarrow] = useState(false);
   const isHebrew = displayMode === "hebrew";
@@ -54,17 +54,18 @@ export const PassageBlock = ({
   }
 
   const isParallel = ctxLanguageMode == LanguageMode.Parallel;
-  const shouldStackStanzas = isParallel || ctxReadmeBtnOn;
-  // Reader view fits the screen: in parallel the two languages share its width
-  // evenly and wrap, rather than growing to fit their longest line.
-  const isReaderParallel = isParallel && ctxReadmeBtnOn;
-  const stackedWidthClass = isReaderParallel ? 'w-full min-w-0' : isParallel ? 'w-fit max-w-none' : 'w-[100%] max-w-[100%]';
+  // In a single language, poetry sets its stanzas side by side for comparison.
+  const shouldStackStanzas = isParallel || !ctxPassageProps.isPoetry;
+  // Wrapped, the passage fits the screen: in parallel the two languages share
+  // its width evenly, and side-by-side stanzas flow onto further rows.
+  // Unwrapped, everything grows to its longest line and the page scrolls.
+  const stackedWidthClass = ctxWrapText ? 'w-full min-w-0' : isParallel ? 'w-fit max-w-none' : 'w-max min-w-full shrink-0';
   const stanzaLayoutClass = shouldStackStanzas
     ? `flex-col ${stackedWidthClass} gap-2`
-    : `flex-row max-w-[600px]`;
-  const passageWidthClass = isReaderParallel && displayMode !== "counter"
+    : ctxWrapText ? 'flex-row flex-wrap w-full min-w-0' : 'flex-row max-w-[600px]';
+  const passageWidthClass = isParallel && ctxWrapText && displayMode !== "counter"
     ? `flex-1 basis-0 min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
-    : ctxReadmeBtnOn && !isParallel
+    : ctxWrapText && !isParallel
     ? `w-full min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
     : isNonEnglish
     ? `hbFont ${isParallel ? 'w-fit max-w-none shrink-0' : shouldStackStanzas ? 'w-[100%]' : 'w-[70%]'}`
@@ -77,15 +78,15 @@ export const PassageBlock = ({
     ? (ctxInTextCounterOn ? "shrink-0" : "hidden")
     : "";
 
-  // Single-language in-text counter: when the stanzas stack vertically (reader
-  // mode), every stanza's counter column lines up in
+  // Single-language in-text counter: when the stanzas stack vertically
+  // (narrative), every stanza's counter column lines up in
   // the same left gutter, so repeating the WORDS/UNITS pill on each is
   // redundant — show it only on the first non-collapsed stanza. When the
-  // stanzas sit side by side (normal single mode) each keeps its own pill.
+  // stanzas sit side by side (poetry) each keeps its own pill.
   // The parallel-mode counter column (CounterStanzaBlock) also uses this index
   // so the single visible pill lands on the first expanded stanza — otherwise a
   // collapsed first stanza would hide the label entirely.
-  const stanzasStacked = !isParallel && ctxReadmeBtnOn;
+  const stanzasStacked = !isParallel && shouldStackStanzas;
   const firstExpandedStanzaIdx = ctxPassageProps.stanzaProps.findIndex(
     (stanza) => (stanza.metadata?.expanded ?? true) !== false
   );

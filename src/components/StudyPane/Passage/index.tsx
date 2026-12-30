@@ -12,32 +12,18 @@ import { eventBus } from "@/lib/eventBus";
 import { headingsOf, saveStudyNotes } from "@/lib/stropheHeadings";
 import { isPracticeMode } from "@/lib/practiceMode";
 import { mergeData, extractIdenticalWordsFromPassage, wordsInSameGroups } from '@/lib/utils';
-import { hasReaderSourceBreak } from '@/lib/readerLayout';
-import { RowLockContext, createRowLock } from './ReaderRow';
+import { startsSourceLine } from '@/lib/verseLayout';
+import { RowLockContext, createRowLock } from './VerseRow';
 import { useState } from 'react';
 import { useDragToSelect } from '@/hooks/useDragToSelect';
 
 
-// Line-break helpers shared by the structure-edit logic. In reader mode the
-// "source" break is a new verse or the Bible's own line division; otherwise
-// it's the folded `newLine`.
-const hasSourceLineBreak = (word: WordProps, useReadmeParagraphMode: boolean) =>
-  useReadmeParagraphMode ? hasReaderSourceBreak(word) : Boolean(word.newLine);
+// Line-break helpers shared by the structure-edit logic.
+const hasLineBreakCandidate = (word: WordProps, metadata: WordProps["metadata"] | undefined) =>
+  startsSourceLine(word) || Boolean(metadata?.lineBreak);
 
-const hasLineBreakCandidate = (
-  word: WordProps,
-  metadata: WordProps["metadata"] | undefined,
-  useReadmeParagraphMode: boolean,
-) =>
-  hasSourceLineBreak(word, useReadmeParagraphMode) || Boolean(metadata?.lineBreak);
-
-const hasActiveLineBreak = (
-  word: WordProps,
-  metadata: WordProps["metadata"] | undefined,
-  useReadmeParagraphMode: boolean,
-) =>
-  Boolean(metadata?.lineBreak) ||
-  (!metadata?.ignoreNewLine && hasSourceLineBreak(word, useReadmeParagraphMode));
+const hasActiveLineBreak = (word: WordProps, metadata: WordProps["metadata"] | undefined) =>
+  Boolean(metadata?.lineBreak) || (!metadata?.ignoreNewLine && startsSourceLine(word));
 
 const Passage = ({
   bibleData,
@@ -49,7 +35,7 @@ const Passage = ({
     ctxSetStudyMetadata, ctxSelectedWords, ctxSetSelectedWords, ctxSetNumSelectedWords,
     ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxStructureUpdateType, ctxSetStructureUpdateType, ctxAddToHistory, 
-    ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxReadmeBtnOn,
+    ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxWrapText,
     ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode, ctxStudyBook,
   } = useContext(FormatContext);
 
@@ -97,8 +83,8 @@ const Passage = ({
   // while the box is open and don't shift when it is saved.
   const [headingDrafts] = useState(createHeadingDraftStore);
   const headingDraftOpen = useHeadingDraft(headingDrafts, (draft) => draft !== null);
-  // Reader view needs none of this: its columns split the screen evenly.
-  const needsSharedWidth = !ctxReadmeBtnOn && (hasAnyStropheHeading || headingDraftOpen);
+  // Wrapped text needs none of this: its columns split the screen evenly.
+  const needsSharedWidth = !ctxWrapText && (hasAnyStropheHeading || headingDraftOpen);
   const [rowLock] = useState(createRowLock);
 
   const [hebColNode, setHebColNode] = useState<HTMLDivElement | null>(null);
@@ -133,7 +119,7 @@ const Passage = ({
       observer.disconnect();
     };
     // Recompute from scratch when anything that changes natural width changes.
-  }, [isParallel, needsSharedWidth, hebColNode, glossColNode, ctxPassageProps, ctxReadmeBtnOn, nonEnglishDisplayMode]);
+  }, [isParallel, needsSharedWidth, hebColNode, glossColNode, ctxPassageProps, ctxWrapText, nonEnglishDisplayMode]);
 
   // Per-strophe measured heading height, reported by the language StropheBlock and
   // consumed by the counter column so it reserves matching vertical space instead
@@ -176,9 +162,9 @@ const Passage = ({
       const wordById = new Map(bibleData.map((word) => [word.wordId, word]));
       const getWordMetadata = (wordId: number) => newMetadata.words[wordId];
       const hasBreakCandidate = (word: WordProps) =>
-        hasLineBreakCandidate(word, getWordMetadata(word.wordId), ctxReadmeBtnOn);
+        hasLineBreakCandidate(word, getWordMetadata(word.wordId));
       const hasVisibleLineBreak = (word: WordProps) =>
-        hasActiveLineBreak(word, getWordMetadata(word.wordId), ctxReadmeBtnOn);
+        hasActiveLineBreak(word, getWordMetadata(word.wordId));
 
       const sortedWords = [...ctxSelectedWords].sort((a, b) => a.wordId - b.wordId);
       const firstSelectedWord = sortedWords[0];
@@ -212,8 +198,8 @@ const Passage = ({
         };
 
         rangeWords.forEach(w => {
-          // In reader view every verse keeps its own line.
-          if (ctxReadmeBtnOn && w.newVerse) return;
+          // Every verse keeps its own line.
+          if (w.newVerse) return;
           const hasBreak = hasBreakCandidate(w);
           if (hasBreak) {
             newMetadata.words[w.wordId] = {
@@ -227,8 +213,6 @@ const Passage = ({
           }
         });
 
-        // (Nothing to store when the next word already starts a line, so a line
-        // added in reader view leaves the next verse alone in the study layout.)
         const nextWordId = lastSelectedWordId + 1;
         const nextWord = wordById.get(nextWordId);
         if (nextWord && !hasVisibleLineBreak(nextWord)) {
@@ -565,10 +549,7 @@ const Passage = ({
       }
 
       ctxSetStudyMetadata(newMetadata);
-      const updatedPassageProps = mergeData(bibleData, newMetadata, {
-        useSourceStanzaBreaks: ctxReadmeBtnOn,
-        book: ctxStudyBook,
-      });
+      const updatedPassageProps = mergeData(bibleData, newMetadata, ctxStudyBook);
 
       // Build a table mapping new strophe index → word range for matching old
       // notes. Shared by the root `strophes` migration and per-layer migration.
@@ -663,7 +644,7 @@ const Passage = ({
       // Reset the structure update type
       ctxSetStructureUpdateType(StructureUpdateType.none);
     }
-  }, [ctxStructureUpdateType, ctxSelectedWords, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxSetStructureUpdateType, ctxReadmeBtnOn, ctxActiveLayerId]);
+  }, [ctxStructureUpdateType, ctxSelectedWords, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxSetStructureUpdateType, ctxActiveLayerId]);
 
   const repeatedWordGroups = useMemo(() => extractIdenticalWordsFromPassage(ctxPassageProps), [ctxPassageProps]);
   useEffect(() => { // handler select/deselect words sharing a root (or identical words)
@@ -703,27 +684,27 @@ const Passage = ({
       <div className="h-4 w-full" />
       {/* displayMode: this new class is here in case we need to redefine how 'fit' in zoom in/out feature works for parallel display mode */}
       {/* selaPassage is causing selection box shifting bug */}
-      {/* Reader view clips sideways: the hidden button tooltips at the edges would otherwise let it scroll. */}
+      {/* Wrapped text never scrolls sideways: the hidden button tooltips at the edges would otherwise let it scroll. */}
       <div
-        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxReadmeBtnOn ? 'w-full min-w-0 overflow-x-clip' : ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}
+        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxWrapText ? 'w-full min-w-0 overflow-x-clip' : ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}
         id='selaPassage'
       >
         { ctxLanguageMode == LanguageMode.English && 
-          <div className={`flex flex-row mx-auto ${ctxReadmeBtnOn ? 'w-full min-w-0' : 'w-[100%]'}`}>
+          <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-[100%]'}`}>
             <PassageBlock displayMode="gloss"/>
           </div>
         }
         { ctxLanguageMode == LanguageMode.Parallel &&
           // px-1 pairs with the columns' px-1 so the outer edges keep the same 8px
           // as the (now un-doubled) 8px gaps between columns.
-          <div className={`flex flex-row mx-auto px-1 ${ctxReadmeBtnOn ? 'w-full min-w-0' : 'w-fit max-w-full'}`}>
+          <div className={`flex flex-row mx-auto px-1 ${ctxWrapText ? 'w-full min-w-0' : 'w-fit max-w-full'}`}>
             <PassageBlock displayMode={nonEnglishDisplayMode} columnRef={setHebColNode} sharedMinWidth={sharedColWidth}/>
             <PassageBlock displayMode="counter"/>
             <PassageBlock displayMode="gloss" columnRef={setGlossColNode} sharedMinWidth={sharedColWidth}/>
           </div>
         }
         { ctxLanguageMode == LanguageMode.Hebrew && 
-          <div className={`flex flex-row mx-auto ${ctxReadmeBtnOn ? 'w-full min-w-0' : 'w-[100%]'}`}>
+          <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-[100%]'}`}>
           <PassageBlock displayMode={nonEnglishDisplayMode}/>
           </div>
         }

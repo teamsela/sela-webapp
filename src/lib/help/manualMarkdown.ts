@@ -23,7 +23,7 @@ const ICON_NAME: Record<ManualIcon, string> = {
   "stanza-next": "Merge with next stanza",
   undo: "Undo",
   redo: "Redo",
-  reader: "Reader view",
+  wrap: "Wrap text",
   heading: "Strophe heading",
   select: "Select",
   collapse: "Collapse",

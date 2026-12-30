@@ -448,20 +448,22 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 - Each layer has its own stanza headings.
 - Merging stanzas keeps both headings, joined with " | ".
 
-### Reader View
+### Wrap Text
 
-The button at the right end of the toolbar changes the view, not the study.
+Every verse starts on a new line, and poetry keeps its own line divisions. The Wrap text button, near the right end of the toolbar, only changes how long lines are shown.
 
-#### How do I read the passage as plain text?
+#### How do I fit long lines to the screen, or let them run on?
 
-1. Click `Reader view`. Click again to return.
+1. Click `Wrap text`. It is on to begin with; click again to switch.
 
-**You'll see:** Every verse starts on a new line and wraps to fit the screen. Poetry keeps its line divisions.
+**You'll see:** On, everything fits the screen. Off, each line stays on one row and you scroll sideways.
 
 **Good to know:**
 
+- When a line of poetry wraps, the rest of it is indented, so it doesn't look like a new line.
 - In Parallel, each verse starts at the same height in Hebrew and English.
-- You can still add and merge lines. They show in the study layout too.
+- In one language, the stanzas of a poem sit side by side, and those that don't fit move to the next row. Narrative stanzas stack.
+- Turn it off to compare long lines column by column with uniform boxes.
 
 ### Language Display
 

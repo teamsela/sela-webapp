@@ -1,21 +1,21 @@
 import type { LineProps, WordProps } from "./data";
 
 /*
-  Reader view layout. Every verse starts on a new line, in every book, and any
-  line division the Bible text has inside a verse (poetry, wherever it occurs)
-  is kept. The translation's paragraph gaps are dropped in prose and kept in
-  poetry.
+  How a passage is divided into lines. Every verse starts on a new line, in
+  every book, and any line division the Bible text has inside a verse (poetry,
+  wherever it occurs) is kept. The translation's paragraph gaps are not shown.
+  The Wrap text button changes how a long line is shown, never where one starts.
 */
 
-/** Books that are poetry throughout, so their stanza gaps always stay. */
+/** Books that are poetry throughout, one-line verses included. */
 const POETRY_BOOKS = new Set(["psalms", "proverbs", "songs", "lamentations"]);
 
 /** Whether `word` begins a verse other than the passage's first. */
 export const startsNewVerse = (word: WordProps, previous: WordProps | undefined) =>
   previous !== undefined && (previous.verse !== word.verse || previous.chapter !== word.chapter);
 
-/** The reader view's own line breaks (needs `newVerse`, which mergeData sets). */
-export const hasReaderSourceBreak = (word: WordProps) =>
+/** Whether the text itself starts a line here (needs `newVerse`, which mergeData sets). */
+export const startsSourceLine = (word: WordProps) =>
   Boolean(word.newVerse || word.BSBnewLine || word.BSBstanzaBreak);
 
 const verseKey = (word: WordProps) => `${word.chapter}:${word.verse}`;
@@ -47,11 +47,21 @@ export const findPoeticVerses = (words: WordProps[], book?: string): { has: (wor
  * with `perLine` (the in-text counter is on) every line is its own row, so each
  * count stays beside its line.
  */
-export const groupReaderRows = (lines: LineProps[], perLine: boolean): LineProps[][] => {
+export const groupVerseRows = (lines: LineProps[], perLine: boolean): LineProps[][] => {
   const rows: LineProps[][] = [];
   lines.forEach((line) => {
     if (rows.length === 0 || perLine || line.words[0]?.newVerse) rows.push([line]);
     else rows[rows.length - 1].push(line);
   });
   return rows;
+};
+
+/**
+ * Whether the overflow of a wrapped line is indented, so it can't be taken for
+ * a new line: poetry, and any verse that is divided into lines.
+ */
+export const indentsOverflow = (lines: LineProps[], index: number) => {
+  const startsVerse = (line: LineProps) => Boolean(line.words[0]?.showVerseNum);
+  const next = lines[index + 1];
+  return Boolean(lines[index].poetic) || !startsVerse(lines[index]) || (next !== undefined && !startsVerse(next));
 };

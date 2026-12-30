@@ -57,7 +57,7 @@ const Harness = ({ initialNotes = "", viewMode = false }: { initialNotes?: strin
     ctxLanguageMode: 0,
     ctxScaleValue: 1,
     ctxActiveLayerId: 0,
-    ctxReadmeBtnOn: false,
+    ctxWrapText: false,
     ctxInTextCounterOn: false,
     ctxCloseHeadingBoxesKey: 0,
     ctxPracticeMode: false,

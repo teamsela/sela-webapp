@@ -344,7 +344,7 @@ export const WordBlock = ({
   }, [isEditingGloss, glossDraft, fontSize]);
 
   // Use box-shadow instead of outline for the selection ring — avoids layout
-  // shift on wrapping lines in reader mode. contain: paint creates a paint
+  // shift on wrapping lines. contain: paint creates a paint
   // containment boundary so the shadow doesn't affect adjacent elements.
   const selectedBoxShadow = selected ? '0 0 0 3px #FFC300' : undefined;
 

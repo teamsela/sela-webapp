@@ -13,13 +13,13 @@ import { StropheHeadingEditor, StropheHeadingMirror, useSaveStropheHeading } fro
 import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
 import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
-import { groupReaderRows } from '@/lib/readerLayout';
-import { ReaderRow } from './ReaderRow';
+import { groupVerseRows, indentsOverflow } from '@/lib/verseLayout';
+import { VerseRow } from './VerseRow';
 
 const getLineRenderKey = (stropheId: number, line: StropheProps["lines"][number]) => {
   const firstWordId = line.words[0]?.wordId ?? "empty";
   const lastWordId = line.words.at(-1)?.wordId ?? "empty";
-  return `strophe-${stropheId}-line-${firstWordId}-${lastWordId}-${line.paragraphBreakBefore ? "paragraph" : "plain"}`;
+  return `strophe-${stropheId}-line-${firstWordId}-${lastWordId}`;
 };
 
 const getWordRenderKey = (wordId: number, stanzaId: number, stropheId: number, lineId: number) =>
@@ -38,7 +38,7 @@ export const StropheBlock = ({
   const { ctxStudyId, ctxStudyMetadata, ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxSetSelectedWords, ctxSetNumSelectedWords, ctxColorAction, ctxSelectedColor, ctxSetColorFill, ctxSetBorderColor,
     ctxInViewMode, ctxStudyNotes, ctxBoxDisplayConfig, ctxLanguageMode, ctxScaleValue,
-    ctxActiveLayerId, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCloseHeadingBoxesKey,
+    ctxActiveLayerId, ctxWrapText, ctxInTextCounterOn, ctxCloseHeadingBoxesKey,
   } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext)
   const stropheAlign = useContext(StropheAlignContext);
@@ -258,12 +258,12 @@ export const StropheBlock = ({
 
   const contentWidthClass = "w-full min-w-0";
 
-  const renderWords = (line: StropheProps["lines"][number], lineId: number) =>
-    line.words.map((word) => {
+  const renderWords = (line: StropheProps["lines"][number], lineId: number, hangs: boolean) =>
+    line.words.map((word, wordIdx) => {
       const wordRenderKey = getWordRenderKey(word.wordId, word.stanzaId, word.stropheId, word.lineId);
       return (
         <div
-          className={`${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'mt-0.5 mb-0.5' : 'mt-1 mb-1'}`}
+          className={`${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'mt-0.5 mb-0.5' : 'mt-1 mb-1'} ${hangs && wordIdx === 0 ? '-ms-8' : ''}`}
           key={wordRenderKey}
         >
           <WordBlock key={wordRenderKey} wordProps={word} isFirstLineInStrophe={lineId === 0} />
@@ -271,18 +271,22 @@ export const StropheBlock = ({
       );
     });
 
-  // Reader mode lets a line wrap to fill the reading width; ReaderRow keeps the
-  // columns beside it (the other language, the counts) in step.
-  const renderWordRow = (line: StropheProps["lines"][number], lineId: number) => (
-    <div
-      data-strophe-line="true"
-      data-line-id={line.lineId}
-      data-line-start={line.words[0]?.wordId}
-      className={`flex my-1 ${ctxReadmeBtnOn ? 'flex-wrap' : ''}`}
-    >
-      {renderWords(line, lineId)}
-    </div>
-  );
+  // Wrap text lets a line wrap to fit the screen, with the overflow of a line
+  // of poetry indented; VerseRow keeps the columns beside it (the other
+  // language, the counts) in step.
+  const renderWordRow = (line: StropheProps["lines"][number], lineId: number) => {
+    const hangs = ctxWrapText && indentsOverflow(stropheProps.lines, lineId);
+    return (
+      <div
+        data-strophe-line="true"
+        data-line-id={line.lineId}
+        data-line-start={line.words[0]?.wordId}
+        className={`flex my-1 ${ctxWrapText ? 'flex-wrap' : ''} ${hangs ? 'ps-8' : ''}`}
+      >
+        {renderWords(line, lineId, hangs)}
+      </div>
+    );
+  };
 
   // The strophe heading above the word rows: the text box while it is being
   // added or edited, else the heading itself (click it to edit). The
@@ -351,17 +355,14 @@ export const StropheBlock = ({
     const renderLine = (line: StropheProps["lines"][number], lineId: number) => {
       const lineRenderKey = getLineRenderKey(stropheProps.stropheId, line);
       return (
-        <React.Fragment key={lineRenderKey}>
-          {line.paragraphBreakBefore && <div className="h-6" aria-hidden="true" />}
-          {renderWordRow(line, lineId)}
-        </React.Fragment>
+        <React.Fragment key={lineRenderKey}>{renderWordRow(line, lineId)}</React.Fragment>
       );
     };
-    if (!ctxReadmeBtnOn) return stropheProps.lines.map(renderLine);
-    return groupReaderRows(stropheProps.lines, ctxInTextCounterOn).map((row) => (
-      <ReaderRow key={row[0].words[0].wordId} rowKey={row[0].words[0].wordId}>
+    if (!ctxWrapText) return stropheProps.lines.map(renderLine);
+    return groupVerseRows(stropheProps.lines, ctxInTextCounterOn).map((row) => (
+      <VerseRow key={row[0].words[0].wordId} rowKey={row[0].words[0].wordId}>
         {row.map((line) => renderLine(line, line.lineId))}
-      </ReaderRow>
+      </VerseRow>
     ));
   };
 

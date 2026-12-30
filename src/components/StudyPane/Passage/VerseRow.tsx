@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useLayoutEffect, useRef } from "react";
 
-// Keeps the reader view's verses side by side. The Hebrew, counter and English
+// Keeps wrapped verses side by side. The Hebrew, counter and English
 // columns are separate DOM subtrees whose text wraps to different heights, so
-// each row (see groupReaderRows) reports the natural height of its content and
+// each row (see groupVerseRows) reports the natural height of its content and
 // every copy of that row is given the tallest one as its min-height. The next
 // verse then starts at the same height in every column.
 //
@@ -60,7 +60,7 @@ export const createRowLock = () => {
 
 export const RowLockContext = createContext<ReturnType<typeof createRowLock> | null>(null);
 
-export const ReaderRow = ({ rowKey, children }: {
+export const VerseRow = ({ rowKey, children }: {
   /** The row's first word id: the same in every column. */
   rowKey: number;
   children: React.ReactNode;
@@ -75,7 +75,7 @@ export const ReaderRow = ({ rowKey, children }: {
   }, [rowLock, rowKey]);
 
   return (
-    <div ref={outerRef} data-reader-row={rowKey}>
+    <div ref={outerRef} data-verse-row={rowKey}>
       {/* flow-root keeps the lines' margins inside the measured height. */}
       <div ref={innerRef} className="flow-root">{children}</div>
     </div>

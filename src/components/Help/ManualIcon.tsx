@@ -11,7 +11,7 @@ import {
   LuInfo,
   LuCirclePlay,
 } from "react-icons/lu";
-import { CgEreader } from "react-icons/cg";
+import { LuWrapText } from "react-icons/lu";
 
 import {
   BorderColorIcon,
@@ -50,7 +50,7 @@ const ICONS: Record<ManualIconKey, () => React.ReactElement> = {
   "stanza-next": () => <StructureIcon level="stanza" action="next" size={SIZE} />,
   undo: () => <LuUndo2 size={SIZE} />,
   redo: () => <LuRedo2 size={SIZE} />,
-  reader: () => <CgEreader size={SIZE} />,
+  wrap: () => <LuWrapText size={SIZE} />,
   heading: () => <StropheHeadingIcon size={SIZE} />,
   select: () => <LuTextSelect size={SIZE} />,
   collapse: () => <LuChevronDown size={SIZE} />,

@@ -177,8 +177,9 @@ export const FormatContext = createContext({
   ctxSetNoteMerge: (arg: boolean) => {},
   ctxActiveNotesPane: null as "heb" | "eng" | null,
   ctxSetActiveNotesPane: (arg: "heb" | "eng" | null) => {},
-  ctxReadmeBtnOn: false,
-  ctxSetReadmeBtnOn: (arg: boolean) => {},
+  // Long lines wrap to fit the screen; off, they run on and the page scrolls.
+  ctxWrapText: true,
+  ctxSetWrapText: (arg: boolean) => {},
   ctxLayers: [INITIAL_LAYER_DEF] as LayerDef[],
   ctxSetLayers: (_arg: LayerDef[]) => {},
   ctxActiveLayerId: 0,
@@ -397,7 +398,7 @@ const StudyPane = ({
   const [closeHeadingBoxesKey, setCloseHeadingBoxesKey] = useState(0);
   const [noteMerge, setNoteMerge] = useState(true);
   const [activeNotesPane, setActiveNotesPane] = useState<"heb" | "eng" | null>(null);
-  const [readmeBtnOn, setReadmeBtnOn] = useState(false);
+  const [wrapText, setWrapText] = useState(true);
   const [currentSpokenWordIds, setCurrentSpokenWordIds] = useState<number[]>([]);
 
   const addToHistory = (
@@ -716,8 +717,8 @@ const StudyPane = ({
     ctxSetNoteMerge: setNoteMerge,
     ctxActiveNotesPane: activeNotesPane,
     ctxSetActiveNotesPane: setActiveNotesPane,
-    ctxReadmeBtnOn: readmeBtnOn,
-    ctxSetReadmeBtnOn: setReadmeBtnOn,
+    ctxWrapText: wrapText,
+    ctxSetWrapText: setWrapText,
     ctxLayers: layerDefs,
     ctxSetLayers: handleSetLayers,
     ctxActiveLayerId: activeLayerId,
@@ -736,7 +737,7 @@ const StudyPane = ({
     let initPassageProps : PassageProps = mergeData(
       passageData.bibleData,
       studyMetadata,
-      { useSourceStanzaBreaks: readmeBtnOn, book: passageData.study.book }
+      passageData.study.book,
     );
     setPassageProps(initPassageProps);
     
@@ -760,12 +761,13 @@ const StudyPane = ({
     }
     
     setBoxDisplayConfig(boxConfig || { style: BoxDisplayStyle.box });
+    setWrapText(studyMetadata.wrapText ?? true);
     setLanguageMode(studyMetadata.lang || LanguageMode.English);
     setNonEnglishDisplayMode(
       studyMetadata.nonEnglishDisplayMode ?? NonEnglishDisplayMode.Hebrew,
     );
   
-  }, [passageData.bibleData, studyMetadata, readmeBtnOn]);
+  }, [passageData.bibleData, passageData.study.book, studyMetadata]);
 
   // Initialise metadata for studies that have no `words` map yet. This runs as
   // an effect (never during render) to avoid setState-in-render, and only
