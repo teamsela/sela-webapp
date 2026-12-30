@@ -297,9 +297,11 @@ export const StanzaBlock = ({
       {expanded && stanzaProps.strophes.length > 0 && !useCounterColumns && (
         ctxLanguageMode == LanguageMode.Parallel ? (
           // In parallel mode, heading spans full width at top as a flex item
+          // One row tall even when empty (view mode, no heading), so the stanza's
+          // collapse arrow never sits on the first strophe's.
           <div
             ref={headingEditorAreaRef}
-            className={`mx-1 flex w-full items-center ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
+            className={`mx-1 flex min-h-8 w-full items-center ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
           >
             {renderHeadingContent(isEditingHeading)}
           </div>
