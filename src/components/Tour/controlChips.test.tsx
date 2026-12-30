@@ -83,7 +83,7 @@ describe("control names drawn as the controls", () => {
   });
 
   it("draws the language letters only where they name the buttons", () => {
-    expect(chips("Click א to show the Hebrew. Click Aא for both.").names).toEqual(["א", "Aא"]);
+    expect(chips("Click א to show the Hebrew. Click אA for both.").names).toEqual(["א", "אA"]);
     expect(chips("A line is one row.").names).toEqual([]);
   });
 });

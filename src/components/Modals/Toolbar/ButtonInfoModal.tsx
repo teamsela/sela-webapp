@@ -32,8 +32,7 @@ const ButtonInfoModal = ({ section, activeSection, setActiveSection }: ButtonInf
 
   return (
     <div className="relative w-full text-[0.7rem] tracking-wide text-body">
-      {/* Two buttons are barely wider than "Language": make room for the ⓘ. */}
-      <span className={`flex items-center justify-center ${section === "Language" ? "pr-4" : ""}`}>{section}</span>
+      <span className="flex items-center justify-center">{section}</span>
 
       <button
         type="button"

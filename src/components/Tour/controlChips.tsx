@@ -27,7 +27,7 @@ import {
     toolbar buttons          icon + label, as in the toolbar
     tool tabs                outlined pill, as in the header
     Smart Highlight          as the button
-    A / א / Aא, Abc          the language switch's letters
+    A / א / אA, Abc          the language switch's letters
 
   Matching is on exact, capitalised control names; ordinary words
   ("a strophe", "word boxes") are left alone.
@@ -91,7 +91,7 @@ const RULES: Rule[] = [
   { re: /strophe selector/g, render: (m) => <Chip icon={<LuTextSelect size={ICON} />} label={m} /> },
   { re: /Verb Conjugations/g, render: (m) => <Chip icon={<LuChevronDown size={ICON} className="text-primary" />} label={m} /> },
   { re: /\b(Layers?|Structure|Motif|Syntax|Sounds?)\b(?= (?:tab|panel|\(|and|,|\.|:)|[.,:])/g, render: (m) => tab(m) },
-  { re: /Aא|(?<=(?:Click|click) )א(?= )|(?<=(?:Click|click) )A(?= )|\bAbc\b/g, render: (m) => <Chip label={m} className={`${chip} bg-white px-2 text-primary`} /> },
+  { re: /אA|(?<=(?:Click|click) )א(?= )|(?<=(?:Click|click) )A(?= )|\bAbc\b/g, render: (m) => <Chip label={m} className={`${chip} bg-white px-2 text-primary`} /> },
   // The gesture to use, where it isn't a plain click: bold and underlined.
   // A gesture done wrong: the same, with a brief blue pulse around it.
   { re: /!![^!]+!!/g, render: (m) => <strong className={`${gesture} tour-gesture-pulse`}>{m.slice(2, -2)}</strong> },

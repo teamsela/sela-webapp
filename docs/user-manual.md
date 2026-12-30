@@ -480,18 +480,17 @@ Every verse starts on a new line, and poetry keeps its own line divisions. The V
 
 ### Language Display
 
-The א (Hebrew) and A (English) buttons change which text is shown, not the study. Turn both on to see them side by side.
+The א, אA and A buttons change which text is shown, not the study.
 
 #### How do I switch between English and Hebrew?
 
-1. Click א (Hebrew) or A (English) to turn it on or off. With both on, they sit side by side.
+1. Click א (Hebrew), אA (both, side by side) or A (English).
 2. Click the arrow beside א to choose Hebrew text or a transliteration.
 
 **You'll see:** Your colors and divisions are the same in every view.
 
 **Good to know:**
 
-- One language is always on: turning off the only one switches to the other.
 - Sound, letter and affix highlights show only in the Hebrew or transliteration.
 
 ## 3. Smart Tools
@@ -955,7 +954,7 @@ Colors only the letters that mark person, gender and number, inside each Hebrew 
 
 #### How do I highlight affix letters?
 
-1. Turn on א (Hebrew).
+1. Switch to the א or אA view.
 2. Open Syntax > PGN Hebrew Affixes.
 3. Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.
 
@@ -1043,7 +1042,7 @@ Groups letters by how they're written: ב is one letter whether it sounds "b" or
 
 #### How do I find letter patterns?
 
-1. Turn on א (Hebrew).
+1. Switch to the א or אA view.
 2. Open Sounds > Hebrew Letters Distribution.
 3. Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.
 

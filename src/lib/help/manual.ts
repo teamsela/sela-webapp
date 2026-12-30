@@ -677,18 +677,17 @@ export const MANUAL: ManualPart[] = [
       {
         id: "language-display",
         title: "Language Display",
-        intro: ["The א (Hebrew) and A (English) buttons change which text is shown, not the study. Turn both on to see them side by side."],
+        intro: ["The א, אA and A buttons change which text is shown, not the study."],
         topics: [
           {
             id: "language",
             title: "How do I switch between English and Hebrew?",
             steps: [
-              "Click א (Hebrew) or A (English) to turn it on or off. With both on, they sit side by side.",
+              "Click א (Hebrew), אA (both, side by side) or A (English).",
               "Click the arrow beside א to choose Hebrew text or a transliteration.",
             ],
             result: "Your colors and divisions are the same in every view.",
             details: [
-              "One language is always on: turning off the only one switches to the other.",
               "Sound, letter and affix highlights show only in the Hebrew or transliteration.",
             ],
             keywords: ["english", "hebrew", "parallel", "transliteration", "OHB", "language"],
@@ -1296,7 +1295,7 @@ export const MANUAL: ManualPart[] = [
             id: "affixes-use",
             title: "How do I highlight affix letters?",
             steps: [
-              "Turn on א (Hebrew).",
+              "Switch to the א or אA view.",
               "Open Syntax > PGN Hebrew Affixes.",
               "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
             ],
@@ -1380,7 +1379,7 @@ export const MANUAL: ManualPart[] = [
             id: "letters-use",
             title: "How do I find letter patterns?",
             steps: [
-              "Turn on א (Hebrew).",
+              "Switch to the א or אA view.",
               "Open Sounds > Hebrew Letters Distribution.",
               "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
             ],

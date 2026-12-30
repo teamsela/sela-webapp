@@ -38,7 +38,8 @@ const Harness = ({ start, viewOnly = false }: { start: LanguageMode; viewOnly?: 
 };
 
 const button = (name: string) => screen.getByRole("button", { name });
-const lit = () => ["Hebrew", "English"].filter((name) => button(name).getAttribute("aria-pressed") === "true");
+const lit = () =>
+  ["Hebrew", "Hebrew and English", "English"].filter((name) => button(name).getAttribute("aria-pressed") === "true");
 
 describe("LanguageSwitcher", () => {
   beforeEach(() => {
@@ -46,28 +47,37 @@ describe("LanguageSwitcher", () => {
     vi.mocked(updateMetadataInDb).mockClear();
   });
 
-  it.each([
-    [LanguageMode.Hebrew, "Hebrew", ["English"], LanguageMode.English],
-    [LanguageMode.Hebrew, "English", ["Hebrew", "English"], LanguageMode.Parallel],
-    [LanguageMode.English, "Hebrew", ["Hebrew", "English"], LanguageMode.Parallel],
-    [LanguageMode.English, "English", ["Hebrew"], LanguageMode.Hebrew],
-    [LanguageMode.Parallel, "Hebrew", ["English"], LanguageMode.English],
-    [LanguageMode.Parallel, "English", ["Hebrew"], LanguageMode.Hebrew],
-  ])("from mode %i, clicking %s leaves %j", (start, click, expected, saved) => {
-    render(<Harness start={start} />);
-    fireEvent.click(button(click));
-    expect(lit()).toEqual(expected);
-    expect(metadata.lang).toBe(saved);
-    expect(updateMetadataInDb).toHaveBeenCalledTimes(1);
+  it("reaches every view in one click, with only that one lit", () => {
+    render(<Harness start={LanguageMode.Hebrew} />);
+    const clicks: [string, LanguageMode][] = [
+      ["English", LanguageMode.English],
+      ["Hebrew", LanguageMode.Hebrew],
+      ["Hebrew and English", LanguageMode.Parallel],
+      ["English", LanguageMode.English],
+      ["Hebrew and English", LanguageMode.Parallel],
+      ["Hebrew", LanguageMode.Hebrew],
+    ];
+    clicks.forEach(([name, mode], i) => {
+      fireEvent.click(button(name));
+      expect(lit()).toEqual([name]);
+      expect(metadata.lang).toBe(mode);
+      expect(updateMetadataInDb).toHaveBeenCalledTimes(i + 1);
+    });
+
+    fireEvent.click(button("Hebrew")); // already showing
+    expect(lit()).toEqual(["Hebrew"]);
+    expect(updateMetadataInDb).toHaveBeenCalledTimes(clicks.length);
   });
 
-  it("choosing a Hebrew text while Hebrew is off also shows it", () => {
-    render(<Harness start={LanguageMode.English} />);
+  it.each([
+    [LanguageMode.English, "Hebrew"], // choosing a text also shows it
+    [LanguageMode.Parallel, "Hebrew and English"],
+    [LanguageMode.Hebrew, "Hebrew"],
+  ])("from mode %i, choosing transliteration shows %s", (start, shown) => {
+    render(<Harness start={start} />);
     fireEvent.click(button("Hebrew text options"));
-    expect(lit()).toEqual(["English"]);
-
     fireEvent.click(button("Transliteration"));
-    expect(lit()).toEqual(["Hebrew", "English"]);
+    expect(lit()).toEqual([shown]);
     expect(metadata.nonEnglishDisplayMode).toBe(NonEnglishDisplayMode.HebrewTransliteration);
     expect(screen.queryByRole("button", { name: "Transliteration" })).toBeNull();
   });
@@ -75,7 +85,7 @@ describe("LanguageSwitcher", () => {
   it("doesn't save in view mode", () => {
     render(<Harness start={LanguageMode.English} viewOnly />);
     fireEvent.click(button("Hebrew"));
-    expect(lit()).toEqual(["Hebrew", "English"]);
+    expect(lit()).toEqual(["Hebrew"]);
     expect(updateMetadataInDb).not.toHaveBeenCalled();
   });
 });
