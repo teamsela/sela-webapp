@@ -462,12 +462,12 @@ Every verse starts on a new line, and poetry keeps its own line divisions. The V
 
 - When a line of poetry wraps, the rest of it is indented, so it doesn't look like a new line.
 - In Parallel, each verse starts at the same height in Hebrew and English. English gets the wider side, because it needs more room.
-- In one language, stanzas sit side by side in one row: scroll sideways to reach those that don't fit, or use `Stack stanzas`.
+- In one language, stanzas sit side by side in one row: scroll sideways to reach those that don't fit, or stack them.
 - Turn it off to compare long lines column by column with uniform boxes.
 
 #### How do I stack stanzas, or set them side by side?
 
-1. Click `Stanzas side by side`, or `Stack stanzas`.
+1. Click the stanza layout button. Its icon shows the layout in use: `Two columns` side by side or `Two rows` stacked.
 
 **You'll see:** Side by side (how a study starts), you can compare stanzas. Stacked, you can read straight down the passage.
 

@@ -653,7 +653,7 @@ export const MANUAL: ManualPart[] = [
             details: [
               "When a line of poetry wraps, the rest of it is indented, so it doesn't look like a new line.",
               "In Parallel, each verse starts at the same height in Hebrew and English. English gets the wider side, because it needs more room.",
-              "In one language, stanzas sit side by side in one row: scroll sideways to reach those that don't fit, or use {{stanza-stack}} Stack stanzas.",
+              "In one language, stanzas sit side by side in one row: scroll sideways to reach those that don't fit, or stack them.",
               "Turn it off to compare long lines column by column with uniform boxes.",
             ],
             keywords: ["reader view", "read mode", "paragraph", "verse by verse", "word wrap", "scroll"],
@@ -662,8 +662,8 @@ export const MANUAL: ManualPart[] = [
             id: "stanza-stack",
             title: "How do I stack stanzas, or set them side by side?",
             icon: "stanza-stack",
-            button: "Stack stanzas",
-            steps: ["Click {{stanza-side}} Stanzas side by side, or {{stanza-stack}} Stack stanzas."],
+            button: "Stanza layout",
+            steps: ["Click the stanza layout button. Its icon shows the layout in use: {{stanza-side}} side by side or {{stanza-stack}} stacked."],
             result: "Side by side (how a study starts), you can compare stanzas. Stacked, you can read straight down the passage.",
             details: [
               "The choice is saved with the study. It only changes the view, not your divisions.",

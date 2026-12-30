@@ -945,40 +945,35 @@ export const CloneStudyBtn = ({
 
 /*
   How a single language lays out its stanzas: side by side (the default) or
-  stacked. Both choices always show, with the one in use lit. Parallel always
-  stacks, so there "stacked" is lit and the user's own choice is kept for when
-  they go back to one language.
+  stacked. The icon shows the layout in use and turns when it is clicked.
+  Parallel always stacks, so there it shows stacked and can't be used; the
+  user's own choice is kept for when they go back to one language.
 */
-export const StanzaLayoutSwitch = () => {
+export const StanzaLayoutBtn = () => {
   const { ctxStackStanzas, ctxSetStackStanzas, ctxLanguageMode, ctxPassageProps, ctxStudyId, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
 
   const isParallel = ctxLanguageMode === LanguageMode.Parallel;
   const availability = stanzaLayoutAvailability({ isParallel, stanzaCount: ctxPassageProps.stanzaProps.length });
   const isStacked = isParallel || ctxStackStanzas;
 
-  const choose = (stacked: boolean) => {
-    if (stacked === ctxStackStanzas) return;
-    ctxStudyMetadata.stackStanzas = stacked;
-    ctxSetStackStanzas(stacked);
+  const handleClick = () => {
+    ctxStudyMetadata.stackStanzas = !ctxStackStanzas;
+    ctxSetStackStanzas(!ctxStackStanzas);
     if (!ctxInViewMode) {
       updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
     }
   };
 
+  const layout = isStacked ? "Stanzas stacked" : "Stanzas side by side";
+  const next = isStacked ? "click to set side by side" : "click to stack";
   return (
-    <div role="group" aria-label="Stanza layout" className="flex rounded-md border border-stroke">
-      {[false, true].map((stacked) => (
-        <ToolbarButton
-          key={String(stacked)}
-          label={stacked ? "Stack stanzas" : "Stanzas side by side"}
-          availability={availability}
-          pressed={isStacked === stacked}
-          onClick={() => choose(stacked)}
-        >
-          <StanzaLayoutIcon stacked={stacked} />
-        </ToolbarButton>
-      ))}
-    </div>
+    <ToolbarButton
+      label={availability.enabled ? `${layout} (${next})` : layout}
+      availability={availability}
+      onClick={handleClick}
+    >
+      <StanzaLayoutIcon stacked={isStacked} />
+    </ToolbarButton>
   );
 };
 

@@ -206,19 +206,19 @@ export const EditGlossIcon = (p: IconProps) => (
   </Svg>
 );
 
-/* Stanza layout: two stanza boxes, beside each other or one above the other. */
+/*
+  Stanza layout: two stanza boxes, stacked or (turned a quarter) side by side.
+  The line of text in each box stays horizontal, the way the text reads.
+*/
 export const StanzaLayoutIcon = ({ stacked, ...p }: IconProps & { stacked: boolean }) => (
   <Svg {...p}>
-    {stacked ? (
-      <>
-        <rect x="2.5" y="3.5" width="19" height="7" rx="2" />
-        <rect x="2.5" y="13.5" width="19" height="7" rx="2" />
-      </>
-    ) : (
-      <>
-        <rect x="2.5" y="3.5" width="8" height="17" rx="2" />
-        <rect x="13.5" y="3.5" width="8" height="17" rx="2" />
-      </>
-    )}
+    <g
+      className="transition-transform duration-200 motion-reduce:transition-none"
+      style={{ transform: stacked ? undefined : "rotate(90deg)", transformOrigin: "12px 12px" }}
+    >
+      <rect x="2.5" y="2.5" width="19" height="8" rx="2" />
+      <rect x="2.5" y="13.5" width="19" height="8" rx="2" />
+    </g>
+    <path d={stacked ? "M6 6.5h12M6 17.5h12" : "M5.4 12h2.2M16.4 12h2.2"} strokeWidth={1.8} />
   </Svg>
 );

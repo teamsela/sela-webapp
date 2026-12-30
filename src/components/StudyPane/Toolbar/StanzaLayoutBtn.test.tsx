@@ -11,7 +11,7 @@ vi.mock("../index", async () => {
 });
 vi.mock("@/lib/studyPersistence", () => ({ updateMetadataInDb: vi.fn() }));
 
-import { StanzaLayoutSwitch } from "./Buttons";
+import { StanzaLayoutBtn } from "./Buttons";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { FormatContext } from "../index";
 
@@ -31,52 +31,52 @@ const Harness = ({ language = LanguageMode.English, stanzas = 2, viewOnly = fals
         ctxInViewMode: viewOnly,
       } as any}
     >
-      <StanzaLayoutSwitch />
+      <StanzaLayoutBtn />
     </FormatContext.Provider>
   );
 };
 
-const sideBySide = () => screen.getByRole("button", { name: "Stanzas side by side" });
-const stack = () => screen.getByRole("button", { name: "Stack stanzas" });
-const lit = (button: HTMLElement) => button.getAttribute("aria-pressed") === "true";
+const button = () => screen.getByRole("button");
+const name = () => button().getAttribute("aria-label");
 
-describe("StanzaLayoutSwitch", () => {
+describe("StanzaLayoutBtn", () => {
   beforeEach(() => {
     delete metadata.stackStanzas;
     vi.mocked(updateMetadataInDb).mockClear();
   });
 
-  it("starts side by side in one language, and saves a change", () => {
+  it("starts side by side in one language, and saves each change", () => {
     render(<Harness />);
-    expect([lit(sideBySide()), lit(stack())]).toEqual([true, false]);
+    expect(name()).toMatch(/^Stanzas side by side/);
 
-    fireEvent.click(sideBySide());
-    expect(updateMetadataInDb).not.toHaveBeenCalled();
-
-    fireEvent.click(stack());
-    expect([lit(sideBySide()), lit(stack())]).toEqual([false, true]);
+    fireEvent.click(button());
+    expect(name()).toMatch(/^Stanzas stacked/);
     expect(updateMetadataInDb).toHaveBeenCalledWith("s1", expect.objectContaining({ stackStanzas: true }));
+
+    fireEvent.click(button());
+    expect(name()).toMatch(/^Stanzas side by side/);
+    expect(metadata.stackStanzas).toBe(false);
   });
 
-  it("is locked to stacked in parallel, and keeps the choice made for one language", () => {
+  it("shows stacked and can't be used in parallel, and keeps the choice made for one language", () => {
     const { rerender } = render(<Harness language={LanguageMode.Parallel} />);
-    expect([lit(sideBySide()), lit(stack())]).toEqual([false, true]);
+    expect(name()).toBe("Stanzas stacked");
+    expect(button().getAttribute("aria-disabled")).toBe("true");
 
-    fireEvent.click(sideBySide());
-    fireEvent.click(stack());
+    fireEvent.click(button());
     expect(updateMetadataInDb).not.toHaveBeenCalled();
 
     rerender(<Harness language={LanguageMode.Hebrew} />);
-    expect(lit(sideBySide())).toBe(true);
+    expect(name()).toMatch(/^Stanzas side by side/);
   });
 
   it("can't be used with only one stanza, and doesn't save in view mode", () => {
     const { rerender } = render(<Harness stanzas={1} />);
-    expect(stack().getAttribute("aria-disabled")).toBe("true");
+    expect(button().getAttribute("aria-disabled")).toBe("true");
 
     rerender(<Harness viewOnly />);
-    fireEvent.click(stack());
-    expect(lit(stack())).toBe(true);
+    fireEvent.click(button());
+    expect(name()).toMatch(/^Stanzas stacked/);
     expect(updateMetadataInDb).not.toHaveBeenCalled();
   });
 });

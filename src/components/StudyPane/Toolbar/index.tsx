@@ -3,7 +3,7 @@ import React, { useContext, useState } from "react";
 import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn, 
   IndentBtn, UniformWidthBtn, StructureUpdateBtn, CloneStudyBtn, 
   ClearAllFormatBtn, EditWordBtn, BoxlessBtn,
-  StanzaLayoutSwitch, WrapTextBtn} from "./Buttons";
+  StanzaLayoutBtn, WrapTextBtn} from "./Buttons";
 import ScaleDropDown from "./ScaleDropDown";
 import { FormatContext } from '../index';
 import { ColorActionType, StructureUpdateType, BoxDisplayConfig, LanguageMode } from "@/lib/types";
@@ -75,10 +75,12 @@ const Toolbar = ({
               <div className="flex h-8 basis-1/3 items-center justify-left">
                 <ScaleDropDown setScaleValue={setScaleValue} />
                 <UniformWidthBtn setBoxStyle={setBoxStyle} />
-                <WrapTextBtn />
-                <StanzaLayoutSwitch />
               </div>
               <div className="flex h-8 basis-2/3 items-center justify-end gap-3">
+                <div className="flex items-center gap-1">
+                  <WrapTextBtn />
+                  <StanzaLayoutBtn />
+                </div>
                 <LanguageSwitcher />
                 {
                   (study.model || study.scriptura || study.tutorial) &&
@@ -124,20 +126,21 @@ const Toolbar = ({
                   <StructureUpdateBtn updateType={StructureUpdateType.mergeWithPrevStrophe} toolTip="Merge with previous strophe" />
                   <StructureUpdateBtn updateType={StructureUpdateType.mergeWithNextStrophe} toolTip="Merge with next strophe" />
                 </Group>
-                <Group section="Stanza" tour="group-stanza" info={info}>
+                <Group section="Stanza" tour="group-stanza" info={info} last>
                   <StructureUpdateBtn updateType={StructureUpdateType.newStanza} toolTip="New stanza" />
                   <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithNextStanza : StructureUpdateType.mergeWithPrevStanza} toolTip={isHebrew ? "Merge with next stanza" : "Merge with previous stanza"} />
                   <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithPrevStanza : StructureUpdateType.mergeWithNextStanza} toolTip={isHebrew ? "Merge with previous stanza" : "Merge with next stanza"} />
                 </Group>
-                <Group section="View" tour="group-view" info={info}>
-                  <WrapTextBtn />
-                  <StanzaLayoutSwitch />
-                </Group>
               </div>
-              <div className="flex h-10 flex-row items-center">
-                <LanguageSwitcher />
+              {/* How the passage is shown, apart from the tools that edit it. */}
+              <div className="flex flex-row items-end">
+                <Group section="View" tour="group-view" info={info} last>
+                  <WrapTextBtn />
+                  <StanzaLayoutBtn />
+                </Group>
+                <div className="flex h-10 items-center"><LanguageSwitcher /></div>
                 {ctxPracticeMode && (
-                  <div className="ml-3">
+                  <div className="ml-3 flex h-10 items-center">
                     <CloneStudyBtn setCloneStudyOpen={setCloneStudyOpen} />
                   </div>
                 )}
