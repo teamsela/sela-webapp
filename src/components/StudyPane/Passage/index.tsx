@@ -86,6 +86,9 @@ const Passage = ({
   // Wrapped text needs none of this: its columns split the screen evenly.
   const needsSharedWidth = !ctxWrapText && (hasAnyStropheHeading || headingDraftOpen);
   const [rowLock] = useState(createRowLock);
+  // Clipped, so the hidden tooltips at the edges can't let it scroll sideways.
+  // Side-by-side stanzas do scroll when they don't all fit.
+  const fitsScreen = isParallel || ctxPassageProps.stanzaProps.length === 1;
 
   const [hebColNode, setHebColNode] = useState<HTMLDivElement | null>(null);
   const [glossColNode, setGlossColNode] = useState<HTMLDivElement | null>(null);
@@ -684,9 +687,8 @@ const Passage = ({
       <div className="h-4 w-full" />
       {/* displayMode: this new class is here in case we need to redefine how 'fit' in zoom in/out feature works for parallel display mode */}
       {/* selaPassage is causing selection box shifting bug */}
-      {/* Wrapped text never scrolls sideways: the hidden button tooltips at the edges would otherwise let it scroll. */}
       <div
-        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxWrapText ? 'w-full min-w-0 overflow-x-clip' : ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}
+        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxWrapText ? `w-full min-w-0 ${fitsScreen ? 'overflow-x-clip' : ''}` : ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}
         id='selaPassage'
       >
         { ctxLanguageMode == LanguageMode.English && 

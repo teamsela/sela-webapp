@@ -647,11 +647,11 @@ export const MANUAL: ManualPart[] = [
             icon: "wrap",
             button: "Wrap text",
             steps: ["Click {{wrap}} Wrap text. It is on to begin with; click again to switch."],
-            result: "On, everything fits the screen. Off, each line stays on one row and you scroll sideways.",
+            result: "On, no line is wider than the screen. Off, each line stays on one row and you scroll sideways.",
             details: [
               "When a line of poetry wraps, the rest of it is indented, so it doesn't look like a new line.",
               "In Parallel, each verse starts at the same height in Hebrew and English.",
-              "In one language, the stanzas of a poem sit side by side, and those that don't fit move to the next row. Narrative stanzas stack.",
+              "In one language, stanzas always sit side by side in one row, so you can compare them. Scroll sideways to reach those that don't fit.",
               "Turn it off to compare long lines column by column with uniform boxes.",
             ],
             keywords: ["reader view", "read mode", "paragraph", "verse by verse", "word wrap", "scroll"],

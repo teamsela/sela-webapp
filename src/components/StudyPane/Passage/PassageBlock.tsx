@@ -54,21 +54,19 @@ export const PassageBlock = ({
   }
 
   const isParallel = ctxLanguageMode == LanguageMode.Parallel;
-  // In a single language, poetry sets its stanzas side by side for comparison.
-  const shouldStackStanzas = isParallel || !ctxPassageProps.isPoetry;
-  // Wrapped, the passage fits the screen: in parallel the two languages share
-  // its width evenly, and side-by-side stanzas flow onto further rows.
-  // Unwrapped, everything grows to its longest line and the page scrolls.
-  const stackedWidthClass = ctxWrapText ? 'w-full min-w-0' : isParallel ? 'w-fit max-w-none' : 'w-max min-w-full shrink-0';
-  const stanzaLayoutClass = shouldStackStanzas
-    ? `flex-col ${stackedWidthClass} gap-2`
-    : ctxWrapText ? 'flex-row flex-wrap w-full min-w-0' : 'flex-row max-w-[600px]';
+  // Parallel stacks the stanzas. A single language sets them side by side as
+  // columns in one row: read a stanza top to bottom, then go to the next.
+  // Wrapped, parallel splits the screen evenly between the two languages, and
+  // each side-by-side stanza limits its own width (see StanzaBlock).
+  const stanzaLayoutClass = isParallel
+    ? `flex-col gap-2 ${ctxWrapText ? 'w-full min-w-0' : 'w-fit max-w-none'}`
+    : `flex-row ${ctxWrapText ? 'w-full min-w-0' : 'max-w-[600px]'}`;
   const passageWidthClass = isParallel && ctxWrapText && displayMode !== "counter"
     ? `flex-1 basis-0 min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
     : ctxWrapText && !isParallel
     ? `w-full min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
     : isNonEnglish
-    ? `hbFont ${isParallel ? 'w-fit max-w-none shrink-0' : shouldStackStanzas ? 'w-[100%]' : 'w-[70%]'}`
+    ? `hbFont ${isParallel ? 'w-fit max-w-none shrink-0' : 'w-[70%]'}`
     : isParallel ? 'w-fit max-w-none shrink-0' : 'w-[100%]';
 
   // The counter column auto-sizes (w-fit via passageWidthClass) to its widest
@@ -78,15 +76,9 @@ export const PassageBlock = ({
     ? (ctxInTextCounterOn ? "shrink-0" : "hidden")
     : "";
 
-  // Single-language in-text counter: when the stanzas stack vertically
-  // (narrative), every stanza's counter column lines up in
-  // the same left gutter, so repeating the WORDS/UNITS pill on each is
-  // redundant — show it only on the first non-collapsed stanza. When the
-  // stanzas sit side by side (poetry) each keeps its own pill.
-  // The parallel-mode counter column (CounterStanzaBlock) also uses this index
-  // so the single visible pill lands on the first expanded stanza — otherwise a
-  // collapsed first stanza would hide the label entirely.
-  const stanzasStacked = !isParallel && shouldStackStanzas;
+  // The parallel counter column shows one WORDS/UNITS pill, on the first
+  // expanded stanza (a collapsed first stanza would hide it). Side by side,
+  // each stanza keeps its own.
   const firstExpandedStanzaIdx = ctxPassageProps.stanzaProps.findIndex(
     (stanza) => (stanza.metadata?.expanded ?? true) !== false
   );
@@ -112,12 +104,11 @@ export const PassageBlock = ({
                     showLabel={stanzaIdx === firstExpandedStanzaIdx}
                   />
                 ))
-              : ctxPassageProps.stanzaProps.map((stanza, stanzaIdx) => {
+              : ctxPassageProps.stanzaProps.map((stanza) => {
                   return (
                       <StanzaBlock
                         stanzaProps={stanza}
                         key={stanza.stanzaId}
-                        showCounterLabel={!stanzasStacked || stanzaIdx === firstExpandedStanzaIdx}
                       />
                   )
                 })

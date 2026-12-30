@@ -1,6 +1,6 @@
 import { LanguageMode } from "@/lib/types";
 import { StanzaProps } from "@/lib/data";
-import { useContext, useEffect, useState, useRef, useMemo } from "react";
+import React, { useContext, useEffect, useState, useRef, useMemo } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "..";
 import { StropheBlock } from "./StropheBlock";
 import { CounterStropheBlock } from "./CounterStropheBlock";
@@ -10,20 +10,21 @@ import { LanguageContext } from "./PassageBlock";
 import { getReadableTextColor } from "@/lib/color";
 import { PassageTip } from './PassageTip';
 
-// Side-by-side stanzas with wrapped text: each takes the width of its longest
-// line, up to half the screen, so one long line can't push its neighbour onto
-// the next row. Under 1100px half is too narrow to read, so it may take it all.
-const SIDE_BY_SIDE_MAX_WIDTH = "clamp(50%, (1100px - 100%) * 9999, 100%)";
+// Side-by-side stanzas with wrapped text: each is as wide as its longest line,
+// up to the screen. A narrative verse is nearly always longer than that, so
+// there a stanza stops at half the screen, to leave room to compare it with
+// the next (unless half would be too narrow to read, under 1100px).
+const HALF_SCREEN = "clamp(50%, (1100px - 100%) * 9999, 100%)";
+const sideBySideWidth = (stanzaCount: number, isPoetry: boolean, expanded: boolean): React.CSSProperties => ({
+  maxWidth: !isPoetry && stanzaCount > 1 ? HALF_SCREEN : "100%",
+  // Short stanzas share the same 600px they have with wrapping off.
+  minWidth: expanded ? `min(100%, ${600 / stanzaCount}px)` : undefined,
+});
 
 export const StanzaBlock = ({
   stanzaProps,
-  showCounterLabel = true,
 }: {
   stanzaProps: StanzaProps,
-  // Whether this stanza's counter stack shows the WORDS/UNITS pill. False for
-  // all but the first non-collapsed stanza when stanzas are stacked vertically
-  // (narrative), where one label at the top is enough.
-  showCounterLabel?: boolean,
 }) => {
 
   const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxWrapText, ctxPassageProps, ctxInTextCounterOn, ctxCounterMode } = useContext(FormatContext);
@@ -42,9 +43,7 @@ export const StanzaBlock = ({
   );
 
   const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel;
-  // Narrative stanzas stack at full width; poetry's sit side by side (see PassageBlock).
-  const isStretched = ctxLanguageMode != LanguageMode.Parallel && !ctxPassageProps.isPoetry;
-  const flowsOntoRows = ctxLanguageMode != LanguageMode.Parallel && !isStretched && ctxWrapText;
+  const wrapsSideBySide = ctxWrapText && ctxLanguageMode != LanguageMode.Parallel;
   const isParallelMode = ctxLanguageMode == LanguageMode.Parallel;
   // With wrapped text an expanded stanza gives its side margin to the text: the
   // collapse button only needs the heading row.
@@ -270,8 +269,8 @@ export const StanzaBlock = ({
       <div
       key={"stanza_" + stanzaProps.stanzaId}
       data-stanza-block={stanzaProps.stanzaId}
-      style={flowsOntoRows && ctxPassageProps.stanzaProps.length > 1 ? { maxWidth: SIDE_BY_SIDE_MAX_WIDTH } : undefined}
-      className={`relative flex flex-col ${ctxLanguageMode == LanguageMode.Parallel || useCounterColumns ? '' : 'pt-10'} ${isStretched ? 'w-full min-w-0 flex-1 grow' : flowsOntoRows ? 'max-w-full min-w-0 flex-[0_1_auto]' : 'grow-0'} ${expanded && !flowsOntoRows ? 'flex-1' : ''} ${stanzaHorizontalPaddingClass} rounded border`}
+      style={wrapsSideBySide ? sideBySideWidth(ctxPassageProps.stanzaProps.length, Boolean(ctxPassageProps.isPoetry), expanded) : undefined}
+      className={`relative flex flex-col ${ctxLanguageMode == LanguageMode.Parallel || useCounterColumns ? '' : 'pt-10'} ${wrapsSideBySide ? 'flex-none' : `grow-0 ${expanded ? 'flex-1' : ''}`} ${stanzaHorizontalPaddingClass} rounded border`}
       >
       <div
         // Raised while hovered or focused, so its tooltip draws over the
@@ -332,17 +331,15 @@ export const StanzaBlock = ({
           <div className="flex flex-col shrink-0 ms-1">
             {/* h-10 slot always present (keeps the counter column's strophes
                 row-aligned with the language column, whose stanza-heading row is
-                also h-10); the pill itself only shows when showCounterLabel. */}
+                also h-10). */}
             <div className="flex h-10 items-center justify-center" aria-hidden="true">
-              {showCounterLabel && (
-                // Both labels share one grid cell so the blue pill always sizes
-                // to the wider word (WORDS); only the active mode is visible, so
-                // toggling Words/Units keeps the pill width fixed.
-                <span className="select-none rounded-sm bg-primary px-2.5 h-8 grid place-items-center text-[10px] font-semibold uppercase tracking-wide text-white">
-                  <span className={`col-start-1 row-start-1 whitespace-nowrap ${counterShowsUnits ? "" : "invisible"}`}>Units</span>
-                  <span className={`col-start-1 row-start-1 whitespace-nowrap ${counterShowsUnits ? "invisible" : ""}`}>Words</span>
-                </span>
-              )}
+              {/* Both labels share one grid cell so the blue pill always sizes
+                  to the wider word (WORDS); only the active mode is visible, so
+                  toggling Words/Units keeps the pill width fixed. */}
+              <span className="select-none rounded-sm bg-primary px-2.5 h-8 grid place-items-center text-[10px] font-semibold uppercase tracking-wide text-white">
+                <span className={`col-start-1 row-start-1 whitespace-nowrap ${counterShowsUnits ? "" : "invisible"}`}>Units</span>
+                <span className={`col-start-1 row-start-1 whitespace-nowrap ${counterShowsUnits ? "invisible" : ""}`}>Words</span>
+              </span>
             </div>
             {stanzaProps.strophes.map((strophe) => (
               <CounterStropheBlock
@@ -371,7 +368,7 @@ export const StanzaBlock = ({
           </div>
         </div>
       ) : (
-        <div className={`flex flex-col ${ctxLanguageMode == LanguageMode.Parallel || isStretched ? 'w-full min-w-0' : ''}`}>
+        <div className={`flex flex-col ${ctxLanguageMode == LanguageMode.Parallel ? 'w-full min-w-0' : ''}`}>
         {
             stanzaProps.strophes.map((strophe) => {
                 return (

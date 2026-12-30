@@ -456,13 +456,13 @@ Every verse starts on a new line, and poetry keeps its own line divisions. The W
 
 1. Click `Wrap text`. It is on to begin with; click again to switch.
 
-**You'll see:** On, everything fits the screen. Off, each line stays on one row and you scroll sideways.
+**You'll see:** On, no line is wider than the screen. Off, each line stays on one row and you scroll sideways.
 
 **Good to know:**
 
 - When a line of poetry wraps, the rest of it is indented, so it doesn't look like a new line.
 - In Parallel, each verse starts at the same height in Hebrew and English.
-- In one language, the stanzas of a poem sit side by side, and those that don't fit move to the next row. Narrative stanzas stack.
+- In one language, stanzas always sit side by side in one row, so you can compare them. Scroll sideways to reach those that don't fit.
 - Turn it off to compare long lines column by column with uniform boxes.
 
 ### Language Display
