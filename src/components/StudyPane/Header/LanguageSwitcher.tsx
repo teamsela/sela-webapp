@@ -30,7 +30,7 @@ const getDropdownOptions = (mode: LanguageMode): DropdownOption[] => {
 };
 
 const Chevron = () => (
-  <svg width="10" height="6" viewBox="0 0 10 6" className="opacity-60">
+  <svg width="8" height="5" viewBox="0 0 10 6" className="opacity-60">
     <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
@@ -111,7 +111,7 @@ const LanguageSwitcher = () => {
             aria-label={LANGUAGE_TOOLTIP[mode]}
             aria-pressed={isActive}
             onClick={() => handleMainClick(mode)}
-            className="flex items-center rounded-md pl-2.5 pr-1 text-lg font-medium leading-none hover:text-primary"
+            className="flex items-center rounded-md pl-1.5 pr-0.5 text-lg font-medium leading-none hover:text-primary"
           >
             {label}
           </button>
@@ -124,7 +124,7 @@ const LanguageSwitcher = () => {
           aria-label={`${LANGUAGE_TOOLTIP[mode]}: text options`}
           aria-expanded={isActive && dropdownOpen}
           onClick={() => handleChevronClick(mode)}
-          className="flex items-center rounded-md pl-0.5 pr-2 hover:text-primary"
+          className="flex items-center rounded-md pl-0.5 pr-1 hover:text-primary"
         >
           <Chevron />
         </button>
@@ -134,14 +134,14 @@ const LanguageSwitcher = () => {
 
   return (
     <div className="relative" ref={ref} data-tour="language-switcher">
-      <div role="group" aria-label="Language" className="flex items-center gap-1 max-[1420px]:gap-0">
+      <div role="group" aria-label="Language" className="flex items-center gap-0.5 max-[1420px]:gap-0">
         {renderLangButton(LanguageMode.English, "A")}
         {renderLangButton(LanguageMode.Parallel, "Aא")}
         {renderLangButton(LanguageMode.Hebrew, "א")}
       </div>
 
       {dropdownOpen && (
-        <div data-tour="language-dropdown" className={`absolute top-full mt-1 z-50 min-w-[280px] rounded-md border border-stroke bg-white py-1 shadow-card right-0`}>
+        <div data-tour="language-dropdown" className="absolute right-0 top-full z-50 mt-1 min-w-[280px] rounded-md border border-stroke bg-white py-1 shadow-card">
           {options.map((opt) => (
             <button
               key={opt.label}
