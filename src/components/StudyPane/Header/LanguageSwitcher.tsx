@@ -8,13 +8,14 @@ import { updateMetadataInDb } from "@/lib/studyPersistence";
   Which text the page shows, in the order the page shows them: the left side
   (Hebrew), both side by side, or the right side (English). One is always lit.
 
-  A side with more than one text to choose from has an arrow that lists them.
-  English has only the gloss for now.
+  While a side is showing, an arrow on its button lists the texts it can show.
+  English has only the gloss for now, so no arrow. The middle button never has
+  one: it only shows both sides.
 */
 const VIEWS = [
-  { mode: LanguageMode.Hebrew, letters: "א", name: "Hebrew", hasMenu: true },
-  { mode: LanguageMode.Parallel, letters: "אA", name: "Hebrew and English", hasMenu: false },
-  { mode: LanguageMode.English, letters: "A", name: "English", hasMenu: false },
+  { mode: LanguageMode.Hebrew, letters: "א", name: "Hebrew" },
+  { mode: LanguageMode.Parallel, letters: "אA", name: "Hebrew and English" },
+  { mode: LanguageMode.English, letters: "A", name: "English" },
 ];
 
 const HEBREW_TEXTS = [
@@ -58,15 +59,11 @@ const LanguageSwitcher = () => {
     }
   };
 
-  const setMode = (mode: LanguageMode) => {
-    ctxStudyMetadata.lang = mode;
-    ctxSetLanguageMode(mode);
-  };
-
   const showView = (mode: LanguageMode) => {
     setMenuOpen(false);
     if (mode === ctxLanguageMode) return;
-    setMode(mode);
+    ctxStudyMetadata.lang = mode;
+    ctxSetLanguageMode(mode);
     save();
   };
 
@@ -74,16 +71,15 @@ const LanguageSwitcher = () => {
     setMenuOpen(false);
     ctxStudyMetadata.nonEnglishDisplayMode = value;
     ctxSetNonEnglishDisplayMode(value);
-    // Choosing a text also shows it.
-    if (ctxLanguageMode === LanguageMode.English) setMode(LanguageMode.Hebrew);
     save();
   };
 
   return (
     <div className="relative" ref={ref} data-tour="language-switcher">
       <div role="group" aria-label="Language" className="flex items-center gap-1 max-[1420px]:gap-0">
-        {VIEWS.map(({ mode, letters, name, hasMenu }) => {
+        {VIEWS.map(({ mode, letters, name }) => {
           const isOn = ctxLanguageMode === mode;
+          const hasMenu = mode === LanguageMode.Hebrew && ctxLanguageMode !== LanguageMode.English;
           return (
             // The same square as every toolbar button, arrow included.
             <div key={mode} className={`flex h-9 w-9 items-stretch rounded-md ${isOn ? "bg-primary/10 text-primary" : ""}`}>

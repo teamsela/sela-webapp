@@ -70,16 +70,26 @@ describe("LanguageSwitcher", () => {
   });
 
   it.each([
-    [LanguageMode.English, "Hebrew"], // choosing a text also shows it
     [LanguageMode.Parallel, "Hebrew and English"],
     [LanguageMode.Hebrew, "Hebrew"],
-  ])("from mode %i, choosing transliteration shows %s", (start, shown) => {
+  ])("in mode %i, choosing transliteration stays in %s", (start, shown) => {
     render(<Harness start={start} />);
     fireEvent.click(button("Hebrew text options"));
     fireEvent.click(button("Transliteration"));
     expect(lit()).toEqual([shown]);
     expect(metadata.nonEnglishDisplayMode).toBe(NonEnglishDisplayMode.HebrewTransliteration);
     expect(screen.queryByRole("button", { name: "Transliteration" })).toBeNull();
+  });
+
+  it("offers the Hebrew texts only while Hebrew is showing", () => {
+    render(<Harness start={LanguageMode.Parallel} />);
+    fireEvent.click(button("Hebrew text options"));
+    fireEvent.click(button("English"));
+    expect(screen.queryByRole("button", { name: "Hebrew text options" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Transliteration" })).toBeNull();
+
+    fireEvent.click(button("Hebrew"));
+    expect(button("Hebrew text options")).toBeTruthy();
   });
 
   it("doesn't save in view mode", () => {

@@ -485,7 +485,7 @@ The א, אA and A buttons change which text is shown, not the study.
 #### How do I switch between English and Hebrew?
 
 1. Click א (Hebrew), אA (both, side by side) or A (English).
-2. Click the arrow beside א to choose Hebrew text or a transliteration.
+2. With the Hebrew showing, click the arrow beside א to choose Hebrew text or a transliteration.
 
 **You'll see:** Your colors and divisions are the same in every view.
 

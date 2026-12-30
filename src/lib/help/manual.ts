@@ -684,7 +684,7 @@ export const MANUAL: ManualPart[] = [
             title: "How do I switch between English and Hebrew?",
             steps: [
               "Click א (Hebrew), אA (both, side by side) or A (English).",
-              "Click the arrow beside א to choose Hebrew text or a transliteration.",
+              "With the Hebrew showing, click the arrow beside א to choose Hebrew text or a transliteration.",
             ],
             result: "Your colors and divisions are the same in every view.",
             details: [
