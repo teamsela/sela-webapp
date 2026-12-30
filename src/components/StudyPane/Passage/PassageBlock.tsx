@@ -55,11 +55,16 @@ export const PassageBlock = ({
 
   const isParallel = ctxLanguageMode == LanguageMode.Parallel;
   const shouldStackStanzas = isParallel || ctxReadmeBtnOn;
-  const stackedWidthClass = isParallel ? 'w-fit max-w-none' : 'w-[100%] max-w-[100%]';
+  // Reader view fits the screen: in parallel the two languages share its width
+  // evenly and wrap, rather than growing to fit their longest line.
+  const isReaderParallel = isParallel && ctxReadmeBtnOn;
+  const stackedWidthClass = isReaderParallel ? 'w-full min-w-0' : isParallel ? 'w-fit max-w-none' : 'w-[100%] max-w-[100%]';
   const stanzaLayoutClass = shouldStackStanzas
     ? `flex-col ${stackedWidthClass} gap-2`
     : `flex-row max-w-[600px]`;
-  const passageWidthClass = ctxReadmeBtnOn && !isParallel
+  const passageWidthClass = isReaderParallel && displayMode !== "counter"
+    ? `flex-1 basis-0 min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
+    : ctxReadmeBtnOn && !isParallel
     ? `w-full min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
     : isNonEnglish
     ? `hbFont ${isParallel ? 'w-fit max-w-none shrink-0' : shouldStackStanzas ? 'w-[100%]' : 'w-[70%]'}`

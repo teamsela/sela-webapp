@@ -736,7 +736,7 @@ const StudyPane = ({
     let initPassageProps : PassageProps = mergeData(
       passageData.bibleData,
       studyMetadata,
-      { useSourceStanzaBreaks: readmeBtnOn }
+      { useSourceStanzaBreaks: readmeBtnOn, book: passageData.study.book }
     );
     setPassageProps(initPassageProps);
     

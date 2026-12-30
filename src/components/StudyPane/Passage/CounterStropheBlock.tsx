@@ -3,6 +3,7 @@ import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "../inde
 import { StropheProps } from "@/lib/data";
 import { BoxDisplayStyle } from "@/lib/types";
 import { countLineUnits, readStropheHeading } from "@/lib/counter";
+import { ReaderRow } from "./ReaderRow";
 import { StropheAlignContext, useHeadingDraftHeight } from "./stropheAlign";
 
 // Vertical geometry of a single word cell, mirrored from WordBlock + StropheBlock
@@ -51,7 +52,7 @@ export const CounterStropheBlock = ({
   // is invisible — the numbers just float on the white column.
   bordered?: boolean;
 }) => {
-  const { ctxBoxDisplayConfig, ctxCounterMode, ctxStudyNotes, ctxActiveLayerId } =
+  const { ctxBoxDisplayConfig, ctxCounterMode, ctxStudyNotes, ctxActiveLayerId, ctxReadmeBtnOn } =
     useContext(FormatContext);
   const stropheAlign = useContext(StropheAlignContext);
 
@@ -126,7 +127,7 @@ export const CounterStropheBlock = ({
                 )}
                 {stropheProps.lines.map((line, lineId) => {
                   const lineKey = `counter-strophe-${stropheProps.stropheId}-line-${lineId}`;
-                  return (
+                  const row = (
                     <React.Fragment key={lineKey}>
                       {line.paragraphBreakBefore && <div className="h-6" aria-hidden="true" />}
                       {/* Row wrapper mirrors renderWordRow (flex my-1) */}
@@ -142,6 +143,11 @@ export const CounterStropheBlock = ({
                       </div>
                     </React.Fragment>
                   );
+                  // Reader view wraps its lines, so each count takes its line's height.
+                  const firstWordId = line.words[0].wordId;
+                  return ctxReadmeBtnOn
+                    ? <ReaderRow key={firstWordId} rowKey={firstWordId}>{row}</ReaderRow>
+                    : row;
                 })}
               </div>
             </div>

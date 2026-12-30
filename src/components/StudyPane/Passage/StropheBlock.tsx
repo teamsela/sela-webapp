@@ -13,6 +13,8 @@ import { StropheHeadingEditor, StropheHeadingMirror, useSaveStropheHeading } fro
 import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
 import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
+import { groupReaderRows } from '@/lib/readerLayout';
+import { ReaderRow } from './ReaderRow';
 
 const getLineRenderKey = (stropheId: number, line: StropheProps["lines"][number]) => {
   const firstWordId = line.words[0]?.wordId ?? "empty";
@@ -269,17 +271,14 @@ export const StropheBlock = ({
       );
     });
 
-  // Reader mode normally lets a line wrap to fill the reading width. When the
-  // in-text counter is on (single or parallel) each line must stay on a single
-  // row so its count box stays aligned, breaking only where the data (or the
-  // user) put a line break. With the counter off, keep wrapping.
-  const wrapReaderLines = ctxReadmeBtnOn && !ctxInTextCounterOn;
+  // Reader mode lets a line wrap to fill the reading width; ReaderRow keeps the
+  // columns beside it (the other language, the counts) in step.
   const renderWordRow = (line: StropheProps["lines"][number], lineId: number) => (
     <div
       data-strophe-line="true"
       data-line-id={line.lineId}
       data-line-start={line.words[0]?.wordId}
-      className={`flex my-1 ${wrapReaderLines ? 'flex-wrap' : ''}`}
+      className={`flex my-1 ${ctxReadmeBtnOn ? 'flex-wrap' : ''}`}
     >
       {renderWords(line, lineId)}
     </div>
@@ -348,8 +347,8 @@ export const StropheBlock = ({
   // The strophe's line list. The in-text counter is rendered as a separate
   // side-by-side stack (single language: StanzaBlock + CounterStropheBlock;
   // parallel: the dedicated counter column), so here we only lay out the words.
-  const renderLines = () =>
-    stropheProps.lines.map((line, lineId) => {
+  const renderLines = () => {
+    const renderLine = (line: StropheProps["lines"][number], lineId: number) => {
       const lineRenderKey = getLineRenderKey(stropheProps.stropheId, line);
       return (
         <React.Fragment key={lineRenderKey}>
@@ -357,7 +356,14 @@ export const StropheBlock = ({
           {renderWordRow(line, lineId)}
         </React.Fragment>
       );
-    });
+    };
+    if (!ctxReadmeBtnOn) return stropheProps.lines.map(renderLine);
+    return groupReaderRows(stropheProps.lines, ctxInTextCounterOn).map((row) => (
+      <ReaderRow key={row[0].words[0].wordId} rowKey={row[0].words[0].wordId}>
+        {row.map((line) => renderLine(line, line.lineId))}
+      </ReaderRow>
+    ));
+  };
 
   return (
     <div 

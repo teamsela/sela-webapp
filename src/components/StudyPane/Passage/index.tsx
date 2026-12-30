@@ -12,16 +12,15 @@ import { eventBus } from "@/lib/eventBus";
 import { headingsOf, saveStudyNotes } from "@/lib/stropheHeadings";
 import { isPracticeMode } from "@/lib/practiceMode";
 import { mergeData, extractIdenticalWordsFromPassage, wordsInSameGroups } from '@/lib/utils';
+import { hasReaderSourceBreak } from '@/lib/readerLayout';
+import { RowLockContext, createRowLock } from './ReaderRow';
 import { useState } from 'react';
 import { useDragToSelect } from '@/hooks/useDragToSelect';
 
 
 // Line-break helpers shared by the structure-edit logic. In reader mode the
-// "source" break is the Bible's own (BSBnewLine / BSBstanzaBreak); otherwise
+// "source" break is a new verse or the Bible's own line division; otherwise
 // it's the folded `newLine`.
-const hasReaderSourceBreak = (word: WordProps) =>
-  Boolean(word.BSBnewLine || word.BSBstanzaBreak);
-
 const hasSourceLineBreak = (word: WordProps, useReadmeParagraphMode: boolean) =>
   useReadmeParagraphMode ? hasReaderSourceBreak(word) : Boolean(word.newLine);
 
@@ -51,7 +50,7 @@ const Passage = ({
     ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxStructureUpdateType, ctxSetStructureUpdateType, ctxAddToHistory, 
     ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxReadmeBtnOn,
-    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode,
+    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode, ctxStudyBook,
   } = useContext(FormatContext);
 
   const nonEnglishDisplayMode =
@@ -98,7 +97,9 @@ const Passage = ({
   // while the box is open and don't shift when it is saved.
   const [headingDrafts] = useState(createHeadingDraftStore);
   const headingDraftOpen = useHeadingDraft(headingDrafts, (draft) => draft !== null);
-  const needsSharedWidth = hasAnyStropheHeading || headingDraftOpen;
+  // Reader view needs none of this: its columns split the screen evenly.
+  const needsSharedWidth = !ctxReadmeBtnOn && (hasAnyStropheHeading || headingDraftOpen);
+  const [rowLock] = useState(createRowLock);
 
   const [hebColNode, setHebColNode] = useState<HTMLDivElement | null>(null);
   const [glossColNode, setGlossColNode] = useState<HTMLDivElement | null>(null);
@@ -211,6 +212,8 @@ const Passage = ({
         };
 
         rangeWords.forEach(w => {
+          // In reader view every verse keeps its own line.
+          if (ctxReadmeBtnOn && w.newVerse) return;
           const hasBreak = hasBreakCandidate(w);
           if (hasBreak) {
             newMetadata.words[w.wordId] = {
@@ -224,8 +227,11 @@ const Passage = ({
           }
         });
 
+        // (Nothing to store when the next word already starts a line, so a line
+        // added in reader view leaves the next verse alone in the study layout.)
         const nextWordId = lastSelectedWordId + 1;
-        if (bibleData.some(word => word.wordId === nextWordId)) {
+        const nextWord = wordById.get(nextWordId);
+        if (nextWord && !hasVisibleLineBreak(nextWord)) {
           newMetadata.words[nextWordId] = {
             ...(newMetadata.words[nextWordId] || {}),
             lineBreak: true,
@@ -561,6 +567,7 @@ const Passage = ({
       ctxSetStudyMetadata(newMetadata);
       const updatedPassageProps = mergeData(bibleData, newMetadata, {
         useSourceStanzaBreaks: ctxReadmeBtnOn,
+        book: ctxStudyBook,
       });
 
       // Build a table mapping new strophe index → word range for matching old
@@ -685,6 +692,7 @@ const Passage = ({
 
   return (
     <StropheAlignContext.Provider value={alignContextValue}>
+    <RowLockContext.Provider value={rowLock}>
     <div
       key={`passage`}
       onMouseDown={handleMouseDown}
@@ -695,8 +703,9 @@ const Passage = ({
       <div className="h-4 w-full" />
       {/* displayMode: this new class is here in case we need to redefine how 'fit' in zoom in/out feature works for parallel display mode */}
       {/* selaPassage is causing selection box shifting bug */}
+      {/* Reader view clips sideways: the hidden button tooltips at the edges would otherwise let it scroll. */}
       <div
-        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxReadmeBtnOn ? 'w-full min-w-0' : ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}
+        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxReadmeBtnOn ? 'w-full min-w-0 overflow-x-clip' : ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}
         id='selaPassage'
       >
         { ctxLanguageMode == LanguageMode.English && 
@@ -707,7 +716,7 @@ const Passage = ({
         { ctxLanguageMode == LanguageMode.Parallel &&
           // px-1 pairs with the columns' px-1 so the outer edges keep the same 8px
           // as the (now un-doubled) 8px gaps between columns.
-          <div className={`flex flex-row mx-auto px-1 ${ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}>
+          <div className={`flex flex-row mx-auto px-1 ${ctxReadmeBtnOn ? 'w-full min-w-0' : 'w-fit max-w-full'}`}>
             <PassageBlock displayMode={nonEnglishDisplayMode} columnRef={setHebColNode} sharedMinWidth={sharedColWidth}/>
             <PassageBlock displayMode="counter"/>
             <PassageBlock displayMode="gloss" columnRef={setGlossColNode} sharedMinWidth={sharedColWidth}/>
@@ -722,6 +731,7 @@ const Passage = ({
       
       {isDragging && <div style={getSelectionBoxStyle()} />}
     </div>
+    </RowLockContext.Provider>
     </StropheAlignContext.Provider>
   );
 };

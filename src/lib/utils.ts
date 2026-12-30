@@ -1,6 +1,7 @@
 import { ColorData, PassageProps, StropheProps, WordProps, StudyMetadata, WordMetadata } from "./data";
 import { psalmBook, genesisBook, isaiahBook, jonahBook, proverbsBook, ecclesiastesBook, songsBook, exodusBook, leviticusBook, numbersBook, deuteronomyBook, joshuaBook, judgesBook, ruthBook, firstSamuelBook, secondSamuelBook, firstKingsBook, secondKingsBook, firstChroniclesBook, secondChroniclesBook, ezraBook, nehemiahBook, estherBook, jobBook, jeremiahBook, lamentationsBook, ezekielBook, danielBook, hoseaBook, joelBook, amosBook, obadiahBook, micahBook, nahumBook, habakkukBook, zephaniahBook, haggaiBook, zechariahBook, malachiBook } from "./chapterCounts";
 import { ColorActionType, StropheHeading } from "./types";
+import { findPoeticVerses, hasReaderSourceBreak, startsNewVerse } from "./readerLayout";
 import { z } from 'zod';
 
 const otBookSchema = z.enum(['genesis', 'exodus', 'leviticus', 'numbers', 'deuteronomy', 
@@ -563,7 +564,7 @@ export function strophesHasSameColor(strophes: StropheProps[], actionType: Color
 export const mergeData = (
   bibleData: WordProps[],
   studyMetadata : StudyMetadata,
-  options?: { useSourceStanzaBreaks?: boolean }
+  options?: { useSourceStanzaBreaks?: boolean; book?: string }
 ) : PassageProps => {
 
   let passageProps : PassageProps = { stanzaProps: [], stanzaCount: 0, stropheCount: 0 }
@@ -572,12 +573,12 @@ export const mergeData = (
   let currentStropheIdx = -1;
   let runningStropheIdx = -1;
   let currentLineIdx = -1;
-  let prevVerseNum = 0;
-  // Reader mode: lay the passage out by the Bible's own (BSB) source breaks
-  // instead of the user's custom strophe/stanza/line divisions.
+  // Reader mode: verse by verse, keeping the Bible's own (BSB) line divisions
+  // within a verse (see readerLayout.ts).
   const useReadmeParagraphMode = options?.useSourceStanzaBreaks === true;
+  const poeticVerses = useReadmeParagraphMode ? findPoeticVerses(bibleData, options?.book) : undefined;
 
-  bibleData.forEach((wordProps) => {
+  bibleData.forEach((wordProps, wordIdx) => {
 
     wordProps.firstStropheInStanza = false;
     wordProps.firstWordInStrophe = false;
@@ -633,22 +634,23 @@ export const mergeData = (
 
     let currentLineData = currentStropheData.lines[currentLineIdx];
     let ignoreNewLine = wordProps.metadata?.ignoreNewLine || false;
-    wordProps.newVerse = prevVerseNum !== 0 && prevVerseNum !== wordProps.verse;
-    const hasSourceLineBreak = useReadmeParagraphMode ? wordProps.BSBnewLine : wordProps.newLine;
+    wordProps.newVerse = startsNewVerse(wordProps, bibleData[wordIdx - 1]);
+    const hasSourceLineBreak = useReadmeParagraphMode ? hasReaderSourceBreak(wordProps) : wordProps.newLine;
     const hasManualLineBreak = Boolean(wordProps.metadata?.lineBreak);
-    // A BSB source stanza break becomes an extra paragraph gap in reader mode,
-    // unless the word already begins a user-defined strophe/stanza (whose own
-    // spacing takes over) — avoids a redundant blank line.
+    // In poetry, a BSB source stanza break becomes an extra gap in reader mode
+    // (prose runs verse by verse with no gaps), unless the word already begins
+    // a user-defined strophe/stanza (whose own spacing takes over) — avoids a
+    // redundant blank line.
     const startsNewParagraph = useReadmeParagraphMode
       && !ignoreNewLine
       && Boolean(wordProps.BSBstanzaBreak)
+      && Boolean(poeticVerses?.has(wordProps))
       && currentLineData !== undefined
       && currentLineData.words.length > 0
       && !startsNewStrophe
       && !startsNewStanza;
     if (
       currentLineData === undefined
-      || startsNewParagraph
       || (!ignoreNewLine && (hasSourceLineBreak || hasManualLineBreak))
     ) {
       currentStropheData.lines.push({
@@ -659,7 +661,7 @@ export const mergeData = (
       currentLineData = currentStropheData.lines[currentLineIdx];
     }
 
-    if (prevVerseNum !== wordProps.verse) {
+    if (wordIdx === 0 || wordProps.newVerse) {
       wordProps.showVerseNum = true;
     }
     wordProps.firstStropheInStanza = (currentStropheIdx === 0);
@@ -669,7 +671,6 @@ export const mergeData = (
     wordProps.stanzaId = currentStanzaIdx;
 
     currentLineData.words.push(wordProps);
-    prevVerseNum = wordProps.verse;
   });
 
   passageProps.stanzaProps.map((stanza) => {

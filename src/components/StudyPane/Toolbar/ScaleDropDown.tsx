@@ -23,7 +23,7 @@ const ScaleDropDown = ({setScaleValue}: {
   const passageDiv = document.getElementById('selaPassage');
   if (passageDiv) {
     if (ctxScaleValue >= 1) { // override the width of the passage to avoid
-      passageDiv.style.width = `${Math.round(1/ctxScaleValue*100)}%`;  
+      passageDiv.style.width = `${100 / ctxScaleValue}%`;  
     }
     passageDiv.style.height = `${passageDiv.offsetHeight * ctxScaleValue}`;
     passageDiv.style.transform = `scale(${ctxScaleValue})`;
@@ -82,7 +82,7 @@ const ScaleDropDown = ({setScaleValue}: {
       return;
     }
     if (scale >= 1) { // override the width of the passage to avoid
-      passageDiv.style.width = `${Math.round(1/scale*100)}%`;  
+      passageDiv.style.width = `${100 / scale}%`;  
     }
     passageDiv.style.height = `${passageDiv.offsetHeight * scale}`;
     passageDiv.style.transform = `scale(${scale})`;

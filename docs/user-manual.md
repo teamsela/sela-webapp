@@ -456,7 +456,12 @@ The button at the right end of the toolbar changes the view, not the study.
 
 1. Click `Reader view`. Click again to return.
 
-**You'll see:** The passage follows the translation's own line and paragraph breaks, with stanzas stacked.
+**You'll see:** Every verse starts on a new line and wraps to fit the screen. Poetry keeps its line divisions.
+
+**Good to know:**
+
+- In Parallel, each verse starts at the same height in Hebrew and English.
+- You can still add and merge lines. They show in the study layout too.
 
 ### Language Display
 

@@ -39,7 +39,11 @@ export const StanzaBlock = ({
   const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel;
   const shouldStretchReadmeStanza = ctxReadmeBtnOn && ctxLanguageMode != LanguageMode.Parallel;
   const isParallelMode = ctxLanguageMode == LanguageMode.Parallel;
-  const stanzaHorizontalPaddingClass = isParallelMode
+  // In reader view an expanded stanza gives its side margin to the text: the
+  // collapse button only needs the heading row.
+  const stanzaHorizontalPaddingClass = isParallelMode && ctxReadmeBtnOn && expanded
+    ? 'px-2'
+    : isParallelMode
     ? (ctxIsHebrew ? 'pl-10 pr-2' : 'pr-10 pl-2')
     : (ctxIsHebrew ? 'pl-2' : 'pr-2');
   const stanzaCollapseButtonSideClass = isParallelMode
