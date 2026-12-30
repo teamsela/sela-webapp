@@ -66,7 +66,8 @@ export const StropheHeadingEditor = ({
   const owner = useId();
   const headingDrafts = useContext(StropheAlignContext)?.headingDrafts;
 
-  // Grow with the text, so a long heading wraps instead of scrolling, and tell
+  // Grow with the text, so a long heading wraps instead of scrolling (the
+  // placeholder never wraps, so an empty box is always one row), and tell
   // the other columns, so they open the same space before the next paint.
   useLayoutEffect(() => {
     const el = ref.current;
@@ -136,7 +137,7 @@ export const StropheHeadingEditor = ({
       aria-label="Strophe heading"
       placeholder="Add strophe heading..."
       dir="auto"
-      className={`block w-full resize-none overflow-hidden rounded border border-primary bg-transparent px-1 py-0.5 text-base font-semibold outline-none placeholder:font-normal placeholder:italic placeholder:opacity-60 ${textClassName}`}
+      className={`block w-full resize-none overflow-hidden rounded border border-primary bg-transparent px-1 py-0.5 text-base font-semibold outline-none placeholder-shown:whitespace-nowrap placeholder:font-normal placeholder:italic placeholder:opacity-60 ${textClassName}`}
       style={{ color }}
     />
   );

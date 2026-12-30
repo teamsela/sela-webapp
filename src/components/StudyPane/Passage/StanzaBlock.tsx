@@ -221,7 +221,7 @@ export const StanzaBlock = ({
           data-tour="stanza-heading"
           data-stanza-id={stanzaProps.stanzaId}
           dir="auto"
-          className={`w-full resize-none rounded border border-primary bg-transparent py-1 text-base font-semibold outline-none ${headingReservedSidePaddingClass}`}
+          className={`w-full resize-none rounded border border-primary bg-transparent py-1 text-base font-semibold outline-none placeholder-shown:whitespace-nowrap ${headingReservedSidePaddingClass}`}
           style={{ color: contrastingForegroundColor }}
           placeholder={placeholderText}
         />
