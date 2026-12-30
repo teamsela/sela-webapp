@@ -21,6 +21,7 @@ const ICON_NAME: Record<ManualIcon, string> = {
   "stanza-new": "New stanza",
   "stanza-prev": "Merge with previous stanza",
   "stanza-next": "Merge with next stanza",
+  "stanza-side": "Stanzas side by side",
   "stanza-stack": "Stack stanzas",
   undo: "Undo",
   redo: "Redo",

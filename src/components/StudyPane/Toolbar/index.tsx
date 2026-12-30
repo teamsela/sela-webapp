@@ -3,7 +3,7 @@ import React, { useContext, useState } from "react";
 import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn, 
   IndentBtn, UniformWidthBtn, StructureUpdateBtn, CloneStudyBtn, 
   ClearAllFormatBtn, EditWordBtn, BoxlessBtn,
-  StackStanzasBtn, WrapTextBtn} from "./Buttons";
+  StanzaLayoutSwitch, WrapTextBtn} from "./Buttons";
 import ScaleDropDown from "./ScaleDropDown";
 import { FormatContext } from '../index';
 import { ColorActionType, StructureUpdateType, BoxDisplayConfig, LanguageMode } from "@/lib/types";
@@ -16,7 +16,8 @@ import ButtonInfoModal, { InfoModalSection } from "@/components/Modals/Toolbar/B
   One group of toolbar buttons. Every group has the same two rows, so all
   the icons sit on one line: a heading row (the group's name and its ⓘ, or
   empty for zoom and undo/redo) and a row of buttons, each the same square,
-  evenly spaced. Groups are divided by a thin line.
+  evenly spaced. Groups are divided by a thin line. Laptop screens get tighter
+  spacing, so the language buttons at the end still fit.
 */
 const Group = ({
   section,
@@ -31,11 +32,11 @@ const Group = ({
   last?: boolean;
   children: React.ReactNode;
 }) => (
-  <div className={`flex flex-col items-center px-2 ${last ? "" : "border-r border-stroke"}`} data-tour={tour}>
+  <div className={`flex flex-col items-center px-2 max-[1420px]:px-1 ${last ? "" : "border-r border-stroke"}`} data-tour={tour}>
     <div className="flex h-4 w-full items-center">
       {section && info && <ButtonInfoModal section={section} activeSection={info.activeSection} setActiveSection={info.setActiveSection} />}
     </div>
-    <div className="flex h-10 flex-row items-center gap-1">{children}</div>
+    <div className="flex h-10 flex-row items-center gap-1 max-[1420px]:gap-0">{children}</div>
   </div>
 );
 
@@ -65,7 +66,7 @@ const Toolbar = ({
 
   /* TODO: may need to refactor this part after more features are added to view mode*/
   return (
-    <div className="mx-auto px-6 py-2 bg-white w-full hbFontExemption">
+    <div className="mx-auto px-6 max-[1420px]:px-3 py-2 bg-white w-full hbFontExemption">
 
       { // only show zoom in/out & uniform width buttons in view only mode
         ctxInViewMode ?
@@ -74,10 +75,10 @@ const Toolbar = ({
               <div className="flex h-8 basis-1/3 items-center justify-left">
                 <ScaleDropDown setScaleValue={setScaleValue} />
                 <UniformWidthBtn setBoxStyle={setBoxStyle} />
-                <StackStanzasBtn />
+                <WrapTextBtn />
+                <StanzaLayoutSwitch />
               </div>
               <div className="flex h-8 basis-2/3 items-center justify-end gap-3">
-                <WrapTextBtn />
                 <LanguageSwitcher />
                 {
                   (study.model || study.scriptura || study.tutorial) &&
@@ -127,11 +128,13 @@ const Toolbar = ({
                   <StructureUpdateBtn updateType={StructureUpdateType.newStanza} toolTip="New stanza" />
                   <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithNextStanza : StructureUpdateType.mergeWithPrevStanza} toolTip={isHebrew ? "Merge with next stanza" : "Merge with previous stanza"} />
                   <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithPrevStanza : StructureUpdateType.mergeWithNextStanza} toolTip={isHebrew ? "Merge with previous stanza" : "Merge with next stanza"} />
-                  <StackStanzasBtn />
+                </Group>
+                <Group section="View" tour="group-view" info={info}>
+                  <WrapTextBtn />
+                  <StanzaLayoutSwitch />
                 </Group>
               </div>
               <div className="flex h-10 flex-row items-center">
-                <WrapTextBtn />
                 <LanguageSwitcher />
                 {ctxPracticeMode && (
                   <div className="ml-3">

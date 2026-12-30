@@ -15,7 +15,7 @@ export type Availability = { enabled: boolean; reason?: string };
 const OK: Availability = { enabled: true };
 const no = (reason: string): Availability => ({ enabled: false, reason });
 
-export const stackStanzasAvailability = (input: { isParallel: boolean; stanzaCount: number }): Availability => {
+export const stanzaLayoutAvailability = (input: { isParallel: boolean; stanzaCount: number }): Availability => {
   if (input.isParallel) return no("Stanzas always stack when English and Hebrew are side by side.");
   if (input.stanzaCount < 2) return no("This passage has only one stanza.");
   return OK;

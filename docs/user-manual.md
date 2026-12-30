@@ -435,18 +435,6 @@ In the A and א views stanzas sit side by side, or stack if you choose; in Aא t
 
 **Works when:** A strophe not in the last stanza.
 
-#### How do I stack stanzas, or set them side by side?
-
-1. Click `Stack stanzas`. Click again to set them side by side.
-
-**You'll see:** Side by side, you can compare stanzas. Stacked, you can read straight down the passage.
-
-**Good to know:**
-
-- The choice is saved with the study. It only changes the view, not your divisions.
-
-**Works when:** The A or א view, and at least two stanzas.
-
 #### How do I give a stanza a heading?
 
 1. Point to the space at the top of the stanza, just above its first strophe, and click "Add stanza heading...".
@@ -460,9 +448,9 @@ In the A and א views stanzas sit side by side, or stack if you choose; in Aא t
 - Each layer has its own stanza headings.
 - Merging stanzas keeps both headings, joined with " | ".
 
-### Wrap Text
+### View
 
-Every verse starts on a new line, and poetry keeps its own line divisions. The Wrap text button, near the right end of the toolbar, only changes how long lines are shown.
+Every verse starts on a new line, and poetry keeps its own line divisions. The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.
 
 #### How do I fit long lines to the screen, or let them run on?
 
@@ -476,6 +464,19 @@ Every verse starts on a new line, and poetry keeps its own line divisions. The W
 - In Parallel, each verse starts at the same height in Hebrew and English. English gets the wider side, because it needs more room.
 - In one language, stanzas sit side by side in one row: scroll sideways to reach those that don't fit, or use `Stack stanzas`.
 - Turn it off to compare long lines column by column with uniform boxes.
+
+#### How do I stack stanzas, or set them side by side?
+
+1. Click `Stanzas side by side`, or `Stack stanzas`.
+
+**You'll see:** Side by side (how a study starts), you can compare stanzas. Stacked, you can read straight down the passage.
+
+**Good to know:**
+
+- The choice is saved with the study. It only changes the view, not your divisions.
+- In Parallel, stanzas always stack. Your choice returns in the A and א views.
+
+**Works when:** The A or א view, and at least two stanzas.
 
 ### Language Display
 

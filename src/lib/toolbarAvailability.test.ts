@@ -8,7 +8,7 @@ import {
   stanzaTargets,
   structureAvailability,
   type SelectionInput,
-  stackStanzasAvailability,
+  stanzaLayoutAvailability,
 } from "./toolbarAvailability";
 
 /*
@@ -118,10 +118,10 @@ describe("other buttons", () => {
   });
 });
 
-describe("stack stanzas", () => {
+describe("stanza layout", () => {
   it("needs one language and at least two stanzas, and says so", () => {
-    expect(stackStanzasAvailability({ isParallel: false, stanzaCount: 2 }).enabled).toBe(true);
-    expect(stackStanzasAvailability({ isParallel: true, stanzaCount: 2 }).reason).toMatch(/always stack/);
-    expect(stackStanzasAvailability({ isParallel: false, stanzaCount: 1 }).reason).toMatch(/only one stanza/);
+    expect(stanzaLayoutAvailability({ isParallel: false, stanzaCount: 2 }).enabled).toBe(true);
+    expect(stanzaLayoutAvailability({ isParallel: true, stanzaCount: 2 }).reason).toMatch(/always stack/);
+    expect(stanzaLayoutAvailability({ isParallel: false, stanzaCount: 1 }).reason).toMatch(/only one stanza/);
   });
 });

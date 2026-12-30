@@ -42,6 +42,7 @@ export const MANUAL_ICONS = [
   "stanza-new",
   "stanza-prev",
   "stanza-next",
+  "stanza-side",
   "stanza-stack",
   "undo",
   "redo",
@@ -619,17 +620,6 @@ export const MANUAL: ManualPart[] = [
             keywords: ["combine stanzas", "join stanzas", "merge"],
           },
           {
-            id: "stanza-stack",
-            title: "How do I stack stanzas, or set them side by side?",
-            icon: "stanza-stack",
-            button: "Stack stanzas",
-            steps: ["Click {{stanza-stack}} Stack stanzas. Click again to set them side by side."],
-            result: "Side by side, you can compare stanzas. Stacked, you can read straight down the passage.",
-            details: ["The choice is saved with the study. It only changes the view, not your divisions."],
-            needs: "The A or א view, and at least two stanzas.",
-            keywords: ["vertical", "horizontal", "columns", "rows", "layout"],
-          },
-          {
             id: "stanza-heading",
             title: "How do I give a stanza a heading?",
             steps: [
@@ -648,9 +638,9 @@ export const MANUAL: ManualPart[] = [
       },
       {
         id: "view-options",
-        title: "Wrap Text",
+        title: "View",
         intro: [
-          "Every verse starts on a new line, and poetry keeps its own line divisions. The Wrap text button, near the right end of the toolbar, only changes how long lines are shown.",
+          "Every verse starts on a new line, and poetry keeps its own line divisions. The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.",
         ],
         topics: [
           {
@@ -667,6 +657,20 @@ export const MANUAL: ManualPart[] = [
               "Turn it off to compare long lines column by column with uniform boxes.",
             ],
             keywords: ["reader view", "read mode", "paragraph", "verse by verse", "word wrap", "scroll"],
+          },
+          {
+            id: "stanza-stack",
+            title: "How do I stack stanzas, or set them side by side?",
+            icon: "stanza-stack",
+            button: "Stack stanzas",
+            steps: ["Click {{stanza-side}} Stanzas side by side, or {{stanza-stack}} Stack stanzas."],
+            result: "Side by side (how a study starts), you can compare stanzas. Stacked, you can read straight down the passage.",
+            details: [
+              "The choice is saved with the study. It only changes the view, not your divisions.",
+              "In Parallel, stanzas always stack. Your choice returns in the A and א views.",
+            ],
+            needs: "The A or א view, and at least two stanzas.",
+            keywords: ["vertical", "horizontal", "columns", "rows", "layout"],
           },
         ],
       },

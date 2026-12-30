@@ -205,3 +205,20 @@ export const EditGlossIcon = (p: IconProps) => (
     </g>
   </Svg>
 );
+
+/* Stanza layout: two stanza boxes, beside each other or one above the other. */
+export const StanzaLayoutIcon = ({ stacked, ...p }: IconProps & { stacked: boolean }) => (
+  <Svg {...p}>
+    {stacked ? (
+      <>
+        <rect x="2.5" y="3.5" width="19" height="7" rx="2" />
+        <rect x="2.5" y="13.5" width="19" height="7" rx="2" />
+      </>
+    ) : (
+      <>
+        <rect x="2.5" y="3.5" width="8" height="17" rx="2" />
+        <rect x="13.5" y="3.5" width="8" height="17" rx="2" />
+      </>
+    )}
+  </Svg>
+);

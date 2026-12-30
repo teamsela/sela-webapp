@@ -1,9 +1,8 @@
 "use client";
 
-import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser } from "react-icons/lu";
-import { LuStretchHorizontal, LuWrapText } from "react-icons/lu";
+import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser, LuWrapText } from "react-icons/lu";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
-import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
+import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel, StanzaLayoutIcon } from "./ToolbarIcons";
 import {
   clearAllAvailability,
   clearFormatAvailability,
@@ -14,7 +13,7 @@ import {
   stanzaTargets,
   structureAvailability,
   undoAvailability,
-  stackStanzasAvailability,
+  stanzaLayoutAvailability,
 } from "@/lib/toolbarAvailability";
 
 import { SwatchesPicker } from 'react-color';
@@ -944,30 +943,42 @@ export const CloneStudyBtn = ({
   );
 };
 
-export const StackStanzasBtn = () => {
+/*
+  How a single language lays out its stanzas: side by side (the default) or
+  stacked. Both choices always show, with the one in use lit. Parallel always
+  stacks, so there "stacked" is lit and the user's own choice is kept for when
+  they go back to one language.
+*/
+export const StanzaLayoutSwitch = () => {
   const { ctxStackStanzas, ctxSetStackStanzas, ctxLanguageMode, ctxPassageProps, ctxStudyId, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
 
-  const handleClick = () => {
-    ctxStudyMetadata.stackStanzas = !ctxStackStanzas;
-    ctxSetStackStanzas(!ctxStackStanzas);
+  const isParallel = ctxLanguageMode === LanguageMode.Parallel;
+  const availability = stanzaLayoutAvailability({ isParallel, stanzaCount: ctxPassageProps.stanzaProps.length });
+  const isStacked = isParallel || ctxStackStanzas;
+
+  const choose = (stacked: boolean) => {
+    if (stacked === ctxStackStanzas) return;
+    ctxStudyMetadata.stackStanzas = stacked;
+    ctxSetStackStanzas(stacked);
     if (!ctxInViewMode) {
       updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
     }
   };
 
-  const availability = stackStanzasAvailability({
-    isParallel: ctxLanguageMode === LanguageMode.Parallel,
-    stanzaCount: ctxPassageProps.stanzaProps.length,
-  });
   return (
-    <ToolbarButton
-      label={ctxStackStanzas ? "Show stanzas side by side" : "Stack stanzas"}
-      availability={availability}
-      pressed={availability.enabled && ctxStackStanzas}
-      onClick={handleClick}
-    >
-      <LuStretchHorizontal size="1.5em" />
-    </ToolbarButton>
+    <div role="group" aria-label="Stanza layout" className="flex rounded-md border border-stroke">
+      {[false, true].map((stacked) => (
+        <ToolbarButton
+          key={String(stacked)}
+          label={stacked ? "Stack stanzas" : "Stanzas side by side"}
+          availability={availability}
+          pressed={isStacked === stacked}
+          onClick={() => choose(stacked)}
+        >
+          <StanzaLayoutIcon stacked={stacked} />
+        </ToolbarButton>
+      ))}
+    </div>
   );
 };
 
@@ -983,18 +994,10 @@ export const WrapTextBtn = () => {
   };
 
   return (
-    <div className="p-2">
-      <button
-        className={`${ctxWrapText ? 'bg-white' : 'bg-[#F2F2F2]'} py-2 px-2 rounded-[5px] border-[2px] border-[#D9D9D9] top-0 w-full h-[40px] place-content-around items-center`}
-        onClick={handleClick}
-        aria-label="Wrap text"
-        aria-pressed={ctxWrapText}
-        title={ctxWrapText ? "Stop wrapping: let long lines run on" : "Wrap text: fit long lines to the screen"}
-      >
-        <LuWrapText />
-      </button>
-    </div>
+    <ToolbarButton label="Wrap text" pressed={ctxWrapText} onClick={handleClick}>
+      <LuWrapText size="1.5em" />
+    </ToolbarButton>
   );
-}
+};
 
 export { ToolbarButton, ToolTip };

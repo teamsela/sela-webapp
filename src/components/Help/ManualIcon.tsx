@@ -10,8 +10,8 @@ import {
   LuPlus,
   LuInfo,
   LuCirclePlay,
+  LuWrapText,
 } from "react-icons/lu";
-import { LuStretchHorizontal, LuWrapText } from "react-icons/lu";
 
 import {
   BorderColorIcon,
@@ -19,6 +19,7 @@ import {
   FontColorIcon,
   IndentIcon,
   StropheHeadingIcon,
+  StanzaLayoutIcon,
   StructureIcon,
   EditGlossIcon,
   UniformWidthIcon,
@@ -48,7 +49,8 @@ const ICONS: Record<ManualIconKey, () => React.ReactElement> = {
   "stanza-new": () => <StructureIcon level="stanza" action="new" size={SIZE} />,
   "stanza-prev": () => <StructureIcon level="stanza" action="prev" size={SIZE} />,
   "stanza-next": () => <StructureIcon level="stanza" action="next" size={SIZE} />,
-  "stanza-stack": () => <LuStretchHorizontal size={SIZE} />,
+  "stanza-side": () => <StanzaLayoutIcon stacked={false} size={SIZE} />,
+  "stanza-stack": () => <StanzaLayoutIcon stacked size={SIZE} />,
   undo: () => <LuUndo2 size={SIZE} />,
   redo: () => <LuRedo2 size={SIZE} />,
   wrap: () => <LuWrapText size={SIZE} />,
