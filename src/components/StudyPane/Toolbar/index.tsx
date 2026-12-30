@@ -134,11 +134,13 @@ const Toolbar = ({
               </div>
               {/* How the passage is shown, apart from the tools that edit it. */}
               <div className="flex flex-row items-end">
-                <Group section="View" tour="group-view" info={info} last>
+                <Group section="View" tour="group-view" info={info}>
                   <WrapTextBtn />
                   <StanzaLayoutBtn />
                 </Group>
-                <div className="flex h-10 items-center"><LanguageSwitcher /></div>
+                <Group section="Language" tour="group-language" info={info} last>
+                  <LanguageSwitcher />
+                </Group>
                 {ctxPracticeMode && (
                   <div className="ml-3 flex h-10 items-center">
                     <CloneStudyBtn setCloneStudyOpen={setCloneStudyOpen} />

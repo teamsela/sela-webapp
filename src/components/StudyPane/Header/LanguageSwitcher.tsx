@@ -1,5 +1,6 @@
 import { useContext, useState, useRef, useEffect } from 'react';
 import { FormatContext } from '../index';
+import { ToolTip } from '../Toolbar/ToolbarButton';
 import { LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 
@@ -96,55 +97,51 @@ const LanguageSwitcher = () => {
     }
   };
 
-  const activeClass = "bg-[#FFFFFF] font-bold";
-  const hoverClass = "hover:bg-[#E6E6E6]";
   const options = getDropdownOptions(ctxLanguageMode);
 
-  const renderLangButton = (
-    mode: LanguageMode,
-    label: string,
-    outerClass: string,
-    labelRoundClass: string,
-    chevronRoundClass: string = "",
-  ) => {
+  // Styled like the toolbar's buttons (see ToolbarButton): the one in use is lit.
+  const renderLangButton = (mode: LanguageMode, label: string) => {
     const isActive = ctxLanguageMode === mode;
     return (
-      <div className={`flex items-stretch ${outerClass}`}>
-        <span
-          data-tour={`lang-${LanguageMode[mode]}`}
-          title={LANGUAGE_TOOLTIP[mode]}
-          onClick={() => handleMainClick(mode)}
-          className={`flex items-center pl-[14px] pr-[6px] py-[6px] cursor-pointer select-none transition-colors ${hoverClass} ${labelRoundClass} ${isActive ? activeClass : ""}`}
-        >
-          {label}
-        </span>
-        <span
+      <div className={`flex h-9 items-stretch rounded-md ${isActive ? "bg-primary/10 text-primary" : ""}`}>
+        <div className="group relative flex">
+          <button
+            type="button"
+            data-tour={`lang-${LanguageMode[mode]}`}
+            aria-label={LANGUAGE_TOOLTIP[mode]}
+            aria-pressed={isActive}
+            onClick={() => handleMainClick(mode)}
+            className="flex items-center rounded-md pl-2.5 pr-1 text-lg font-medium leading-none hover:text-primary"
+          >
+            {label}
+          </button>
+          {!dropdownOpen && <ToolTip wrap text={LANGUAGE_TOOLTIP[mode]} />}
+        </div>
+        <button
+          type="button"
           data-tour={`lang-chevron-${LanguageMode[mode]}`}
           title={mode === LanguageMode.English ? undefined : "Show the Hebrew text or a transliteration"}
-          onClick={(e) => { e.stopPropagation(); handleChevronClick(mode); }}
-          className={`flex items-center justify-center w-[14px] py-[6px] cursor-pointer select-none transition-colors border-l border-l-transparent ${hoverClass} ${chevronRoundClass} ${isActive ? activeClass : ""}`}
+          aria-label={`${LANGUAGE_TOOLTIP[mode]}: text options`}
+          aria-expanded={isActive && dropdownOpen}
+          onClick={() => handleChevronClick(mode)}
+          className="flex items-center rounded-md pl-0.5 pr-2 hover:text-primary"
         >
           <Chevron />
-        </span>
+        </button>
       </div>
     );
   };
 
   return (
     <div className="relative" ref={ref} data-tour="language-switcher">
-      <label
-        htmlFor="toggleLang"
-        className="flex cursor-pointer select-none items-center ml-2"
-      >
-        <div className="flex flex-row rounded-[5px] bg-[#F2F2F2] border-[2px] border-[#D9D9D9] place-content-around items-center">
-          {renderLangButton(LanguageMode.English,  "A",  "rounded-tl-[5px] rounded-bl-[5px] border-r-2 border-r-[#D9D9D9]", "rounded-tl-[5px] rounded-bl-[5px]")}
-          {renderLangButton(LanguageMode.Parallel, "Aא", "", "")}
-          {renderLangButton(LanguageMode.Hebrew,   "א",  "rounded-tr-[5px] rounded-br-[5px] border-l-2 border-l-[#D9D9D9]", "", "rounded-tr-[5px] rounded-br-[5px]")}
-        </div>
-      </label>
+      <div role="group" aria-label="Language" className="flex items-center gap-1 max-[1420px]:gap-0">
+        {renderLangButton(LanguageMode.English, "A")}
+        {renderLangButton(LanguageMode.Parallel, "Aא")}
+        {renderLangButton(LanguageMode.Hebrew, "א")}
+      </div>
 
       {dropdownOpen && (
-        <div data-tour="language-dropdown" className={`absolute top-full mt-1 z-50 min-w-[280px] rounded-md border border-[#D9D9D9] bg-white py-1 shadow-lg ${ctxLanguageMode === LanguageMode.English ? "left-0" : "right-0"}`}>
+        <div data-tour="language-dropdown" className={`absolute top-full mt-1 z-50 min-w-[280px] rounded-md border border-stroke bg-white py-1 shadow-card right-0`}>
           {options.map((opt) => (
             <button
               key={opt.label}
@@ -152,8 +149,8 @@ const LanguageSwitcher = () => {
               onClick={() => handleOptionClick(opt)}
               className={`block w-full px-4 py-2 text-left text-sm transition-colors ${
                 (opt.value === ctxNonEnglishDisplayMode) || (ctxLanguageMode === LanguageMode.English)
-                  ? "bg-[#F2F2F2] font-semibold text-slate-900"
-                  : "text-slate-900 hover:bg-[#F2F2F2]"
+                  ? "bg-primary/10 font-medium text-primary"
+                  : "hover:bg-whiter hover:text-primary"
               }`}
             >
               {opt.label}
