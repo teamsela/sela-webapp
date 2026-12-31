@@ -1,8 +1,9 @@
 import { useContext } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "../index";
 import { StropheProps } from "@/lib/data";
-import { BoxDisplayStyle } from "@/lib/types";
+import { BoxDisplayStyle, LanguageMode, nonEnglishTextMode } from "@/lib/types";
 import { countLineUnits, readStropheHeading } from "@/lib/counter";
+import { uniformBoxSize } from "./uniformBox";
 import { VerseRow } from "./VerseRow";
 import { StropheAlignContext, useHeadingDraftHeight } from "./stropheAlign";
 
@@ -11,8 +12,8 @@ import { StropheAlignContext, useHeadingDraftHeight } from "./stropheAlign";
 // isn't a real word box, so we reproduce the box's margins / padding / border /
 // line-height (all transparent) and only show the number. This keeps the counter
 // column in lockstep with the passage as the box-display mode changes (boxless
-// removes padding + shrinks line-height; uniform pins every box to h-10).
-const buildCellGeometry = (style: BoxDisplayStyle) => {
+// removes padding + shrinks line-height; uniform gives every box one height).
+const buildCellGeometry = (style: BoxDisplayStyle, uniformHeight: number) => {
   const isNoBox = style === BoxDisplayStyle.noBox;
   const isUniform = style === BoxDisplayStyle.uniformBoxes;
   return {
@@ -29,8 +30,8 @@ const buildCellGeometry = (style: BoxDisplayStyle) => {
     innerClass: [
       "flex select-none items-center justify-center text-center leading-none text-base text-body",
       isNoBox ? "px-0 py-0.5" : "px-2 py-1",
-      isUniform ? "h-10" : "",
     ].join(" "),
+    innerStyle: isUniform ? { height: uniformHeight } : undefined,
   };
 };
 
@@ -48,13 +49,14 @@ export const CounterLabel = () => {
 
 /** A line's count, at the height of its words: same spacing and box as renderWordRow and WordBlock. */
 export const LineCount = ({ line, color }: { line: StropheProps["lines"][number]; color?: string }) => {
-  const { ctxBoxDisplayConfig, ctxCounterMode } = useContext(FormatContext);
-  const cell = buildCellGeometry(ctxBoxDisplayConfig.style);
+  const { ctxBoxDisplayConfig, ctxCounterMode, ctxLanguageMode, ctxNonEnglishDisplayMode } = useContext(FormatContext);
+  const displayMode = ctxLanguageMode === LanguageMode.Hebrew ? nonEnglishTextMode(ctxNonEnglishDisplayMode) : "gloss";
+  const cell = buildCellGeometry(ctxBoxDisplayConfig.style, uniformBoxSize(displayMode, false).height);
   return (
     <div className="flex my-1 justify-center">
       <div className={cell.wordWrapperClass}>
         <div className="rounded border" style={cell.boxStyle}>
-          <span className={cell.innerClass} style={color ? { color } : undefined}>
+          <span className={cell.innerClass} style={{ ...cell.innerStyle, color }}>
             {countLineUnits(line.words, ctxCounterMode)}
           </span>
         </div>
