@@ -225,10 +225,9 @@ const SettingsMenu = ({ isGuest = false, onGuestAuth }: {
           {isGuest && (
             <>
               <div className="px-3.5 pb-3 pt-2">
-                <p className="text-sm font-semibold text-black">Save this study</p>
+                <p className="text-sm font-semibold text-black">Sign in to save the study</p>
                 <p className="mt-1 text-sm text-[#475569]">
-                  Sign up or sign in, and what you’ve done here is saved to your account. Otherwise it’s lost
-                  when you leave this page.
+                  What you’ve done here will be saved to your account. Otherwise it’s lost when you leave this page.
                 </p>
                 <div className="mt-3 flex gap-2">
                   <Link

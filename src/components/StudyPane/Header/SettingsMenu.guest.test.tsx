@@ -18,7 +18,8 @@ describe("SettingsMenu in a guest study", () => {
     expect(button).toHaveTextContent("Guest · Not saved");
 
     await userEvent.click(button);
-    expect(screen.getByText(/saved to your account/)).toBeInTheDocument();
+    expect(screen.getByText("Sign in to save the study")).toBeInTheDocument();
+    expect(screen.getByText(/will be saved to your account/)).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "Sign up" })).toHaveAttribute("href", "/sign-up?redirect_url=%2Fguest%2Fsave");
     expect(screen.getByRole("menuitem", { name: "Sign in" })).toHaveAttribute("href", "/sign-in?redirect_url=%2Fguest%2Fsave");
     expect(screen.getByRole("menuitem", { name: /Hebrew font/ })).toBeInTheDocument();
