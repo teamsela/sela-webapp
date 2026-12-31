@@ -547,7 +547,7 @@ export const WordBlock = ({
               renderFromBottom={isFirstLineInStrophe}
             /> : ''}
           <span
-            className={`break-keep flex select-none ${isUniform && ctxDisplayMode === "gloss" ? 'text-wrap' : 'whitespace-nowrap'} ${isUniform ? 'min-w-0 flex-1' : ''} ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
+            className={`break-keep flex select-none ${isUniform && ctxDisplayMode === "gloss" ? '[text-wrap:balance]' : 'whitespace-nowrap'} ${isUniform ? 'min-w-0 flex-1' : ''} ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
               (wordProps.showVerseNum ? 'ps-1' : 'px-0') : isUniform ? '' : 'px-1.5'} items-center justify-center text-center hover:opacity-60 leading-none ClickBlock ${fontSize}
               ${ctxDisplayMode === "transliteration" ? 'hbFontExemption' : ''} relative`}
             data-clicktype="clickable"

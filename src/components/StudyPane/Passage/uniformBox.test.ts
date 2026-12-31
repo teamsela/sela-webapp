@@ -16,9 +16,13 @@ describe("uniform word boxes", () => {
     expect(uniformBoxSize("hebrew", true).height).toBe(uniformBoxSize("gloss", true).height);
   });
 
-  it("keep the text at full size while it fits on two lines, then shrink it", () => {
+  it("keep the text at its normal size while it fits on one line, and never make it larger", () => {
     expect(uniformFontSize("not", "gloss", null)).toBe("text-base");
-    expect(uniformFontSize("the nearest", "gloss", null)).toBe("text-base");
+    expect(uniformFontSize("nineletts", "gloss", null)).toBe("text-base");
+  });
+
+  it("make a phrase that needs two lines smaller, so it doesn't fill the box", () => {
+    expect(uniformFontSize("for his relatives", "gloss", null)).toBe("text-sm");
     expect(uniformFontSize("righteousness", "gloss", null)).toBe("text-xs");
   });
 
@@ -27,9 +31,9 @@ describe("uniform word boxes", () => {
   });
 
   it("leave room for the verse number", () => {
-    expect(uniformFontSize("tenletters", "gloss", null)).toBe("text-base");
-    expect(uniformFontSize("tenletters", "gloss", 1)).toBe("text-sm");
-    expect(uniformFontSize("tenletters", "gloss", 176)).toBe("text-xs");
+    expect(uniformFontSize("nineletts", "gloss", null)).toBe("text-base");
+    expect(uniformFontSize("nineletts", "gloss", 1)).toBe("text-sm");
+    expect(uniformFontSize("nineletts", "gloss", 176)).toBe("text-xs");
   });
 
   it("keep Hebrew on one line", () => {

@@ -4,12 +4,14 @@ import type { PassageDisplayMode } from "./PassageBlock";
 
 /*
   The size of a uniform word box: as small as its words allow, so that as many
-  as possible fit on a row. English may take two lines, or three when the text
-  has to be small; Hebrew and transliteration are always on one, so on their own
+  as possible fit on a row. Text is full size when it fits on one line, and
+  never larger. English may take two smaller lines, or three smaller still; Hebrew and transliteration are always on one, so on their own
   their boxes are one line tall. Beside the English they are as tall as the
   English, to keep the lines level.
 */
-const TEXT_SIDE_PADDING = 2;
+const TEXT_SIDE_PADDING = 4;
+/** How much of the box's height English may fill: one line at full size, two at 14px, three at 10px. */
+const TEXT_HEIGHT = 30;
 /** The room a verse number has at the start of its box, enough for one digit; each further digit needs more. */
 const VERSE_NUMBER_WIDTH = 10;
 const DIGIT_WIDTH = 6;
@@ -46,13 +48,13 @@ export const uniformFontSize = (text: string, displayMode: PassageDisplayMode, v
   canvas ??= document.createElement("canvas");
   const context = canvas.getContext("2d");
   if (!context) return FONT_SIZES[0].className;
-  const { width, height } = uniformBoxSize(displayMode, false);
+  const { width } = uniformBoxSize(displayMode, false);
   const room = width - 2 * TEXT_SIDE_PADDING - (verse === null ? 0 : VERSE_NUMBER_WIDTH + extraDigits(verse)) - letterSpace;
   // The page's own fonts: the Hebrew one is the user's choice.
   const family = getComputedStyle(document.body).fontFamily || "Satoshi";
   const fits = ({ px }: { px: number }) => {
     context.font = `${px}px ${family}`;
-    return displayMode === "gloss" ? wrapText(text, context, room) <= Math.floor(height / px) : context.measureText(text).width <= room;
+    return displayMode === "gloss" ? wrapText(text, context, room) <= Math.floor(TEXT_HEIGHT / px) : context.measureText(text).width <= room;
   };
   return FONT_SIZES.find(fits)?.className ?? "text-5xs";
 };
