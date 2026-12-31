@@ -248,6 +248,14 @@ export const StropheBlock = ({
   }, [stropheProps.metadata.expanded])
 
   const shouldRenderWordArea = expanded && stanzaExpanded;
+  // Collapsed words still hold the width (unseen, with no height), so collapsing a
+  // strophe never narrows the passage or moves its buttons. Only a stanza collapsed
+  // beside others gives its width up. A collapsed stanza in parallel has 32px more
+  // side padding, which mustn't widen the passage.
+  const collapsedKeepsWidth = stanzaExpanded || isParallel || isStacked;
+  const wordAreaClass = `${isParallel ? 'col-span-full grid grid-cols-[subgrid] [&>[data-verse-row]+[data-verse-row]]:-mt-1' : '-mx-4 min-w-0 px-4'} ${
+    shouldRenderWordArea ? (isParallel ? '' : 'overflow-x-auto')
+      : collapsedKeepsWidth ? `invisible h-0 overflow-hidden ${isParallel && !stanzaExpanded ? '-mr-8' : ''}` : 'hidden'}`;
   const shouldShowCollapsedHeading = !expanded && stanzaExpanded && Boolean(stropheHeading);
   // Leaving the expanded view (collapsing the strophe or its stanza) keeps
   // whatever was typed.
@@ -518,7 +526,7 @@ export const StropheBlock = ({
           </span>
         </HeadingRow>
       )}
-      <div className={!shouldRenderWordArea ? 'hidden' : isParallel ? 'col-span-full grid grid-cols-[subgrid] [&>[data-verse-row]+[data-verse-row]]:-mt-1' : '-mx-4 min-w-0 overflow-x-auto px-4'}>
+      <div className={wordAreaClass} data-collapsed-words={shouldRenderWordArea ? undefined : "true"}>
         {/* Wrapped, the counts beside a single language keep in step with it. */}
         {ctxWrapText && !isParallel && (stropheHeading || editingHeading)
           ? <VerseRow rowKey={-firstWordId}>{renderStropheHeading()}</VerseRow>

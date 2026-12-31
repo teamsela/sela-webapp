@@ -36,7 +36,7 @@ const measureVerses = (grid: HTMLElement) => {
   const room = { hebrew: 0, english: 0 };
   const verses: VerseWidths[] = [];
   grid.querySelectorAll<HTMLElement>("[data-verse-row]").forEach((row) => {
-    if (row.offsetWidth === 0) return; // in a collapsed strophe
+    if (row.closest("[data-collapsed-words]")) return;
     const lines = (language: "hebrew" | "english"): Line[] =>
       Array.from(row.querySelectorAll<HTMLElement>(`[data-language="${language}"] [data-strophe-line]`), (line) => {
         room[language] = line.offsetWidth;
