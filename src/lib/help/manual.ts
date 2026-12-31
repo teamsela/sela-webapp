@@ -280,7 +280,7 @@ export const MANUAL: ManualPart[] = [
             id: "zoom",
             title: "How do I zoom in or out?",
             steps: ["Click + or − to change the size by 5%.", "Or click the percentage and pick 25% to 200%."],
-            result: "Only the passage changes size; the toolbar and panels stay the same. The strophe and stanza buttons shrink with the passage but never grow past their normal size.",
+            result: "Only the passage changes size; the toolbar and panels stay the same. The strophe and stanza buttons and plain borders shrink with it but never grow past their normal size. A border you colored grows too.",
             keywords: ["zoom", "scale", "size", "enlarge", "reduce"],
           },
           {

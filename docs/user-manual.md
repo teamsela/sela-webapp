@@ -136,7 +136,7 @@ These only change how the passage looks, never where a line, strophe or stanza s
 1. Click + or − to change the size by 5%.
 2. Or click the percentage and pick 25% to 200%.
 
-**You'll see:** Only the passage changes size; the toolbar and panels stay the same. The strophe and stanza buttons shrink with the passage but never grow past their normal size.
+**You'll see:** Only the passage changes size; the toolbar and panels stay the same. The strophe and stanza buttons and plain borders shrink with it but never grow past their normal size. A border you colored grows too.
 
 #### How do I stack stanzas vertically or horizontally?
 

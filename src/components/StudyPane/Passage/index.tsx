@@ -718,8 +718,8 @@ const Passage = ({
         id='selaPassage'
         style={{
           ...readingWidthVariables(ctxReadingWidth, fitsScreen ? undefined : ctxPassageProps.isPoetry ? "poetry" : "prose"),
-          // The strophe and stanza buttons shrink with the passage but never grow past their normal size.
-          "--button-scale": Math.min(1, 1 / (ctxScaleValue || 1)),
+          // Undoes any zoom past 100%, for what shouldn't grow then: buttons and plain borders.
+          "--zoom-cap": Math.min(1, 1 / (ctxScaleValue || 1)),
         } as React.CSSProperties}
       >
         { ctxLanguageMode == LanguageMode.English && 

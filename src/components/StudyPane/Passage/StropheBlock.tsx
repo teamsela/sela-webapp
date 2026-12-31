@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext, useRef, useMemo, useCallback } from 'react';
 import { LuTextSelect, LuChevronDown, LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, FormatContext } from '../index';
-import { CLEAR_SWATCH, hasBorderColor } from '@/lib/colors';
+import { CLEAR_SWATCH } from '@/lib/colors';
 import { WordBlock } from './WordBlock';
 import { ColorActionType, BoxDisplayStyle, LanguageMode, nonEnglishTextMode } from "@/lib/types";
 import { ColorData, StropheProps } from '@/lib/data';
@@ -13,6 +13,7 @@ import { WordRow } from "./WordRow";
 import { StropheAlignContext } from './stropheAlign';
 import { STROPHE_HEADING_PLACEHOLDER, StropheHeadingEditor, useSaveStropheHeading } from './StropheHeading';
 import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
+import { STROPHE_FRAME, stropheFrame } from './frame';
 import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
 import { groupVerseRows, indentsOverflow } from '@/lib/verseLayout';
@@ -117,7 +118,7 @@ export const StropheBlock = ({
   const actionButtonWrapperClass = useMemo(
     () => {
       // Raised while hovered or focused, so a tooltip draws over the next strophe's buttons.
-      const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent [scale:var(--button-scale,1)]';
+      const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent [scale:var(--zoom-cap,1)]';
       // In a collapsed stanza the select button is all there is. It stays in its
       // usual column: where a collapsed strophe has it or, in parallel, whose box
       // is narrower then, in line with the open strophes. A stanza beside others
@@ -447,15 +448,11 @@ export const StropheBlock = ({
     <div 
       key={"strophe_" + stropheProps.stropheId}
       data-strophe-block={stropheProps.stropheId}
-      className={`relative ${isParallel ? 'col-span-full grid grid-cols-[subgrid] content-start' : 'w-full flex flex-col mx-1'} px-5 py-2 my-1 min-h-[45px] ${selected ? 'rounded border outline outline-offset-1 outline-2 outline-[#FFC300] shadow-md' : 'rounded border'}`}
+      className={`relative ${isParallel ? 'col-span-full grid grid-cols-[subgrid] content-start' : 'w-full flex flex-col mx-1'} px-5 py-2 my-1 min-h-[45px] rounded border-2 ${STROPHE_FRAME} ${selected ? 'outline outline-offset-1 outline-2 outline-[#FFC300] shadow-md' : ''}`}
       style={
         {
           background: `${colorFillLocal}`,
-          border: `2px solid ${borderColorLocal}`,
-          // A chosen border colour draws twice as thick (like word boxes) so it
-          // reads from a distance. Drawn as an inner shadow so the strophe's
-          // size and text position don't change.
-          boxShadow: hasBorderColor(borderColorLocal) ? `inset 0 0 0 2px ${borderColorLocal}` : undefined,
+          ...stropheFrame(borderColorLocal),
         }
       }
     >

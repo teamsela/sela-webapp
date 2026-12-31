@@ -2,6 +2,7 @@ import React from "react";
 
 import { DEFAULT_BORDER_COLOR, DEFAULT_COLOR_FILL } from "../index";
 import type { StropheProps } from "@/lib/data";
+import { STROPHE_FRAME, stropheFrame } from "./frame";
 import { CounterLabel, LineCount } from "./CounterStropheBlock";
 
 /*
@@ -33,14 +34,14 @@ export const ParallelCountBox = () => (
   <div
     data-count-box="true"
     aria-hidden="true"
-    className="absolute rounded border"
+    className={`absolute rounded border-2 ${STROPHE_FRAME}`}
     style={{
       top: -STROPHE_BORDER,
       bottom: -STROPHE_BORDER,
       right: `calc(100% + ${STROPHE_BORDER + GAP}px)`,
       width: WIDTH,
       background: DEFAULT_COLOR_FILL,
-      border: `2px solid ${DEFAULT_BORDER_COLOR}`,
+      ...stropheFrame(DEFAULT_BORDER_COLOR),
     }}
   />
 );

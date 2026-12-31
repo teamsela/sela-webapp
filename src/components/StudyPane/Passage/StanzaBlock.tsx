@@ -13,6 +13,7 @@ import { LuArrowLeftToLine, LuArrowRightToLine } from "react-icons/lu";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from "./PassageBlock";
 import { getReadableTextColor } from "@/lib/color";
+import { STANZA_FRAME } from "./frame";
 import { PassageTip } from './PassageTip';
 
 export const StanzaBlock = ({
@@ -285,13 +286,13 @@ export const StanzaBlock = ({
         maxWidth: wrapsSideBySide ? STANZA_WIDTH : undefined,
         ...(expanded && { minWidth: STANZA_MIN_WIDTH, flexGrow: "var(--stanza-grow)" }),
       } : showsParallelCounts ? { paddingLeft: COUNT_ROOM } : undefined}
-      className={`relative ${isParallelMode ? 'col-span-full grid grid-cols-[subgrid]' : `flex flex-col ${useCounterColumns ? '' : 'pt-10'}`} ${isParallelMode ? '' : isStackedSingle ? 'w-full min-w-0' : 'flex-none'} ${stanzaHorizontalPaddingClass} rounded border`}
+      className={`relative ${isParallelMode ? 'col-span-full grid grid-cols-[subgrid]' : `flex flex-col ${useCounterColumns ? '' : 'pt-10'}`} ${isParallelMode ? '' : isStackedSingle ? 'w-full min-w-0' : 'flex-none'} ${stanzaHorizontalPaddingClass} rounded border ${STANZA_FRAME}`}
       >
       {widthHandleSides.map((side) => <WidthHandle key={side} side={side} sharesScreen={sharesScreen} />)}
       <div
         // Raised while hovered or focused, so its tooltip draws over the
         // strophe buttons below it (they come later, at the same z-index).
-        className={`z-1 hover:z-30 focus-within:z-30 absolute top-0 p-[0.5] m-[0.5] bg-transparent [scale:var(--button-scale,1)] data-[pinned]:[background:linear-gradient(#F1F5F9,#F1F5F9)_center/100%_28px_no-repeat] ${stanzaCollapseButtonSideClass}`}
+        className={`z-1 hover:z-30 focus-within:z-30 absolute top-0 p-[0.5] m-[0.5] bg-transparent [scale:var(--zoom-cap,1)] data-[pinned]:[background:linear-gradient(#F1F5F9,#F1F5F9)_center/100%_28px_no-repeat] ${stanzaCollapseButtonSideClass}`}
         data-pinned-buttons
         >
       <PassageTip text={expanded ? "Collapse stanza" : "Expand stanza"} edge={ctxIsHebrew ? "left" : "right"}>

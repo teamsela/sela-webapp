@@ -4,6 +4,7 @@ import { StropheProps } from "@/lib/data";
 import { BoxDisplayStyle, LanguageMode, nonEnglishTextMode } from "@/lib/types";
 import { countLineUnits, readStropheHeading } from "@/lib/counter";
 import { uniformBoxSize } from "./uniformBox";
+import { STROPHE_FRAME, stropheFrame } from "./frame";
 import { VerseRow } from "./VerseRow";
 import { StropheAlignContext, useHeadingDraftHeight } from "./stropheAlign";
 
@@ -102,11 +103,11 @@ export const CounterStropheBlock = ({
       // column's width, which is set solely by the WORDS/UNITS pill above. Horizontal padding only insets the number; it stays
       // inside the box (border-box) so it can't widen the column. Vertical spacing
       // (py-2 my-1 min-h) is what keeps counts row-aligned with the words.
-      className="relative flex flex-col px-2 py-2 my-1 min-h-[45px] w-full min-w-0 rounded border"
+      className={`relative flex flex-col px-2 py-2 my-1 min-h-[45px] w-full min-w-0 rounded border-2 ${STROPHE_FRAME}`}
       style={{
         background: DEFAULT_COLOR_FILL,
         // A light neutral border, so the box reads like an uncolored strophe.
-        border: `2px solid ${DEFAULT_BORDER_COLOR}`,
+        ...stropheFrame(DEFAULT_BORDER_COLOR),
       }}
     >
       {shouldRender && (
