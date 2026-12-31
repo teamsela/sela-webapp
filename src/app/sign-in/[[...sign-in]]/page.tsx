@@ -9,14 +9,14 @@ import { useRouter } from 'next/navigation'
 import NewStudyModal from '@/components/Modals/NewStudy'
 import { guestStudyPath } from '@/lib/guestStudy'
 
-// The guest study is the main action, so it alone gets the primary blue. The
-// sample study sits beside it, narrower and in a neutral outline.
+// Signing in comes first, so these stay quieter than the yellow button in the
+// Clerk card: its small rounded corners, and the dark gray of the logo.
 const studyButtonClass =
-  "inline-flex items-center justify-center rounded-full border py-4 text-center font-medium transition"
+  "inline-flex items-center justify-center rounded-md border px-4 py-2.5 text-center text-sm font-medium transition"
 const guestButtonClass =
-  `${studyButtonClass} flex-1 border-primary bg-primary px-2 text-sm text-white hover:bg-opacity-90 sm:px-3 sm:text-base`
+  `${studyButtonClass} flex-1 border-[#3D3839] bg-[#3D3839] text-white hover:bg-opacity-90`
 const sampleButtonClass =
-  `${studyButtonClass} shrink-0 whitespace-nowrap border-bodydark bg-white px-3 text-sm text-black hover:bg-gray lg:px-5`
+  `${studyButtonClass} shrink-0 whitespace-nowrap border-bodydark bg-white text-[#3D3839] hover:bg-gray`
 
 export default function SignInPage() {
   const router = useRouter()
@@ -46,7 +46,7 @@ export default function SignInPage() {
             <SignIn />
             <div className="mt-6 flex w-full max-w-[25rem] gap-2 pb-6 lg:gap-3">
               <button type="button" onClick={() => setGuestStudyOpen(true)} className={guestButtonClass}>
-                Start a Study as a Guest
+                Continue as Guest
               </button>
               <Link href="/demo" className={sampleButtonClass}>
                 Sample Study
