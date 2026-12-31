@@ -77,18 +77,9 @@ const Header = ({
               {/*<DarkModeSwitcher />*/}
               {/* <!-- Dark Mode Toggler --> */}
 
-              {isDemo && (
-                <Link
-                  href="/sign-up"
-                  className="whitespace-nowrap rounded-lg bg-[#FFBF00] py-2 px-4 text-center text-sm text-white hover:bg-opacity-90 lg:px-6"
-                >
-                  Sign Up
-                </Link>
-              )}
-
               {/* Settings (Hebrew font, export, account) — replaces the Clerk avatar.
-                  Guests see a "Guest · Not saved" button here instead of the avatar. */}
-              <SettingsMenu isGuest={isGuest} onGuestAuth={onGuestAuth} />
+                  Guests and visitors to the sample study see a "Not saved" button instead. */}
+              <SettingsMenu isGuest={isGuest} isSample={isDemo} onGuestAuth={onGuestAuth} />
           </div>
         </div>
       </div>

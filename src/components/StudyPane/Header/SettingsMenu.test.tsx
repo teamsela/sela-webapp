@@ -64,6 +64,13 @@ describe("SettingsMenu vocalization", () => {
     currentUser = makeUser({ vocalization: "full" });
   });
 
+  it("keeps a signed-in visitor's avatar in the sample study", () => {
+    currentUser = makeUser({});
+    render(<SettingsMenu isSample />);
+    expect(screen.getByRole("button", { name: "Account and settings" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /not saved/ })).toBeNull();
+  });
+
   it("starts from the account's saved choice", () => {
     renderApp();
     expect(screen.getByTestId("word").textContent).toBe(WORD);
