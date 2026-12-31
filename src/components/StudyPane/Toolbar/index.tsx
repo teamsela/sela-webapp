@@ -61,7 +61,7 @@ const Toolbar = ({
   setCloneStudyOpen: (arg: boolean) => void;
 }) => {
 
-  const { ctxInViewMode, ctxLanguageMode, ctxPracticeMode } = useContext(FormatContext);
+  const { ctxInViewMode, ctxLanguageMode } = useContext(FormatContext);
   const [activeInfoSection, setActiveInfoSection] = useState<InfoModalSection | null>(null);
 
   const isHebrew = (ctxLanguageMode == LanguageMode.Hebrew);
@@ -86,7 +86,7 @@ const Toolbar = ({
                 </div>
                 <LanguageSwitcher />
                 {
-                  (study.model || study.scriptura || study.tutorial) &&
+                  (study.model || study.scriptura) &&
                   (
                     <CloneStudyBtn setCloneStudyOpen={setCloneStudyOpen} />
                   )
@@ -144,11 +144,6 @@ const Toolbar = ({
                 <Group section="Language" tour="group-language" info={info} last>
                   <LanguageSwitcher />
                 </Group>
-                {ctxPracticeMode && (
-                  <div className="ml-3 flex h-10 items-center">
-                    <CloneStudyBtn setCloneStudyOpen={setCloneStudyOpen} compact />
-                  </div>
-                )}
               </div>
             </div>
             )

@@ -81,7 +81,6 @@ const tidyFor = (steps: TourStep[], index: number, practice: PracticeControls) =
 const InterfaceTour = ({
   tour,
   infoPaneAction,
-  setCloneStudyOpen,
   practice,
   initialStep = 0,
 }: {
@@ -89,7 +88,6 @@ const InterfaceTour = ({
   /** The study the tour runs on (progress isn't stored, so it isn't needed now). */
   studyId: string;
   infoPaneAction: InfoPaneActionType;
-  setCloneStudyOpen: (open: boolean) => void;
   practice: PracticeControls;
   /** Where the tour begins (tests only; a real visit always starts at the welcome card). */
   initialStep?: number;
@@ -384,18 +382,8 @@ const InterfaceTour = ({
       <button type="button" className={tourSecondaryButton} onClick={restart}>
         Restart
       </button>
-      <button type="button" className={tourSecondaryButton} onClick={close}>
+      <button type="button" className={tourPrimaryButton} onClick={close}>
         Keep exploring
-      </button>
-      <button
-        type="button"
-        className={tourPrimaryButton}
-        onClick={() => {
-          close();
-          setCloneStudyOpen(true);
-        }}
-      >
-        Copy to My Studies
       </button>
     </>
   ) : (

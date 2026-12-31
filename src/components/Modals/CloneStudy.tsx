@@ -84,7 +84,7 @@ export default function CloneStudyModal({ originalStudy, open, setOpen }: CloneS
                 <span className="mx-auto mb-6 inline-block h-1 w-22.5 rounded bg-primary"></span>
                 {isLoaded && !isSignedIn ? (
                     <div className="flex flex-col items-center gap-4">
-                        <p className="text-body">Sign in to copy this study to My Studies. Practice work isn’t kept when you leave this page, so you’ll start the copy fresh.</p>
+                        <p className="text-body">Sign in to copy this study to My Studies.</p>
                         <div className="flex w-full flex-wrap gap-3">
                             <button type="button" onClick={onCancel} className="flex-1 rounded border border-stroke bg-gray p-3 font-medium text-black">
                                 Cancel

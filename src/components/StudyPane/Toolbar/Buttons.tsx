@@ -926,11 +926,8 @@ export const StructureUpdateBtn = ({ updateType, toolTip }: { updateType: Struct
 
 export const CloneStudyBtn = ({
   setCloneStudyOpen,
-  compact = false,
 }: {
   setCloneStudyOpen: (arg: boolean) => void;
-  /** In the full toolbar, which has little room to spare: just "Copy" until the screen is wide. */
-  compact?: boolean;
 }) => {
 
   return (
@@ -939,10 +936,8 @@ export const CloneStudyBtn = ({
       <button onClick={() => {
           setCloneStudyOpen(true);
         }}
-        aria-label="Copy to My Studies"
-        title={compact ? "Copy to My Studies" : undefined}
-        className={`whitespace-nowrap rounded-lg bg-primary py-2 text-center text-sm text-white hover:bg-opacity-90 ${compact ? "px-4" : "px-2 lg:px-6 xl:px-8"}`}>
-          Copy{compact ? <span className="hidden 2xl:inline"> to My Studies</span> : " to My Studies"}
+        className="whitespace-nowrap rounded-lg bg-primary py-2 px-2 text-center text-sm text-white hover:bg-opacity-90 lg:px-6 xl:px-8">
+          Copy to My Studies
       </button>
     </div>
     </>   

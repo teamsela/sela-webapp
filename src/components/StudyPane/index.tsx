@@ -915,8 +915,7 @@ const StudyPane = ({
             <Passage bibleData={passageData.bibleData}/>
             {
             <CloneStudyModal
-              // In practice mode the copy keeps what the visitor has done so far.
-              originalStudy={practiceMode ? { ...passageData.study, metadata: studyMetadata, notes: studyNotes } : passageData.study}
+              originalStudy={passageData.study}
               open={cloneStudyOpen}
               setOpen={setCloneStudyOpen}
             />
@@ -944,7 +943,6 @@ const StudyPane = ({
             tour={tourForStudy(passageData.study)}
             studyId={passageData.study.id}
             infoPaneAction={infoPaneAction}
-            setCloneStudyOpen={setCloneStudyOpen}
             practice={{
               capture: capturePracticeState,
               restore: restorePracticeState,
