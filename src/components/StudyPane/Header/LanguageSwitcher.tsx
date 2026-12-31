@@ -116,7 +116,7 @@ const LanguageSwitcher = () => {
       </div>
 
       {menuOpen && (
-        <div data-tour="language-dropdown" className="absolute right-0 top-full z-50 mt-1 min-w-[170px] rounded-md border border-stroke bg-white py-1 shadow-card">
+        <div data-tour="language-dropdown" className="absolute left-0 top-full z-50 mt-1 min-w-[170px] rounded-md border border-stroke bg-white py-1 shadow-card">
           {HEBREW_TEXTS.map(({ value, label }) => (
             <button
               key={label}

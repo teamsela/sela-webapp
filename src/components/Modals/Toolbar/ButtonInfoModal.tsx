@@ -4,7 +4,7 @@ import { BsInfoCircle } from "react-icons/bs";
 
 import { ManualInfoDialog } from "@/components/Help/ManualInfoDialog";
 
-export type InfoModalSection = "Zoom" | "History" | "Color" | "Word Box" | "Line" | "Strophe" | "Stanza" | "View" | "Language";
+export type InfoModalSection = "Zoom" | "History" | "Color" | "Word Box" | "Line" | "Strophe" | "Stanza" | "View";
 
 // Each toolbar group's ⓘ opens that group's section of the manual
 // (src/lib/help/manual.ts), so the pop-up and the Help manual say the same.
@@ -17,7 +17,6 @@ const MANUAL_SECTION: Record<InfoModalSection, string> = {
   Strophe: "strophe",
   Stanza: "stanza",
   View: "view-options",
-  Language: "language-display",
 };
 
 type ButtonInfoModalProps = {

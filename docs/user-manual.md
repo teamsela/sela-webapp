@@ -107,6 +107,48 @@ The buttons above the passage. To change words or strophes, select them first, t
 
 **You'll see:** Only the passage changes size; the toolbar and panels stay the same.
 
+### View
+
+These buttons change how the passage is shown: its layout and its language. They never change your markings, or where a line, strophe or stanza starts.
+
+#### How do I fit long lines to the screen, or let them run on?
+
+1. Click `Wrap text`. It is on to begin with; click again to switch.
+
+**You'll see:** On, lines wrap at a comfortable reading width, in the middle of the screen. Off, each line stays on one row and you scroll sideways.
+
+**Good to know:**
+
+- In poetry, an indented row is the rest of the line above, not a new line. The Word and Line Counter still counts them as one line.
+- To break a line for good, use `New line` instead.
+- Turn it off to compare long lines column by column with `Uniform boxes` uniform boxes.
+- It is saved with the study, so people you share it with see it the same way. They can switch it for themselves without changing yours.
+
+#### How do I stack stanzas, or set them side by side?
+
+1. Click the stanza layout button. Its icon shows the layout in use: `Two columns` side by side or `Two rows` stacked.
+
+**You'll see:** Side by side (how a study starts), you can compare stanzas. Stacked, you can read straight down the passage.
+
+**Good to know:**
+
+- Side by side in Hebrew, the first stanza is on the right.
+- In Parallel, stanzas always stack. Your choice returns when you go back to one language.
+
+**Works when:** Only one language showing, and at least two stanzas.
+
+#### How do I switch between English and Hebrew?
+
+1. Click `א` Hebrew, `אA` both side by side, or `A` English.
+2. With the Hebrew showing, click the arrow `⌄` on the `א` button to choose Hebrew text or a transliteration.
+
+**You'll see:** Your colors and divisions are the same in every view.
+
+**Good to know:**
+
+- No arrow on `א`? It shows only while the Hebrew is on screen.
+- Sound, letter and affix highlights show only in the Hebrew or transliteration.
+
 ### Undo and Redo
 
 #### How do I undo a change?
@@ -446,52 +488,6 @@ With one language showing, stanzas sit side by side, or stack if you choose. Wit
 - To remove a heading, click it, delete the text and press Enter.
 - Each layer has its own stanza headings.
 - Merging stanzas keeps both headings, joined with " | ".
-
-### View
-
-The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.
-
-#### How do I fit long lines to the screen, or let them run on?
-
-1. Click `Wrap text`. It is on to begin with; click again to switch.
-
-**You'll see:** On, lines wrap at a comfortable reading width, in the middle of the screen. Off, each line stays on one row and you scroll sideways.
-
-**Good to know:**
-
-- In poetry, an indented row is the rest of the line above, not a new line. The Word and Line Counter still counts them as one line.
-- To break a line for good, use `New line` instead.
-- Turn it off to compare long lines column by column with `Uniform boxes` uniform boxes.
-- It is saved with the study, so people you share it with see it the same way. They can switch it for themselves without changing yours.
-
-#### How do I stack stanzas, or set them side by side?
-
-1. Click the stanza layout button. Its icon shows the layout in use: `Two columns` side by side or `Two rows` stacked.
-
-**You'll see:** Side by side (how a study starts), you can compare stanzas. Stacked, you can read straight down the passage.
-
-**Good to know:**
-
-- Side by side in Hebrew, the first stanza is on the right.
-- In Parallel, stanzas always stack. Your choice returns when you go back to one language.
-
-**Works when:** Only one language showing, and at least two stanzas.
-
-### Language Display
-
-Three buttons choose which text is shown. They never change the study.
-
-#### How do I switch between English and Hebrew?
-
-1. Click `א` Hebrew, `אA` both side by side, or `A` English.
-2. With the Hebrew showing, click the arrow `⌄` on the `א` button to choose Hebrew text or a transliteration.
-
-**You'll see:** Your colors and divisions are the same in every view.
-
-**Good to know:**
-
-- No arrow on `א`? It shows only while the Hebrew is on screen.
-- Sound, letter and affix highlights show only in the Hebrew or transliteration.
 
 ## 3. Smart Tools
 

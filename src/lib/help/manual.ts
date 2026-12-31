@@ -250,6 +250,59 @@ export const MANUAL: ManualPart[] = [
         ],
       },
       {
+        id: "view-options",
+        title: "View",
+        intro: [
+          "These buttons change how the passage is shown: its layout and its language. They never change your markings, or where a line, strophe or stanza starts.",
+        ],
+        topics: [
+          {
+            id: "wrap",
+            title: "How do I fit long lines to the screen, or let them run on?",
+            icon: "wrap",
+            button: "Wrap text",
+            steps: ["Click {{wrap}} Wrap text. It is on to begin with; click again to switch."],
+            result: "On, lines wrap at a comfortable reading width, in the middle of the screen. Off, each line stays on one row and you scroll sideways.",
+            details: [
+              "In poetry, an indented row is the rest of the line above, not a new line. The Word and Line Counter still counts them as one line.",
+              "To break a line for good, use {{line-new}} New line instead.",
+              "Turn it off to compare long lines column by column with {{uniform}} uniform boxes.",
+              "It is saved with the study, so people you share it with see it the same way. They can switch it for themselves without changing yours.",
+            ],
+            keywords: ["reader view", "read mode", "paragraph", "verse by verse", "word wrap", "scroll"],
+          },
+          {
+            id: "stanza-stack",
+            title: "How do I stack stanzas, or set them side by side?",
+            icon: "stanza-stack",
+            button: "Stanza layout",
+            steps: ["Click the stanza layout button. Its icon shows the layout in use: {{stanza-side}} side by side or {{stanza-stack}} stacked."],
+            result: "Side by side (how a study starts), you can compare stanzas. Stacked, you can read straight down the passage.",
+            details: [
+              "Side by side in Hebrew, the first stanza is on the right.",
+              "In Parallel, stanzas always stack. Your choice returns when you go back to one language.",
+            ],
+            needs: "Only one language showing, and at least two stanzas.",
+            keywords: ["vertical", "horizontal", "columns", "rows", "layout"],
+          },
+          {
+            id: "language",
+            title: "How do I switch between English and Hebrew?",
+            icon: "lang-both",
+            steps: [
+              "Click {{lang-hebrew}} Hebrew, {{lang-both}} both side by side, or {{lang-english}} English.",
+              "With the Hebrew showing, click the arrow {{lang-arrow}} on the {{lang-hebrew}} button to choose Hebrew text or a transliteration.",
+            ],
+            result: "Your colors and divisions are the same in every view.",
+            details: [
+              "No arrow on {{lang-hebrew}}? It shows only while the Hebrew is on screen.",
+              "Sound, letter and affix highlights show only in the Hebrew or transliteration.",
+            ],
+            keywords: ["english", "hebrew", "parallel", "side by side", "both", "transliteration", "OHB", "language"],
+          },
+        ],
+      },
+      {
         id: "undo-redo",
         title: "Undo and Redo",
         topics: [
@@ -636,66 +689,6 @@ export const MANUAL: ManualPart[] = [
               "Merging stanzas keeps both headings, joined with \" | \".",
             ],
             keywords: ["title", "label", "name stanza", "stanza title"],
-          },
-        ],
-      },
-      {
-        id: "view-options",
-        title: "View",
-        intro: [
-          "The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.",
-        ],
-        topics: [
-          {
-            id: "wrap",
-            title: "How do I fit long lines to the screen, or let them run on?",
-            icon: "wrap",
-            button: "Wrap text",
-            steps: ["Click {{wrap}} Wrap text. It is on to begin with; click again to switch."],
-            result: "On, lines wrap at a comfortable reading width, in the middle of the screen. Off, each line stays on one row and you scroll sideways.",
-            details: [
-              "In poetry, an indented row is the rest of the line above, not a new line. The Word and Line Counter still counts them as one line.",
-              "To break a line for good, use {{line-new}} New line instead.",
-              "Turn it off to compare long lines column by column with {{uniform}} uniform boxes.",
-              "It is saved with the study, so people you share it with see it the same way. They can switch it for themselves without changing yours.",
-            ],
-            keywords: ["reader view", "read mode", "paragraph", "verse by verse", "word wrap", "scroll"],
-          },
-          {
-            id: "stanza-stack",
-            title: "How do I stack stanzas, or set them side by side?",
-            icon: "stanza-stack",
-            button: "Stanza layout",
-            steps: ["Click the stanza layout button. Its icon shows the layout in use: {{stanza-side}} side by side or {{stanza-stack}} stacked."],
-            result: "Side by side (how a study starts), you can compare stanzas. Stacked, you can read straight down the passage.",
-            details: [
-              "Side by side in Hebrew, the first stanza is on the right.",
-              "In Parallel, stanzas always stack. Your choice returns when you go back to one language.",
-            ],
-            needs: "Only one language showing, and at least two stanzas.",
-            keywords: ["vertical", "horizontal", "columns", "rows", "layout"],
-          },
-        ],
-      },
-      {
-        id: "language-display",
-        title: "Language Display",
-        intro: ["Three buttons choose which text is shown. They never change the study."],
-        topics: [
-          {
-            id: "language",
-            title: "How do I switch between English and Hebrew?",
-            icon: "lang-both",
-            steps: [
-              "Click {{lang-hebrew}} Hebrew, {{lang-both}} both side by side, or {{lang-english}} English.",
-              "With the Hebrew showing, click the arrow {{lang-arrow}} on the {{lang-hebrew}} button to choose Hebrew text or a transliteration.",
-            ],
-            result: "Your colors and divisions are the same in every view.",
-            details: [
-              "No arrow on {{lang-hebrew}}? It shows only while the Hebrew is on screen.",
-              "Sound, letter and affix highlights show only in the Hebrew or transliteration.",
-            ],
-            keywords: ["english", "hebrew", "parallel", "side by side", "both", "transliteration", "OHB", "language"],
           },
         ],
       },
