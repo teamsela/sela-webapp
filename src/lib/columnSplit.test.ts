@@ -26,6 +26,23 @@ describe("hebrewShare", () => {
     expect(hebrewShare(verses, 1000)).toBe(0.5); // 32 + 230 + 230 needs 492
   });
 
+  it("allows for a first row that stops short of the buttons", () => {
+    // With the gap English takes two rows at any split, so Hebrew may as well too.
+    const beside = (firstRowGap: number): VerseWidths => ({
+      hebrew: [{ words: [240, 240], indent: 0 }],
+      english: [{ words: [250, 250], indent: 0, firstRowGap }],
+    });
+    expect(hebrewShare([beside(0)], 1000)).toBe(0.48);
+    expect(hebrewShare([beside(150)], 1000)).toBe(0.45);
+  });
+
+  it("shortens only the first row", () => {
+    // One word fits beside the gap and five below it: two rows. Hebrew needs 480 for two.
+    const english = [{ words: words(6, 100), indent: 0, firstRowGap: 400 }];
+    const hebrew = [{ words: words(4, 240), indent: 0 }];
+    expect(hebrewShare([{ hebrew, english }], 1000)).toBe(0.48);
+  });
+
   it("stays at the usual split when nothing wraps", () => {
     expect(hebrewShare([verse(words(3, 40), words(3, 60))], 1000)).toBe(0.45);
     expect(hebrewShare([], 1000)).toBe(0.45);

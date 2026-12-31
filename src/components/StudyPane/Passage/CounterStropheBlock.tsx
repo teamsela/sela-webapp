@@ -4,7 +4,7 @@ import { StropheProps } from "@/lib/data";
 import { BoxDisplayStyle } from "@/lib/types";
 import { countLineUnits, readStropheHeading } from "@/lib/counter";
 import { VerseRow } from "./VerseRow";
-import { EMPTY_HEADING_ROW, StropheAlignContext, useHeadingDraftHeight } from "./stropheAlign";
+import { StropheAlignContext, useHeadingDraftHeight } from "./stropheAlign";
 
 // Vertical geometry of a single word cell, mirrored from WordBlock + StropheBlock
 // so a count sits at exactly the same height as the word row beside it. The count
@@ -87,13 +87,11 @@ export const CounterStropheBlock = ({
   );
   // The real, measured heading height reported by the language StropheBlock. When
   // available we reserve exactly that (a long heading can wrap to several lines);
-  // until it arrives, and with no heading, one line's height.
+  // until it arrives, one line's height.
   const measuredHeadingHeight = draftHeight ?? stropheAlign?.headingHeights[stropheProps.stropheId];
 
-  const headingSpacer = hasStropheHeading && measuredHeadingHeight ? (
-    <div className="w-full" style={{ height: measuredHeadingHeight }} aria-hidden="true" />
-  ) : (
-    <div className={EMPTY_HEADING_ROW} aria-hidden="true" />
+  const headingSpacer = (
+    <div className="w-full" style={{ height: measuredHeadingHeight ?? 28 }} aria-hidden="true" />
   );
 
   return (
@@ -122,9 +120,9 @@ export const CounterStropheBlock = ({
           <div className="relative">
             <div className="min-w-0 overflow-x-auto">
               <div>
-                {ctxWrapText
+                {hasStropheHeading && (ctxWrapText
                   ? <VerseRow rowKey={-stropheProps.lines[0].words[0].wordId}>{headingSpacer}</VerseRow>
-                  : headingSpacer}
+                  : headingSpacer)}
                 {stropheProps.lines.map((line) => {
                   const firstWordId = line.words[0].wordId;
                   const row = <LineCount key={firstWordId} line={line} />;

@@ -8,7 +8,7 @@ import { ColorData, StropheProps } from '@/lib/data';
 import { readStropheHeading } from "@/lib/counter";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from './PassageBlock';
-import { EMPTY_HEADING_ROW, StropheAlignContext } from './stropheAlign';
+import { StropheAlignContext } from './stropheAlign';
 import { StropheHeadingEditor, useSaveStropheHeading } from './StropheHeading';
 import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
 import { PassageTip } from './PassageTip';
@@ -257,6 +257,11 @@ export const StropheBlock = ({
 
   const contentWidthClass = "w-full min-w-0";
 
+  // With no heading, the buttons sit in the corner beside the first row of words,
+  // which stops short of them. Every other row gets the full width.
+  const hasHeadingRow = Boolean(stropheHeading) || editingHeading;
+  const buttonGap = hasHeadingRow ? 0 : ctxInViewMode ? 12 : 56;
+
   const renderWords = (line: StropheProps["lines"][number], lineId: number, hangs: boolean) =>
     line.words.map((word, wordIdx) => {
       const wordRenderKey = getWordRenderKey(word.wordId, word.stanzaId, word.stropheId, word.lineId);
@@ -273,15 +278,22 @@ export const StropheBlock = ({
   // Wrap text lets a line wrap to fit the screen, with the overflow of a line
   // of poetry indented; VerseRow keeps the columns beside it (the other
   // language, the counts) in step.
-  const renderWordRow = (line: StropheProps["lines"][number], lineId: number) => {
+  const renderWordRow = (line: StropheProps["lines"][number], lineId: number, besideButtons: boolean) => {
     const hangs = ctxWrapText && indentsOverflow(stropheProps.lines, lineId);
+    const gap = besideButtons && lineId === 0 ? buttonGap : 0;
     return (
       <div
         data-strophe-line="true"
         data-line-id={line.lineId}
         data-line-start={line.words[0]?.wordId}
-        className={`flex my-1 ${ctxWrapText ? 'flex-wrap' : ''} ${hangs ? 'ps-8' : ''}`}
+        // Only text that flows can shorten its first row alone, so a wrapped line
+        // beside the buttons lays its words out as text, round a floated gap.
+        className={`my-1 ${!ctxWrapText ? 'flex' : gap ? '[&>*]:inline-block [&>*]:align-top' : 'flex flex-wrap'} ${hangs ? 'ps-8' : ''}`}
+        style={gap && !ctxWrapText ? { paddingInlineEnd: gap } : undefined}
       >
+        {gap > 0 && ctxWrapText && (
+          <span data-button-gap="true" aria-hidden="true" className={`h-5 ${ctxIsHebrew ? 'float-left' : 'float-right'}`} style={{ width: gap }} />
+        )}
         {renderWords(line, lineId, hangs)}
       </div>
     );
@@ -289,8 +301,7 @@ export const StropheBlock = ({
 
   // The strophe heading above the word rows: the text box while it is being
   // added or edited, else the heading itself (click it to edit). The
-  // buttons sit in the same row, so every strophe has one, with or without a
-  // heading, and its words get the full width below.
+  // buttons sit in the same row (with no heading, see buttonGap).
   // The single-language counter stack (CounterStropheBlock) reserves matching
   // vertical space so the two stacks stay row-aligned.
   const renderStropheHeading = () => {
@@ -310,25 +321,7 @@ export const StropheBlock = ({
         </div>
       );
     }
-    if (!stropheHeading) {
-      return (
-        <div className={`${EMPTY_HEADING_ROW} flex w-0 min-w-full items-center ${headingWrapperClass}`}>
-          {/* The same as the heading button, which is the one for the keyboard. */}
-          {!ctxInViewMode && (
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-hidden="true"
-              onClick={startEditingHeading}
-              className={`block w-full truncate rounded px-1 text-base italic opacity-0 transition-opacity hover:opacity-50 ${headingAlignClass}`}
-              style={{ color: contrastingForegroundColor }}
-            >
-              Add strophe heading...
-            </button>
-          )}
-        </div>
-      );
-    }
+    if (!stropheHeading) return null;
     const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold ${headingAlignClass}`;
     return (
       <div ref={attachHeadingArea} className={`flex min-h-7 w-0 min-w-full items-center ${headingWrapperClass}`}>
@@ -359,10 +352,10 @@ export const StropheBlock = ({
   // side-by-side stack in a single language (StanzaBlock + CounterStropheBlock),
   // and as part of each verse's row in parallel (ParallelVerse).
   const renderLines = () => {
-    const renderLine = (line: StropheProps["lines"][number], lineId: number) => {
+    const renderLine = (line: StropheProps["lines"][number], lineId: number, besideButtons = true) => {
       const lineRenderKey = getLineRenderKey(stropheProps.stropheId, line);
       return (
-        <React.Fragment key={lineRenderKey}>{renderWordRow(line, lineId)}</React.Fragment>
+        <React.Fragment key={lineRenderKey}>{renderWordRow(line, lineId, besideButtons)}</React.Fragment>
       );
     };
     if (isParallel) {
@@ -374,11 +367,11 @@ export const StropheBlock = ({
           showCount={ctxInTextCounterOn}
           wraps={ctxWrapText}
           countColor={contrastingForegroundColor}
-          renderLine={(line) => renderLine(line, line.lineId)}
+          renderLine={(line, language) => renderLine(line, line.lineId, language === "english")}
         />
       ));
     }
-    if (!ctxWrapText) return stropheProps.lines.map(renderLine);
+    if (!ctxWrapText) return stropheProps.lines.map((line, lineId) => renderLine(line, lineId));
     return groupVerseRows(stropheProps.lines, ctxInTextCounterOn).map((row) => (
       <VerseRow key={row[0].words[0].wordId} rowKey={row[0].words[0].wordId}>
         {row.map((line) => renderLine(line, line.lineId))}
@@ -481,7 +474,7 @@ export const StropheBlock = ({
       )}
       <div className={!shouldRenderWordArea ? 'hidden' : isParallel ? 'col-span-full grid grid-cols-[subgrid]' : `${contentWidthClass} overflow-x-auto`}>
         {/* Wrapped, the counts beside a single language keep in step with it. */}
-        {ctxWrapText && !isParallel
+        {ctxWrapText && !isParallel && (stropheHeading || editingHeading)
           ? <VerseRow rowKey={-firstWordId}>{renderStropheHeading()}</VerseRow>
           : renderStropheHeading()}
         {renderLines()}

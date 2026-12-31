@@ -41,7 +41,8 @@ const measureVerses = (grid: HTMLElement) => {
       Array.from(row.querySelectorAll<HTMLElement>(`[data-language="${language}"] [data-strophe-line]`), (line) => {
         room[language] = line.offsetWidth;
         return {
-          words: Array.from(line.children, (word) => word.getBoundingClientRect().width / zoom),
+          words: Array.from(line.querySelectorAll(":scope > :not([data-button-gap])"), (word) => word.getBoundingClientRect().width / zoom),
+          firstRowGap: line.querySelector<HTMLElement>("[data-button-gap]")?.offsetWidth,
           indent: parseFloat(getComputedStyle(line).paddingInlineStart) || 0,
         };
       });

@@ -19,7 +19,7 @@ export const ParallelVerse = ({ lines, hebrewMode, showCount, wraps, countColor,
   showCount: boolean;
   wraps: boolean;
   countColor: string;
-  renderLine: (line: Line) => React.ReactNode;
+  renderLine: (line: Line, language: "hebrew" | "english") => React.ReactNode;
 }) => {
   // flow-root (which overflow-x-auto also gives) keeps the lines' margins inside
   // the row. Wrapped, a word wider than its column scrolls inside it.
@@ -27,7 +27,7 @@ export const ParallelVerse = ({ lines, hebrewMode, showCount, wraps, countColor,
   return (
     <div data-verse-row={lines[0].words[0].wordId} className="col-span-full grid grid-cols-[subgrid]">
       <div data-language="hebrew" className={`hbFont ${cell}`}>
-        <LanguageContext.Provider value={HEBREW[hebrewMode]}>{lines.map(renderLine)}</LanguageContext.Provider>
+        <LanguageContext.Provider value={HEBREW[hebrewMode]}>{lines.map((line) => renderLine(line, "hebrew"))}</LanguageContext.Provider>
       </div>
       {showCount && (
         <div className="flow-root">
@@ -35,7 +35,7 @@ export const ParallelVerse = ({ lines, hebrewMode, showCount, wraps, countColor,
         </div>
       )}
       <div data-language="english" className={cell}>
-        <LanguageContext.Provider value={ENGLISH}>{lines.map(renderLine)}</LanguageContext.Provider>
+        <LanguageContext.Provider value={ENGLISH}>{lines.map((line) => renderLine(line, "english"))}</LanguageContext.Provider>
       </div>
     </div>
   );

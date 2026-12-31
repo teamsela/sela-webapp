@@ -105,13 +105,16 @@ describe("a strophe in parallel display", () => {
     ]);
   });
 
-  it("adds a heading from the empty heading row", async () => {
+  it("leaves a gap for the buttons in the first English line only, until there is a heading", async () => {
     const user = userEvent.setup();
-    render(<Harness mode={LanguageMode.Parallel} />);
-    await user.click(screen.getAllByText("Add strophe heading...")[1]);
+    const { container } = render(<Harness mode={LanguageMode.Parallel} />);
+    const gaps = () =>
+      Array.from(container.querySelectorAll<HTMLElement>("[data-strophe-block]"), (strophe) =>
+        Array.from(strophe.querySelectorAll<HTMLElement>("[data-strophe-line]"), (line) => line.style.paddingInlineEnd));
+    expect(gaps()).toEqual([["", "56px"], ["", "56px"]]);
+    await user.click(screen.getAllByRole("button", { name: "Strophe heading" })[0]);
     await user.keyboard("The wicked{Enter}");
-    expect(screen.getAllByText("The wicked")).toHaveLength(1);
-    expect(screen.getAllByText("Add strophe heading...")).toHaveLength(1);
+    expect(gaps()).toEqual([["", ""], ["", "56px"]]);
   });
 
   it("shows the transliteration, and the counts between the languages", () => {
@@ -153,9 +156,8 @@ describe("typing a strophe heading beside the counts", () => {
     const user = userEvent.setup();
     render(<Harness mode={LanguageMode.English} counts />);
     await user.click(screen.getAllByRole("button", { name: "Strophe heading" })[1]);
-    // The other strophe keeps its empty row.
-    expect(spaces().map((el) => el.style.height)).toEqual(["", `${BOX_HEIGHT}px`]);
+    expect(spaces().map((el) => el.style.height)).toEqual([`${BOX_HEIGHT}px`]);
     await user.keyboard("Draft{Escape}");
-    expect(spaces().map((el) => el.style.height)).toEqual(["", ""]);
+    expect(spaces()).toHaveLength(0);
   });
 });

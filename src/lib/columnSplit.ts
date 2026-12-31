@@ -8,8 +8,11 @@
   counting the rows each verse would take at every split we allow.
 */
 
-/** The widths of a line's words, in order, and how far its overflow is indented. */
-export type Line = { words: number[]; indent: number };
+/**
+ * The widths of a line's words, in order, how far its overflow is indented, and
+ * how much shorter its first row is (beside a strophe's buttons).
+ */
+export type Line = { words: number[]; indent: number; firstRowGap?: number };
 /** One verse: its lines in each language. */
 export type VerseWidths = { hebrew: Line[]; english: Line[] };
 
@@ -20,11 +23,11 @@ const MAX_PERCENT = 50;
 const USUAL_PERCENT = 45;
 
 /** How many rows a line wraps to, filling each row as the browser does. */
-const rowsInLine = ({ words, indent }: Line, room: number) => {
+const rowsInLine = ({ words, indent, firstRowGap = 0 }: Line, room: number) => {
   let rows = 1;
   let used = 0;
   words.forEach((width) => {
-    if (used > 0 && used + width > room) {
+    if (used > 0 && used + width > (rows === 1 ? room - firstRowGap : room)) {
       rows += 1;
       used = indent;
     }

@@ -9,12 +9,6 @@ import { createContext, useContext, useSyncExternalStore } from "react";
 // Lives in its own module (not Passage/index) so StropheBlock and
 // CounterStropheBlock can import it without a circular dependency.
 
-/**
- * The row above a strophe's words when it has no heading. As tall as a heading
- * of one line, so the words start at the same height with or without one.
- */
-export const EMPTY_HEADING_ROW = "h-7";
-
 // The heading being typed right now. Kept in a store rather than React state so
 // a keystroke redraws only the space beside it, not every word in the passage.
 export type HeadingDraft = { owner: string; stropheId: number; height: number };
