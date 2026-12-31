@@ -3,17 +3,18 @@ import { LuTextSelect, LuChevronDown, LuChevronLeft, LuChevronRight } from "reac
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, FormatContext } from '../index';
 import { CLEAR_SWATCH, hasBorderColor } from '@/lib/colors';
 import { WordBlock } from './WordBlock';
-import { ColorActionType, BoxDisplayStyle, LanguageMode } from "@/lib/types";
+import { ColorActionType, BoxDisplayStyle, LanguageMode, nonEnglishTextMode } from "@/lib/types";
 import { ColorData, StropheProps } from '@/lib/data';
 import { readStropheHeading } from "@/lib/counter";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from './PassageBlock';
-import { StropheAlignContext, useHeadingDraftHeight } from './stropheAlign';
-import { StropheHeadingEditor, StropheHeadingMirror, useSaveStropheHeading } from './StropheHeading';
+import { StropheAlignContext } from './stropheAlign';
+import { StropheHeadingEditor, useSaveStropheHeading } from './StropheHeading';
 import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
 import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
 import { groupVerseRows, indentsOverflow } from '@/lib/verseLayout';
+import { ParallelVerse } from './ParallelVerse';
 import { VerseRow } from './VerseRow';
 
 const getLineRenderKey = (stropheId: number, line: StropheProps["lines"][number]) => {
@@ -37,19 +38,19 @@ export const StropheBlock = ({
   
   const { ctxStudyId, ctxStudyMetadata, ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxSetSelectedWords, ctxSetNumSelectedWords, ctxColorAction, ctxSelectedColor, ctxSetColorFill, ctxSetBorderColor,
-    ctxInViewMode, ctxStudyNotes, ctxBoxDisplayConfig, ctxLanguageMode, ctxScaleValue,
+    ctxInViewMode, ctxStudyNotes, ctxBoxDisplayConfig, ctxLanguageMode, ctxNonEnglishDisplayMode, ctxScaleValue,
     ctxActiveLayerId, ctxWrapText, ctxInTextCounterOn, ctxCloseHeadingBoxesKey,
   } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext)
   const stropheAlign = useContext(StropheAlignContext);
+  // One box across both languages (see ParallelPassage).
+  const isParallel = ctxLanguageMode === LanguageMode.Parallel;
 
   const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(stropheProps.metadata?.expanded ?? true);
   // The heading text box: open while a heading is being added or edited.
   const [editingHeading, setEditingHeading] = useState(false);
   const [headingDraft, setHeadingDraft] = useState("");
-  // True while this strophe's heading is being typed, in either language column.
-  const headingDraftOpen = useHeadingDraftHeight(stropheProps.stropheId) !== null;
   // Closed from outside (the tutorial, between steps and on Back), dropping
   // any unsaved edit.
   useEffect(() => {
@@ -76,28 +77,27 @@ export const StropheBlock = ({
   );
 
   const headingWrapperClass = useMemo(
-    () => (ctxIsHebrew ? 'pl-16 justify-end' : 'pr-16 justify-start'),
-    [ctxIsHebrew]
+    // In parallel, centred over the whole box: the left padding makes up for
+    // the room the buttons take on the right.
+    () => (isParallel ? 'col-span-full pl-[60px] justify-center' : ctxIsHebrew ? 'pl-16 justify-end' : 'pr-16 justify-start'),
+    [ctxIsHebrew, isParallel]
   );
   const headingAlignClass = useMemo(
-    () => (ctxIsHebrew ? 'text-right' : 'text-left'),
-    [ctxIsHebrew]
+    () => (isParallel ? 'max-w-2xl text-center' : ctxIsHebrew ? 'text-right' : 'text-left'),
+    [ctxIsHebrew, isParallel]
   );
   const actionButtonWrapperClass = useMemo(
     () => {
       // Raised while hovered or focused, so a tooltip draws over the next strophe's buttons.
       const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent';
       if (!stanzaExpanded) {
-        const shouldPinToLanguageSide = ctxLanguageMode === LanguageMode.Parallel;
-        if (shouldPinToLanguageSide) {
-          return `${base} top-[2.5] ${ctxIsHebrew ? 'left-2' : 'right-2'}`;
-        }
+        if (isParallel) return `${base} top-[2.5] right-2`;
         return `${base} inset-0 flex items-center justify-center`;
       }
       // Select, heading and collapse sit in one evenly spaced row.
       return `${base} top-1 ${ctxIsHebrew ? 'left-0' : 'right-0'} flex items-center`;
     },
-    [ctxIsHebrew, stanzaExpanded, ctxLanguageMode]
+    [ctxIsHebrew, stanzaExpanded, isParallel]
   );
   // Each button is the same square, so icons of different sizes still line
   // up on their centres.
@@ -229,9 +229,7 @@ export const StropheBlock = ({
   // Report the rendered heading height to the counter column (via context) so it
   // reserves matching vertical space instead of a single placeholder line. Height
   // is divided by the zoom scale (like syncWordAreaHeight) since the counter
-  // applies it in the same scaled subtree. Both parallel language columns report
-  // for the same stropheId; wrapped columns differ in width, so VerseRow locks
-  // the taller height.
+  // applies it in the same scaled subtree.
   const reportHeadingHeight = stropheAlign?.reportHeadingHeight;
   const stropheId = stropheProps.stropheId;
   const measureHeadingHeight = useCallback((node: HTMLElement) => {
@@ -310,18 +308,6 @@ export const StropheBlock = ({
         </div>
       );
     }
-    // Being typed in the other language column: make the same space here.
-    if (headingDraftOpen) {
-      return (
-        <div className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
-          <StropheHeadingMirror
-            stropheId={stropheProps.stropheId}
-            color={contrastingForegroundColor}
-            textClassName={headingAlignClass}
-          />
-        </div>
-      );
-    }
     if (!stropheHeading) return null;
     const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold ${headingAlignClass}`;
     return (
@@ -350,8 +336,8 @@ export const StropheBlock = ({
   };
 
   // The strophe's line list. The in-text counter is rendered as a separate
-  // side-by-side stack (single language: StanzaBlock + CounterStropheBlock;
-  // parallel: the dedicated counter column), so here we only lay out the words.
+  // side-by-side stack in a single language (StanzaBlock + CounterStropheBlock),
+  // and as part of each verse's row in parallel (ParallelVerse).
   const renderLines = () => {
     const renderLine = (line: StropheProps["lines"][number], lineId: number) => {
       const lineRenderKey = getLineRenderKey(stropheProps.stropheId, line);
@@ -359,6 +345,19 @@ export const StropheBlock = ({
         <React.Fragment key={lineRenderKey}>{renderWordRow(line, lineId)}</React.Fragment>
       );
     };
+    if (isParallel) {
+      return groupVerseRows(stropheProps.lines, ctxInTextCounterOn).map((lines) => (
+        <ParallelVerse
+          key={lines[0].words[0].wordId}
+          lines={lines}
+          hebrewMode={nonEnglishTextMode(ctxNonEnglishDisplayMode)}
+          showCount={ctxInTextCounterOn}
+          wraps={ctxWrapText}
+          countColor={contrastingForegroundColor}
+          renderLine={(line) => renderLine(line, line.lineId)}
+        />
+      ));
+    }
     if (!ctxWrapText) return stropheProps.lines.map(renderLine);
     return groupVerseRows(stropheProps.lines, ctxInTextCounterOn).map((row) => (
       <VerseRow key={row[0].words[0].wordId} rowKey={row[0].words[0].wordId}>
@@ -371,7 +370,7 @@ export const StropheBlock = ({
     <div 
       key={"strophe_" + stropheProps.stropheId}
       data-strophe-block={stropheProps.stropheId}
-      className={`w-full relative flex flex-col px-5 py-2 mx-1 my-1 min-h-[45px] ${stanzaExpanded?ctxIsHebrew?'pl-20':'pr-20':'pr-5'} ${selected ? 'rounded border outline outline-offset-1 outline-2 outline-[#FFC300] drop-shadow-md' : 'rounded border'}`}
+      className={`relative ${isParallel ? 'col-span-full grid grid-cols-[subgrid] content-start' : 'w-full flex flex-col mx-1'} px-5 py-2 my-1 min-h-[45px] ${stanzaExpanded?ctxIsHebrew?'pl-20':'pr-20':'pr-5'} ${selected ? 'rounded border outline outline-offset-1 outline-2 outline-[#FFC300] drop-shadow-md' : 'rounded border'}`}
       style={
         {
           background: `${colorFillLocal}`,
@@ -460,10 +459,9 @@ export const StropheBlock = ({
           </span>
         </div>
       )}
-      <div className={`${contentWidthClass} ${shouldRenderWordArea ? '' : 'hidden'} min-w-0 overflow-x-auto`}>
-        {/* Wrapped, the columns differ in width, so a heading can take more rows
-            in one: keep its height, like the verses', the same in both. */}
-        {ctxWrapText && (stropheHeading || editingHeading || headingDraftOpen)
+      <div className={!shouldRenderWordArea ? 'hidden' : isParallel ? 'col-span-full grid grid-cols-[subgrid]' : `${contentWidthClass} overflow-x-auto`}>
+        {/* Wrapped, the counts beside a single language keep in step with it. */}
+        {ctxWrapText && !isParallel && (stropheHeading || editingHeading)
           ? <VerseRow rowKey={-firstWordId}>{renderStropheHeading()}</VerseRow>
           : renderStropheHeading()}
         {renderLines()}

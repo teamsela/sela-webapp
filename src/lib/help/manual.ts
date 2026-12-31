@@ -552,7 +552,7 @@ export const MANUAL: ManualPart[] = [
             ],
             result: "The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it.",
             details: [
-              "In Parallel, the heading shows on both sides as you type.",
+              "In Parallel, one heading sits in the middle, above both languages.",
               "To remove a heading, click it, delete the text and press Enter.",
               "Each layer has its own strophe headings.",
               "Merging strophes joins their headings with \" | \".",
@@ -656,7 +656,7 @@ export const MANUAL: ManualPart[] = [
             result: "On, no line is wider than the screen. Off, each line stays on one row and you scroll sideways.",
             details: [
               "When a line of poetry wraps, the rest of it is indented, so it doesn't look like a new line.",
-              "In Parallel, each verse starts at the same height in Hebrew and English. The two sides share the width so that most verses take the same number of rows, and adjust when you resize the window or the Smart Tools panel.",
+              "In Parallel, each strophe and stanza is one box across both languages, and each verse starts at the same height in both. The two sides share the width so that most verses take the same number of rows, and adjust when you resize the window or the Smart Tools panel.",
               "In one language, stanzas sit side by side in one row: scroll sideways to reach those that don't fit, or stack them.",
               "Turn it off to compare long lines column by column with uniform boxes.",
             ],

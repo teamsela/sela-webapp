@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "../index";
 import { StropheProps } from "@/lib/data";
 import { BoxDisplayStyle } from "@/lib/types";
@@ -34,25 +34,49 @@ const buildCellGeometry = (style: BoxDisplayStyle) => {
   };
 };
 
+/** The WORDS/UNITS label above the counts. Both words share one cell, so it keeps its width when the mode changes. */
+export const CounterLabel = () => {
+  const { ctxCounterMode } = useContext(FormatContext);
+  const showsUnits = ctxCounterMode === "units";
+  return (
+    <span className="select-none rounded-sm bg-primary px-2.5 h-8 grid place-items-center text-[10px] font-semibold uppercase tracking-wide text-white">
+      <span className={`col-start-1 row-start-1 whitespace-nowrap ${showsUnits ? "" : "invisible"}`}>Units</span>
+      <span className={`col-start-1 row-start-1 whitespace-nowrap ${showsUnits ? "invisible" : ""}`}>Words</span>
+    </span>
+  );
+};
+
+/** A line's count, at the height of its words: same spacing and box as renderWordRow and WordBlock. */
+export const LineCount = ({ line, color }: { line: StropheProps["lines"][number]; color?: string }) => {
+  const { ctxBoxDisplayConfig, ctxCounterMode } = useContext(FormatContext);
+  const cell = buildCellGeometry(ctxBoxDisplayConfig.style);
+  return (
+    <div className="flex my-1 justify-center">
+      <div className={cell.wordWrapperClass}>
+        <div className="rounded border" style={cell.boxStyle}>
+          <span className={cell.innerClass} style={color ? { color } : undefined}>
+            {countLineUnits(line.words, ctxCounterMode)}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // A blank line the color of the strophe fill, sized like a real strophe
 // heading, used to reserve the extra vertical space a strophe with a heading takes so its
 // counts stay row-aligned with its words.
 const HEADING_PLACEHOLDER = "\u00A0";
 
+/** The counts beside a strophe in a single language (in parallel they are part of each verse's row). */
 export const CounterStropheBlock = ({
   stropheProps,
   stanzaExpanded,
-  bordered = false,
 }: {
   stropheProps: StropheProps;
   stanzaExpanded: boolean;
-  // When true (single-language side-by-side counter stack) the box gets a
-  // visible neutral border so it reads as a strophe box matching the language
-  // stack. When false (parallel counter column) the border matches the fill and
-  // is invisible — the numbers just float on the white column.
-  bordered?: boolean;
 }) => {
-  const { ctxBoxDisplayConfig, ctxCounterMode, ctxStudyNotes, ctxActiveLayerId, ctxWrapText } =
+  const { ctxStudyNotes, ctxActiveLayerId, ctxWrapText } =
     useContext(FormatContext);
   const stropheAlign = useContext(StropheAlignContext);
 
@@ -72,8 +96,6 @@ export const CounterStropheBlock = ({
   // until it arrives, fall back to a single placeholder line.
   const measuredHeadingHeight = draftHeight ?? stropheAlign?.headingHeights[stropheProps.stropheId];
 
-  const cell = buildCellGeometry(ctxBoxDisplayConfig.style);
-
   const headingSpacer = measuredHeadingHeight ? (
     <div className="mb-2 w-full" style={{ height: measuredHeadingHeight }} aria-hidden="true" />
   ) : (
@@ -87,20 +109,14 @@ export const CounterStropheBlock = ({
   return (
     <div
       // w-full + min-w-0 make the box stretch to (and never exceed) the counter
-      // column's width, which is set solely by the WORDS/UNITS pill above — so the
-      // whole counter column is only as wide as that pill in both single-language
-      // and parallel mode. Horizontal padding only insets the number; it stays
+      // column's width, which is set solely by the WORDS/UNITS pill above. Horizontal padding only insets the number; it stays
       // inside the box (border-box) so it can't widen the column. Vertical spacing
       // (py-2 my-1 min-h) is what keeps counts row-aligned with the words.
-      className={`relative flex flex-col py-2 my-1 min-h-[45px] w-full min-w-0 rounded border ${
-        bordered ? "px-2" : "px-1"
-      }`}
+      className="relative flex flex-col px-2 py-2 my-1 min-h-[45px] w-full min-w-0 rounded border"
       style={{
         background: DEFAULT_COLOR_FILL,
-        // Bordered: a light neutral border (DEFAULT_BORDER_COLOR) so the box reads
-        // like an uncolored strophe. Parallel: border matches the fill so the box
-        // is invisible but keeps its 2px footprint for row alignment.
-        border: `2px solid ${bordered ? DEFAULT_BORDER_COLOR : DEFAULT_COLOR_FILL}`,
+        // A light neutral border, so the box reads like an uncolored strophe.
+        border: `2px solid ${DEFAULT_BORDER_COLOR}`,
       }}
     >
       {shouldRender && (
@@ -119,25 +135,10 @@ export const CounterStropheBlock = ({
                 {hasStropheHeading && (ctxWrapText
                   ? <VerseRow rowKey={-stropheProps.lines[0].words[0].wordId}>{headingSpacer}</VerseRow>
                   : headingSpacer)}
-                {stropheProps.lines.map((line, lineId) => {
-                  const lineKey = `counter-strophe-${stropheProps.stropheId}-line-${lineId}`;
-                  const row = (
-                    <React.Fragment key={lineKey}>
-                      {/* Row wrapper mirrors renderWordRow (flex my-1) */}
-                      <div className="flex my-1 justify-center">
-                        {/* WordBlock wrapper + box + inner span, geometry only */}
-                        <div className={cell.wordWrapperClass}>
-                          <div className="rounded border" style={cell.boxStyle}>
-                            <span className={cell.innerClass}>
-                              {countLineUnits(line.words, ctxCounterMode)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </React.Fragment>
-                  );
-                  // Wrapped lines vary in height, so each count takes its line's height.
+                {stropheProps.lines.map((line) => {
                   const firstWordId = line.words[0].wordId;
+                  const row = <LineCount key={firstWordId} line={line} />;
+                  // Wrapped lines vary in height, so each count takes its line's height.
                   return ctxWrapText
                     ? <VerseRow key={firstWordId} rowKey={firstWordId}>{row}</VerseRow>
                     : row;

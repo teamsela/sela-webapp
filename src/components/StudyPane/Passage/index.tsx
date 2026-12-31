@@ -2,11 +2,12 @@ import React, { useEffect, useContext, useMemo, useCallback, useLayoutEffect } f
 
 import { FormatContext } from '../index';
 import { PassageBlock } from './PassageBlock';
-import { StropheAlignContext, createHeadingDraftStore, useHeadingDraft } from './stropheAlign';
+import { ParallelPassage, type ColumnSplit } from './ParallelPassage';
+import { StropheAlignContext, createHeadingDraftStore } from './stropheAlign';
 
-import { hebrewShare, type Line } from '@/lib/columnSplit';
+import { hebrewShare, type Line, type VerseWidths } from '@/lib/columnSplit';
 import { WordProps } from '@/lib/data';
-import { StropheHeading, StructureUpdateType, StudyNotes, LanguageMode, NonEnglishDisplayMode } from '@/lib/types';
+import { StropheHeading, StructureUpdateType, StudyNotes, LanguageMode, nonEnglishTextMode } from '@/lib/types';
 import { RichDoc, mergeRichDocs } from '@/lib/richText';
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { eventBus } from "@/lib/eventBus";
@@ -26,24 +27,31 @@ const hasLineBreakCandidate = (word: WordProps, metadata: WordProps["metadata"] 
 const hasActiveLineBreak = (word: WordProps, metadata: WordProps["metadata"] | undefined) =>
   Boolean(metadata?.lineBreak) || (!metadata?.ignoreNewLine && startsSourceLine(word));
 
-// The words' widths in each verse of a wrapped column, by row key (see
-// VerseRow), and how much of the column's width isn't available to text.
-const measureVerses = (column: HTMLElement) => {
+// Each verse's word widths in both languages, the width there is for text, and
+// how much of each column goes to the boxes' borders, padding and buttons.
+const measureVerses = (grid: HTMLElement) => {
   // Zooming scales what getBoundingClientRect reports, but not offsetWidth.
-  const zoom = column.getBoundingClientRect().width / column.offsetWidth || 1;
-  const verses = new Map<number, Line[]>();
-  let frame = 0;
-  column.querySelectorAll<HTMLElement>("[data-verse-row]").forEach((row) => {
-    const lines = Array.from(row.querySelectorAll<HTMLElement>("[data-strophe-line]"), (line) => {
-      frame = column.offsetWidth - line.offsetWidth;
-      return {
-        words: Array.from(line.children, (word) => word.getBoundingClientRect().width / zoom),
-        indent: parseFloat(getComputedStyle(line).paddingInlineStart) || 0,
-      };
-    });
-    if (lines.length > 0) verses.set(Number(row.dataset.verseRow), lines);
+  const zoom = grid.getBoundingClientRect().width / grid.offsetWidth || 1;
+  const tracks = getComputedStyle(grid).gridTemplateColumns.split(" ").map(parseFloat);
+  const room = { hebrew: 0, english: 0 };
+  const verses: VerseWidths[] = [];
+  grid.querySelectorAll<HTMLElement>("[data-verse-row]").forEach((row) => {
+    if (row.offsetWidth === 0) return; // in a collapsed strophe
+    const lines = (language: "hebrew" | "english"): Line[] =>
+      Array.from(row.querySelectorAll<HTMLElement>(`[data-language="${language}"] [data-strophe-line]`), (line) => {
+        room[language] = line.offsetWidth;
+        return {
+          words: Array.from(line.children, (word) => word.getBoundingClientRect().width / zoom),
+          indent: parseFloat(getComputedStyle(line).paddingInlineStart) || 0,
+        };
+      });
+    verses.push({ hebrew: lines("hebrew"), english: lines("english") });
   });
-  return { verses, frame };
+  return {
+    verses,
+    room: room.hebrew + room.english,
+    frame: { hebrew: tracks[0] - room.hebrew, english: tracks[tracks.length - 1] - room.english },
+  };
 };
 
 const Passage = ({
@@ -57,115 +65,41 @@ const Passage = ({
     ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxStructureUpdateType, ctxSetStructureUpdateType, ctxAddToHistory, 
     ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxWrapText,
-    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode, ctxStudyBook, ctxStackStanzas, ctxBoxDisplayConfig,
+    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode, ctxStudyBook, ctxStackStanzas, ctxBoxDisplayConfig, ctxInTextCounterOn,
   } = useContext(FormatContext);
 
-  const nonEnglishDisplayMode =
-    ctxNonEnglishDisplayMode === NonEnglishDisplayMode.Transliteration ||
-    ctxNonEnglishDisplayMode === NonEnglishDisplayMode.HebrewTransliteration
-      ? "transliteration"
-      : "hebrew";
+  const nonEnglishDisplayMode = nonEnglishTextMode(ctxNonEnglishDisplayMode);
 
   const { isDragging, handleMouseDown, containerRef, getSelectionBoxStyle } = useDragToSelect(ctxPassageProps);
 
   const isParallel = ctxLanguageMode === LanguageMode.Parallel;
 
-  // --- Parallel-mode heading alignment ---------------------------------------
-  // The two language columns are independent DOM subtrees sized to their own
-  // content (w-fit), so a long strophe heading wraps to a different number of
-  // lines in each, giving the columns different heights and knocking their rows
-  // out of alignment. Fix: measure each column's natural width and apply the max
-  // as a min-width to both, so the heading wraps identically in each. Font, size
-  // and padding already match across columns, so equal width => equal wrapping.
-  //
-  // Skip it entirely (parallel layout untouched) when no strophe has a heading, so
-  // views without headings don't get the trailing whitespace equalization adds.
-  const hasAnyStropheHeading = useMemo(() => {
-    if (!ctxStudyNotes) return false;
-    let parsed: Partial<StudyNotes> | null;
-    try {
-      parsed = JSON.parse(ctxStudyNotes) as Partial<StudyNotes> | null;
-    } catch {
-      return false;
-    }
-    if (!parsed) return false;
-    const layerStrophes = parsed.layerStrophes?.[String(ctxActiveLayerId)];
-    const rootStrophes = ctxActiveLayerId === 0 && Array.isArray(parsed.strophes) ? parsed.strophes : undefined;
-    const hasHeading = (note: StropheHeading | undefined) =>
-      Boolean(note && typeof note.title === "string" && note.title.trim().length > 0);
-    return ctxPassageProps.stanzaProps.some((stanza) =>
-      stanza.strophes.some((strophe) =>
-        hasHeading(layerStrophes?.[strophe.stropheId] ?? rootStrophes?.[strophe.stropheId])
-      )
-    );
-  }, [ctxStudyNotes, ctxActiveLayerId, ctxPassageProps]);
-
-  // A heading being typed counts as one, so the columns already share a width
-  // while the box is open and don't shift when it is saved.
   const [headingDrafts] = useState(createHeadingDraftStore);
-  const headingDraftOpen = useHeadingDraft(headingDrafts, (draft) => draft !== null);
-  // Wrapped columns fill the screen, and lock their headings' heights instead
-  // (see VerseRow).
-  const needsSharedWidth = !ctxWrapText && (hasAnyStropheHeading || headingDraftOpen);
   const [rowLock] = useState(createRowLock);
   // Clipped, so the hidden tooltips at the edges can't let it scroll sideways.
   // Side-by-side stanzas do scroll when they don't all fit.
   const fitsScreen = isParallel || ctxStackStanzas || ctxPassageProps.stanzaProps.length === 1;
 
-  const [hebColNode, setHebColNode] = useState<HTMLDivElement | null>(null);
-  const [glossColNode, setGlossColNode] = useState<HTMLDivElement | null>(null);
-  const [sharedColWidth, setSharedColWidth] = useState<number | null>(null);
-
-  useLayoutEffect(() => {
-    if (!isParallel || !needsSharedWidth || !hebColNode || !glossColNode) {
-      setSharedColWidth(null);
-      return;
-    }
-    // Reset to natural widths first so measurement reflects real content (a stale
-    // min-width would otherwise pin both columns and never shrink).
-    setSharedColWidth(null);
-    let frame = 0;
-    const measure = () => {
-      const next = Math.max(hebColNode.offsetWidth, glossColNode.offsetWidth);
-      // Once the min-width is applied both columns report `next`, so this settles
-      // after one extra observer callback instead of oscillating.
-      setSharedColWidth((prev) => (prev !== null && Math.abs(prev - next) < 1 ? prev : next));
-    };
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(measure);
-    };
-    schedule();
-    const observer = new ResizeObserver(schedule);
-    observer.observe(hebColNode);
-    observer.observe(glossColNode);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
-    // Recompute from scratch when anything that changes natural width changes.
-  }, [isParallel, needsSharedWidth, hebColNode, glossColNode, ctxPassageProps, ctxWrapText, nonEnglishDisplayMode]);
-
   // Wrapped, the screen is split so that most verses take the same number of
   // rows in both languages (see hebrewShare). A word's own width doesn't depend
   // on its column's, so changing the split doesn't change what is measured.
-  const [hebShare, setHebShare] = useState(0.45);
+  const [gridNode, setGridNode] = useState<HTMLDivElement | null>(null);
+  const [split, setSplit] = useState<ColumnSplit>({ hebrew: 45, english: 55 });
   useLayoutEffect(() => {
-    if (!isParallel || !ctxWrapText || !hebColNode || !glossColNode) return;
+    if (!ctxWrapText || !gridNode) return;
     let current = true;
     let measuredWidth = 0;
-    const totalWidth = () => hebColNode.offsetWidth + glossColNode.offsetWidth;
     const measure = () => {
       if (!current) return;
-      measuredWidth = totalWidth();
-      const hebrew = measureVerses(hebColNode);
-      const english = measureVerses(glossColNode);
-      const verses = Array.from(hebrew.verses).flatMap(([rowKey, lines]) => {
-        const other = english.verses.get(rowKey);
-        return other ? [{ hebrew: lines, english: other }] : [];
-      });
+      measuredWidth = gridNode.offsetWidth;
+      const { verses, room, frame } = measureVerses(gridNode);
       // With everything collapsed there is nothing to measure: keep the split.
-      if (verses.length > 0) setHebShare(hebrewShare(verses, measuredWidth, hebrew.frame));
+      if (verses.length === 0) return;
+      const share = hebrewShare(verses, room);
+      setSplit({
+        hebrew: Math.round(frame.hebrew + room * share),
+        english: Math.round(frame.english + room * (1 - share)),
+      });
     };
     measure();
     // Fonts that arrive later change the widths.
@@ -179,28 +113,24 @@ const Passage = ({
     const observer = new ResizeObserver(() => {
       clearTimeout(settled);
       settled = setTimeout(() => {
-        if (Math.abs(totalWidth() - measuredWidth) > 24) measure();
+        if (Math.abs(gridNode.offsetWidth - measuredWidth) > 24) measure();
       }, 150);
     });
-    observer.observe(hebColNode);
-    observer.observe(glossColNode);
+    observer.observe(gridNode);
     return () => {
       current = false;
       clearTimeout(settled);
       observer.disconnect();
     };
-  }, [isParallel, ctxWrapText, hebColNode, glossColNode, ctxPassageProps, ctxBoxDisplayConfig, nonEnglishDisplayMode]);
+  }, [ctxWrapText, gridNode, ctxPassageProps, ctxBoxDisplayConfig, ctxInTextCounterOn, nonEnglishDisplayMode]);
 
   // Per-strophe measured heading height, reported by the language StropheBlock and
-  // consumed by the counter column so it reserves matching vertical space instead
+  // consumed by the counts beside it so it reserves matching vertical space instead
   // of a single placeholder line (a long heading can wrap to several lines).
   const [headingHeights, setHeadingHeights] = useState<Record<number, number>>({});
   const reportHeadingHeight = useCallback((stropheId: number, height: number) => {
     setHeadingHeights((prev) => {
       const cur = prev[stropheId];
-      // Unwrapped, the two language columns share a width and report the same
-      // height; wrapped, VerseRow raises both to the taller one;
-      // last-writer-wins is fine and lets the value shrink on zoom-out.
       if (cur !== undefined && Math.abs(cur - height) < 0.5) return prev;
       return { ...prev, [stropheId]: height };
     });
@@ -765,12 +695,8 @@ const Passage = ({
           </div>
         }
         { ctxLanguageMode == LanguageMode.Parallel &&
-          // px-1 pairs with the columns' px-1 so the outer edges keep the same 8px
-          // as the (now un-doubled) 8px gaps between columns.
-          <div className={`flex flex-row mx-auto px-1 ${ctxWrapText ? 'w-full min-w-0' : 'w-fit max-w-full'}`}>
-            <PassageBlock displayMode={nonEnglishDisplayMode} columnRef={setHebColNode} sharedMinWidth={sharedColWidth} widthShare={hebShare}/>
-            <PassageBlock displayMode="counter"/>
-            <PassageBlock displayMode="gloss" columnRef={setGlossColNode} sharedMinWidth={sharedColWidth} widthShare={1 - hebShare}/>
+          <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-fit max-w-full'}`}>
+            <ParallelPassage gridRef={setGridNode} split={split}/>
           </div>
         }
         { ctxLanguageMode == LanguageMode.Hebrew && 

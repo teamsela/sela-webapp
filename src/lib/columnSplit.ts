@@ -13,8 +13,8 @@ export type Line = { words: number[]; indent: number };
 /** One verse: its lines in each language. */
 export type VerseWidths = { hebrew: Line[]; english: Line[] };
 
-/** English always gets at least half, and Hebrew at least two fifths. */
-const MIN_PERCENT = 40;
+/** English always gets at least half. Below this, Hebrew looks cramped and few more verses match. */
+const MIN_PERCENT = 37;
 const MAX_PERCENT = 50;
 /** Where to stay when the split makes no difference, as in short lines of poetry. */
 const USUAL_PERCENT = 45;
@@ -37,16 +37,13 @@ const rowsInVerse = (lines: Line[], room: number) =>
   lines.reduce((total, line) => total + rowsInLine(line, room), 0);
 
 /**
- * The Hebrew column's share of the width.
- *
- * `width` is what the two columns have between them, and `frame` how much of
- * each column goes to its borders, padding and buttons rather than to text.
+ * Hebrew's share of `room`, the width the two languages have between them for text.
  */
-export const hebrewShare = (verses: VerseWidths[], width: number, frame: number): number => {
+export const hebrewShare = (verses: VerseWidths[], room: number): number => {
   let best = { percent: USUAL_PERCENT, gaps: Infinity, height: Infinity };
   for (let percent = MIN_PERCENT; percent <= MAX_PERCENT; percent += 1) {
-    const hebrewRoom = (width * percent) / 100 - frame;
-    const englishRoom = (width * (100 - percent)) / 100 - frame;
+    const hebrewRoom = (room * percent) / 100;
+    const englishRoom = (room * (100 - percent)) / 100;
     let gaps = 0;
     let height = 0;
     verses.forEach((verse) => {

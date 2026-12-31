@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useLayoutEffect, useRef } from "react";
 
-// Keeps wrapped verses side by side. The Hebrew, counter and English
-// columns are separate DOM subtrees whose text wraps to different heights, so
+// Keeps the in-text counts beside wrapped verses in a single language. The two
+// are separate DOM subtrees, and wrapped text varies in height, so
 // each row (see groupVerseRows) reports the natural height of its content and
 // every copy of that row is given the tallest one as its min-height. The next
 // verse then starts at the same height in every column.

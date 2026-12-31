@@ -375,7 +375,7 @@ Each strophe is a white box with `Select` select, `Strophe heading` heading and 
 
 **Good to know:**
 
-- In Parallel, the heading shows on both sides as you type.
+- In Parallel, one heading sits in the middle, above both languages.
 - To remove a heading, click it, delete the text and press Enter.
 - Each layer has its own strophe headings.
 - Merging strophes joins their headings with " | ".
@@ -461,7 +461,7 @@ Every verse starts on a new line, and poetry keeps its own line divisions. The V
 **Good to know:**
 
 - When a line of poetry wraps, the rest of it is indented, so it doesn't look like a new line.
-- In Parallel, each verse starts at the same height in Hebrew and English. The two sides share the width so that most verses take the same number of rows, and adjust when you resize the window or the Smart Tools panel.
+- In Parallel, each strophe and stanza is one box across both languages, and each verse starts at the same height in both. The two sides share the width so that most verses take the same number of rows, and adjust when you resize the window or the Smart Tools panel.
 - In one language, stanzas sit side by side in one row: scroll sideways to reach those that don't fit, or stack them.
 - Turn it off to compare long lines column by column with uniform boxes.
 
