@@ -1,4 +1,4 @@
-import React, { useId } from "react";
+import React from "react";
 
 /*
   Toolbar icons drawn in the same style as Lucide (react-icons/lu): 24px
@@ -91,61 +91,45 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
       </>
     );
   }
+  // The outlines stop, with round ends, about 8 from the marker's centre (18.5, 18.5): it
+  // sits in a clear circle at their corner.
   if (level === "strophe") {
     return (
       <>
-        {/* The strophes' select button (Lucide's text-select), but solid: dashes mean selecting. */}
-        <rect x="3" y="3" width="18" height="18" rx="2" />
-        <path d="M7 8h8M7 12h10M7 16h6" />
+        <path d="M18 10.5V4.5A2.5 2.5 0 0 0 15.5 2h-11A2.5 2.5 0 0 0 2 4.5v11A2.5 2.5 0 0 0 4.5 18h6" />
+        <path d="M6 6.5h8M6 10h5.5M6 13.5h3" strokeWidth={1.8} />
       </>
     );
   }
   return (
     <>
-      <rect x="2.5" y="2.5" width="8" height="19" rx="2" />
-      <rect x="13.5" y="2.5" width="8" height="19" rx="2" />
-      <path d="M5.4 6.5h2.2M16.4 6.5h2.2" />
+      <rect x="2" y="2" width="6.25" height="16" rx="2" />
+      <path d="M11.75 13V4a2 2 0 0 1 2-2H16a2 2 0 0 1 2 2v6.5" />
+      <path d="M4.7 6h.85M14.45 6h.85" strokeWidth={1.8} />
     </>
   );
 };
 
 const Marker = ({ level, action, rtl }: { level: StructureLevel; action: StructureAction; rtl: boolean }) => {
-  const cx = 18;
-  if (action === "new") return <path d={`M${cx} 14v8M${cx - 4} 18h8`} strokeWidth={2.2} />;
+  if (action === "new") return <path d="M18.5 15v7M15 18.5h7" />;
   if (level !== "stanza") {
     return action === "prev"
-      ? <path d={`M${cx} 22v-8M${cx - 3.5} 17.5 ${cx} 14l3.5 3.5`} strokeWidth={2.2} />
-      : <path d={`M${cx} 14v8M${cx - 3.5} 18.5 ${cx} 22l3.5-3.5`} strokeWidth={2.2} />;
+      ? <path d="M18.5 22v-7M15.5 18l3-3 3 3" />
+      : <path d="M18.5 15v7M15.5 19l3 3 3-3" />;
   }
   // Stanzas: previous is to the left in English, to the right in Hebrew.
   const towardLeft = (action === "prev") !== rtl;
   return towardLeft
-    ? <path d="M22 18h-8M17.5 14.5 14 18l3.5 3.5" strokeWidth={2.2} />
-    : <path d="M14 18h8M18.5 14.5 22 18l-3.5 3.5" strokeWidth={2.2} />;
+    ? <path d="M22 18.5h-7M18 15.5l-3 3 3 3" />
+    : <path d="M15 18.5h7M19 15.5l3 3-3 3" />;
 };
 
-/*
-  The strophe and stanza are drawn a little smaller than elsewhere, and the marker lies
-  over their corner. A clear margin is cut out round it, as round the eraser of Clear
-  workspace color, so that the two don't run together on any background.
-*/
-export const StructureIcon = ({ level, action, rtl = false, ...p }: IconProps & { level: StructureLevel; action: StructureAction; rtl?: boolean }) => {
-  const maskId = `marker-${useId().replace(/:/g, "")}`;
-  const marker = <Marker level={level} action={action} rtl={rtl} />;
-  if (level === "line") return <Svg {...p}><LevelShape level={level} />{marker}</Svg>;
-  return (
-    <Svg {...p}>
-      <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-        <rect width="24" height="24" fill="white" stroke="none" />
-        <g className="[&>path]:[stroke-width:6.4px]" stroke="black">{marker}</g>
-      </mask>
-      <g mask={`url(#${maskId})`}>
-        <g transform="translate(-0.9 -0.9) scale(0.84)" strokeWidth={2.1}><LevelShape level={level} /></g>
-      </g>
-      {marker}
-    </Svg>
-  );
-};
+export const StructureIcon = ({ level, action, rtl = false, ...p }: IconProps & { level: StructureLevel; action: StructureAction; rtl?: boolean }) => (
+  <Svg {...p}>
+    <LevelShape level={level} />
+    <Marker level={level} action={action} rtl={rtl} />
+  </Svg>
+);
 
 /*
   Strophe heading: a heading bar (a short and a long line, like a label and
