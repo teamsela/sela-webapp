@@ -155,7 +155,7 @@ export const HelpManual = ({
         {current.section.id === current.part.sections[0].id && (
           <p className="mt-2 text-sm leading-relaxed text-body dark:text-bodydark">{current.part.intro}</p>
         )}
-        <div className={minimized ? "" : "mt-4"}>
+        <div className={minimized && current.section.id !== current.part.sections[0].id ? "" : "mt-4"}>
           <ManualSectionView section={current.section} />
         </div>
       </div>

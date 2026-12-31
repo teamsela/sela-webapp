@@ -13,6 +13,7 @@ import {
   LuWrapText,
 } from "react-icons/lu";
 
+import LanguageLetters from "@/components/StudyPane/Header/LanguageLetters";
 import {
   BorderColorIcon,
   ClearWorkspaceColorIcon,
@@ -29,11 +30,9 @@ import type { ManualIcon as ManualIconKey } from "@/lib/help/manual";
 
 const SIZE = "1.15em";
 
-// A button that is a letter, drawn as an icon so it lines up with the others.
+// The language buttons are letters.
 const LetterIcon = ({ letters }: { letters: string }) => (
-  <svg width={SIZE} height={SIZE} viewBox="0 0 24 24" fill="currentColor" direction="ltr" className="overflow-visible">
-    <text x="12" y="18.5" textAnchor="middle" fontSize={letters.length > 1 ? 18 : 20} fontWeight={500}>{letters}</text>
-  </svg>
+  <span className="text-[1.15em] leading-none"><LanguageLetters letters={letters} /></span>
 );
 
 const ICONS: Record<ManualIconKey, () => React.ReactElement> = {
@@ -61,7 +60,6 @@ const ICONS: Record<ManualIconKey, () => React.ReactElement> = {
   undo: () => <LuUndo2 size={SIZE} />,
   redo: () => <LuRedo2 size={SIZE} />,
   wrap: () => <LuWrapText size={SIZE} />,
-  // The language buttons are letters.
   "lang-hebrew": () => <LetterIcon letters="א" />,
   "lang-both": () => <LetterIcon letters="אA" />,
   "lang-english": () => <LetterIcon letters="A" />,
@@ -89,7 +87,7 @@ const ManualIcon = ({ name, boxed = false }: { name: ManualIconKey; boxed?: bool
       data-manual-icon={name}
       className={
         boxed
-          ? "mx-0.5 inline-flex h-[1.6em] w-[1.6em] translate-y-[0.3em] items-center justify-center rounded border border-stroke bg-gray-2 align-baseline text-black dark:border-strokedark dark:bg-meta-4 dark:text-white"
+          ? "mx-0.5 inline-flex h-[1.6em] min-w-[1.6em] px-[0.15em] translate-y-[0.3em] items-center justify-center rounded border border-stroke bg-gray-2 align-baseline text-black dark:border-strokedark dark:bg-meta-4 dark:text-white"
           : "inline-flex items-center justify-center text-primary"
       }
     >

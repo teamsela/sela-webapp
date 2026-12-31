@@ -14,27 +14,30 @@ import ButtonInfoModal, { InfoModalSection } from "@/components/Modals/Toolbar/B
 
 /*
   One group of toolbar buttons. Every group has the same two rows, so all
-  the icons sit on one line: a heading row (the group's name and its ⓘ, or
-  empty for zoom and undo/redo) and a row of buttons, each the same square,
-  evenly spaced. Groups are divided by a thin line. Laptop screens get tighter
-  spacing, so the language buttons at the end still fit.
+  the icons sit on one line: a heading row (the group's name and its ⓘ) and a
+  row of buttons, each the same square, evenly spaced. Groups are divided by a
+  thin line; `first` also puts one before the group, where it stands apart from
+  the one before. Laptop screens get tighter spacing, so the language buttons
+  at the end still fit.
 */
 const Group = ({
   section,
   tour,
   info,
+  first = false,
   last = false,
   children,
 }: {
-  section?: InfoModalSection;
+  section: InfoModalSection;
   tour?: string;
-  info?: { activeSection: InfoModalSection | null; setActiveSection: (s: InfoModalSection | null) => void };
+  info: { activeSection: InfoModalSection | null; setActiveSection: (s: InfoModalSection | null) => void };
+  first?: boolean;
   last?: boolean;
   children: React.ReactNode;
 }) => (
-  <div className={`flex flex-col items-center px-2 max-[1420px]:px-1 ${last ? "" : "border-r border-stroke"}`} data-tour={tour}>
+  <div className={`flex flex-col items-center px-2 max-[1420px]:px-1 border-stroke ${first ? "border-l" : ""} ${last ? "" : "border-r"}`} data-tour={tour}>
     <div className="flex h-4 w-full items-center">
-      {section && info && <ButtonInfoModal section={section} activeSection={info.activeSection} setActiveSection={info.setActiveSection} />}
+      <ButtonInfoModal section={section} activeSection={info.activeSection} setActiveSection={info.setActiveSection} />
     </div>
     <div className="flex h-10 flex-row items-center gap-1 max-[1420px]:gap-0">{children}</div>
   </div>
@@ -95,10 +98,10 @@ const Toolbar = ({
             <div className="flex items-end justify-between">
               {/* Bottoms aligned: the controls on the right sit level with the icon row. */}
               <div className="flex">
-                <Group>
+                <Group section="Zoom" info={info}>
                   <ScaleDropDown setScaleValue={setScaleValue} />
                 </Group>
-                <Group>
+                <Group section="History" info={info}>
                   <UndoBtn />
                   <RedoBtn />
                 </Group>
@@ -126,7 +129,7 @@ const Toolbar = ({
                   <StructureUpdateBtn updateType={StructureUpdateType.mergeWithPrevStrophe} toolTip="Merge with previous strophe" />
                   <StructureUpdateBtn updateType={StructureUpdateType.mergeWithNextStrophe} toolTip="Merge with next strophe" />
                 </Group>
-                <Group section="Stanza" tour="group-stanza" info={info} last>
+                <Group section="Stanza" tour="group-stanza" info={info}>
                   <StructureUpdateBtn updateType={StructureUpdateType.newStanza} toolTip="New stanza" />
                   <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithNextStanza : StructureUpdateType.mergeWithPrevStanza} toolTip={isHebrew ? "Merge with next stanza" : "Merge with previous stanza"} />
                   <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithPrevStanza : StructureUpdateType.mergeWithNextStanza} toolTip={isHebrew ? "Merge with previous stanza" : "Merge with next stanza"} />
@@ -134,7 +137,7 @@ const Toolbar = ({
               </div>
               {/* How the passage is shown, apart from the tools that edit it. */}
               <div className="flex flex-row items-end">
-                <Group section="View" tour="group-view" info={info}>
+                <Group section="View" tour="group-view" info={info} first>
                   <WrapTextBtn />
                   <StanzaLayoutBtn />
                 </Group>

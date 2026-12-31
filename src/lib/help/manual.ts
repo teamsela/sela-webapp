@@ -234,7 +234,7 @@ export const MANUAL: ManualPart[] = [
     id: "toolbar",
     title: "Toolbar",
     intro:
-      "The buttons above the passage. Select first, then click. A greyed-out button can't act on your selection: hover over or tap it to see why.",
+      "The buttons above the passage. To change words or strophes, select them first, then click. A greyed-out button can't act on your selection: hover over or tap it to see why.",
     sections: [
       {
         id: "zoom",
@@ -269,7 +269,7 @@ export const MANUAL: ManualPart[] = [
               "Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.",
             ],
             needs: "A change to undo.",
-            keywords: ["undo", "mistake", "revert", "back"],
+            keywords: ["undo", "history", "mistake", "revert", "back"],
           },
           {
             id: "redo",
@@ -279,7 +279,7 @@ export const MANUAL: ManualPart[] = [
             steps: ["Click {{redo}} Redo. Each click puts back one change you undid."],
             details: ["Making a new change after Undo clears what Redo could put back."],
             needs: "A change you just undid.",
-            keywords: ["redo", "forward"],
+            keywords: ["redo", "history", "forward"],
           },
         ],
       },

@@ -1,6 +1,7 @@
 import { useContext, useState, useRef, useEffect } from 'react';
 import { FormatContext } from '../index';
 import { ToolTip } from '../Toolbar/ToolbarButton';
+import LanguageLetters from './LanguageLetters';
 import { LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 
@@ -90,9 +91,9 @@ const LanguageSwitcher = () => {
                   aria-label={name}
                   aria-pressed={isOn}
                   onClick={() => showView(mode)}
-                  className={`flex flex-1 items-center justify-center rounded-md text-lg font-medium leading-none hover:text-primary ${hasMenu ? "pl-1" : ""}`}
+                  className={`flex flex-1 items-center justify-center rounded-md text-xl leading-none hover:text-primary ${hasMenu ? "pl-1" : ""}`}
                 >
-                  {letters}
+                  <LanguageLetters letters={letters} />
                 </button>
                 {!menuOpen && <ToolTip wrap text={name} />}
               </div>

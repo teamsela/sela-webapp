@@ -96,7 +96,7 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 
 ## 2. Toolbar
 
-The buttons above the passage. Select first, then click. A greyed-out button can't act on your selection: hover over or tap it to see why.
+The buttons above the passage. To change words or strophes, select them first, then click. A greyed-out button can't act on your selection: hover over or tap it to see why.
 
 ### Zoom
 
