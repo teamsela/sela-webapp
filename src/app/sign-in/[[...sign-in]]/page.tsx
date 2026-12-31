@@ -58,7 +58,7 @@ export default function SignInPage() {
           open={guestStudyOpen}
           setOpen={setGuestStudyOpen}
           onStart={(book, passage) => router.push(guestStudyPath(book, passage))}
-          note="You’re not signed in, so nothing in this study will be saved."
+          note="You’re not signed in. To save your study, sign up or sign in from its top right menu."
         />
       </main>
     );

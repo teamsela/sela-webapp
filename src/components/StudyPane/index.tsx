@@ -25,6 +25,7 @@ import { getPersonGenderNumberHighlightState, PersonGenderNumberCode } from "@/l
 import { DEFAULT_VOCALIZATION, Vocalization } from "@/lib/vocalization";
 import { LETTER_COLORS_OFF, letterHighlightSignature, type LetterColorState } from "@/lib/letterColors";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
+import { hasGuestWork, keepGuestWork } from "@/lib/guestStudy";
 
 export const DEFAULT_SCALE_VALUE: number = 1;
 export { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR } from "@/lib/colors";
@@ -224,7 +225,8 @@ const StudyPane = ({
   // Practice mode: a non-owner using every tool on a tutorial study. Nothing
   // is saved (see lib/studyPersistence) and the guided tour runs.
   practiceMode?: boolean;
-  // Guest study: a visitor without an account. Nothing is saved, no tour runs.
+  // Guest study: a visitor without an account. Nothing is saved unless they
+  // sign up or in from its menu, and no tour runs.
   isGuest?: boolean;
 }) => {
   // Set during render so it is in place before any child component saves.
@@ -799,6 +801,22 @@ const StudyPane = ({
     }).catch((err) => console.error("Strophe heading migration save error:", err));
   }, [passageData.study, inViewMode, neverSaves]);
 
+  // Guest study: signing up or in from the menu takes the work along.
+  const keepGuestStudy = () => {
+    const { book, passage } = passageData.study;
+    return keepGuestWork({ book, passage, metadata: studyMetadata, notes: studyNotes });
+  };
+
+  // Guest study: the browser asks before a reload or closed tab loses the work.
+  useEffect(() => {
+    if (!isGuest) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      if (hasGuestWork(studyMetadata, studyNotes, [INITIAL_LAYER_DEF])) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isGuest, studyMetadata, studyNotes]);
+
   /*
     Practice mode: the tutorial saves the study state at the start of each step
     and puts it back on Back or after a reload (practice changes are never
@@ -898,6 +916,7 @@ const StudyPane = ({
           setCloneStudyOpen={setCloneStudyOpen}
           isDemo={isDemo}
           isGuest={isGuest}
+          onGuestAuth={keepGuestStudy}
         />
 
         {/* Main Content: takes the height the footer leaves, so the passage's

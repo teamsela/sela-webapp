@@ -23,7 +23,8 @@ const Header = ({
   setBoxStyle,
   setCloneStudyOpen,
   isDemo = false,
-  isGuest = false
+  isGuest = false,
+  onGuestAuth
 }: {
   study: StudyData;
   setInfoPaneAction: (arg: InfoPaneActionType) => void;
@@ -36,23 +37,25 @@ const Header = ({
   setCloneStudyOpen: (arg: boolean) => void;
   isDemo?: boolean;
   isGuest?: boolean;
+  onGuestAuth?: () => boolean;
 }) => {
 
   const capitalizedBook = study.book.charAt(0).toUpperCase() + study.book.slice(1);
+
+  const logo = <Image width={46} height={46} src={"/images/logo/logo-icon.svg"} alt="Logo" />;
 
   return (
     <header id="selaHeader" className="fixed top-0 left-0 w-full z-50 bg-white drop-shadow-2 z-9999 dark:bg-boxdark dark:drop-shadow-none">
       <div className="flex justify-between items-center px-6 py-4 border-b-2" style={{borderColor: 'rgb(203 213 225)'}}>
         <div className="flex-1 justify-left">        
           <div className="flex items-center">
-            <Link className="block flex-shrink-0" href="/">
-              <Image
-                width={46}
-                height={46}
-                src={"/images/logo/logo-icon.svg"}
-                alt="Logo"
-              />
-            </Link>
+            {isGuest ? (
+              // A full page load, so the browser warns before a guest's work is lost.
+              // eslint-disable-next-line @next/next/no-html-link-for-pages
+              <a className="block flex-shrink-0" href="/">{logo}</a>
+            ) : (
+              <Link className="block flex-shrink-0" href="/">{logo}</Link>
+            )}
             <div className="text-primary font-bold ml-6 pr-6">
               <Title study={study} />
             </div>
@@ -85,7 +88,7 @@ const Header = ({
 
               {/* Settings (Hebrew font, export, account) — replaces the Clerk avatar.
                   Guests see a "Guest · Not saved" button here instead of the avatar. */}
-              <SettingsMenu isGuest={isGuest} />
+              <SettingsMenu isGuest={isGuest} onGuestAuth={onGuestAuth} />
           </div>
         </div>
       </div>

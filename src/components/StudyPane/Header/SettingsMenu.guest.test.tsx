@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 vi.mock("@clerk/nextjs", () => ({
@@ -18,10 +18,22 @@ describe("SettingsMenu in a guest study", () => {
     expect(button).toHaveTextContent("Guest · Not saved");
 
     await userEvent.click(button);
-    expect(screen.getByText(/Nothing in this study is saved/)).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: "Sign up" })).toHaveAttribute("href", "/sign-up");
-    expect(screen.getByRole("menuitem", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
+    expect(screen.getByText(/saved to your account/)).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "Sign up" })).toHaveAttribute("href", "/sign-up?redirect_url=%2Fguest%2Fsave");
+    expect(screen.getByRole("menuitem", { name: "Sign in" })).toHaveAttribute("href", "/sign-in?redirect_url=%2Fguest%2Fsave");
     expect(screen.getByRole("menuitem", { name: /Hebrew font/ })).toBeInTheDocument();
+  });
+
+  it("keeps the work on the way to sign-up, and stays put if it can't and the guest says no", async () => {
+    const onGuestAuth = vi.fn(() => false);
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(<SettingsMenu isGuest onGuestAuth={onGuestAuth} />);
+    await userEvent.click(screen.getByRole("button", { name: /Guest study, not saved/ }));
+    const link = screen.getByRole("menuitem", { name: "Sign up" });
+
+    expect(fireEvent.click(link)).toBe(false); // navigation cancelled
+    expect(onGuestAuth).toHaveBeenCalledTimes(1);
+    expect(confirm).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the avatar everywhere else", () => {

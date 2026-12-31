@@ -7,6 +7,7 @@ import { useClerk, useUser } from "@clerk/nextjs";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 import { HEBREW_FONT_OPTIONS } from "@/lib/hebrewFont";
 import { VOCALIZATION_OPTIONS } from "@/lib/vocalization";
+import { guestAuthPath } from "@/lib/guestStudy";
 import { HelpManualHost, openHelpManual } from "@/components/Help/HelpManual";
 import { isManualBadgeNew, useManualAnnouncement } from "@/components/Help/manualAnnouncement";
 import { LuBookOpen, LuCloudOff } from "react-icons/lu";
@@ -102,7 +103,11 @@ const dividerClass = "my-1 border-t border-[#E2E8F0]";
 const sectionLabelClass =
   "px-3.5 pb-0.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]";
 
-const SettingsMenu = ({ isGuest = false }: { isGuest?: boolean }) => {
+const SettingsMenu = ({ isGuest = false, onGuestAuth }: {
+  isGuest?: boolean;
+  /** Keeps the guest's work for after they sign up or in. False when it couldn't. */
+  onGuestAuth?: () => boolean;
+}) => {
   const [open, setOpen] = useState(false);
   const [flyout, setFlyout] = useState<Flyout>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -123,6 +128,12 @@ const SettingsMenu = ({ isGuest = false }: { isGuest?: boolean }) => {
     setOpen(false);
     setFlyout(null);
     if (announcing) dismissAnnouncement();
+  };
+  const leaveToAuth = (event: React.MouseEvent) => {
+    if (onGuestAuth?.() === false &&
+      !window.confirm("This browser can’t keep your study while you sign in, so it will be lost. Continue?")) {
+      event.preventDefault();
+    }
   };
   const toggleFlyout = (f: Exclude<Flyout, null>) => setFlyout((cur) => (cur === f ? null : f));
 
@@ -214,20 +225,23 @@ const SettingsMenu = ({ isGuest = false }: { isGuest?: boolean }) => {
           {isGuest && (
             <>
               <div className="px-3.5 pb-3 pt-2">
-                <p className="text-sm font-semibold text-black">You’re not signed in</p>
+                <p className="text-sm font-semibold text-black">Save this study</p>
                 <p className="mt-1 text-sm text-[#475569]">
-                  Nothing in this study is saved. Your work is lost when you leave or reload this page.
+                  Sign up or sign in, and what you’ve done here is saved to your account. Otherwise it’s lost
+                  when you leave this page.
                 </p>
                 <div className="mt-3 flex gap-2">
                   <Link
-                    href="/sign-up"
+                    href={guestAuthPath("/sign-up")}
+                    onClick={leaveToAuth}
                     role="menuitem"
                     className="flex-1 rounded-full bg-primary px-3 py-2 text-center text-sm font-medium text-white transition hover:bg-opacity-90"
                   >
                     Sign up
                   </Link>
                   <Link
-                    href="/sign-in"
+                    href={guestAuthPath("/sign-in")}
+                    onClick={leaveToAuth}
                     role="menuitem"
                     className="flex-1 rounded-full border border-primary px-3 py-2 text-center text-sm font-medium text-primary transition hover:bg-primary hover:text-white"
                   >

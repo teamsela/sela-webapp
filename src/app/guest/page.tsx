@@ -2,8 +2,8 @@ import { redirect } from 'next/navigation';
 import { currentUser } from '@clerk/nextjs/server';
 
 import { fetchBibleData } from '@/lib/actions';
-import { createGuestStudy, readGuestPassage } from '@/lib/guestStudy';
-import StudyPane from "@/components/StudyPane";
+import { readGuestPassage } from '@/lib/guestStudy';
+import GuestStudy from "@/components/StudyPane/GuestStudy";
 
 import { Metadata } from "next";
 export const metadata: Metadata = {
@@ -27,12 +27,12 @@ export default async function GuestStudyPage({
   const bibleData = await fetchBibleData(book, passage);
 
   return (
-    <StudyPane
+    <GuestStudy
       // A different passage is a different study: start it clean.
       key={`${book} ${passage}`}
-      passageData={{ study: createGuestStudy(book, passage), bibleData }}
-      inViewMode={false}
-      isGuest
+      book={book}
+      passage={passage}
+      bibleData={bibleData}
     />
   );
 }

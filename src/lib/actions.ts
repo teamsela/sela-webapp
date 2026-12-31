@@ -14,6 +14,7 @@ import { parsePassageInfo, PassageInfo } from './utils';
 import { StudyData, PassageData, PassageStaticData, StudyMetadata, WordProps, FetchStudiesResult, DEMO_STUDY_ID, LayerData } from './data';
 import { transliterateHebrew } from './transliterate';
 import { sanitizeStudyNotes } from './richText';
+import { readGuestPassage, type GuestWork } from './guestStudy';
 
 const SORT_COLUMNS = {
   name: study.name,
@@ -313,6 +314,57 @@ export async function cloneStudy(originalStudy: StudyData, newName: string) {
 
   if (!newId) return { message: 'Database Error: Failed to Clone Study.' };
   redirect('/study/' + newId.replace(/^rec_/, '') + '/edit');
+}
+
+/*
+  Store a guest's work as a new study of the user who has just signed in.
+  Everything comes from the client, so it is checked like cloneStudy's.
+  Returns the new study's id for its address (without "rec_"), or an error.
+*/
+export async function saveGuestStudy(work: GuestWork): Promise<{ id: string } | { message: string }> {
+  const user = await currentUser();
+  if (!user) return { message: 'Sign in to save this study.' };
+
+  const guestPassage = readGuestPassage(work ?? {});
+  if (!guestPassage) return { message: 'This study could not be saved.' };
+
+  let metadata: StudyMetadata;
+  let notes: string;
+  try {
+    const metadataJson = JSON.stringify(work.metadata);
+    notes = work.notes ? sanitizeStudyNotes(work.notes) : '';
+    if (metadataJson.length > MAX_CLONE_JSON_BYTES || notes.length > MAX_CLONE_JSON_BYTES) {
+      return { message: 'This study is too large to save.' };
+    }
+    metadata = JSON.parse(metadataJson);
+    if (!metadata.words || typeof metadata.words !== 'object') return { message: 'This study could not be saved.' };
+  } catch {
+    return { message: 'This study could not be saved.' };
+  }
+
+  const id = nanoid(20);
+  const now = new Date().toISOString();
+  try {
+    await db.insert(study).values({
+      id: "rec_" + id,
+      name: "Untitled Study",
+      ...guestPassage,
+      owner: user.id,
+      metadata,
+      notes,
+      public: false,
+      model: false,
+      starred: false,
+      scriptura: false,
+      tutorial: false,
+      createdAt: now,
+      updatedAt: now
+    });
+  } catch (error) {
+    console.error('Database Error:', error);
+    return { message: 'Database Error: Failed to save your study.' };
+  }
+  return { id };
 }
 
 export async function fetchPublicStudies(query: string, currentPage: number, sortKey: any, sortAsc: boolean) {
