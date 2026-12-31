@@ -263,7 +263,7 @@ export const StropheBlock = ({
   // line on show. In a single language they ask for a little room for the buttons; ParallelPassage has a minimum of its own.
   const collapsedKeepsWidth = ctxWrapText ? stanzaExpanded || isParallel || isStacked : !isParallel && (stanzaExpanded || isStacked);
   const wordAreaClass = `${isParallel ? 'col-span-full grid grid-cols-[subgrid] [&>[data-verse-row]+[data-verse-row]]:-mt-1' : '-mx-4 min-w-0 px-4'} ${
-    shouldRenderWordArea ? (isParallel ? '' : 'overflow-x-auto')
+    shouldRenderWordArea ? (isParallel ? '' : 'max-[639px]:overflow-x-auto')
       : collapsedKeepsWidth ? `invisible h-0 overflow-hidden ${isParallel && !stanzaExpanded ? '-mr-8' : ''} ${ctxWrapText ? '' : 'max-w-[240px]'}` : '!hidden'}`;
   const shouldShowCollapsedHeading = !expanded && stanzaExpanded && Boolean(stropheHeading);
   // Leaving the expanded view (collapsing the strophe or its stanza) keeps

@@ -51,13 +51,22 @@ export const HelpManual = ({
 
   useEffect(() => setMounted(true), []);
 
-  // Each time it opens: go to the asked-for section and clear the search.
+  // Each time it opens: go to the asked-for section and clear the search. Set while
+  // rendering, not in an effect, or the last size would flash up before the asked-for one.
+  const request = open ? `${openKey}|${initialSectionId}|${startMinimized}` : null;
+  const [shownRequest, setShownRequest] = useState<string | null>(null);
+  if (request !== shownRequest) {
+    setShownRequest(request);
+    if (open) {
+      setSectionId(initialSectionId && findSection(initialSectionId) ? initialSectionId : FIRST_SECTION);
+      setQuery("");
+      setMinimized(startMinimized);
+      setPos(null);
+    }
+  }
+
   useEffect(() => {
     if (!open) return;
-    setSectionId(initialSectionId && findSection(initialSectionId) ? initialSectionId : FIRST_SECTION);
-    setQuery("");
-    setMinimized(startMinimized);
-    setPos(null);
     window.setTimeout(() => (startMinimized ? miniRef.current : searchRef.current)?.focus(), 0);
   }, [open, initialSectionId, openKey, startMinimized]);
 

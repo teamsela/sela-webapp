@@ -121,7 +121,7 @@ export const CounterStropheBlock = ({
         // identical to the words.
         <div className="w-full min-w-0 flex flex-col gap-5">
           <div className="relative">
-            <div className="min-w-0 overflow-x-auto">
+            <div className="min-w-0 flow-root">
               <div>
                 {hasStropheHeading && (
                   <VerseRow rowKey={-stropheProps.lines[0].words[0].wordId}>{headingSpacer}</VerseRow>

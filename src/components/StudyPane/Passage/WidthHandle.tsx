@@ -150,8 +150,8 @@ export const WidthHandle = ({ side, sharesScreen }: {
         save(sharesScreen && next === "full" ? room : next);
       }}
     >
-      {/* Lies on the border, between its rounded corners, in the yellow of a selection. */}
-      <div className={`absolute inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-[#FFC300] transition-opacity group-hover/width:opacity-100 group-focus-visible/width:opacity-100 ${dragging ? "opacity-100" : "opacity-0"}`} />
+      {/* Covers the border from top to bottom, tapering round its corners, in the yellow of a selection. */}
+      <div data-width-line className={`absolute -inset-y-px w-2 border-[#FFC300] transition-opacity group-hover/width:opacity-100 group-focus-visible/width:opacity-100 ${side === "left" ? "left-2 rounded-l border-l-[length:calc(2px*var(--zoom-cap,1))]" : "right-2 rounded-r border-r-[length:calc(2px*var(--zoom-cap,1))]"} ${dragging ? "opacity-100" : "opacity-0"}`} />
     </div>
   );
 };

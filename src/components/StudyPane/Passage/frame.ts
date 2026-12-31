@@ -9,13 +9,16 @@ import { hasBorderColor } from "@/lib/colors";
 const FRAME =
   "border-transparent before:pointer-events-none before:absolute before:rounded before:shadow-[inset_0_0_0_var(--frame-width)_var(--frame-color)]";
 
-/** For a box with `rounded border-2`. Needs stropheFrame's variables. */
-export const STROPHE_FRAME = `${FRAME} before:-inset-0.5`;
+/**
+ * For a box with `rounded border-2`. Needs stropheFrame's variables. A plain line is 1.5px,
+ * or 1px on a standard screen, which can only draw half a pixel as a blur.
+ */
+export const STROPHE_FRAME = `${FRAME} before:-inset-0.5 [--plain-line:1px] [@media(min-resolution:2dppx)]:[--plain-line:1.5px]`;
 
 /** A chosen colour draws thicker (like word boxes), so it reads from a distance. */
 export const stropheFrame = (color: string) =>
   ({
-    "--frame-width": hasBorderColor(color) ? "4px" : "calc(1.5px * var(--zoom-cap, 1))",
+    "--frame-width": hasBorderColor(color) ? "4px" : "calc(var(--plain-line) * var(--zoom-cap, 1))",
     "--frame-color": color,
   }) as React.CSSProperties;
 

@@ -528,7 +528,7 @@ export const WordBlock = ({
           boxSizing: 'border-box',
           border: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
             (hasBorder ? `2px solid ${borderColorLocal}` : '2px solid transparent') : 
-            hasBorder ? `3px solid ${borderColorLocal}` : '0'}`,
+            hasBorder ? `3px solid ${borderColorLocal}` : `0px solid ${DEFAULT_BORDER_COLOR}`}`,
           padding: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
             '0px' : 
             hasBorder ? '1px' : '4px'}`,

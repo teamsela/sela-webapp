@@ -95,6 +95,9 @@ const Passage = ({
 
   const [headingDrafts] = useState(createHeadingDraftStore);
   const [rowLock] = useState(createRowLock);
+  // Zoomed in beside a wide side panel, prose wraps no narrower than its longest words
+  // need, and then runs off the screen, as poetry does. A phone has no room for that.
+  const leastWidthClass = isParallel ? 'min-w-0 sm:min-w-[600px]' : 'min-w-0 sm:min-w-[360px]';
   // Clipped, so the hidden tooltips at the edges can't let it scroll sideways.
   // Side-by-side stanzas do scroll when they don't all fit.
   const fitsScreen = isParallel || ctxStackStanzas || ctxPassageProps.stanzaProps.length === 1;
@@ -714,7 +717,7 @@ const Passage = ({
       {/* displayMode: this new class is here in case we need to redefine how 'fit' in zoom in/out feature works for parallel display mode */}
       {/* selaPassage is causing selection box shifting bug */}
       <div
-        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxWrapText ? `w-full min-w-0 ${fitsScreen ? 'overflow-x-clip' : ''}` : 'w-full'}`}
+        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxWrapText ? `w-full ${leastWidthClass} ${fitsScreen ? 'overflow-x-clip' : ''}` : 'w-full'}`}
         id='selaPassage'
         style={{
           ...readingWidthVariables(ctxReadingWidth, fitsScreen ? undefined : ctxPassageProps.isPoetry ? "poetry" : "prose"),
