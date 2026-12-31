@@ -25,7 +25,10 @@ export type ColumnSplit = { hebrew: number; english: number };
 
 export const ParallelPassage = ({ gridRef, split }: {
   gridRef: (node: HTMLDivElement | null) => void;
-  /** Used when text wraps; otherwise each column is as wide as its longest line. */
+  /**
+   * The columns' shares when the passage fits the screen. Where there is poetry each
+   * column is as wide as its longest line, and this is how wide prose may get in it.
+   */
   split: ColumnSplit;
 }) => {
   const { ctxPassageProps, ctxWrapText } = useContext(FormatContext);
@@ -43,7 +46,12 @@ export const ParallelPassage = ({ gridRef, split }: {
           id="selaPassage_parallel"
           // The minimum leaves room for headings and buttons when all the longer lines are collapsed.
           className={`grid gap-y-2 ${ctxWrapText ? "w-full" : "w-max min-w-[480px]"}`}
-          style={{ gridTemplateColumns: columns, columnGap: LANGUAGE_GAP }}
+          style={{
+            gridTemplateColumns: columns,
+            columnGap: LANGUAGE_GAP,
+            "--prose-hebrew": `${split.hebrew}px`,
+            "--prose-english": `${split.english}px`,
+          } as React.CSSProperties}
         >
           {ctxPassageProps.stanzaProps.map((stanza) => (
             <StanzaBlock key={stanza.stanzaId} stanzaProps={stanza} />

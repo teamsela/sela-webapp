@@ -3,7 +3,7 @@ import React, { useContext, useState } from "react";
 import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn, 
   IndentBtn, UniformWidthBtn, StructureUpdateBtn, CloneStudyBtn, 
   ClearAllFormatBtn, EditWordBtn, BoxlessBtn,
-  StanzaLayoutBtn, WrapTextBtn} from "./Buttons";
+  StanzaLayoutBtn} from "./Buttons";
 import ScaleDropDown from "./ScaleDropDown";
 import { ScrollRow } from "./ScrollRow";
 import { FormatContext } from '../index';
@@ -33,7 +33,7 @@ const Group = ({
   last?: boolean;
   children: React.ReactNode;
 }) => (
-  <div className={`flex flex-col items-center px-2 max-[1420px]:px-1 border-stroke ${last ? "" : "border-r"}`} data-tour={tour}>
+  <div className={`flex min-w-[74px] flex-col items-center px-2 max-[1420px]:px-1 border-stroke ${last ? "" : "border-r"}`} data-tour={tour}>
     <div className="flex h-4 w-full items-center">
       <ButtonInfoModal section={section} activeSection={info.activeSection} setActiveSection={info.setActiveSection} />
     </div>
@@ -77,7 +77,6 @@ const Toolbar = ({
                 <ScaleDropDown setScaleValue={setScaleValue} />
                 <LanguageSwitcher />
                 <span className="mx-1 h-5 w-px shrink-0 bg-stroke" aria-hidden="true" />
-                <WrapTextBtn />
                 <StanzaLayoutBtn />
                 <UniformWidthBtn setBoxStyle={setBoxStyle} />
               </div>
@@ -104,7 +103,6 @@ const Toolbar = ({
                 <LanguageSwitcher />
               </Group>
               <Group section="View" tour="group-view" info={info}>
-                <WrapTextBtn />
                 <StanzaLayoutBtn />
               </Group>
               <Group section="Color" tour="group-format" info={info}>

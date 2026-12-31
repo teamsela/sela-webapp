@@ -38,7 +38,7 @@ const strophe = (stropheId: number) =>
   ({
     stropheId,
     metadata: {},
-    lines: [{ lineId: 0, words: [{ wordId: stropheId + 1, stanzaId: 0, stropheId, lineId: 0, metadata: {} }] }],
+    lines: [{ lineId: 0, oneRow: true, words: [{ wordId: stropheId + 1, stanzaId: 0, stropheId, lineId: 0, metadata: {} }] }],
   }) as never;
 
 // Two strophes: in parallel, or in English with the counts beside them.

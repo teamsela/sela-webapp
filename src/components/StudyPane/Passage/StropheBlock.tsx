@@ -19,6 +19,7 @@ import { groupVerseRows, indentsOverflow } from '@/lib/verseLayout';
 import { ParallelCountBox } from './ParallelCounts';
 import { HeadingWidth } from './HeadingWidth';
 import { ParallelVerse } from './ParallelVerse';
+import { proseWidth } from './useProseWidth';
 import { VerseRow } from './VerseRow';
 
 const getLineRenderKey = (stropheId: number, line: StropheProps["lines"][number]) => {
@@ -69,6 +70,7 @@ export const StropheBlock = ({
   // One box across both languages (see ParallelPassage).
   const isParallel = ctxLanguageMode === LanguageMode.Parallel;
   const isStacked = !isParallel && ctxStackStanzas && ctxPassageProps?.stanzaProps.length > 1;
+  const sharesScreen = !isStacked && !ctxPassageProps?.isPoetry && ctxPassageProps?.stanzaProps.length > 1;
 
   const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(stropheProps.metadata?.expanded ?? true);
@@ -249,13 +251,12 @@ export const StropheBlock = ({
   }, [stropheProps.metadata.expanded])
 
   const shouldRenderWordArea = expanded && stanzaExpanded;
-  // Wrapped, collapsed words still hold the width (unseen, with no height), so
+  // In a passage that fits the screen, collapsed words still hold the width (unseen, with no height), so
   // collapsing a strophe never moves its buttons. Only a stanza collapsed beside
   // others gives its width up. A collapsed stanza in parallel has 32px more side
   // padding, which mustn't widen the passage.
-  // Unwrapped, a line can be many screens wide, so collapsed words don't count: the
-  // passage is as wide as the longest line on show. In a single language they ask
-  // for a little room for the buttons; ParallelPassage has a minimum of its own.
+  // Where there is poetry they don't count: the passage is as wide as the longest
+  // line on show. In a single language they ask for a little room for the buttons; ParallelPassage has a minimum of its own.
   const collapsedKeepsWidth = ctxWrapText ? stanzaExpanded || isParallel || isStacked : !isParallel && (stanzaExpanded || isStacked);
   const wordAreaClass = `${isParallel ? 'col-span-full grid grid-cols-[subgrid] [&>[data-verse-row]+[data-verse-row]]:-mt-1' : '-mx-4 min-w-0 px-4'} ${
     shouldRenderWordArea ? (isParallel ? '' : 'overflow-x-auto')
@@ -318,11 +319,12 @@ export const StropheBlock = ({
       );
     });
 
-  // Wrap text lets a line wrap to fit the screen, with the overflow of a line
-  // of poetry indented; VerseRow keeps the columns beside it (the other
+  // Prose wraps at the reading width and a line of poetry stays on one row, setting
+  // the width of its boxes. On a phone it wraps too, its overflow indented. VerseRow keeps the columns beside it (the other
   // language, the counts) in step.
-  const renderWordRow = (line: StropheProps["lines"][number], lineId: number, besideButtons: boolean) => {
-    const hangs = ctxWrapText && indentsOverflow(stropheProps.lines, lineId);
+  const renderWordRow = (line: StropheProps["lines"][number], lineId: number, besideButtons: boolean, language?: "hebrew" | "english") => {
+    const wraps = ctxWrapText || !line.oneRow;
+    const hangs = wraps && indentsOverflow(stropheProps.lines, lineId);
     const gap = besideButtons && lineId === 0 ? buttonGap : 0;
     return (
       <WordRow
@@ -336,10 +338,13 @@ export const StropheBlock = ({
         // Either way its rows are as far apart as two lines are (4px more than the
         // words' own margins). As text the last row has those 4px below it too, so
         // they take the place of the line's margin and the next line's.
-        className={`relative ${!ctxWrapText ? 'my-1 flex' : gap ? `mt-1 [&+*]:!mt-0 [&>*]:inline-block [&>*]:align-top ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? '[&>*]:!mb-1.5' : '[&>*]:!mb-[7px]'}` : 'my-1 flex flex-wrap gap-y-1'} ${hangs ? 'ps-8' : ''}`}
-        style={gap && !ctxWrapText ? { paddingInlineEnd: gap } : undefined}
+        className={`relative ${!wraps ? 'my-1 flex' : gap ? `mt-1 [&+*]:!mt-0 [&>*]:inline-block [&>*]:align-top ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? '[&>*]:!mb-1.5' : '[&>*]:!mb-[7px]'}` : 'my-1 flex flex-wrap gap-y-1'} ${hangs ? 'ps-8' : ''}`}
+        data-wraps={wraps ? "true" : undefined}
+        // Among poetry the boxes are sized by their lines, so prose brings its own limit.
+        style={!wraps ? (gap ? { paddingInlineEnd: gap } : undefined) : ctxWrapText ? undefined
+          : { maxWidth: language ? `var(--prose-${language})` : proseWidth(sharesScreen, ctxInTextCounterOn) }}
       >
-        {gap > 0 && ctxWrapText && (
+        {gap > 0 && wraps && (
           <span data-button-gap="true" aria-hidden="true" className={`h-5 ${ctxIsHebrew ? 'float-left' : 'float-right'}`} style={{ width: gap }} />
         )}
         {renderWords(line, lineId, hangs)}
@@ -410,10 +415,10 @@ export const StropheBlock = ({
   // side-by-side stack in a single language (StanzaBlock + CounterStropheBlock),
   // and as part of each verse's row in parallel (ParallelVerse, ParallelCounts).
   const renderLines = () => {
-    const renderLine = (line: StropheProps["lines"][number], lineId: number, besideButtons = true) => {
+    const renderLine = (line: StropheProps["lines"][number], lineId: number, language?: "hebrew" | "english") => {
       const lineRenderKey = getLineRenderKey(stropheProps.stropheId, line);
       return (
-        <React.Fragment key={lineRenderKey}>{renderWordRow(line, lineId, besideButtons)}</React.Fragment>
+        <React.Fragment key={lineRenderKey}>{renderWordRow(line, lineId, language !== "hebrew", language)}</React.Fragment>
       );
     };
     if (isParallel) {
@@ -424,11 +429,10 @@ export const StropheBlock = ({
           hebrewMode={nonEnglishTextMode(ctxNonEnglishDisplayMode)}
           showCount={ctxInTextCounterOn}
           wraps={ctxWrapText}
-          renderLine={(line, language) => renderLine(line, line.lineId, language === "english")}
+          renderLine={(line, language) => renderLine(line, line.lineId, language)}
         />
       ));
     }
-    if (!ctxWrapText) return stropheProps.lines.map((line, lineId) => renderLine(line, lineId));
     return groupVerseRows(stropheProps.lines, ctxInTextCounterOn).map((row) => (
       <VerseRow key={row[0].words[0].wordId} rowKey={row[0].words[0].wordId}>
         {row.map((line) => renderLine(line, line.lineId))}
@@ -537,8 +541,8 @@ export const StropheBlock = ({
         </HeadingRow>
       )}
       <div className={wordAreaClass} data-collapsed-words={shouldRenderWordArea ? undefined : "true"}>
-        {/* Wrapped, the counts beside a single language keep in step with it. */}
-        {ctxWrapText && !isParallel && (stropheHeading || editingHeading)
+        {/* The counts beside a single language keep in step with it. */}
+        {!isParallel && (stropheHeading || editingHeading)
           ? <VerseRow rowKey={-firstWordId}>{renderStropheHeading()}</VerseRow>
           : renderStropheHeading()}
         {renderLines()}

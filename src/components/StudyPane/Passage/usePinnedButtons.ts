@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
 /*
-  With Wrap text off, a strophe can be many screens wide, and its buttons sit at
+  Poetry never wraps, so a strophe can be wider than the screen, and its buttons sit at
   its far end. While a box is wider than the screen, its buttons stay at the edge
   of the screen instead, on a solid background, for as long as the box is in view.
 

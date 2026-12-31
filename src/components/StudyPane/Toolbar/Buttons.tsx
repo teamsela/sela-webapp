@@ -1,6 +1,6 @@
 "use client";
 
-import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser, LuWrapText } from "react-icons/lu";
+import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser } from "react-icons/lu";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
 import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel, StanzaLayoutIcon } from "./ToolbarIcons";
 import {
@@ -40,8 +40,8 @@ import { isPracticeMode } from "@/lib/practiceMode";
   stacked stanzas, zoom) is not a step: it stays as it is now.
 */
 const withDisplaySettingsOf = (metadata: StudyMetadata, current: StudyMetadata): StudyMetadata => {
-  const { lang, nonEnglishDisplayMode, boxStyle, wrapText, stackStanzas, scaleValue } = current;
-  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, wrapText, stackStanzas, scaleValue };
+  const { lang, nonEnglishDisplayMode, boxStyle, stackStanzas, scaleValue } = current;
+  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, stackStanzas, scaleValue };
 };
 
 const useHistoryStep = (direction: "undo" | "redo") => {
@@ -974,24 +974,6 @@ export const StanzaLayoutBtn = () => {
       onClick={handleClick}
     >
       <StanzaLayoutIcon stacked={isStacked} />
-    </ToolbarButton>
-  );
-};
-
-export const WrapTextBtn = () => {
-  const { ctxWrapText, ctxSetWrapText, ctxStudyId, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
-
-  const handleClick = () => {
-    ctxStudyMetadata.wrapText = !ctxWrapText;
-    ctxSetWrapText(!ctxWrapText);
-    if (!ctxInViewMode) {
-      updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
-    }
-  };
-
-  return (
-    <ToolbarButton label="Wrap text" pressed={ctxWrapText} onClick={handleClick}>
-      <LuWrapText size="1.5em" />
     </ToolbarButton>
   );
 };

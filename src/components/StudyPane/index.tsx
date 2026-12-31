@@ -24,6 +24,8 @@ import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_L
 import { getPersonGenderNumberHighlightState, PersonGenderNumberCode } from "@/lib/personGenderNumber";
 import { DEFAULT_VOCALIZATION, Vocalization } from "@/lib/vocalization";
 import { LETTER_COLORS_OFF, letterHighlightSignature, type LetterColorState } from "@/lib/letterColors";
+import { hasOneRowLines } from "@/lib/verseLayout";
+import { useIsPhone } from "./Passage/useIsPhone";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 
 export const DEFAULT_SCALE_VALUE: number = 1;
@@ -178,8 +180,9 @@ export const FormatContext = createContext({
   ctxActiveNotesPane: null as "heb" | "eng" | null,
   ctxSetActiveNotesPane: (arg: "heb" | "eng" | null) => {},
   // Long lines wrap to fit the screen; off, they run on and the page scrolls.
+  // Every line may wrap, and the passage fits the screen: prose, and phones. Otherwise
+  // there is poetry, whose lines set the width (see keepLinesOnOneRow).
   ctxWrapText: true,
-  ctxSetWrapText: (arg: boolean) => {},
   // One language: stanzas one under another instead of side by side.
   ctxStackStanzas: false,
   ctxSetStackStanzas: (arg: boolean) => {},
@@ -402,7 +405,7 @@ const StudyPane = ({
   const [closeHeadingBoxesKey, setCloseHeadingBoxesKey] = useState(0);
   const [noteMerge, setNoteMerge] = useState(true);
   const [activeNotesPane, setActiveNotesPane] = useState<"heb" | "eng" | null>(null);
-  const [wrapText, setWrapText] = useState(true);
+  const isPhone = useIsPhone();
   const [stackStanzas, setStackStanzas] = useState(false);
   const [currentSpokenWordIds, setCurrentSpokenWordIds] = useState<number[]>([]);
 
@@ -722,8 +725,7 @@ const StudyPane = ({
     ctxSetNoteMerge: setNoteMerge,
     ctxActiveNotesPane: activeNotesPane,
     ctxSetActiveNotesPane: setActiveNotesPane,
-    ctxWrapText: wrapText,
-    ctxSetWrapText: setWrapText,
+    ctxWrapText: isPhone || !hasOneRowLines(passageProps),
     ctxStackStanzas: stackStanzas,
     ctxSetStackStanzas: setStackStanzas,
     ctxLayers: layerDefs,
@@ -768,7 +770,6 @@ const StudyPane = ({
     }
     
     setBoxDisplayConfig(boxConfig || { style: BoxDisplayStyle.box });
-    setWrapText(studyMetadata.wrapText ?? true);
     setStackStanzas(studyMetadata.stackStanzas ?? false);
     setLanguageMode(studyMetadata.lang || LanguageMode.English);
     setNonEnglishDisplayMode(

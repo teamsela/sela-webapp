@@ -1,10 +1,10 @@
-import type { LineProps, WordProps } from "./data";
+import type { LineProps, PassageProps, WordProps } from "./data";
 
 /*
   How a passage is divided into lines. Every verse starts on a new line, in
   every book, and any line division the Bible text has inside a verse (poetry,
   wherever it occurs) is kept. The translation's paragraph gaps are not shown.
-  The Wrap text button changes how a long line is shown, never where one starts.
+  A verse divided into lines is poetry, whose lines never wrap (keepLinesOnOneRow).
 */
 
 /** Books that are poetry throughout, one-line verses included. */
@@ -65,3 +65,32 @@ export const indentsOverflow = (lines: LineProps[], index: number) => {
   const next = lines[index + 1];
   return Boolean(lines[index].poetic) || !startsVerse(lines[index]) || (next !== undefined && !startsVerse(next));
 };
+
+/** Longer than any line of poetry, which seldom has more than seven words. */
+const MAX_WORDS_ON_ONE_ROW = 12;
+
+/**
+ * Marks the lines that never wrap: those of a verse divided into lines, which is
+ * what makes it poetry. A verse that is one undivided line may wrap, in any book.
+ *
+ * It goes by the lines on show, so the user's own divisions and merges count. A
+ * paragraph break in the middle of a prose verse isn't a line division.
+ */
+export const keepLinesOnOneRow = (passage: PassageProps) => {
+  const lines = passage.stanzaProps.flatMap((stanza) => stanza.strophes).flatMap((strophe) => strophe.lines);
+  const verses: LineProps[][] = [];
+  lines.forEach((line, i) => {
+    if (i === 0 || startsNewVerse(line.words[0], lines[i - 1].words[0])) verses.push([line]);
+    else verses[verses.length - 1].push(line);
+  });
+  verses.forEach((verse) => {
+    const divided = verse.some((line, i) => i > 0 && (line.poetic || line.words[0].metadata?.lineBreak));
+    verse.forEach((line) => {
+      line.oneRow = divided && line.words.length <= MAX_WORDS_ON_ONE_ROW;
+    });
+  });
+};
+
+/** Whether any line of the passage must stay on one row. */
+export const hasOneRowLines = (passage: PassageProps) =>
+  passage.stanzaProps.some((stanza) => stanza.strophes.some((strophe) => strophe.lines.some((line) => line.oneRow)));

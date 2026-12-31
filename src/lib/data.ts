@@ -64,7 +64,6 @@ export type StudyMetadata = {
     words: WordMap;
     scaleValue?: number;
     boxStyle?: BoxDisplayConfig;
-    wrapText?: boolean; // on unless false
     stackStanzas?: boolean; // side by side unless true
     lang?: LanguageMode;
     nonEnglishDisplayMode?: NonEnglishDisplayMode;
@@ -154,6 +153,7 @@ export interface LineProps {
     lineId: number; // line id
     words: WordProps[];
     poetic?: boolean; // in a verse set as poetry (see verseLayout.ts)
+    oneRow?: boolean; // never wraps (see keepLinesOnOneRow in verseLayout.ts)
 }
 
 export interface StropheProps {

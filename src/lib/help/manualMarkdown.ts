@@ -25,7 +25,6 @@ const ICON_NAME: Record<ManualIcon, string> = {
   "stanza-stack": "Two rows",
   undo: "Undo",
   redo: "Redo",
-  wrap: "Wrap text",
   "lang-hebrew": "א",
   "lang-both": "אA",
   "lang-english": "A",

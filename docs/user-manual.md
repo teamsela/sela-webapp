@@ -111,7 +111,7 @@ The buttons above the passage. To change words or strophes, select them first, t
 - Each color you pick is its own step.
 - Undo also brings back colors removed by Smart Highlight, `Clear color` or `Clear workspace color`, letter colors included.
 - Undoing a merge splits the strophes or stanzas again and puts their headings back.
-- Undo and Redo leave the display as it is: language, word boxes, text wrapping, stanza layout and zoom.
+- Undo and Redo leave the display as it is: language, word boxes, stanza layout and zoom.
 - If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.
 - Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.
 
@@ -156,19 +156,6 @@ Three buttons choose which text is shown. They never change the study.
 
 The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.
 
-#### How do I fit long lines to the screen, or let them run on?
-
-1. Click `Wrap text`. It is on to begin with; click again to switch.
-
-**You'll see:** On, lines wrap at a comfortable reading width, in the middle of the screen. Off, each line stays on one row and you scroll sideways; the strophe and stanza buttons stay at the edge of the screen.
-
-**Good to know:**
-
-- In poetry, an indented row is the rest of the line above, not a new line. The Word and Line Counter still counts them as one line.
-- To break a line for good, use `New line` instead.
-- Turn it off to compare long lines column by column with `Uniform boxes` uniform boxes.
-- It is saved with the study, so people you share it with see it the same way. They can switch it for themselves without changing yours.
-
 #### How do I stack stanzas, or set them side by side?
 
 1. Click the stanza layout button. Its icon shows the layout in use: `Two columns` side by side or `Two rows` stacked.
@@ -181,6 +168,16 @@ The View buttons only change how the passage is laid out, never where a line, st
 - In Parallel, stanzas always stack. Your choice returns when you go back to one language.
 
 **Works when:** Only one language showing, and at least two stanzas.
+
+#### Why do some lines wrap and others not?
+
+**You'll see:** A verse divided into lines is poetry: each line stays on one row, and the boxes are as wide as the longest. A verse with no line divisions, as in narrative, wraps at a comfortable reading width.
+
+**Good to know:**
+
+- To keep part of a long verse on its own row, divide it with `New line`.
+- When poetry is wider than the screen, scroll sideways. The strophe and stanza buttons stay in reach, and collapsing a wide strophe gives its room back.
+- On a phone every line wraps. In poetry, an indented row is the rest of the line above, not a new line.
 
 ### Color
 

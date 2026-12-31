@@ -8,7 +8,7 @@ import { LanguageMode } from "@/lib/types";
 const ScaleDropDown = ({setScaleValue}: {
   setScaleValue:(value:number) => void;
 }) => {
-  const { ctxStudyId, ctxLanguageMode, ctxScaleValue, ctxStudyMetadata, ctxInViewMode, ctxWrapText } = useContext(FormatContext);
+  const { ctxStudyId, ctxLanguageMode, ctxScaleValue, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [fitScreen, setFitScreen] = useState(false);

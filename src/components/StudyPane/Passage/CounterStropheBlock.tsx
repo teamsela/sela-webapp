@@ -73,7 +73,7 @@ export const CounterStropheBlock = ({
   stropheProps: StropheProps;
   stanzaExpanded: boolean;
 }) => {
-  const { ctxStudyNotes, ctxActiveLayerId, ctxWrapText } =
+  const { ctxStudyNotes, ctxActiveLayerId } =
     useContext(FormatContext);
   const stropheAlign = useContext(StropheAlignContext);
 
@@ -122,16 +122,13 @@ export const CounterStropheBlock = ({
           <div className="relative">
             <div className="min-w-0 overflow-x-auto">
               <div>
-                {hasStropheHeading && (ctxWrapText
-                  ? <VerseRow rowKey={-stropheProps.lines[0].words[0].wordId}>{headingSpacer}</VerseRow>
-                  : headingSpacer)}
+                {hasStropheHeading && (
+                  <VerseRow rowKey={-stropheProps.lines[0].words[0].wordId}>{headingSpacer}</VerseRow>
+                )}
                 {stropheProps.lines.map((line) => {
                   const firstWordId = line.words[0].wordId;
-                  const row = <LineCount key={firstWordId} line={line} />;
                   // Wrapped lines vary in height, so each count takes its line's height.
-                  return ctxWrapText
-                    ? <VerseRow key={firstWordId} rowKey={firstWordId}>{row}</VerseRow>
-                    : row;
+                  return <VerseRow key={firstWordId} rowKey={firstWordId}><LineCount line={line} /></VerseRow>;
                 })}
               </div>
             </div>

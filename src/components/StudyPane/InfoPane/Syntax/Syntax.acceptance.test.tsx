@@ -316,7 +316,6 @@ function Harness({
     ctxActiveNotesPane: null,
     ctxSetActiveNotesPane: noop,
     ctxWrapText: false,
-    ctxSetWrapText: noop,
     ctxStackStanzas: false,
     ctxSetStackStanzas: () => {},
     ctxLayers: [{ id: 0, name: "Default", fill: "#D9D9D9", border: "transparent", text: "#000000" }],

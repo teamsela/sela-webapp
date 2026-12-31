@@ -10,7 +10,6 @@ import {
   LuPlus,
   LuInfo,
   LuCirclePlay,
-  LuWrapText,
 } from "react-icons/lu";
 
 import LanguageLetters from "@/components/StudyPane/Header/LanguageLetters";
@@ -59,7 +58,6 @@ const ICONS: Record<ManualIconKey, () => React.ReactElement> = {
   "stanza-stack": () => <StanzaLayoutIcon stacked size={SIZE} />,
   undo: () => <LuUndo2 size={SIZE} />,
   redo: () => <LuRedo2 size={SIZE} />,
-  wrap: () => <LuWrapText size={SIZE} />,
   "lang-hebrew": () => <LetterIcon letters="א" />,
   "lang-both": () => <LetterIcon letters="אA" />,
   "lang-english": () => <LetterIcon letters="A" />,
