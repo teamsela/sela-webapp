@@ -35,6 +35,10 @@ const UNMARKED_FRAME_GAP = 1;
 // How far Hebrew text is lifted to centre its ink in the word box (px).
 const HEBREW_TEXT_LIFT = 1.25;
 
+// A plain box's line: as thin as a strophe's (see frame.ts), and like it no thicker
+// when zoomed in. Drawn inside the box, where the padding makes room for it.
+const PLAIN_LINE = "shadow-[inset_0_0_0_calc(var(--plain-line,1.5px)*var(--zoom-cap,1))_#D9D9D9]";
+
 export const WordBlock = ({
   wordProps,
   isFirstLineInStrophe = false
@@ -516,7 +520,7 @@ export const WordBlock = ({
         id={wordProps.wordId.toString()}
         data-word-id={wordProps.wordId}
         key={wordProps.wordId}
-        className={`wordBlock ${isNoBox ? 'mx-0' : 'mx-[3px]'} rounded border ${selected ? 'drop-shadow-md' : 'outline-offset-[-4px]'}`}
+        className={`wordBlock ${isNoBox ? 'mx-0' : 'mx-[3px]'} rounded border ${selected ? 'drop-shadow-md' : 'outline-offset-[-4px]'} ${!isNoBox && !hasBorder ? PLAIN_LINE : ''}`}
         style={{
           background: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
             (hasFill ? colorFillLocal : 'transparent') : 
@@ -524,10 +528,10 @@ export const WordBlock = ({
           boxSizing: 'border-box',
           border: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
             (hasBorder ? `2px solid ${borderColorLocal}` : '2px solid transparent') : 
-            `${hasBorder ? '3px' : '2px'} solid ${hasBorder ? borderColorLocal : DEFAULT_BORDER_COLOR}`}`,
+            hasBorder ? `3px solid ${borderColorLocal}` : '0'}`,
           padding: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
             '0px' : 
-            hasBorder ? '1px' : '2px'}`,
+            hasBorder ? '1px' : '4px'}`,
           color: `${textColorLocal}`,
           lineHeight: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? '0.8' : 'inherit'}`,
           ...selectedRing,
