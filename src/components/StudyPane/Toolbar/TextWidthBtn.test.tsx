@@ -55,12 +55,13 @@ describe("TextWidthBtn", () => {
     expect(metadata.readingWidth).toBeUndefined();
   });
 
-  it("goes from a dragged width to full width", () => {
+  it("resets a dragged width to compact", () => {
     metadata.readingWidth = 1000;
     render(<Harness />);
-    expect(name()).toMatch(/^Custom width/);
+    expect(name()).toMatch(/^Custom width \(click to reset/);
     fireEvent.click(button());
-    expect(metadata.readingWidth).toBe("full");
+    expect(metadata.readingWidth).toBeUndefined();
+    expect(name()).toMatch(/^Compact width/);
   });
 
   it("doesn't save in view mode", () => {

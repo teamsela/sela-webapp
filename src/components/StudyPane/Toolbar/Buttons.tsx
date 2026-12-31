@@ -985,10 +985,11 @@ export const StanzaLayoutBtn = () => {
 */
 export const TextWidthBtn = () => {
   const { ctxReadingWidth, ctxSetReadingWidth, ctxStudyId, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
-  const isFull = ctxReadingWidth === "full";
+  // Full or dragged, a click resets it.
+  const isCompact = ctxReadingWidth === undefined;
 
   const handleClick = () => {
-    const width = isFull ? undefined : "full";
+    const width = isCompact ? "full" : undefined;
     ctxStudyMetadata.readingWidth = width;
     ctxSetReadingWidth(width);
     if (!ctxInViewMode) {
@@ -996,13 +997,17 @@ export const TextWidthBtn = () => {
     }
   };
 
-  const name = isFull ? "Full width" : ctxReadingWidth === undefined ? "Compact width" : "Custom width";
+  const label = isCompact
+    ? "Compact width (click for full width)"
+    : ctxReadingWidth === "full"
+      ? "Full width (click for compact)"
+      : "Custom width (click to reset to compact)";
   return (
     <ToolbarButton
-      label={`${name} (click for ${isFull ? "compact" : "full width"})`}
+      label={label}
       onClick={handleClick}
     >
-      <TextWidthIcon full={isFull} />
+      <TextWidthIcon wide={!isCompact} />
     </ToolbarButton>
   );
 };

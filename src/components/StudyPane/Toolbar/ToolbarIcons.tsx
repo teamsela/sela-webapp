@@ -228,12 +228,18 @@ export const StanzaLayoutIcon = ({ stacked, ...p }: IconProps & { stacked: boole
 );
 
 /*
-  Text width: lines of text between the two edges of the screen. They stop short
-  of the edges (compact) or reach them (full width).
+  Text width: a stanza, with arrows pointing the way a click will move its edges:
+  outward from a narrow one, inward in a wide one.
 */
-export const TextWidthIcon = ({ full, ...p }: IconProps & { full: boolean }) => (
+export const TextWidthIcon = ({ wide, ...p }: IconProps & { wide: boolean }) => (
   <Svg {...p}>
-    <path d="M2 4v16M22 4v16" />
-    <path d={full ? "M6 7h12M6 12h12M6 17h12" : "M9.5 7h5M9.5 12h5M9.5 17h5"} />
+    <rect x={wide ? 1.5 : 8} y={3} width={wide ? 21 : 8} height={18} rx={2} />
+    <path
+      d={
+        wide
+          ? "M5 7h3M5 13.5h4M7 11.2l2.3 2.3L7 15.8M19 13.5h-4M17 11.2l-2.3 2.3 2.3 2.3"
+          : "M11 7h2M5 12H1.5M3.5 9.5 1 12l2.5 2.5M19 12h3.5M20.5 9.5 23 12l-2.5 2.5"
+      }
+    />
   </Svg>
 );
