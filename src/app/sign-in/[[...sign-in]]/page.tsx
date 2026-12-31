@@ -9,9 +9,14 @@ import { useRouter } from 'next/navigation'
 import NewStudyModal from '@/components/Modals/NewStudy'
 import { guestStudyPath } from '@/lib/guestStudy'
 
-// Same look as the Smart Highlight button in the study tools.
+// The guest study is the main action, so it alone gets the primary blue. The
+// sample study sits beside it, narrower and in a neutral outline.
 const studyButtonClass =
-  "inline-flex w-full items-center justify-center rounded-full bg-primary px-8 py-4 text-center font-medium text-white transition hover:bg-opacity-90"
+  "inline-flex items-center justify-center rounded-full border py-4 text-center font-medium transition"
+const guestButtonClass =
+  `${studyButtonClass} flex-1 border-primary bg-primary px-2 text-sm text-white hover:bg-opacity-90 sm:px-3 sm:text-base`
+const sampleButtonClass =
+  `${studyButtonClass} shrink-0 whitespace-nowrap border-bodydark bg-white px-3 text-sm text-black hover:bg-gray lg:px-5`
 
 export default function SignInPage() {
   const router = useRouter()
@@ -29,20 +34,22 @@ export default function SignInPage() {
 
     // create an event listener
     useEffect(() => {
+      handleResize()
       window.addEventListener("resize", handleResize)
-    })
+      return () => window.removeEventListener("resize", handleResize)
+    }, [])
     return (
       <main>
         <div className={`min-h-screen justify-center items-center ${isMobile? "flex-row" : "flex"} `}>
           <Image src="/images/digging-for-gems.png" width={0} height={0} sizes="100vw" alt="Bible Poetry Logo" style={{marginRight: 100}} className={`w-2/5 ${isMobile ? "ml-30 my-10" : ""}`} />
-          <div className="flex w-full flex-1 flex-col items-center gap-2 px-8 sm:max-w-md">
+          <div className="flex w-full flex-1 flex-col items-center gap-2 px-8 sm:max-w-md sm:px-4 lg:px-8">
             <SignIn />
-            <div className="mt-6 flex w-full max-w-[25rem] flex-col gap-3 pb-6">
-              <button type="button" onClick={() => setGuestStudyOpen(true)} className={studyButtonClass}>
-                Start a New Study as a Guest
+            <div className="mt-6 flex w-full max-w-[25rem] gap-2 pb-6 lg:gap-3">
+              <button type="button" onClick={() => setGuestStudyOpen(true)} className={guestButtonClass}>
+                Start a Study as a Guest
               </button>
-              <Link href="/demo" className={studyButtonClass}>
-                Demo Study of Psalm 1
+              <Link href="/demo" className={sampleButtonClass}>
+                Sample Study
               </Link>
             </div>
           </div>
