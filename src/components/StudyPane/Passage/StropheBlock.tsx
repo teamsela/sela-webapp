@@ -249,14 +249,17 @@ export const StropheBlock = ({
   }, [stropheProps.metadata.expanded])
 
   const shouldRenderWordArea = expanded && stanzaExpanded;
-  // Collapsed words still hold the width (unseen, with no height), so collapsing a
-  // strophe never narrows the passage or moves its buttons. Only a stanza collapsed
-  // beside others gives its width up. A collapsed stanza in parallel has 32px more
-  // side padding, which mustn't widen the passage.
-  const collapsedKeepsWidth = stanzaExpanded || isParallel || isStacked;
+  // Wrapped, collapsed words still hold the width (unseen, with no height), so
+  // collapsing a strophe never moves its buttons. Only a stanza collapsed beside
+  // others gives its width up. A collapsed stanza in parallel has 32px more side
+  // padding, which mustn't widen the passage.
+  // Unwrapped, a line can be many screens wide, so collapsed words don't count: the
+  // passage is as wide as the longest line on show. In a single language they ask
+  // for a little room for the buttons; ParallelPassage has a minimum of its own.
+  const collapsedKeepsWidth = ctxWrapText ? stanzaExpanded || isParallel || isStacked : !isParallel && (stanzaExpanded || isStacked);
   const wordAreaClass = `${isParallel ? 'col-span-full grid grid-cols-[subgrid] [&>[data-verse-row]+[data-verse-row]]:-mt-1' : '-mx-4 min-w-0 px-4'} ${
     shouldRenderWordArea ? (isParallel ? '' : 'overflow-x-auto')
-      : collapsedKeepsWidth ? `invisible h-0 overflow-hidden ${isParallel && !stanzaExpanded ? '-mr-8' : ''}` : 'hidden'}`;
+      : collapsedKeepsWidth ? `invisible h-0 overflow-hidden ${isParallel && !stanzaExpanded ? '-mr-8' : ''} ${ctxWrapText ? '' : 'max-w-[240px]'}` : '!hidden'}`;
   const shouldShowCollapsedHeading = !expanded && stanzaExpanded && Boolean(stropheHeading);
   // Leaving the expanded view (collapsing the strophe or its stanza) keeps
   // whatever was typed.

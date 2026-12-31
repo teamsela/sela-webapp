@@ -41,7 +41,8 @@ export const ParallelPassage = ({ gridRef, split }: {
         <div
           ref={gridRef}
           id="selaPassage_parallel"
-          className={`grid gap-y-2 ${ctxWrapText ? "w-full" : "w-max"}`}
+          // The minimum leaves room for headings and buttons when all the longer lines are collapsed.
+          className={`grid gap-y-2 ${ctxWrapText ? "w-full" : "w-max min-w-[480px]"}`}
           style={{ gridTemplateColumns: columns, columnGap: LANGUAGE_GAP }}
         >
           {ctxPassageProps.stanzaProps.map((stanza) => (
