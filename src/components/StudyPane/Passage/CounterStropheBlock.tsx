@@ -4,7 +4,7 @@ import { StropheProps } from "@/lib/data";
 import { BoxDisplayStyle } from "@/lib/types";
 import { countLineUnits, readStropheHeading } from "@/lib/counter";
 import { VerseRow } from "./VerseRow";
-import { StropheAlignContext, useHeadingDraftHeight } from "./stropheAlign";
+import { EMPTY_HEADING_ROW, StropheAlignContext, useHeadingDraftHeight } from "./stropheAlign";
 
 // Vertical geometry of a single word cell, mirrored from WordBlock + StropheBlock
 // so a count sits at exactly the same height as the word row beside it. The count
@@ -63,11 +63,6 @@ export const LineCount = ({ line, color }: { line: StropheProps["lines"][number]
   );
 };
 
-// A blank line the color of the strophe fill, sized like a real strophe
-// heading, used to reserve the extra vertical space a strophe with a heading takes so its
-// counts stay row-aligned with its words.
-const HEADING_PLACEHOLDER = "\u00A0";
-
 /** The counts beside a strophe in a single language (in parallel they are part of each verse's row). */
 export const CounterStropheBlock = ({
   stropheProps,
@@ -83,9 +78,8 @@ export const CounterStropheBlock = ({
   const expanded = stropheProps.metadata?.expanded ?? true;
   const shouldRender = expanded && stanzaExpanded;
 
-  // Reserve the same vertical space the passage gives a strophe heading so a
-  // headed strophe's counts don't drift up relative to its words. Same bold/size
-  // styling as the real heading (see StropheBlock), painted in the fill color.
+  // Reserve the same vertical space the passage gives a strophe heading so its
+  // counts don't drift up relative to its words.
   // A heading still being typed counts too.
   const draftHeight = useHeadingDraftHeight(stropheProps.stropheId);
   const hasStropheHeading = draftHeight !== null || Boolean(
@@ -93,17 +87,13 @@ export const CounterStropheBlock = ({
   );
   // The real, measured heading height reported by the language StropheBlock. When
   // available we reserve exactly that (a long heading can wrap to several lines);
-  // until it arrives, fall back to a single placeholder line.
+  // until it arrives, and with no heading, one line's height.
   const measuredHeadingHeight = draftHeight ?? stropheAlign?.headingHeights[stropheProps.stropheId];
 
-  const headingSpacer = measuredHeadingHeight ? (
-    <div className="mb-2 w-full" style={{ height: measuredHeadingHeight }} aria-hidden="true" />
+  const headingSpacer = hasStropheHeading && measuredHeadingHeight ? (
+    <div className="w-full" style={{ height: measuredHeadingHeight }} aria-hidden="true" />
   ) : (
-    <div className="mb-2 flex w-full items-center justify-center">
-      <span className="block text-base font-semibold" style={{ color: DEFAULT_COLOR_FILL }} aria-hidden="true">
-        {HEADING_PLACEHOLDER}
-      </span>
-    </div>
+    <div className={EMPTY_HEADING_ROW} aria-hidden="true" />
   );
 
   return (
@@ -132,9 +122,9 @@ export const CounterStropheBlock = ({
           <div className="relative">
             <div className="min-w-0 overflow-x-auto">
               <div>
-                {hasStropheHeading && (ctxWrapText
+                {ctxWrapText
                   ? <VerseRow rowKey={-stropheProps.lines[0].words[0].wordId}>{headingSpacer}</VerseRow>
-                  : headingSpacer)}
+                  : headingSpacer}
                 {stropheProps.lines.map((line) => {
                   const firstWordId = line.words[0].wordId;
                   const row = <LineCount key={firstWordId} line={line} />;

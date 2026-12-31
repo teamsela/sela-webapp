@@ -375,6 +375,7 @@ Each strophe is a white box with `Select` select, `Strophe heading` heading and 
 
 **Good to know:**
 
+- You can also click the empty space beside the buttons: "Add strophe heading..." shows when you point to it.
 - In Parallel, one heading sits in the middle, above both languages.
 - To remove a heading, click it, delete the text and press Enter.
 - Each layer has its own strophe headings.

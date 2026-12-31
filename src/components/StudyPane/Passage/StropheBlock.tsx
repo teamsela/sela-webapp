@@ -8,7 +8,7 @@ import { ColorData, StropheProps } from '@/lib/data';
 import { readStropheHeading } from "@/lib/counter";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from './PassageBlock';
-import { StropheAlignContext } from './stropheAlign';
+import { EMPTY_HEADING_ROW, StropheAlignContext } from './stropheAlign';
 import { StropheHeadingEditor, useSaveStropheHeading } from './StropheHeading';
 import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
 import { PassageTip } from './PassageTip';
@@ -77,9 +77,9 @@ export const StropheBlock = ({
   );
 
   const headingWrapperClass = useMemo(
-    // In parallel, centred over the whole box: the left padding makes up for
-    // the room the buttons take on the right.
-    () => (isParallel ? 'col-span-full pl-[60px] justify-center' : ctxIsHebrew ? 'pl-16 justify-end' : 'pr-16 justify-start'),
+    // The buttons share this row, so the heading keeps clear of them (on both
+    // sides in parallel, so it stays centred over the box).
+    () => (isParallel ? 'col-span-full px-16 justify-center' : ctxIsHebrew ? 'pl-16 justify-end' : 'pr-16 justify-start'),
     [ctxIsHebrew, isParallel]
   );
   const headingAlignClass = useMemo(
@@ -289,13 +289,15 @@ export const StropheBlock = ({
 
   // The strophe heading above the word rows: the text box while it is being
   // added or edited, else the heading itself (click it to edit). The
-  // single-language counter stack (CounterStropheBlock) reserves matching
-  // vertical space for it so the two stacks stay row-aligned.
+  // buttons sit in the same row, so every strophe has one, with or without a
+  // heading, and its words get the full width below.
+  // The single-language counter stack (CounterStropheBlock) reserves matching
+  // vertical space so the two stacks stay row-aligned.
   const renderStropheHeading = () => {
     if (!shouldRenderWordArea) return null;
     if (editingHeading) {
       return (
-        <div ref={attachHeadingArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
+        <div ref={attachHeadingArea} className={`flex min-h-7 w-0 min-w-full items-center ${headingWrapperClass}`}>
           <StropheHeadingEditor
             value={headingDraft}
             onChange={setHeadingDraft}
@@ -308,10 +310,28 @@ export const StropheBlock = ({
         </div>
       );
     }
-    if (!stropheHeading) return null;
+    if (!stropheHeading) {
+      return (
+        <div className={`${EMPTY_HEADING_ROW} flex w-0 min-w-full items-center ${headingWrapperClass}`}>
+          {/* The same as the heading button, which is the one for the keyboard. */}
+          {!ctxInViewMode && (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              onClick={startEditingHeading}
+              className={`block w-full truncate rounded px-1 text-base italic opacity-0 transition-opacity hover:opacity-50 ${headingAlignClass}`}
+              style={{ color: contrastingForegroundColor }}
+            >
+              Add strophe heading...
+            </button>
+          )}
+        </div>
+      );
+    }
     const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold ${headingAlignClass}`;
     return (
-      <div ref={attachHeadingArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
+      <div ref={attachHeadingArea} className={`flex min-h-7 w-0 min-w-full items-center ${headingWrapperClass}`}>
         {ctxInViewMode ? (
           <span className={headingTextClass} dir="auto" style={{ color: contrastingForegroundColor }}>
             {stropheHeading}
@@ -370,7 +390,7 @@ export const StropheBlock = ({
     <div 
       key={"strophe_" + stropheProps.stropheId}
       data-strophe-block={stropheProps.stropheId}
-      className={`relative ${isParallel ? 'col-span-full grid grid-cols-[subgrid] content-start' : 'w-full flex flex-col mx-1'} px-5 py-2 my-1 min-h-[45px] ${stanzaExpanded?ctxIsHebrew?'pl-20':'pr-20':'pr-5'} ${selected ? 'rounded border outline outline-offset-1 outline-2 outline-[#FFC300] drop-shadow-md' : 'rounded border'}`}
+      className={`relative ${isParallel ? 'col-span-full grid grid-cols-[subgrid] content-start' : 'w-full flex flex-col mx-1'} px-5 py-2 my-1 min-h-[45px] ${selected ? 'rounded border outline outline-offset-1 outline-2 outline-[#FFC300] drop-shadow-md' : 'rounded border'}`}
       style={
         {
           background: `${colorFillLocal}`,
@@ -461,7 +481,7 @@ export const StropheBlock = ({
       )}
       <div className={!shouldRenderWordArea ? 'hidden' : isParallel ? 'col-span-full grid grid-cols-[subgrid]' : `${contentWidthClass} overflow-x-auto`}>
         {/* Wrapped, the counts beside a single language keep in step with it. */}
-        {ctxWrapText && !isParallel && (stropheHeading || editingHeading)
+        {ctxWrapText && !isParallel
           ? <VerseRow rowKey={-firstWordId}>{renderStropheHeading()}</VerseRow>
           : renderStropheHeading()}
         {renderLines()}

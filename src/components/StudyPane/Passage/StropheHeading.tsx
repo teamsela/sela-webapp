@@ -137,7 +137,7 @@ export const StropheHeadingEditor = ({
       aria-label="Strophe heading"
       placeholder="Add strophe heading..."
       dir="auto"
-      className={`block w-full resize-none overflow-hidden rounded border border-primary bg-transparent px-1 py-0.5 text-base font-semibold outline-none placeholder-shown:whitespace-nowrap placeholder:font-normal placeholder:italic placeholder:opacity-60 ${textClassName}`}
+      className={`block w-full resize-none overflow-hidden rounded border border-primary bg-transparent px-1 py-px text-base font-semibold outline-none placeholder-shown:whitespace-nowrap placeholder:font-normal placeholder:italic placeholder:opacity-60 ${textClassName}`}
       style={{ color }}
     />
   );
