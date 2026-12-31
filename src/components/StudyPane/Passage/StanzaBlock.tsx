@@ -227,7 +227,7 @@ export const StanzaBlock = ({
           data-tour="stanza-heading"
           data-stanza-id={stanzaProps.stanzaId}
           dir="auto"
-          className={`block w-full resize-none rounded bg-transparent py-1 text-base ${isParallelMode ? '' : 'border border-primary'} font-semibold outline-none placeholder-shown:whitespace-nowrap ${headingAlignClass} ${headingReservedSidePaddingClass}`}
+          className={`block w-full resize-none rounded bg-transparent text-base ${isParallelMode ? 'py-1' : 'border border-primary py-0.5'} font-semibold outline-none placeholder-shown:whitespace-nowrap ${headingAlignClass} ${headingReservedSidePaddingClass}`}
           style={{ color: contrastingForegroundColor }}
           placeholder={placeholderText}
         />
@@ -243,7 +243,7 @@ export const StanzaBlock = ({
       }
       return (
         <span
-          className={`block w-full truncate py-1 text-base font-semibold ${headingAlignClass} ${headingReservedSidePaddingClass}`}
+          className={`block w-full truncate ${isParallelMode ? 'py-1' : 'border border-transparent py-0.5'} text-base font-semibold ${headingAlignClass} ${headingReservedSidePaddingClass}`}
           dir="auto"
           style={{ color: contrastingForegroundColor }}
         >
@@ -270,7 +270,7 @@ export const StanzaBlock = ({
         onClick={startEditing}
         data-tour="stanza-heading"
         data-stanza-id={stanzaProps.stanzaId}
-        className={`group flex w-full items-center rounded py-1 hover:bg-theme active:bg-transparent ${headingReservedSidePaddingClass}`}
+        className={`group flex w-full items-center rounded border border-transparent py-0.5 hover:bg-theme active:bg-transparent ${headingReservedSidePaddingClass}`}
         title={hasHeading ? "Edit heading" : "Add heading"}
       >
         {headingText}
@@ -335,10 +335,11 @@ export const StanzaBlock = ({
           </ParallelHeading>
         ) : (
           // In single mode, heading uses absolute positioning within the reserved
-          // pt-10 space at the top of the stanza.
+          // pt-10 space at the top of the stanza, 2px down: with the first strophe's
+          // margin, that is halfway between the stanza's border and the strophe.
           <div
             ref={headingEditorAreaRef}
-            className={`absolute top-0 flex h-10 items-center ${headingEndClass} ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
+            className={`absolute top-0.5 flex h-10 items-center ${headingEndClass} ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
             style={{ insetInlineStart: "0.25rem", insetInlineEnd: "0.25rem" }}
           >
             {renderHeadingContent(isEditingHeading)}
@@ -385,7 +386,7 @@ export const StanzaBlock = ({
             <div
               ref={headingEditorAreaRef}
               // Takes the column's width without asking for any (HeadingWidth does that).
-              className={`flex h-10 w-0 min-w-full items-center ${headingEndClass} ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
+              className={`relative top-0.5 flex h-10 w-0 min-w-full items-center ${headingEndClass} ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
             >
               {renderHeadingContent(isEditingHeading)}
             </div>

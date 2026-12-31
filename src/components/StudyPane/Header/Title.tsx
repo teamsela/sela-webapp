@@ -99,7 +99,9 @@ const Title = ({ study }:{
             {isEditing ? (
                 <div>
                     <input
-                        className="text-lg leading-7"
+                        // As for the strophe and stanza headings. Pulled out by its border and
+                        // padding, so the title doesn't move when clicked.
+                        className="-mx-[9px] rounded border border-primary bg-transparent px-2 text-lg leading-7 outline-none"
                         type="text"
                         value={title}
                         size={Math.floor(window.innerWidth/50)}

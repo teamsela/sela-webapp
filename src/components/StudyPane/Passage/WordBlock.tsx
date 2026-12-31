@@ -289,12 +289,16 @@ export const WordBlock = ({
 
   // Transliteration runs left to right, like the English.
   const isRtlText = ctxDisplayMode === "hebrew";
+  const isNoBox = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox;
+  const isUniform = ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes;
+  // Small, bold and raised to the top of the word, as printed Bibles have it. A longer
+  // number needs more room; in a uniform box the text makes it (uniformTextPadding).
+  const verseNumRoom = isUniform ? '0.25rem' : ['0.25rem', '0.75rem', '1.25rem'][wordProps.verse.toString().length - 1];
   const verseNumStyles = {
-    className: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'text-xs' : 'text-base'} top-0 ${isRtlText ? 'right-0' : 'left-0'} sups w-1 position-absolute ${isRtlText ? 'ml-2' : ''}`,
-    style: isRtlText ? {} : { marginRight: wordProps.verse.toString().length === 1 ? '0.25rem' : wordProps.verse.toString().length === 2 ? '0.25rem' : '0.125rem' }
+    className: `relative ${isNoBox ? 'top-0' : '-top-1'} w-1 text-xs font-bold`,
+    style: isRtlText ? { marginLeft: `max(0.5rem, ${verseNumRoom})` } : { marginRight: verseNumRoom }
   }
 
-  const isUniform = ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes;
   useRedrawOnFontLoad(isUniform);
   const uniformSize = isUniform ? uniformBoxSize(ctxDisplayMode, ctxLanguageMode === LanguageMode.Parallel) : undefined;
   const shownVerse = wordProps.showVerseNum ? wordProps.verse : null;
@@ -305,7 +309,6 @@ export const WordBlock = ({
   // are only a space apart, so there the ring lies half on the word's own
   // transparent edge and half on its neighbor's, and two selected neighbors share
   // one line. A colored border isn't covered: the ring goes around it.
-  const isNoBox = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox;
   const selectedRing: React.CSSProperties = !selected ? {} : isNoBox
     ? { outline: "2px solid #FFC300", outlineOffset: hasBorder ? "0px" : "-1px" }
     : { boxShadow: "0 0 0 3px #FFC300" };

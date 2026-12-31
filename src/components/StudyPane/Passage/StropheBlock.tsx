@@ -106,13 +106,12 @@ export const StropheBlock = ({
     // The buttons share this row: the heading, its hover color and the frame of its
     // text box end before them. In parallel the row itself does (see HeadingRow), and
     // the text keeps clear on both sides, which keeps it centred between the languages.
-    () => (isParallel ? 'px-16' : ctxIsHebrew ? 'pl-[70px]' : 'pr-[70px]'),
+    () => (isParallel ? 'px-16' : ctxIsHebrew ? 'pl-[70px] pr-[9px]' : 'pl-[9px] pr-[70px]'),
     [ctxIsHebrew, isParallel]
   );
   const headingAlignClass = useMemo(
-    // In a single language the text starts level with the words (the row starts 1rem
-    // before them) and stops short of the buttons.
-    () => (isParallel ? 'max-w-2xl text-center' : ctxIsHebrew ? 'pl-2 pr-5 text-right' : 'pl-5 pr-2 text-left'),
+    // In a single language the text starts level with the words, 8px inside its text box.
+    () => (isParallel ? 'max-w-2xl text-center' : `rounded border px-2 ${ctxIsHebrew ? 'text-right' : 'text-left'}`),
     [ctxIsHebrew, isParallel]
   );
   const actionButtonWrapperClass = useMemo(
@@ -373,13 +372,13 @@ export const StropheBlock = ({
             onCancel={() => setEditingHeading(false)}
             stropheId={stropheProps.stropheId}
             color={contrastingForegroundColor}
-            textClassName={`${headingAlignClass} ${isParallel ? '' : 'rounded border border-primary'}`}
+            textClassName={`${headingAlignClass} ${isParallel ? '' : 'border-primary'}`}
           />
         </HeadingRow>
       );
     }
     if (!stropheHeading) return null;
-    const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold ${headingAlignClass}`;
+    const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold border-transparent ${headingAlignClass}`;
     const plainHeading = (
       <span className={headingTextClass} dir="auto" style={{ color: contrastingForegroundColor }}>
         {stropheHeading}
@@ -404,7 +403,7 @@ export const StropheBlock = ({
             type="button"
             onClick={startEditingHeading}
             {...buttonProps}
-            className={`${headingTextClass} min-h-7 rounded py-0.5 hover:bg-theme active:bg-transparent`}
+            className={`${headingTextClass} min-h-7 py-px hover:bg-theme active:bg-transparent`}
             dir="auto"
             style={{ color: contrastingForegroundColor }}
           >
@@ -532,7 +531,7 @@ export const StropheBlock = ({
       {shouldShowCollapsedHeading && (
         <HeadingRow parallel={isParallel} className={headingWrapperClass}>
           <span
-            className={`block w-full truncate text-base font-semibold ${headingAlignClass}`}
+            className={`block w-full truncate border-transparent text-base font-semibold ${headingAlignClass}`}
             dir="auto"
             style={{ color: contrastingForegroundColor }}
           >

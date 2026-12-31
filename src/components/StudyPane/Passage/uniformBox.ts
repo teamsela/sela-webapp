@@ -14,7 +14,7 @@ const TEXT_SIDE_PADDING = 4;
 const TEXT_HEIGHT = 30;
 /** The room a verse number has at the start of its box, enough for one digit; each further digit needs more. */
 const VERSE_NUMBER_WIDTH = 10;
-const DIGIT_WIDTH = 6;
+const DIGIT_WIDTH = 8;
 const extraDigits = (verse: number) => (String(verse).length - 1) * DIGIT_WIDTH;
 
 /** Keeps the text clear of the box's sides and of a long verse number. */

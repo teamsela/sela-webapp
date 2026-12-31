@@ -225,9 +225,6 @@ export const HelpManual = ({
             <LuX size={16} />
           </button>
         </div>
-        <p className="border-b border-stroke bg-white px-4 py-1.5 text-xs text-body dark:bg-boxdark dark:border-strokedark">
-          You can work in your study now. Drag this bar to move the window.
-        </p>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">{page}</div>
       </div>,
       document.body,
