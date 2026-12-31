@@ -102,8 +102,8 @@ export const WidthHandle = ({ side, sharesScreen }: {
         save(draggedWidth(width + (wider ? KEY_STEP : -KEY_STEP), room, least));
       }}
     >
-      {/* Lies on the border, between its rounded corners. */}
-      <div className={`absolute inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-primary transition-opacity group-hover/width:opacity-100 group-focus-visible/width:opacity-100 ${dragging ? "opacity-100" : "opacity-0"}`} />
+      {/* Lies on the border, between its rounded corners, in the yellow of a selection. */}
+      <div className={`absolute inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-[#FFC300] transition-opacity group-hover/width:opacity-100 group-focus-visible/width:opacity-100 ${dragging ? "opacity-100" : "opacity-0"}`} />
     </div>
   );
 };

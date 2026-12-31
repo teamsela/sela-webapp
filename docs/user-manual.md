@@ -154,7 +154,7 @@ These only change how the passage looks, never where a line, strophe or stanza s
 #### How do I make the passage wider or narrower?
 
 1. Click the text width button to switch between `Short lines` compact and `Long lines` full width.
-2. For any width in between, drag the left or right edge of a stanza; it turns blue under the mouse. Double-click the edge to go back to compact.
+2. For any width in between, drag the left or right edge of a stanza; it turns yellow under the mouse. Double-click the edge to go back to compact.
 
 **You'll see:** The whole passage takes the new width, and it is saved with the study. With a wide passage and a smaller zoom you can see much of a chapter at once.
 
