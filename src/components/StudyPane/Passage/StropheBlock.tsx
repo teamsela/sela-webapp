@@ -58,7 +58,7 @@ export const StropheBlock = ({
 
   const ACTION_ICON_SIZE = 22;
   
-  const { ctxStudyId, ctxStudyMetadata, ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
+  const { ctxStudyId, ctxStackStanzas, ctxPassageProps, ctxStudyMetadata, ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxSetSelectedWords, ctxSetNumSelectedWords, ctxColorAction, ctxSelectedColor, ctxSetColorFill, ctxSetBorderColor,
     ctxInViewMode, ctxStudyNotes, ctxBoxDisplayConfig, ctxLanguageMode, ctxNonEnglishDisplayMode, ctxScaleValue,
     ctxActiveLayerId, ctxWrapText, ctxInTextCounterOn, ctxCloseHeadingBoxesKey, ctxSelectedWords
@@ -67,6 +67,7 @@ export const StropheBlock = ({
   const stropheAlign = useContext(StropheAlignContext);
   // One box across both languages (see ParallelPassage).
   const isParallel = ctxLanguageMode === LanguageMode.Parallel;
+  const isStacked = !isParallel && ctxStackStanzas && ctxPassageProps?.stanzaProps.length > 1;
 
   const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(stropheProps.metadata?.expanded ?? true);
@@ -114,12 +115,18 @@ export const StropheBlock = ({
     () => {
       // Raised while hovered or focused, so a tooltip draws over the next strophe's buttons.
       const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent';
-      // In a collapsed stanza the select button is all there is: in the middle of the box.
-      if (!stanzaExpanded) return `${base} inset-0 flex items-center justify-center`;
+      // In a collapsed stanza the select button is all there is. It stays in its
+      // usual column: where a collapsed strophe has it or, in parallel, whose box
+      // is narrower then, in line with the open strophes. A stanza beside others
+      // shrinks to the width of the button.
+      if (!stanzaExpanded) {
+        const side = isParallel ? 'inset-y-0 right-3' : !isStacked ? 'inset-0 justify-center' : ctxIsHebrew ? 'inset-y-0 left-[22px]' : 'inset-y-0 right-[22px]';
+        return `${base} ${side} flex items-center`;
+      }
       // Select, heading and collapse sit in one evenly spaced row, at the end of the heading's.
       return `${base} top-2 ${ctxIsHebrew ? 'left-1' : 'right-1'} flex items-center`;
     },
-    [ctxIsHebrew, stanzaExpanded]
+    [ctxIsHebrew, stanzaExpanded, isParallel, isStacked]
   );
   // Each button is the same square, so icons of different sizes still line
   // up on their centres.
