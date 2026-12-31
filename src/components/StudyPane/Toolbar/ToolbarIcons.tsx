@@ -97,7 +97,8 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
     return (
       <>
         <path d="M18 10.5V4.5A2.5 2.5 0 0 0 15.5 2h-11A2.5 2.5 0 0 0 2 4.5v11A2.5 2.5 0 0 0 4.5 18h6" />
-        <path d="M6 6.5h8M6 10h5.5M6 13.5h3" strokeWidth={1.8} />
+        {/* Medium, long, short: the lines of the passage's Select strophe icon. */}
+        <path d="M6 6.5h6M6 10h8M6 13.5h4" strokeWidth={1.8} />
       </>
     );
   }
