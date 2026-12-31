@@ -457,8 +457,10 @@ const Passage = ({
           stanzaDiv: true,
         };
 
+        // One strophe starts a stanza that runs to the end of the present one, as New
+        // line and New strophe do from one word. Several are the whole new stanza.
         const nextWordId = lastWordIdInStrophes + 1;
-        if (bibleData.some(word => word.wordId === nextWordId)) {
+        if (sortedStrophes.length > 1 && bibleData.some(word => word.wordId === nextWordId)) {
           newMetadata.words[nextWordId] = {
             ...(newMetadata.words[nextWordId] || {}),
             stanzaDiv: true,

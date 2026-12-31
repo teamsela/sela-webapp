@@ -85,6 +85,14 @@ describe("structure buttons", () => {
     expect(check(T.newStanza, sel([], [A, C])).reason).toMatch(/next to each other/);
   });
 
+  it("New stanza: not at a stanza's first strophe, unless with some of the next ones", () => {
+    expect(check(T.newStanza, sel([], [B])).enabled).toBe(true);
+    expect(check(T.newStanza, sel([], [A])).reason).toMatch(/already starts a stanza/);
+    expect(check(T.newStanza, sel([2])).reason).toMatch(/already starts a stanza/);
+    expect(check(T.newStanza, sel([], [A, B])).reason).toMatch(/whole stanza/);
+    expect(check(T.newStanza, sel([], [B, C])).enabled).toBe(true);
+  });
+
   it("stanza buttons need more than one strophe", () => {
     const one = { ...passage, stropheCount: 1 };
     expect(structureAvailability(T.newStanza, { ...sel([1]), passage: one }).reason).toMatch(/one strophe so far/);

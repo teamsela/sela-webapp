@@ -645,15 +645,15 @@ export const MANUAL: ManualPart[] = [
             icon: "stanza-new",
             button: "New stanza",
             steps: [
-              "Click {{select}} on each strophe that belongs in the new stanza (adjacent strophes).",
+              "Click {{select}} on the strophe where the new stanza should start.",
               "Click {{stanza-new}} New stanza.",
             ],
-            result: "Those strophes move into a new grey box.",
+            result: "That strophe and the ones after it in the stanza move into a new grey box.",
             details: [
-              "Only the selected strophes move. Strophes after them become a separate stanza.",
+              "To move only some strophes, select each of them (they must be next to each other). Any after them become a separate stanza.",
               "Selecting a word also works: its strophe is used.",
             ],
-            needs: "A strophe or a word in it, and at least two strophes in the passage.",
+            needs: "A strophe that isn't the first in its stanza, or a word in it.",
             keywords: ["split stanza", "section", "divide", "column"],
           },
           {

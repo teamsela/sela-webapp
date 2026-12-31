@@ -451,17 +451,17 @@ With one language showing, stanzas stack horizontally, or vertically if you choo
 
 #### How do I create a new stanza?
 
-1. Click `Select` on each strophe that belongs in the new stanza (adjacent strophes).
+1. Click `Select` on the strophe where the new stanza should start.
 2. Click `New stanza`.
 
-**You'll see:** Those strophes move into a new grey box.
+**You'll see:** That strophe and the ones after it in the stanza move into a new grey box.
 
 **Good to know:**
 
-- Only the selected strophes move. Strophes after them become a separate stanza.
+- To move only some strophes, select each of them (they must be next to each other). Any after them become a separate stanza.
 - Selecting a word also works: its strophe is used.
 
-**Works when:** A strophe or a word in it, and at least two strophes in the passage.
+**Works when:** A strophe that isn't the first in its stanza, or a word in it.
 
 #### How do I join a stanza to the one before?
 
