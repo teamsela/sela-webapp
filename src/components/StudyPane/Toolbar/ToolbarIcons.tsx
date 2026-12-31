@@ -91,38 +91,38 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
       </>
     );
   }
-  // The outlines stop, with round ends, about 8 from the marker's centre (18.5, 18.5): it
-  // sits in a clear circle at their corner.
+  // The marker takes the outlines' corner. They run up to it, with round ends and
+  // only a thin gap, like the page and eraser of ClearWorkspaceColorIcon.
   if (level === "strophe") {
     return (
       <>
-        <path d="M18 10.5V4.5A2.5 2.5 0 0 0 15.5 2h-11A2.5 2.5 0 0 0 2 4.5v11A2.5 2.5 0 0 0 4.5 18h6" />
+        <path d="M19 12.75V4.75A2.75 2.75 0 0 0 16.25 2H4.75A2.75 2.75 0 0 0 2 4.75v11.5A2.75 2.75 0 0 0 4.75 19h8" />
         {/* Medium, long, short: the lines of the passage's Select strophe icon. */}
-        <path d="M6 6.5h6M6 10h8M6 13.5h4" strokeWidth={1.8} />
+        <path d="M6.25 6.75h6.5M6.25 10.5h8.5M6.25 14.25h4.5" strokeWidth={1.8} />
       </>
     );
   }
   return (
     <>
-      <rect x="1.25" y="2" width="7.75" height="16" rx="2" />
-      <path d="M12 13V4a2 2 0 0 1 2-2h3.75a2 2 0 0 1 2 2v6.5" />
-      <path d="M4.35 6h1.6M15.1 6h1.6" strokeWidth={1.8} />
+      <rect x="1" y="2" width="7.4" height="17" rx="2" />
+      <path d="M18.65 12.75V4a2 2 0 0 0-2-2h-3.4a2 2 0 0 0-2 2v13.2a1.8 1.8 0 0 0 1.8 1.8" />
+      <path d="M3.9 6.25h1.6M14.15 6.25h1.6" strokeWidth={1.8} />
     </>
   );
 };
 
 const Marker = ({ level, action, rtl }: { level: StructureLevel; action: StructureAction; rtl: boolean }) => {
-  if (action === "new") return <path d="M18.5 15v7M15 18.5h7" />;
+  if (action === "new") return <path d="M19 16v6M16 19h6" />;
   if (level !== "stanza") {
     return action === "prev"
-      ? <path d="M18.5 22v-7M15.5 18l3-3 3 3" />
-      : <path d="M18.5 15v7M15.5 19l3 3 3-3" />;
+      ? <path d="M19 22v-6M16.25 18.75L19 16l2.75 2.75" />
+      : <path d="M19 16v6M16.25 19.25L19 22l2.75-2.75" />;
   }
   // Stanzas: previous is to the left in English, to the right in Hebrew.
   const towardLeft = (action === "prev") !== rtl;
   return towardLeft
-    ? <path d="M22 18.5h-7M18 15.5l-3 3 3 3" />
-    : <path d="M15 18.5h7M19 15.5l3 3-3 3" />;
+    ? <path d="M22 19h-6M18.75 16.25L16 19l2.75 2.75" />
+    : <path d="M16 19h6M19.25 16.25L22 19l-2.75 2.75" />;
 };
 
 export const StructureIcon = ({ level, action, rtl = false, ...p }: IconProps & { level: StructureLevel; action: StructureAction; rtl?: boolean }) => (
