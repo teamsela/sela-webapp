@@ -80,9 +80,9 @@ const InfoPane = ({
         <div className="h-12 w-1 ml-1 rounded-full bg-bodydark transition-colors group-hover:bg-bodydark2" />
       </div>
 
-      {/* Fixed close button */}
+      {/* Fixed close button, level with the first heading (whose text is smaller below md) */}
       <button
-        className="absolute right-6 top-6 md:right-8"
+        className="absolute right-6 top-[30px] md:right-8 md:top-8"
         onClick={handleClick}
         style={{ zIndex: 1000 }} // Keep z-index for the close button
       >
