@@ -375,7 +375,6 @@ Each strophe is a white box with `Select` select, `Strophe heading` heading and 
 
 **Good to know:**
 
-- In Parallel, one heading sits in the middle, above both languages.
 - To remove a heading, click it, delete the text and press Enter.
 - Each layer has its own strophe headings.
 - Merging strophes joins their headings with " | ".
@@ -450,7 +449,7 @@ With one language showing, stanzas sit side by side, or stack if you choose. Wit
 
 ### View
 
-Every verse starts on a new line, and poetry keeps its own line divisions. The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.
+The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.
 
 #### How do I fit long lines to the screen, or let them run on?
 
@@ -460,10 +459,10 @@ Every verse starts on a new line, and poetry keeps its own line divisions. The V
 
 **Good to know:**
 
-- When a line of poetry wraps, the rest of it is indented, so it doesn't look like a new line.
-- In Parallel, each strophe and stanza is one box across both languages, and each verse starts at the same height in both. The two sides share the width so that most verses take the same number of rows, and adjust when you resize the window or the Smart Tools panel.
-- In one language, stanzas sit side by side in one row: scroll sideways to reach those that don't fit, or stack them.
-- Turn it off to compare long lines column by column with uniform boxes.
+- In poetry, an indented row is the rest of the line above, not a new line. The Word and Line Counter still counts them as one line.
+- To break a line for good, use `New line` instead.
+- Turn it off to compare long lines column by column with `Uniform boxes` uniform boxes.
+- It is saved with the study, so people you share it with see it the same way. They can switch it for themselves without changing yours.
 
 #### How do I stack stanzas, or set them side by side?
 
@@ -473,7 +472,7 @@ Every verse starts on a new line, and poetry keeps its own line divisions. The V
 
 **Good to know:**
 
-- The choice is saved with the study. It only changes the view, not your divisions.
+- Side by side in Hebrew, the first stanza is on the right.
 - In Parallel, stanzas always stack. Your choice returns when you go back to one language.
 
 **Works when:** Only one language showing, and at least two stanzas.
@@ -491,7 +490,7 @@ Three buttons choose which text is shown. They never change the study.
 
 **Good to know:**
 
-- The arrow shows only while the Hebrew is on screen. Choosing from it keeps you in the same view.
+- No arrow on `א`? It shows only while the Hebrew is on screen.
 - Sound, letter and affix highlights show only in the Hebrew or transliteration.
 
 ## 3. Smart Tools

@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 
 import { FormatContext } from "..";
 import { LanguageContext } from "./PassageBlock";
+import { COUNT_COLUMN, languageGap } from "./ParallelHeading";
 import { StanzaBlock } from "./StanzaBlock";
 
 /*
@@ -30,7 +31,7 @@ export const ParallelPassage = ({ gridRef, split }: {
 
   const columns = [
     ctxWrapText ? `minmax(0, ${split.hebrew}fr)` : "auto",
-    ...(ctxInTextCounterOn ? ["max-content"] : []),
+    ...(ctxInTextCounterOn ? [COUNT_COLUMN] : []),
     ctxWrapText ? `minmax(0, ${split.english}fr)` : "auto",
   ].join(" ");
 
@@ -44,7 +45,7 @@ export const ParallelPassage = ({ gridRef, split }: {
           ref={gridRef}
           id="selaPassage_parallel"
           className={`grid gap-y-2 ${ctxInTextCounterOn ? "gap-x-3" : "gap-x-8"} ${ctxWrapText ? "w-full" : "w-max min-w-[600px]"}`}
-          style={{ gridTemplateColumns: columns }}
+          style={{ gridTemplateColumns: columns, "--language-gap": languageGap(ctxInTextCounterOn) } as React.CSSProperties}
         >
           {ctxPassageProps.stanzaProps.map((stanza) => (
             <StanzaBlock

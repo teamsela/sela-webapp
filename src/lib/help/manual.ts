@@ -552,7 +552,6 @@ export const MANUAL: ManualPart[] = [
             ],
             result: "The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it.",
             details: [
-              "In Parallel, one heading sits in the middle, above both languages.",
               "To remove a heading, click it, delete the text and press Enter.",
               "Each layer has its own strophe headings.",
               "Merging strophes joins their headings with \" | \".",
@@ -644,7 +643,7 @@ export const MANUAL: ManualPart[] = [
         id: "view-options",
         title: "View",
         intro: [
-          "Every verse starts on a new line, and poetry keeps its own line divisions. The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.",
+          "The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.",
         ],
         topics: [
           {
@@ -655,10 +654,10 @@ export const MANUAL: ManualPart[] = [
             steps: ["Click {{wrap}} Wrap text. It is on to begin with; click again to switch."],
             result: "On, no line is wider than the screen. Off, each line stays on one row and you scroll sideways.",
             details: [
-              "When a line of poetry wraps, the rest of it is indented, so it doesn't look like a new line.",
-              "In Parallel, each strophe and stanza is one box across both languages, and each verse starts at the same height in both. The two sides share the width so that most verses take the same number of rows, and adjust when you resize the window or the Smart Tools panel.",
-              "In one language, stanzas sit side by side in one row: scroll sideways to reach those that don't fit, or stack them.",
-              "Turn it off to compare long lines column by column with uniform boxes.",
+              "In poetry, an indented row is the rest of the line above, not a new line. The Word and Line Counter still counts them as one line.",
+              "To break a line for good, use {{line-new}} New line instead.",
+              "Turn it off to compare long lines column by column with {{uniform}} uniform boxes.",
+              "It is saved with the study, so people you share it with see it the same way. They can switch it for themselves without changing yours.",
             ],
             keywords: ["reader view", "read mode", "paragraph", "verse by verse", "word wrap", "scroll"],
           },
@@ -670,7 +669,7 @@ export const MANUAL: ManualPart[] = [
             steps: ["Click the stanza layout button. Its icon shows the layout in use: {{stanza-side}} side by side or {{stanza-stack}} stacked."],
             result: "Side by side (how a study starts), you can compare stanzas. Stacked, you can read straight down the passage.",
             details: [
-              "The choice is saved with the study. It only changes the view, not your divisions.",
+              "Side by side in Hebrew, the first stanza is on the right.",
               "In Parallel, stanzas always stack. Your choice returns when you go back to one language.",
             ],
             needs: "Only one language showing, and at least two stanzas.",
@@ -693,7 +692,7 @@ export const MANUAL: ManualPart[] = [
             ],
             result: "Your colors and divisions are the same in every view.",
             details: [
-              "The arrow shows only while the Hebrew is on screen. Choosing from it keeps you in the same view.",
+              "No arrow on {{lang-hebrew}}? It shows only while the Hebrew is on screen.",
               "Sound, letter and affix highlights show only in the Hebrew or transliteration.",
             ],
             keywords: ["english", "hebrew", "parallel", "side by side", "both", "transliteration", "OHB", "language"],

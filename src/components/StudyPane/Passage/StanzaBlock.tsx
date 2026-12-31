@@ -2,6 +2,7 @@ import { LanguageMode } from "@/lib/types";
 import { StanzaProps } from "@/lib/data";
 import React, { useContext, useEffect, useState, useRef, useMemo } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "..";
+import { ParallelHeading } from "./ParallelHeading";
 import { StropheBlock } from "./StropheBlock";
 import { CounterLabel, CounterStropheBlock } from "./CounterStropheBlock";
 import { LuArrowLeftToLine, LuArrowRightToLine } from "react-icons/lu";
@@ -55,7 +56,7 @@ export const StanzaBlock = ({
     ? (expanded ? 'px-2' : 'pl-2 pr-10')
     : (ctxIsHebrew ? 'pl-2' : 'pr-2');
   const stanzaCollapseButtonSideClass = ctxIsHebrew ? 'left-0' : 'right-0';
-  // In parallel the heading is centred over both languages, so it keeps clear
+  // In parallel the heading is centred between the languages, so it keeps clear
   // of the collapse button on both sides.
   const headingReservedSidePaddingClass = isParallelMode
     ? 'px-12'
@@ -297,15 +298,12 @@ export const StanzaBlock = ({
           language column instead (see below). */}
       {expanded && stanzaProps.strophes.length > 0 && !useCounterColumns && (
         ctxLanguageMode == LanguageMode.Parallel ? (
-          // In parallel mode, one heading centred over both languages.
+          // In parallel mode, one heading, centred between the languages.
           // One row tall even when empty (view mode, no heading), so the stanza's
           // collapse arrow never sits on the first strophe's.
-          <div
-            ref={headingEditorAreaRef}
-            className="col-span-full mx-auto flex min-h-8 w-0 min-w-full items-center justify-center"
-          >
+          <ParallelHeading ref={headingEditorAreaRef} className="min-h-8">
             <div className="w-full max-w-3xl">{renderHeadingContent(isEditingHeading)}</div>
-          </div>
+          </ParallelHeading>
         ) : (
           // In single mode, heading uses absolute positioning within the reserved
           // pt-10 space at the top of the stanza.

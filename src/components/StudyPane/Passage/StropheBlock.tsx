@@ -8,6 +8,7 @@ import { ColorData, StropheProps } from '@/lib/data';
 import { readStropheHeading } from "@/lib/counter";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from './PassageBlock';
+import { ParallelHeading } from "./ParallelHeading";
 import { StropheAlignContext } from './stropheAlign';
 import { StropheHeadingEditor, useSaveStropheHeading } from './StropheHeading';
 import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
@@ -25,6 +26,14 @@ const getLineRenderKey = (stropheId: number, line: StropheProps["lines"][number]
 
 const getWordRenderKey = (wordId: number, stanzaId: number, stropheId: number, lineId: number) =>
   `word-${wordId}-stanza-${stanzaId}-strophe-${stropheId}-line-${lineId}`;
+
+/** The row a strophe's heading sits in: no wider than the words, so it never stretches the strophe. */
+const HeadingRow = React.forwardRef<HTMLDivElement, { parallel: boolean; className: string; children: React.ReactNode }>(
+  function HeadingRow({ parallel, className, children }, ref) {
+    if (parallel) return <ParallelHeading ref={ref} className={className}>{children}</ParallelHeading>;
+    return <div ref={ref} className={`flex w-0 min-w-full items-center ${className}`}>{children}</div>;
+  }
+);
 
 export const StropheBlock = ({
     stropheProps,
@@ -78,8 +87,8 @@ export const StropheBlock = ({
 
   const headingWrapperClass = useMemo(
     // The buttons share this row, so the heading keeps clear of them (on both
-    // sides in parallel, so it stays centred over the box).
-    () => (isParallel ? 'col-span-full px-16 justify-center' : ctxIsHebrew ? 'pl-16 justify-end' : 'pr-16 justify-start'),
+    // sides in parallel, so it stays centred between the languages).
+    () => (isParallel ? 'px-16' : ctxIsHebrew ? 'pl-16 justify-end' : 'pr-16 justify-start'),
     [ctxIsHebrew, isParallel]
   );
   const headingAlignClass = useMemo(
@@ -308,7 +317,7 @@ export const StropheBlock = ({
     if (!shouldRenderWordArea) return null;
     if (editingHeading) {
       return (
-        <div ref={attachHeadingArea} className={`flex min-h-7 w-0 min-w-full items-center ${headingWrapperClass}`}>
+        <HeadingRow ref={attachHeadingArea} parallel={isParallel} className={`min-h-7 ${headingWrapperClass}`}>
           <StropheHeadingEditor
             value={headingDraft}
             onChange={setHeadingDraft}
@@ -318,13 +327,13 @@ export const StropheBlock = ({
             color={contrastingForegroundColor}
             textClassName={headingAlignClass}
           />
-        </div>
+        </HeadingRow>
       );
     }
     if (!stropheHeading) return null;
     const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold ${headingAlignClass}`;
     return (
-      <div ref={attachHeadingArea} className={`flex min-h-7 w-0 min-w-full items-center ${headingWrapperClass}`}>
+      <HeadingRow ref={attachHeadingArea} parallel={isParallel} className={`min-h-7 ${headingWrapperClass}`}>
         {ctxInViewMode ? (
           <span className={headingTextClass} dir="auto" style={{ color: contrastingForegroundColor }}>
             {stropheHeading}
@@ -344,7 +353,7 @@ export const StropheBlock = ({
             {stropheHeading}
           </button>
         )}
-      </div>
+      </HeadingRow>
     );
   };
 
@@ -462,7 +471,7 @@ export const StropheBlock = ({
       }
       </div>
       {shouldShowCollapsedHeading && (
-        <div className={`flex w-0 min-w-full items-center ${headingWrapperClass}`}>
+        <HeadingRow parallel={isParallel} className={headingWrapperClass}>
           <span
             className={`block w-full truncate text-base font-semibold ${headingAlignClass}`}
             dir="auto"
@@ -470,7 +479,7 @@ export const StropheBlock = ({
           >
             {stropheHeading}
           </span>
-        </div>
+        </HeadingRow>
       )}
       <div className={!shouldRenderWordArea ? 'hidden' : isParallel ? 'col-span-full grid grid-cols-[subgrid]' : `${contentWidthClass} overflow-x-auto`}>
         {/* Wrapped, the counts beside a single language keep in step with it. */}
