@@ -101,15 +101,15 @@ const Toolbar = ({
           )
         : (
             <div className="flex">
+              <Group section="History" info={info}>
+                <UndoBtn />
+                <RedoBtn />
+              </Group>
               <Group section="Zoom" info={info}>
                 <ScaleDropDown setScaleValue={setScaleValue} />
               </Group>
               <Group section="View" tour="group-view" info={info}>
                 <ViewButtons />
-              </Group>
-              <Group section="History" info={info}>
-                <UndoBtn />
-                <RedoBtn />
               </Group>
               <Group section="Color" tour="group-format" info={info}>
                 <ColorActionBtn colorAction={ColorActionType.colorFill} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />

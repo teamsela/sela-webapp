@@ -98,6 +98,35 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 
 The buttons above the passage. To change words or strophes, select them first, then click. A greyed-out button can't act on your selection: hover over or tap it to see why.
 
+### Undo and Redo
+
+#### How do I undo a change?
+
+1. Click `Undo`. Each click steps back one change.
+
+**You'll see:** Colors, divisions, indents, headings, glosses, Smart Highlights and layer changes all undo in order. One click undoes everything one step changed.
+
+**Good to know:**
+
+- Each color you pick is its own step.
+- Undo also brings back colors removed by Smart Highlight, `Clear color` or `Clear workspace color`, letter colors included.
+- Undoing a merge splits the strophes or stanzas again and puts their headings back.
+- Undo and Redo leave the display as it is: language, word boxes, text wrapping, stanza layout and zoom.
+- If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.
+- Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.
+
+**Works when:** A change to undo.
+
+#### How do I redo a change I undid?
+
+1. Click `Redo`. Each click puts back one change you undid.
+
+**Good to know:**
+
+- Making a new change after Undo clears what Redo could put back.
+
+**Works when:** A change you just undid.
+
 ### Zoom
 
 #### How do I zoom in or out?
@@ -148,35 +177,6 @@ These buttons change how the passage is shown: its layout and its language. They
 
 - No arrow on `א`? It shows only while the Hebrew is on screen.
 - Sound, letter and affix highlights show only in the Hebrew or transliteration.
-
-### Undo and Redo
-
-#### How do I undo a change?
-
-1. Click `Undo`. Each click steps back one change.
-
-**You'll see:** Colors, divisions, indents, headings, glosses, Smart Highlights and layer changes all undo in order. One click undoes everything one step changed.
-
-**Good to know:**
-
-- Each color you pick is its own step.
-- Undo also brings back colors removed by Smart Highlight, `Clear color` or `Clear workspace color`, letter colors included.
-- Undoing a merge splits the strophes or stanzas again and puts their headings back.
-- Undo and Redo leave the display as it is: language, word boxes, text wrapping, stanza layout and zoom.
-- If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.
-- Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.
-
-**Works when:** A change to undo.
-
-#### How do I redo a change I undid?
-
-1. Click `Redo`. Each click puts back one change you undid.
-
-**Good to know:**
-
-- Making a new change after Undo clears what Redo could put back.
-
-**Works when:** A change you just undid.
 
 ### Color
 
