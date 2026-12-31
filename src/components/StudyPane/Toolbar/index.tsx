@@ -143,7 +143,7 @@ const Toolbar = ({
                 </Group>
                 {ctxPracticeMode && (
                   <div className="ml-3 flex h-10 items-center">
-                    <CloneStudyBtn setCloneStudyOpen={setCloneStudyOpen} />
+                    <CloneStudyBtn setCloneStudyOpen={setCloneStudyOpen} compact />
                   </div>
                 )}
               </div>

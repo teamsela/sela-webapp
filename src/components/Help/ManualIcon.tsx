@@ -29,6 +29,13 @@ import type { ManualIcon as ManualIconKey } from "@/lib/help/manual";
 
 const SIZE = "1.15em";
 
+// A button that is a letter, drawn as an icon so it lines up with the others.
+const LetterIcon = ({ letters }: { letters: string }) => (
+  <svg width={SIZE} height={SIZE} viewBox="0 0 24 24" fill="currentColor" direction="ltr" className="overflow-visible">
+    <text x="12" y="18.5" textAnchor="middle" fontSize={letters.length > 1 ? 18 : 20} fontWeight={500}>{letters}</text>
+  </svg>
+);
+
 const ICONS: Record<ManualIconKey, () => React.ReactElement> = {
   fill: () => <LuPaintBucket size={SIZE} />,
   border: () => <BorderColorIcon size={SIZE} />,
@@ -54,6 +61,11 @@ const ICONS: Record<ManualIconKey, () => React.ReactElement> = {
   undo: () => <LuUndo2 size={SIZE} />,
   redo: () => <LuRedo2 size={SIZE} />,
   wrap: () => <LuWrapText size={SIZE} />,
+  // The language buttons are letters.
+  "lang-hebrew": () => <LetterIcon letters="א" />,
+  "lang-both": () => <LetterIcon letters="אA" />,
+  "lang-english": () => <LetterIcon letters="A" />,
+  "lang-arrow": () => <LuChevronDown size="0.9em" />,
   heading: () => <StropheHeadingIcon size={SIZE} />,
   select: () => <LuTextSelect size={SIZE} />,
   collapse: () => <LuChevronDown size={SIZE} />,

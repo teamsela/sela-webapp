@@ -60,7 +60,7 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 
 #### How do I collapse a strophe or stanza?
 
-1. Click `Collapse` at the top corner of the strophe (for a stanza, the sideways arrow at its top).
+1. Click `Collapse` at the top corner of the strophe (for a stanza, the arrow at its top).
 2. Click it again to expand.
 
 **You'll see:** It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.
@@ -120,7 +120,7 @@ The buttons above the passage. Select first, then click. A greyed-out button can
 - Each color you pick is its own step.
 - Undo also brings back colors removed by Smart Highlight, `Clear color` or `Clear workspace color`, letter colors included.
 - Undoing a merge splits the strophes or stanzas again and puts their headings back.
-- Undo and Redo leave the display as it is: language, word boxes and zoom.
+- Undo and Redo leave the display as it is: language, word boxes, text wrapping, stanza layout and zoom.
 - If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.
 - Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.
 
@@ -252,14 +252,14 @@ Change how the boxes look, line up parallel words, and edit a gloss.
 
 #### How do I edit an English gloss?
 
-1. Switch to the English view (A).
+1. Switch to the English view: click `A`.
 2. Click one word.
 3. Click `Edit gloss` Edit English gloss.
 4. Type, then press Enter to save (Esc cancels).
 
 **You'll see:** The new gloss shows in this study only. The Hebrew never changes.
 
-**Works when:** One word selected, in the English view (A).
+**Works when:** One word selected, in the English view `A`.
 
 ### Line
 
@@ -418,7 +418,7 @@ With one language showing, stanzas sit side by side, or stack if you choose. Wit
 **Good to know:**
 
 - The selected strophe and those before it move; later strophes stay as their own stanza.
-- In the Hebrew view (א) the two merge buttons swap sides, following the right-to-left text.
+- In the Hebrew view `א` the two merge buttons swap sides, following the right-to-left text.
 
 **Works when:** A strophe not in the first stanza.
 
@@ -461,7 +461,7 @@ Every verse starts on a new line, and poetry keeps its own line divisions. The V
 **Good to know:**
 
 - When a line of poetry wraps, the rest of it is indented, so it doesn't look like a new line.
-- In Parallel, each verse starts at the same height in Hebrew and English. English gets the wider side, because it needs more room.
+- In Parallel, each verse starts at the same height in Hebrew and English. The two sides share the width so that most verses take the same number of rows, and adjust when you resize the window or the Smart Tools panel.
 - In one language, stanzas sit side by side in one row: scroll sideways to reach those that don't fit, or stack them.
 - Turn it off to compare long lines column by column with uniform boxes.
 
@@ -480,17 +480,18 @@ Every verse starts on a new line, and poetry keeps its own line divisions. The V
 
 ### Language Display
 
-The א, אA and A buttons change which text is shown, not the study.
+Three buttons choose which text is shown. They never change the study.
 
 #### How do I switch between English and Hebrew?
 
-1. Click א (Hebrew), אA (both, side by side) or A (English).
-2. With the Hebrew showing, click the arrow beside א to choose Hebrew text or a transliteration.
+1. Click `א` Hebrew, `אA` both side by side, or `A` English.
+2. With the Hebrew showing, click the arrow `⌄` on the `א` button to choose Hebrew text or a transliteration.
 
 **You'll see:** Your colors and divisions are the same in every view.
 
 **Good to know:**
 
+- The arrow shows only while the Hebrew is on screen. Choosing from it keeps you in the same view.
 - Sound, letter and affix highlights show only in the Hebrew or transliteration.
 
 ## 3. Smart Tools
@@ -954,7 +955,7 @@ Colors only the letters that mark person, gender and number, inside each Hebrew 
 
 #### How do I highlight affix letters?
 
-1. Switch to the א or אA view.
+1. Show the Hebrew: click `א` or `אA`.
 2. Open Syntax > PGN Hebrew Affixes.
 3. Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.
 
@@ -1019,7 +1020,7 @@ Groups letters by how they sound: כ and ק both make a "k" sound.
 
 #### How do I find sound patterns?
 
-1. Switch to a Hebrew or transliteration view.
+1. Show the Hebrew or a transliteration: click `א` or `אA`.
 2. Open Sounds > Hebrew Sound Distribution.
 3. Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.
 
@@ -1042,7 +1043,7 @@ Groups letters by how they're written: ב is one letter whether it sounds "b" or
 
 #### How do I find letter patterns?
 
-1. Switch to the א or אA view.
+1. Show the Hebrew: click `א` or `אA`.
 2. Open Sounds > Hebrew Letters Distribution.
 3. Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.
 
