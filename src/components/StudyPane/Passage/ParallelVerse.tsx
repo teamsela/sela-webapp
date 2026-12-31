@@ -22,8 +22,10 @@ export const ParallelVerse = ({ lines, hebrewMode, showCount, wraps, countColor,
   renderLine: (line: Line, language: "hebrew" | "english") => React.ReactNode;
 }) => {
   // flow-root (which overflow-x-auto also gives) keeps the lines' margins inside
-  // the row. Wrapped, a word wider than its column scrolls inside it.
-  const cell = wraps ? "min-w-0 overflow-x-auto" : "flow-root";
+  // the row. Wrapped, a word wider than its column scrolls inside it; the padding,
+  // cancelled by the margin, keeps the scrolling area from cutting off the ring
+  // around a selected word at the column's edge.
+  const cell = wraps ? "-mx-3 min-w-0 overflow-x-auto px-3" : "flow-root";
   return (
     <div data-verse-row={lines[0].words[0].wordId} className="col-span-full grid grid-cols-[subgrid]">
       <div data-language="hebrew" className={`hbFont ${cell}`}>

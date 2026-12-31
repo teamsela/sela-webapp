@@ -9,6 +9,7 @@ import { readStropheHeading } from "@/lib/counter";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from './PassageBlock';
 import { ParallelHeading } from "./ParallelHeading";
+import { WordRow } from "./WordRow";
 import { StropheAlignContext } from './stropheAlign';
 import { StropheHeadingEditor, useSaveStropheHeading } from './StropheHeading';
 import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
@@ -59,7 +60,7 @@ export const StropheBlock = ({
   const { ctxStudyId, ctxStudyMetadata, ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxSetSelectedWords, ctxSetNumSelectedWords, ctxColorAction, ctxSelectedColor, ctxSetColorFill, ctxSetBorderColor,
     ctxInViewMode, ctxStudyNotes, ctxBoxDisplayConfig, ctxLanguageMode, ctxNonEnglishDisplayMode, ctxScaleValue,
-    ctxActiveLayerId, ctxWrapText, ctxInTextCounterOn, ctxCloseHeadingBoxesKey,
+    ctxActiveLayerId, ctxWrapText, ctxInTextCounterOn, ctxCloseHeadingBoxesKey, ctxSelectedWords
   } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext)
   const stropheAlign = useContext(StropheAlignContext);
@@ -282,12 +283,15 @@ export const StropheBlock = ({
   const hasHeadingRow = Boolean(stropheHeading) || editingHeading;
   const buttonGap = hasHeadingRow ? 0 : ctxInViewMode ? 12 : 56;
 
+  const selectedWordIds = new Set(ctxSelectedWords.map((word) => word.wordId));
+
   const renderWords = (line: StropheProps["lines"][number], lineId: number, hangs: boolean) =>
     line.words.map((word, wordIdx) => {
       const wordRenderKey = getWordRenderKey(word.wordId, word.stanzaId, word.stropheId, word.lineId);
       return (
         <div
-          className={`${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'my-0.5' : 'my-[3px]'} ${hangs && wordIdx === 0 ? '-ms-8' : ''}`}
+          data-word-slot="true"
+          className={`transition-transform duration-150 ease-out motion-reduce:transition-none ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'my-0.5' : 'my-[3px]'} ${hangs && wordIdx === 0 ? '-ms-8' : ''}`}
           key={wordRenderKey}
         >
           <WordBlock key={wordRenderKey} wordProps={word} isFirstLineInStrophe={lineId === 0} />
@@ -302,20 +306,22 @@ export const StropheBlock = ({
     const hangs = ctxWrapText && indentsOverflow(stropheProps.lines, lineId);
     const gap = besideButtons && lineId === 0 ? buttonGap : 0;
     return (
-      <div
+      <WordRow
+        selected={line.words.map((word) => selectedWordIds.has(word.wordId))}
+        buttonGap={gap}
         data-strophe-line="true"
         data-line-id={line.lineId}
         data-line-start={line.words[0]?.wordId}
         // Only text that flows can shorten its first row alone, so a wrapped line
         // beside the buttons lays its words out as text, round a floated gap.
-        className={`my-1 ${!ctxWrapText ? 'flex' : gap ? '[&>*]:inline-block [&>*]:align-top' : 'flex flex-wrap'} ${hangs ? 'ps-8' : ''}`}
+        className={`relative my-1 ${!ctxWrapText ? 'flex' : gap ? '[&>*]:inline-block [&>*]:align-top' : 'flex flex-wrap'} ${hangs ? 'ps-8' : ''}`}
         style={gap && !ctxWrapText ? { paddingInlineEnd: gap } : undefined}
       >
         {gap > 0 && ctxWrapText && (
           <span data-button-gap="true" aria-hidden="true" className={`h-5 ${ctxIsHebrew ? 'float-left' : 'float-right'}`} style={{ width: gap }} />
         )}
         {renderWords(line, lineId, hangs)}
-      </div>
+      </WordRow>
     );
   };
 

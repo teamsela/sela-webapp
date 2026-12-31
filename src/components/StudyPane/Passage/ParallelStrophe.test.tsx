@@ -53,6 +53,7 @@ const Harness = ({ mode, nonEnglish = NonEnglishDisplayMode.Hebrew, counts = fal
     ctxStudyId: "study-1",
     ctxStudyMetadata: { words: {} },
     ctxSelectedStrophes: [],
+    ctxSelectedWords: [],
     ctxSetNumSelectedStrophes: () => {},
     ctxColorAction: 0,
     ctxStudyNotes: notes,

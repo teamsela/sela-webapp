@@ -44,6 +44,7 @@ const Harness = ({ initialNotes = "", viewMode = false }: { initialNotes?: strin
     ctxStudyId: "study-1",
     ctxStudyMetadata: { words: {} },
     ctxSelectedStrophes: [],
+    ctxSelectedWords: [],
     ctxSetSelectedStrophes: () => {},
     ctxSetNumSelectedStrophes: () => {},
     ctxSetSelectedWords: () => {},
