@@ -103,9 +103,9 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
   }
   return (
     <>
-      <rect x="2" y="2" width="6.25" height="16" rx="2" />
-      <path d="M11.75 13V4a2 2 0 0 1 2-2H16a2 2 0 0 1 2 2v6.5" />
-      <path d="M4.7 6h.85M14.45 6h.85" strokeWidth={1.8} />
+      <rect x="1.25" y="2" width="7.75" height="16" rx="2" />
+      <path d="M12 13V4a2 2 0 0 1 2-2h3.75a2 2 0 0 1 2 2v6.5" />
+      <path d="M4.35 6h1.6M15.1 6h1.6" strokeWidth={1.8} />
     </>
   );
 };
