@@ -40,7 +40,7 @@ const Header = ({
 
   return (
     // In the page's flow, so the passage and side panel start right below it,
-    // whatever its height. On a narrow screen the toolbar runs off the side.
+    // whatever its height. The toolbar scrolls sideways on a narrow screen (ScrollRow).
     <header id="selaHeader" className="relative w-full shrink-0 overflow-x-clip z-50 bg-white drop-shadow-2 z-9999 dark:bg-boxdark dark:drop-shadow-none">
       <div className="flex justify-between items-center px-6 py-4 border-b-2" style={{borderColor: 'rgb(203 213 225)'}}>
         <div className="flex-1 justify-left">        
@@ -90,7 +90,7 @@ const Header = ({
       </div>
 
       <div className="flex justify-between items-center">
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <Toolbar
             study={study}
             setScaleValue={setScaleValue}

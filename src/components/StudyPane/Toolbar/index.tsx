@@ -5,6 +5,7 @@ import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn,
   ClearAllFormatBtn, EditWordBtn, BoxlessBtn,
   StanzaLayoutBtn, WrapTextBtn} from "./Buttons";
 import ScaleDropDown from "./ScaleDropDown";
+import { ScrollRow } from "./ScrollRow";
 import { FormatContext } from '../index';
 import { ColorActionType, StructureUpdateType, BoxDisplayConfig, LanguageMode } from "@/lib/types";
 import { StudyData } from '@/lib/data';
@@ -16,7 +17,8 @@ import ButtonInfoModal, { InfoModalSection } from "@/components/Modals/Toolbar/B
   One group of toolbar buttons. Every group has the same two rows, so all
   the icons sit on one line: a heading row (the group's name and its ⓘ) and a
   row of buttons, each the same square, evenly spaced. Groups are divided by a
-  thin line. Laptop screens get tighter spacing, so they all still fit.
+  thin line. Laptop screens get tighter spacing, so they all still fit;
+  narrower ones scroll the row (ScrollRow).
 */
 const Group = ({
   section,
@@ -76,7 +78,7 @@ const Toolbar = ({
 
   /* TODO: may need to refactor this part after more features are added to view mode*/
   return (
-    <div className="mx-auto px-6 max-[1420px]:px-3 py-2 bg-white w-full hbFontExemption">
+    <ScrollRow className="px-6 max-[1420px]:px-3 py-2 bg-white hbFontExemption">
 
       { // only show zoom in/out & uniform width buttons in view only mode
         ctxInViewMode ?
@@ -141,7 +143,7 @@ const Toolbar = ({
             </div>
             )
       }
-    </div>
+    </ScrollRow>
   );
 };
 
