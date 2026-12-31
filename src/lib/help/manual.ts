@@ -318,7 +318,7 @@ export const MANUAL: ManualPart[] = [
             icon: "wrap",
             button: "Wrap text",
             steps: ["Click {{wrap}} Wrap text. It is on to begin with; click again to switch."],
-            result: "On, lines wrap at a comfortable reading width, in the middle of the screen. Off, each line stays on one row and you scroll sideways.",
+            result: "On, lines wrap at a comfortable reading width, in the middle of the screen. Off, each line stays on one row and you scroll sideways; the strophe and stanza buttons stay at the edge of the screen.",
             details: [
               "In poetry, an indented row is the rest of the line above, not a new line. The Word and Line Counter still counts them as one line.",
               "To break a line for good, use {{line-new}} New line instead.",

@@ -454,7 +454,9 @@ export const StropheBlock = ({
     >
       {isParallel && ctxInTextCounterOn && stanzaExpanded && <ParallelCountBox />}
       <div
-        className={actionButtonWrapperClass}
+        className={`${actionButtonWrapperClass} rounded data-[pinned]:bg-[var(--strophe-fill)] data-[pinned]:ring-4 data-[pinned]:ring-[var(--strophe-fill)]`}
+        data-pinned-buttons
+        style={{ "--strophe-fill": colorFillLocal || DEFAULT_COLOR_FILL } as React.CSSProperties}
         >
       {
       /* The select icon only enables color editing, so hide it for read-only users. */

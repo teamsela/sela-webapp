@@ -1,6 +1,7 @@
 import React, { useEffect, useContext, useMemo, useCallback, useLayoutEffect } from 'react';
 
 import { FormatContext } from '../index';
+import { usePinnedButtons } from "./usePinnedButtons";
 import { PassageBlock } from './PassageBlock';
 import { ParallelPassage, type ColumnSplit } from './ParallelPassage';
 import { StropheAlignContext, createHeadingDraftStore } from './stropheAlign';
@@ -74,6 +75,8 @@ const Passage = ({
   const { isDragging, handleMouseDown, containerRef, getSelectionBoxStyle } = useDragToSelect(ctxPassageProps);
 
   const isParallel = ctxLanguageMode === LanguageMode.Parallel;
+
+  usePinnedButtons(containerRef, !ctxWrapText);
 
   const [headingDrafts] = useState(createHeadingDraftStore);
   const [rowLock] = useState(createRowLock);
