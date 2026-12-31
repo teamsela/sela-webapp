@@ -60,7 +60,8 @@ export const usePinnedButtons = (passageRef: RefObject<HTMLElement>, active: boo
       for (const { node, shift } of moves) {
         if (Math.abs(shift - (shifts.get(node) ?? 0)) < 0.1) continue;
         shifts.set(node, shift);
-        node.style.transform = shift ? `translateX(${shift}px)` : "";
+        // `translate`, not `transform`, which the buttons' own `scale` would shrink.
+        node.style.translate = shift ? `${shift}px` : "";
         node.toggleAttribute("data-pinned", shift !== 0);
       }
     };
@@ -84,7 +85,7 @@ export const usePinnedButtons = (passageRef: RefObject<HTMLElement>, active: boo
       sizes?.disconnect();
       changes.disconnect();
       shifts.forEach((_, node) => {
-        node.style.transform = "";
+        node.style.translate = "";
         node.removeAttribute("data-pinned");
       });
     };

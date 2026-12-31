@@ -117,17 +117,19 @@ export const StropheBlock = ({
   const actionButtonWrapperClass = useMemo(
     () => {
       // Raised while hovered or focused, so a tooltip draws over the next strophe's buttons.
-      const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent';
+      const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent [scale:var(--button-scale,1)]';
       // In a collapsed stanza the select button is all there is. It stays in its
       // usual column: where a collapsed strophe has it or, in parallel, whose box
       // is narrower then, in line with the open strophes. A stanza beside others
       // shrinks to the width of the button.
       if (!stanzaExpanded) {
         const side = isParallel ? 'inset-y-0 right-3' : !isStacked ? 'inset-0 justify-center' : ctxIsHebrew ? 'inset-y-0 left-[22px]' : 'inset-y-0 right-[22px]';
-        return `${base} ${side} flex items-center`;
+        // Zoomed in, it keeps to that column: scaled from the edge the other strophes' buttons are.
+        const origin = isParallel ? 'origin-[calc(50%+55px)_center]' : !isStacked ? 'origin-center' : ctxIsHebrew ? 'origin-[calc(50%-33px)_center]' : 'origin-[calc(50%+33px)_center]';
+        return `${base} ${side} ${origin} flex items-center`;
       }
       // Select, heading and collapse sit in one evenly spaced row, at the end of the heading's.
-      return `${base} top-2 ${ctxIsHebrew ? 'left-1' : 'right-1'} flex items-center`;
+      return `${base} top-2 ${ctxIsHebrew ? 'left-1 origin-left' : 'right-1 origin-right'} flex items-center`;
     },
     [ctxIsHebrew, stanzaExpanded, isParallel, isStacked]
   );
@@ -464,7 +466,7 @@ export const StropheBlock = ({
       {
       /* The select icon only enables color editing, so hide it for read-only users. */
       !ctxInViewMode &&
-      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} text="Select strophe">
+      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} text="Select strophe" edge={expanded || !stanzaExpanded ? undefined : ctxIsHebrew ? "left" : "right"}>
       <button
         key={"strophe" + stropheProps.stropheId + "Selector"}
         data-tour="strophe-select"

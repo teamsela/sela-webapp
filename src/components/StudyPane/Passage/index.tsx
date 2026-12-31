@@ -81,7 +81,7 @@ const Passage = ({
     ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxStructureUpdateType, ctxSetStructureUpdateType, ctxAddToHistory, 
     ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxWrapText,
-    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode, ctxStudyBook, ctxStackStanzas, ctxBoxDisplayConfig, ctxInTextCounterOn, ctxReadingWidth,
+    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode, ctxScaleValue, ctxStudyBook, ctxStackStanzas, ctxBoxDisplayConfig, ctxInTextCounterOn, ctxReadingWidth,
   } = useContext(FormatContext);
 
   const nonEnglishDisplayMode = nonEnglishTextMode(ctxNonEnglishDisplayMode);
@@ -716,7 +716,11 @@ const Passage = ({
       <div
         className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxWrapText ? `w-full min-w-0 ${fitsScreen ? 'overflow-x-clip' : ''}` : 'w-full'}`}
         id='selaPassage'
-        style={readingWidthVariables(ctxReadingWidth, fitsScreen ? undefined : ctxPassageProps.isPoetry ? "poetry" : "prose") as React.CSSProperties}
+        style={{
+          ...readingWidthVariables(ctxReadingWidth, fitsScreen ? undefined : ctxPassageProps.isPoetry ? "poetry" : "prose"),
+          // The strophe and stanza buttons shrink with the passage but never grow past their normal size.
+          "--button-scale": Math.min(1, 1 / (ctxScaleValue || 1)),
+        } as React.CSSProperties}
       >
         { ctxLanguageMode == LanguageMode.English && 
           <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-max shrink-0'}`}>

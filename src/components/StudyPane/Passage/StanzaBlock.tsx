@@ -49,7 +49,8 @@ export const StanzaBlock = ({
   const sharesScreen = !shouldStackStanzas && ctxPassageProps.stanzaProps?.length > 1;
   const widthHandleSides: ("left" | "right")[] = !expanded ? [] : sharesScreen ? [ctxIsHebrew ? "left" : "right"] : ["left", "right"];
   const showsParallelCounts = isParallelMode && ctxInTextCounterOn && expanded && stanzaProps.strophes.length > 0;
-  const stanzaCollapseButtonSideClass = ctxIsHebrew ? 'left-0' : 'right-0';
+  // Scaled from the edge the strophe buttons are (11px from the arrow's centre), so the arrows stay in line.
+  const stanzaCollapseButtonSideClass = ctxIsHebrew ? 'left-0 origin-[calc(50%-11px)_center]' : 'right-0 origin-[calc(50%+11px)_center]';
   // In parallel the heading is centred between the languages, so it keeps clear
   // of the collapse button on both sides.
   const headingReservedSidePaddingClass = isParallelMode
@@ -290,7 +291,7 @@ export const StanzaBlock = ({
       <div
         // Raised while hovered or focused, so its tooltip draws over the
         // strophe buttons below it (they come later, at the same z-index).
-        className={`z-1 hover:z-30 focus-within:z-30 absolute top-0 p-[0.5] m-[0.5] bg-transparent data-[pinned]:[background:linear-gradient(#F1F5F9,#F1F5F9)_center/100%_28px_no-repeat] ${stanzaCollapseButtonSideClass}`}
+        className={`z-1 hover:z-30 focus-within:z-30 absolute top-0 p-[0.5] m-[0.5] bg-transparent [scale:var(--button-scale,1)] data-[pinned]:[background:linear-gradient(#F1F5F9,#F1F5F9)_center/100%_28px_no-repeat] ${stanzaCollapseButtonSideClass}`}
         data-pinned-buttons
         >
       <PassageTip text={expanded ? "Collapse stanza" : "Expand stanza"} edge={ctxIsHebrew ? "left" : "right"}>
