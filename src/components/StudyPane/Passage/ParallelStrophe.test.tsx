@@ -118,12 +118,12 @@ describe("a strophe in parallel display", () => {
     expect(gaps()).toEqual([["", ""], ["", "56px"]]);
   });
 
-  it("shows the transliteration, and the counts between the languages", () => {
+  it("shows the transliteration, and the counts before the languages", () => {
     const { container } = render(
       <Harness mode={LanguageMode.Parallel} nonEnglish={NonEnglishDisplayMode.Transliteration} counts />
     );
     const row = container.querySelector("[data-verse-row]")!;
-    expect(Array.from(row.children, (cell) => cell.textContent)).toEqual(["transliteration 1", "1", "gloss 1"]);
+    expect(Array.from(row.children, (cell) => cell.textContent)).toEqual(["1", "transliteration 1", "gloss 1"]);
   });
 
   it("has one heading, saved by Enter or by clicking elsewhere, and dropped by Escape", async () => {

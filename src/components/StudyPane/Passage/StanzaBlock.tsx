@@ -3,6 +3,7 @@ import { StanzaProps } from "@/lib/data";
 import React, { useContext, useEffect, useState, useRef, useMemo } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "..";
 import { READING_WIDTH } from "./readingWidth";
+import { COUNT_ROOM, ParallelCountLabel } from "./ParallelCounts";
 import { ParallelHeading } from "./ParallelHeading";
 import { StropheBlock } from "./StropheBlock";
 import { CounterLabel, CounterStropheBlock } from "./CounterStropheBlock";
@@ -25,11 +26,8 @@ const sideBySideWidth = (stanzaCount: number, isPoetry: boolean, expanded: boole
 
 export const StanzaBlock = ({
   stanzaProps,
-  showCounterLabel = false,
 }: {
   stanzaProps: StanzaProps,
-  /** In parallel: whether the WORDS/UNITS label goes above this stanza's counts. */
-  showCounterLabel?: boolean,
 }) => {
 
   const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxWrapText, ctxStackStanzas, ctxPassageProps, ctxInTextCounterOn } = useContext(FormatContext);
@@ -56,6 +54,7 @@ export const StanzaBlock = ({
   const stanzaHorizontalPaddingClass = isParallelMode
     ? (expanded ? 'px-2' : 'pl-2 pr-10')
     : (ctxIsHebrew ? 'pl-2' : 'pr-2');
+  const showsParallelCounts = isParallelMode && ctxInTextCounterOn && expanded && stanzaProps.strophes.length > 0;
   const stanzaCollapseButtonSideClass = ctxIsHebrew ? 'left-0' : 'right-0';
   // In parallel the heading is centred between the languages, so it keeps clear
   // of the collapse button on both sides.
@@ -279,7 +278,7 @@ export const StanzaBlock = ({
       <div
       key={"stanza_" + stanzaProps.stanzaId}
       data-stanza-block={stanzaProps.stanzaId}
-      style={wrapsSideBySide ? sideBySideWidth(ctxPassageProps.stanzaProps.length, Boolean(ctxPassageProps.isPoetry), expanded) : undefined}
+      style={wrapsSideBySide ? sideBySideWidth(ctxPassageProps.stanzaProps.length, Boolean(ctxPassageProps.isPoetry), expanded) : showsParallelCounts ? { paddingLeft: COUNT_ROOM } : undefined}
       className={`relative ${isParallelMode ? 'col-span-full grid grid-cols-[subgrid]' : `flex flex-col ${useCounterColumns ? '' : 'pt-10'}`} ${isParallelMode ? '' : isStackedSingle ? 'w-full min-w-0' : wrapsSideBySide ? 'flex-none' : `grow-0 ${expanded ? 'flex-1' : ''}`} ${stanzaHorizontalPaddingClass} rounded border`}
       >
       <div
@@ -337,11 +336,7 @@ export const StanzaBlock = ({
         )
       )}
 
-      {isParallelMode && showCounterLabel && (
-        <div className="col-span-full grid grid-cols-[subgrid]">
-          <div className="col-start-2 flex justify-center" aria-hidden="true"><CounterLabel /></div>
-        </div>
-      )}
+      {showsParallelCounts && <ParallelCountLabel />}
 
       {isParallelMode ? (
         stanzaProps.strophes.map((strophe) => (

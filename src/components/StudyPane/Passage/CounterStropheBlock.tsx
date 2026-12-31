@@ -48,7 +48,7 @@ export const CounterLabel = () => {
 };
 
 /** A line's count, at the height of its words: same spacing and box as renderWordRow and WordBlock. */
-export const LineCount = ({ line, color }: { line: StropheProps["lines"][number]; color?: string }) => {
+export const LineCount = ({ line }: { line: StropheProps["lines"][number] }) => {
   const { ctxBoxDisplayConfig, ctxCounterMode, ctxLanguageMode, ctxNonEnglishDisplayMode } = useContext(FormatContext);
   const displayMode = ctxLanguageMode === LanguageMode.Hebrew ? nonEnglishTextMode(ctxNonEnglishDisplayMode) : "gloss";
   const cell = buildCellGeometry(ctxBoxDisplayConfig.style, uniformBoxSize(displayMode, false).height);
@@ -56,7 +56,7 @@ export const LineCount = ({ line, color }: { line: StropheProps["lines"][number]
     <div className="flex my-1 justify-center">
       <div className={cell.wordWrapperClass}>
         <div className="rounded border" style={cell.boxStyle}>
-          <span className={cell.innerClass} style={{ ...cell.innerStyle, color }}>
+          <span className={cell.innerClass} style={cell.innerStyle}>
             {countLineUnits(line.words, ctxCounterMode)}
           </span>
         </div>
@@ -65,7 +65,7 @@ export const LineCount = ({ line, color }: { line: StropheProps["lines"][number]
   );
 };
 
-/** The counts beside a strophe in a single language (in parallel they are part of each verse's row). */
+/** The counts beside a strophe in a single language (for parallel, see ParallelCounts). */
 export const CounterStropheBlock = ({
   stropheProps,
   stanzaExpanded,

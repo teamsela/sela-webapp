@@ -4,7 +4,7 @@ import { createContext, useContext, useSyncExternalStore } from "react";
 // The counts are a separate stack of boxes, so they need to know how much room
 // a strophe heading takes: StropheBlock reports the height it measured, and
 // while a heading is being typed its text box publishes its height to the draft
-// store below. (In parallel the counts are part of each verse's row.)
+// store below. (In parallel each count hangs off its verse's row: see ParallelCounts.)
 //
 // Lives in its own module (not Passage/index) so StropheBlock and
 // CounterStropheBlock can import it without a circular dependency.

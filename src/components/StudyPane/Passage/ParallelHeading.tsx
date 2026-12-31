@@ -1,9 +1,7 @@
 import React from "react";
 
-// The space between the languages: a plain gap (gap-x-8), or the counts, in a
-// column of this width with a gap (gap-x-3) on each side.
-export const COUNT_COLUMN = "4rem";
-export const languageGap = (showsCounts: boolean) => (showsCounts ? `calc(${COUNT_COLUMN} + 1.5rem)` : "2rem");
+/** The space between the languages. */
+export const LANGUAGE_GAP = "2rem";
 
 /**
  * A heading row in parallel. The text is centred on the space between the
@@ -40,7 +38,7 @@ export const ParallelHeading = React.forwardRef<HTMLDivElement, {
           <div
             data-parallel-heading
             className={`flex items-center justify-center ${className}`}
-            style={{ width: "calc(200% + var(--language-gap))" }}
+            style={{ width: `calc(200% + ${LANGUAGE_GAP})` }}
           >
             {children}
           </div>

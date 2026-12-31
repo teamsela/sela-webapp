@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 
 import { FormatContext } from "..";
 import { LanguageContext } from "./PassageBlock";
-import { COUNT_COLUMN, languageGap } from "./ParallelHeading";
+import { LANGUAGE_GAP } from "./ParallelHeading";
 import { PARALLEL_READING_WIDTH } from "./readingWidth";
 import { StanzaBlock } from "./StanzaBlock";
 
@@ -10,10 +10,10 @@ import { StanzaBlock } from "./StanzaBlock";
   Hebrew and English side by side. Each stanza and strophe is one box across
   both languages, with one heading and one set of buttons.
 
-  The passage is a grid with a column for each language (and one between them
-  for the in-text counts). Every box and verse inside it is a subgrid, so the
-  columns run straight down the page through all of them, and a verse starts at
-  the same height in both languages because it is one row.
+  The passage is a grid with a column for each language. Every box and verse
+  inside it is a subgrid, so the columns run straight down the page through all
+  of them, and a verse starts at the same height in both languages because it is
+  one row. The in-text counts sit to the left of the strophes (ParallelCounts).
 */
 
 // The boxes themselves are laid out as in the English view, so the buttons stay
@@ -28,16 +28,12 @@ export const ParallelPassage = ({ gridRef, split }: {
   /** Used when text wraps; otherwise each column is as wide as its longest line. */
   split: ColumnSplit;
 }) => {
-  const { ctxPassageProps, ctxWrapText, ctxInTextCounterOn } = useContext(FormatContext);
+  const { ctxPassageProps, ctxWrapText } = useContext(FormatContext);
 
   const columns = [
     ctxWrapText ? `minmax(0, ${split.hebrew}fr)` : "auto",
-    ...(ctxInTextCounterOn ? [COUNT_COLUMN] : []),
     ctxWrapText ? `minmax(0, ${split.english}fr)` : "auto",
   ].join(" ");
-
-  // One WORDS/UNITS label, on the first stanza that is open.
-  const labelledStanza = ctxPassageProps.stanzaProps.find((stanza) => stanza.metadata?.expanded ?? true);
 
   return (
     <LanguageContext.Provider value={BOX_LANGUAGE}>
@@ -45,15 +41,11 @@ export const ParallelPassage = ({ gridRef, split }: {
         <div
           ref={gridRef}
           id="selaPassage_parallel"
-          className={`grid gap-y-2 ${ctxInTextCounterOn ? "gap-x-3" : "gap-x-8"} ${ctxWrapText ? "w-full" : "w-max min-w-[600px]"}`}
-          style={{ gridTemplateColumns: columns, "--language-gap": languageGap(ctxInTextCounterOn) } as React.CSSProperties}
+          className={`grid gap-y-2 ${ctxWrapText ? "w-full" : "w-max min-w-[600px]"}`}
+          style={{ gridTemplateColumns: columns, columnGap: LANGUAGE_GAP }}
         >
           {ctxPassageProps.stanzaProps.map((stanza) => (
-            <StanzaBlock
-              key={stanza.stanzaId}
-              stanzaProps={stanza}
-              showCounterLabel={ctxInTextCounterOn && stanza === labelledStanza}
-            />
+            <StanzaBlock key={stanza.stanzaId} stanzaProps={stanza} />
           ))}
         </div>
       </div>

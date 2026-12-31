@@ -16,6 +16,7 @@ import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
 import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
 import { groupVerseRows, indentsOverflow } from '@/lib/verseLayout';
+import { ParallelCountBox } from './ParallelCounts';
 import { ParallelVerse } from './ParallelVerse';
 import { VerseRow } from './VerseRow';
 
@@ -384,7 +385,7 @@ export const StropheBlock = ({
 
   // The strophe's line list. The in-text counter is rendered as a separate
   // side-by-side stack in a single language (StanzaBlock + CounterStropheBlock),
-  // and as part of each verse's row in parallel (ParallelVerse).
+  // and as part of each verse's row in parallel (ParallelVerse, ParallelCounts).
   const renderLines = () => {
     const renderLine = (line: StropheProps["lines"][number], lineId: number, besideButtons = true) => {
       const lineRenderKey = getLineRenderKey(stropheProps.stropheId, line);
@@ -400,7 +401,6 @@ export const StropheBlock = ({
           hebrewMode={nonEnglishTextMode(ctxNonEnglishDisplayMode)}
           showCount={ctxInTextCounterOn}
           wraps={ctxWrapText}
-          countColor={contrastingForegroundColor}
           renderLine={(line, language) => renderLine(line, line.lineId, language === "english")}
         />
       ));
@@ -429,6 +429,7 @@ export const StropheBlock = ({
         }
       }
     >
+      {isParallel && ctxInTextCounterOn && stanzaExpanded && <ParallelCountBox />}
       <div
         className={actionButtonWrapperClass}
         >
