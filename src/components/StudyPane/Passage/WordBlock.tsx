@@ -346,7 +346,11 @@ export const WordBlock = ({
   // Use box-shadow instead of outline for the selection ring — avoids layout
   // shift on wrapping lines. contain: paint creates a paint
   // containment boundary so the shadow doesn't affect adjacent elements.
-  const selectedBoxShadow = selected ? '0 0 0 3px #FFC300' : undefined;
+  // Selecting a word never changes its size or margins, which would push words to
+  // the next row. Without boxes the ring is thinner: it fills the neighbors'
+  // transparent borders and stops short of their letters.
+  const ringWidth = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 2 : 3;
+  const selectedBoxShadow = selected ? `0 0 0 ${ringWidth}px #FFC300` : undefined;
 
   const renderIndents = (times: number) => {
     return (
@@ -542,7 +546,7 @@ export const WordBlock = ({
         id={wordProps.wordId.toString()}
         data-word-id={wordProps.wordId}
         key={wordProps.wordId}
-        className={`wordBlock ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? (selected ? 'mx-1' : 'mx-0') : 'mx-1'} rounded border ${selected ? 'drop-shadow-md' : 'outline-offset-[-4px]'}`}
+        className={`wordBlock ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'mx-0' : 'mx-1'} rounded border ${selected ? 'drop-shadow-md' : 'outline-offset-[-4px]'}`}
         style={{
           background: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
             (hasFill ? colorFillLocal : 'transparent') : 
