@@ -204,7 +204,7 @@ export const outlinePads = (boxes: Rect[], ring = 3): Pads[] => {
   return pads;
 };
 
-export const measure = (selector?: string, withTooltips = true): Measured => {
+export const measure = (selector?: string, withTooltips = true, merge = true): Measured => {
   if (!selector) return NOTHING;
   const visible: Box[] = [];
   let offscreen: Offscreen | null = null;
@@ -241,7 +241,7 @@ export const measure = (selector?: string, withTooltips = true): Measured => {
   const left = Math.min(...visible.map((b) => b.left));
   const bottom = Math.max(...visible.map((b) => b.bottom));
   const right = Math.max(...visible.map((b) => b.right));
-  const boxes = mergeClose(visible).map((b) => ({ top: b.top, left: b.left, width: b.right - b.left, height: b.bottom - b.top }));
+  const boxes = (merge ? mergeClose(visible) : visible).map((b) => ({ top: b.top, left: b.left, width: b.right - b.left, height: b.bottom - b.top }));
   return { rect: { top, left, width: right - left, height: bottom - top }, boxes, tips, offscreen: null, partlyHidden };
 };
 

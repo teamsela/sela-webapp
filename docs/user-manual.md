@@ -455,7 +455,7 @@ The View buttons only change how the passage is laid out, never where a line, st
 
 1. Click `Wrap text`. It is on to begin with; click again to switch.
 
-**You'll see:** On, no line is wider than the screen. Off, each line stays on one row and you scroll sideways.
+**You'll see:** On, lines wrap at a comfortable reading width, in the middle of the screen. Off, each line stays on one row and you scroll sideways.
 
 **Good to know:**
 

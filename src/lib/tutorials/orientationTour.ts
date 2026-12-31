@@ -210,8 +210,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       const block = stropheBlock(sp);
       return both(picked && block ? `outset:${block}` : stropheSelector(sp), NEW_STANZA);
     },
-    // Clear of every strophe, so the strophe selector can be reached.
-    keepClear: "all:[data-strophe-block]",
+    // Clear of every strophe, and above all of the strophe selector to click
+    // (still counted once it is clicked, so the bubble stays where it is).
+    keepClear: (_s, start) => both("all:[data-strophe-block]", stropheSelector(verseFourStrophe(start))),
     title: "Try creating a new stanza",
     body: "The icon at the strophe’s corner is a strophe selector: it selects a whole strophe at once. Strophes can be grouped into stanzas.",
     callout: (s, start) => {

@@ -3,6 +3,7 @@ import React, { useContext } from "react";
 import { FormatContext } from "..";
 import { LanguageContext } from "./PassageBlock";
 import { COUNT_COLUMN, languageGap } from "./ParallelHeading";
+import { PARALLEL_READING_WIDTH } from "./readingWidth";
 import { StanzaBlock } from "./StanzaBlock";
 
 /*
@@ -40,7 +41,7 @@ export const ParallelPassage = ({ gridRef, split }: {
 
   return (
     <LanguageContext.Provider value={BOX_LANGUAGE}>
-      <div className={`relative px-2 py-4 ${ctxWrapText ? "w-full min-w-0" : "w-fit max-w-none shrink-0"}`}>
+      <div className={`relative px-2 py-4 ${ctxWrapText ? "w-full min-w-0 mx-auto" : "w-fit max-w-none shrink-0"}`} style={ctxWrapText ? { maxWidth: PARALLEL_READING_WIDTH } : undefined}>
         <div
           ref={gridRef}
           id="selaPassage_parallel"

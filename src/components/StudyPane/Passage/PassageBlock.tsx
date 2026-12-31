@@ -2,6 +2,7 @@ import { useContext, createContext } from "react"
 import { FormatContext } from ".."
 import { useState, useEffect } from "react";
 import { StanzaBlock } from './StanzaBlock';
+import { READING_WIDTH } from './readingWidth';
 
 export type PassageDisplayMode = "gloss" | "hebrew" | "transliteration";
 
@@ -43,11 +44,12 @@ export const PassageBlock = ({ displayMode }: { displayMode: PassageDisplayMode 
   // Stanzas sit side by side as columns in one row (read a stanza top to bottom,
   // then go to the next), unless the user stacks them; a lone stanza is laid
   // out the same either way. Wrapped, each side-by-side stanza limits its own
-  // width (see StanzaBlock).
+  // width (see StanzaBlock), and the row is centred when it all fits (the auto
+  // margins are nothing when it doesn't).
   const isStacked = ctxStackStanzas && ctxPassageProps.stanzaProps.length > 1;
   const stanzaLayoutClass = isStacked
-    ? `flex-col gap-2 ${ctxWrapText ? 'w-full min-w-0' : 'w-max min-w-full shrink-0'}`
-    : `flex-row ${ctxWrapText ? 'w-full min-w-0' : 'max-w-[600px]'}`;
+    ? `flex-col gap-2 ${ctxWrapText ? 'w-full min-w-0 mx-auto' : 'w-max min-w-full shrink-0'}`
+    : `flex-row ${ctxWrapText ? 'w-full min-w-0 [&>:first-child]:ms-auto [&>:last-child]:me-auto' : 'max-w-[600px]'}`;
   const passageWidthClass = ctxWrapText
     ? `w-full min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
     : isNonEnglish
@@ -57,7 +59,7 @@ export const PassageBlock = ({ displayMode }: { displayMode: PassageDisplayMode 
   return (
     <LanguageContext.Provider value={languageContextValue}>
     <div id={`selaPassage_${displayMode}`} className={`${passageWidthClass} max-w-full flex relative px-2 py-4`}>
-        <div className={`flex ${stanzaLayoutClass}`}>
+        <div className={`flex ${stanzaLayoutClass}`} style={isStacked && ctxWrapText ? { maxWidth: READING_WIDTH } : undefined}>
           {ctxPassageProps.stanzaProps.map((stanza) => (
             <StanzaBlock stanzaProps={stanza} key={stanza.stanzaId} />
           ))}

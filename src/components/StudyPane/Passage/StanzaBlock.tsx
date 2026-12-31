@@ -2,6 +2,7 @@ import { LanguageMode } from "@/lib/types";
 import { StanzaProps } from "@/lib/data";
 import React, { useContext, useEffect, useState, useRef, useMemo } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "..";
+import { READING_WIDTH } from "./readingWidth";
 import { ParallelHeading } from "./ParallelHeading";
 import { StropheBlock } from "./StropheBlock";
 import { CounterLabel, CounterStropheBlock } from "./CounterStropheBlock";
@@ -12,12 +13,12 @@ import { getReadableTextColor } from "@/lib/color";
 import { PassageTip } from './PassageTip';
 
 // Side-by-side stanzas with wrapped text: each is as wide as its longest line,
-// up to the screen. A narrative verse is nearly always longer than that, so
+// up to the reading width. A narrative verse is nearly always longer than that, so
 // there a stanza stops at half the screen, to leave room to compare it with
 // the next (unless half would be too narrow to read, under 1100px).
 const HALF_SCREEN = "clamp(50%, (1100px - 100%) * 9999, 100%)";
 const sideBySideWidth = (stanzaCount: number, isPoetry: boolean, expanded: boolean): React.CSSProperties => ({
-  maxWidth: !isPoetry && stanzaCount > 1 ? HALF_SCREEN : "100%",
+  maxWidth: `min(${READING_WIDTH}px, ${!isPoetry && stanzaCount > 1 ? HALF_SCREEN : "100%"})`,
   // Short stanzas share the same 600px they have with wrapping off.
   minWidth: expanded ? `min(100%, ${600 / stanzaCount}px)` : undefined,
 });
