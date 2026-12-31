@@ -443,7 +443,7 @@ export const StropheBlock = ({
     <div 
       key={"strophe_" + stropheProps.stropheId}
       data-strophe-block={stropheProps.stropheId}
-      className={`relative ${isParallel ? 'col-span-full grid grid-cols-[subgrid] content-start' : 'w-full flex flex-col mx-1'} px-5 py-2 my-1 min-h-[45px] ${selected ? 'rounded border outline outline-offset-1 outline-2 outline-[#FFC300] drop-shadow-md' : 'rounded border'}`}
+      className={`relative ${isParallel ? 'col-span-full grid grid-cols-[subgrid] content-start' : 'w-full flex flex-col mx-1'} px-5 py-2 my-1 min-h-[45px] ${selected ? 'rounded border outline outline-offset-1 outline-2 outline-[#FFC300] shadow-md' : 'rounded border'}`}
       style={
         {
           background: `${colorFillLocal}`,
