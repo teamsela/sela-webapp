@@ -1,12 +1,20 @@
 import { useLayoutEffect, type RefObject } from "react";
 
-/** Tells the passage how wide the screen is, in its own (unzoomed) pixels, as `--screen-width`. */
+import { roomBesidePanel } from "@/lib/infoPaneWidth";
+
+/**
+ * Tells the passage, in its own (unzoomed) pixels, how wide the screen is, as
+ * `--screen-width`, and how much of it an open side panel leaves, as `--room-beside-panel`.
+ */
 export const useScreenWidth = (passageRef: RefObject<HTMLElement>) => {
   useLayoutEffect(() => {
     const zoomed = passageRef.current?.querySelector<HTMLElement>("#selaPassage");
     if (!zoomed) return;
     const report = () => {
-      if (zoomed.offsetWidth) zoomed.style.setProperty("--screen-width", `${zoomed.offsetWidth}px`);
+      if (!zoomed.offsetWidth) return;
+      const zoom = zoomed.getBoundingClientRect().width / zoomed.offsetWidth || 1;
+      zoomed.style.setProperty("--screen-width", `${zoomed.offsetWidth}px`);
+      zoomed.style.setProperty("--room-beside-panel", `${Math.floor(roomBesidePanel(window.innerWidth) / zoom)}px`);
     };
     report();
     if (typeof ResizeObserver === "undefined") return;

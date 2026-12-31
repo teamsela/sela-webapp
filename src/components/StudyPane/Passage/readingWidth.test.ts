@@ -14,7 +14,7 @@ describe("reading width", () => {
     expect(draggedWidth(3000, 1424)).toBe("full");
   });
 
-  it("stops side-by-side prose at half the screen only until the user chooses a width", () => {
+  it("stops side-by-side prose at half the room only until the user chooses a width", () => {
     expect(readingWidthVariables(undefined, "prose")["--stanza-limit"]).toContain("/ 2");
     expect(readingWidthVariables(undefined, "poetry")["--stanza-limit"]).not.toContain("/ 2");
     expect(readingWidthVariables(undefined)["--stanza-limit"]).not.toContain("/ 2");

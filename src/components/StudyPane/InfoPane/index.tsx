@@ -35,7 +35,9 @@ const InfoPane = ({
   }, []);
 
   const { min: minWidth, max: maxWidth } = infoPaneLimits(viewportWidth);
-  const width = infoPaneWidth(viewportWidth, draggedWidth);
+  // How wide the passage is when the panel opens. Prose fills the screen here and wraps to fit.
+  const [passageWidth] = useState(() => document.querySelector("#selaPassage > *")?.getBoundingClientRect().width);
+  const width = infoPaneWidth(viewportWidth, draggedWidth, passageWidth);
 
   const handleClick = () => {
     setInfoPaneAction(InfoPaneActionType.none);

@@ -5,7 +5,8 @@
 // at that width. A line of poetry never wraps, so its boxes only gain white space.
 //
 // #selaPassage carries the width as CSS variables, which everything below it reads,
-// so that a drag needs no rendering: those below and --screen-width (useScreenWidth).
+// so that a drag needs no rendering: those below, and --screen-width and
+// --room-beside-panel (useScreenWidth).
 
 /** Pixels, or "full": the whole screen, whatever its size. */
 export type ReadingWidth = number | "full";
@@ -20,11 +21,15 @@ const SCREEN = "var(--screen-width, 100vw)";
 /** The space on both sides of the passage. */
 const PASSAGE_PADDING = 16;
 
+/** Narrower, a stanza of prose is hard to read. */
+const MIN_COLUMN = 400;
+
 /**
  * `beside`: stanzas are side by side, and are prose or poetry. A narrative verse is
- * nearly always long, so there a stanza stops at half the screen, to leave room to
- * compare it with the next (unless half would be too narrow to read, under 1100px).
- * Not once the user has chosen a width. To fill the screen they share what is left.
+ * nearly always long, so there a stanza stops at half the room there is beside an open
+ * side panel (--room-beside-panel). Two can then be compared, and opening the panel
+ * neither wraps them anew nor makes them scroll. Not once the user has chosen a width.
+ * To fill the screen the stanzas share what is left.
  */
 export const readingWidthVariables = (width: ReadingWidth | undefined, beside?: "prose" | "poetry"): Record<string, string> => {
   const chosen = width === undefined ? "0px" : width === "full" ? UNLIMITED : `${width}px`;
@@ -32,7 +37,7 @@ export const readingWidthVariables = (width: ReadingWidth | undefined, beside?: 
   return {
     "--reading-width": width === undefined ? `${READING_WIDTH}px` : chosen,
     "--stanza-limit": width === undefined && beside === "prose"
-      ? `clamp((${SCREEN} - ${PASSAGE_PADDING}px) / 2, (1100px - ${SCREEN}) * 9999, ${UNLIMITED})`
+      ? `max(${MIN_COLUMN}px, min(var(--room-beside-panel, 100vw), ${SCREEN} - ${PASSAGE_PADDING}px) / 2)`
       : UNLIMITED,
     "--stanza-min": fillsRow ? "0px" : chosen,
     "--stanza-grow": fillsRow ? "1" : "0",
