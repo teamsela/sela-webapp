@@ -65,6 +65,7 @@ export type StudyMetadata = {
     scaleValue?: number;
     boxStyle?: BoxDisplayConfig;
     stackStanzas?: boolean; // side by side unless true
+    readingWidth?: number | "full"; // how wide prose gets, if the user has dragged it (see readingWidth.ts)
     lang?: LanguageMode;
     nonEnglishDisplayMode?: NonEnglishDisplayMode;
     layerDefs?: LayerDef[];

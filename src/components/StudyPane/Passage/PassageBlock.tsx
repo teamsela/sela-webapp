@@ -1,7 +1,7 @@
 import { useContext, createContext } from "react"
 import { FormatContext } from ".."
 import { StanzaBlock } from './StanzaBlock';
-import { READING_WIDTH } from './readingWidth';
+import { STANZA_WIDTH } from './readingWidth';
 
 export type PassageDisplayMode = "gloss" | "hebrew" | "transliteration";
 
@@ -40,7 +40,7 @@ export const PassageBlock = ({ displayMode }: { displayMode: PassageDisplayMode 
   return (
     <LanguageContext.Provider value={languageContextValue}>
     <div id={`selaPassage_${displayMode}`} className={`${passageWidthClass} flex relative px-2 py-4`}>
-        <div className={`flex ${stanzaLayoutClass}`} style={isStacked && ctxWrapText ? { maxWidth: READING_WIDTH } : undefined}>
+        <div className={`flex ${stanzaLayoutClass}`} style={isStacked && ctxWrapText ? { maxWidth: STANZA_WIDTH } : undefined}>
           {ctxPassageProps.stanzaProps.map((stanza) => (
             <StanzaBlock stanzaProps={stanza} key={stanza.stanzaId} />
           ))}

@@ -3,7 +3,7 @@ import React, { useContext, useState } from "react";
 import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn, 
   IndentBtn, UniformWidthBtn, StructureUpdateBtn, CloneStudyBtn, 
   ClearAllFormatBtn, EditWordBtn, BoxlessBtn,
-  StanzaLayoutBtn} from "./Buttons";
+  StanzaLayoutBtn, TextWidthBtn} from "./Buttons";
 import ScaleDropDown from "./ScaleDropDown";
 import { ScrollRow } from "./ScrollRow";
 import { FormatContext } from '../index';
@@ -75,6 +75,7 @@ const Toolbar = ({
             <div className="flex flex-row items-center justify-between space-x-4">
               <div className="flex h-8 items-center gap-1">
                 <ScaleDropDown setScaleValue={setScaleValue} />
+                <TextWidthBtn />
                 <StanzaLayoutBtn />
                 <UniformWidthBtn setBoxStyle={setBoxStyle} />
                 <span className="mx-1 h-5 w-px shrink-0 bg-stroke" aria-hidden="true" />
@@ -98,6 +99,7 @@ const Toolbar = ({
               </Group>
               <Group section="Display" info={info}>
                 <ScaleDropDown setScaleValue={setScaleValue} />
+                <TextWidthBtn />
                 <StanzaLayoutBtn />
               </Group>
               <Group section="Language" tour="group-language" info={info}>

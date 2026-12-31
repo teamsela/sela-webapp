@@ -26,6 +26,7 @@ import { DEFAULT_VOCALIZATION, Vocalization } from "@/lib/vocalization";
 import { LETTER_COLORS_OFF, letterHighlightSignature, type LetterColorState } from "@/lib/letterColors";
 import { hasOneRowLines } from "@/lib/verseLayout";
 import { useIsPhone } from "./Passage/useIsPhone";
+import type { ReadingWidth } from "./Passage/readingWidth";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 
 export const DEFAULT_SCALE_VALUE: number = 1;
@@ -186,6 +187,9 @@ export const FormatContext = createContext({
   // One language: stanzas one under another instead of side by side.
   ctxStackStanzas: false,
   ctxSetStackStanzas: (arg: boolean) => {},
+  /** How wide prose gets, once the user has dragged the edge of a stanza. */
+  ctxReadingWidth: undefined as ReadingWidth | undefined,
+  ctxSetReadingWidth: (_arg: ReadingWidth | undefined) => {},
   ctxLayers: [INITIAL_LAYER_DEF] as LayerDef[],
   ctxSetLayers: (_arg: LayerDef[]) => {},
   ctxActiveLayerId: 0,
@@ -407,6 +411,7 @@ const StudyPane = ({
   const [activeNotesPane, setActiveNotesPane] = useState<"heb" | "eng" | null>(null);
   const isPhone = useIsPhone();
   const [stackStanzas, setStackStanzas] = useState(false);
+  const [readingWidth, setReadingWidth] = useState<ReadingWidth>();
   const [currentSpokenWordIds, setCurrentSpokenWordIds] = useState<number[]>([]);
 
   const addToHistory = (
@@ -728,6 +733,8 @@ const StudyPane = ({
     ctxWrapText: isPhone || !hasOneRowLines(passageProps),
     ctxStackStanzas: stackStanzas,
     ctxSetStackStanzas: setStackStanzas,
+    ctxReadingWidth: readingWidth,
+    ctxSetReadingWidth: setReadingWidth,
     ctxLayers: layerDefs,
     ctxSetLayers: handleSetLayers,
     ctxActiveLayerId: activeLayerId,
@@ -771,6 +778,7 @@ const StudyPane = ({
     
     setBoxDisplayConfig(boxConfig || { style: BoxDisplayStyle.box });
     setStackStanzas(studyMetadata.stackStanzas ?? false);
+    setReadingWidth(studyMetadata.readingWidth);
     setLanguageMode(studyMetadata.lang || LanguageMode.English);
     setNonEnglishDisplayMode(
       studyMetadata.nonEnglishDisplayMode ?? NonEnglishDisplayMode.Hebrew,

@@ -23,6 +23,8 @@ const ICON_NAME: Record<ManualIcon, string> = {
   "stanza-next": "Merge with next stanza",
   "stanza-side": "Two columns",
   "stanza-stack": "Two rows",
+  "width-compact": "Short lines",
+  "width-full": "Long lines",
   undo: "Undo",
   redo: "Redo",
   "lang-hebrew": "א",

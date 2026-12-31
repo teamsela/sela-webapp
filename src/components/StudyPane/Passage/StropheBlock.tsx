@@ -19,7 +19,7 @@ import { groupVerseRows, indentsOverflow } from '@/lib/verseLayout';
 import { ParallelCountBox } from './ParallelCounts';
 import { HeadingWidth } from './HeadingWidth';
 import { ParallelVerse } from './ParallelVerse';
-import { proseWidth } from './useProseWidth';
+import { proseWidth } from './readingWidth';
 import { VerseRow } from './VerseRow';
 
 const getLineRenderKey = (stropheId: number, line: StropheProps["lines"][number]) => {
@@ -70,7 +70,6 @@ export const StropheBlock = ({
   // One box across both languages (see ParallelPassage).
   const isParallel = ctxLanguageMode === LanguageMode.Parallel;
   const isStacked = !isParallel && ctxStackStanzas && ctxPassageProps?.stanzaProps.length > 1;
-  const sharesScreen = !isStacked && !ctxPassageProps?.isPoetry && ctxPassageProps?.stanzaProps.length > 1;
 
   const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(stropheProps.metadata?.expanded ?? true);
@@ -342,7 +341,7 @@ export const StropheBlock = ({
         data-wraps={wraps ? "true" : undefined}
         // Among poetry the boxes are sized by their lines, so prose brings its own limit.
         style={!wraps ? (gap ? { paddingInlineEnd: gap } : undefined) : ctxWrapText ? undefined
-          : { maxWidth: language ? `var(--prose-${language})` : proseWidth(sharesScreen, ctxInTextCounterOn) }}
+          : { maxWidth: language ? `var(--prose-${language})` : proseWidth(ctxInTextCounterOn) }}
       >
         {gap > 0 && wraps && (
           <span data-button-gap="true" aria-hidden="true" className={`h-5 ${ctxIsHebrew ? 'float-left' : 'float-right'}`} style={{ width: gap }} />
@@ -485,7 +484,7 @@ export const StropheBlock = ({
       }
       {
       expanded && stanzaExpanded && !ctxInViewMode ?
-      <PassageTip wrap text={editingHeading ? "Done (Enter)" : stropheHeading ? "Edit strophe heading" : "Add strophe heading"}>
+      <PassageTip wrap edge={ctxIsHebrew ? "left" : "right"} text={editingHeading ? "Done (Enter)" : stropheHeading ? "Edit strophe heading" : "Add strophe heading"}>
       <button
         key={"strophe" + stropheProps.stropheId + "heading"}
         data-tour="strophe-heading-btn"
@@ -505,7 +504,7 @@ export const StropheBlock = ({
       }
       {
         stanzaExpanded?
-        <PassageTip text={expanded ? "Collapse strophe" : "Expand strophe"}>
+        <PassageTip text={expanded ? "Collapse strophe" : "Expand strophe"} edge={ctxIsHebrew ? "left" : "right"}>
         <button
           key={"strophe" + stropheProps.stropheId + "CollapseButton"}
           data-tour="strophe-collapse"

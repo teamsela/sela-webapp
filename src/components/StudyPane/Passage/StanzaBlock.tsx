@@ -2,7 +2,9 @@ import { LanguageMode } from "@/lib/types";
 import { StanzaProps } from "@/lib/data";
 import React, { useContext, useEffect, useState, useRef, useMemo } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "..";
-import { READING_WIDTH } from "./readingWidth";
+import { STANZA_WIDTH } from "./readingWidth";
+import { WidthHandle } from "./WidthHandle";
+import { hasProse } from "@/lib/verseLayout";
 import { COUNT_ROOM, ParallelCountLabel } from "./ParallelCounts";
 import { HeadingWidth } from "./HeadingWidth";
 import { ParallelHeading } from "./ParallelHeading";
@@ -13,15 +15,6 @@ import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from "./PassageBlock";
 import { getReadableTextColor } from "@/lib/color";
 import { PassageTip } from './PassageTip';
-
-// Side-by-side stanzas with wrapped text: each is as wide as its longest line,
-// up to the reading width. A narrative verse is nearly always longer than that, so
-// there a stanza stops at half the screen, to leave room to compare it with
-// the next (unless half would be too narrow to read, under 1100px).
-const HALF_SCREEN = "clamp(50%, (1100px - 100%) * 9999, 100%)";
-const sideBySideWidth = (stanzaCount: number, isPoetry: boolean): React.CSSProperties => ({
-  maxWidth: `min(${READING_WIDTH}px, ${!isPoetry && stanzaCount > 1 ? HALF_SCREEN : "100%"})`,
-});
 
 export const StanzaBlock = ({
   stanzaProps,
@@ -53,6 +46,10 @@ export const StanzaBlock = ({
   const stanzaHorizontalPaddingClass = isParallelMode
     ? (expanded ? 'px-2' : 'pl-2 pr-10')
     : (ctxIsHebrew ? 'pl-2' : 'pr-2');
+  // Only prose has a width to choose. Beside other stanzas, the edge reading ends at.
+  const sharesScreen = !shouldStackStanzas && ctxPassageProps.stanzaProps?.length > 1;
+  const hasWidthHandle = expanded && hasProse({ isPoetry: ctxPassageProps.isPoetry, stanzaProps: [stanzaProps] });
+  const widthHandleSides: ("left" | "right")[] = !hasWidthHandle ? [] : sharesScreen ? [ctxIsHebrew ? "left" : "right"] : ["left", "right"];
   const showsParallelCounts = isParallelMode && ctxInTextCounterOn && expanded && stanzaProps.strophes.length > 0;
   const stanzaCollapseButtonSideClass = ctxIsHebrew ? 'left-0' : 'right-0';
   // In parallel the heading is centred between the languages, so it keeps clear
@@ -285,16 +282,17 @@ export const StanzaBlock = ({
       <div
       key={"stanza_" + stanzaProps.stanzaId}
       data-stanza-block={stanzaProps.stanzaId}
-      style={wrapsSideBySide ? sideBySideWidth(ctxPassageProps.stanzaProps.length, Boolean(ctxPassageProps.isPoetry)) : showsParallelCounts ? { paddingLeft: COUNT_ROOM } : undefined}
+      style={wrapsSideBySide ? { maxWidth: STANZA_WIDTH } : showsParallelCounts ? { paddingLeft: COUNT_ROOM } : undefined}
       className={`relative ${isParallelMode ? 'col-span-full grid grid-cols-[subgrid]' : `flex flex-col ${useCounterColumns ? '' : 'pt-10'}`} ${isParallelMode ? '' : isStackedSingle ? 'w-full min-w-0' : 'flex-none'} ${stanzaHorizontalPaddingClass} rounded border`}
       >
+      {widthHandleSides.map((side) => <WidthHandle key={side} side={side} sharesScreen={sharesScreen} />)}
       <div
         // Raised while hovered or focused, so its tooltip draws over the
         // strophe buttons below it (they come later, at the same z-index).
         className={`z-1 hover:z-30 focus-within:z-30 absolute top-0 p-[0.5] m-[0.5] bg-transparent data-[pinned]:[background:linear-gradient(#F1F5F9,#F1F5F9)_center/100%_28px_no-repeat] ${stanzaCollapseButtonSideClass}`}
         data-pinned-buttons
         >
-      <PassageTip text={expanded ? "Collapse stanza" : "Expand stanza"}>
+      <PassageTip text={expanded ? "Collapse stanza" : "Expand stanza"} edge={ctxIsHebrew ? "left" : "right"}>
       <button
         key={"strophe" + stanzaProps.stanzaId + "Selector"}
         className={`p-2 m-1 hover:bg-theme active:bg-transparent`}

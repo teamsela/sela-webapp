@@ -2,7 +2,7 @@
 
 import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser } from "react-icons/lu";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
-import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel, StanzaLayoutIcon } from "./ToolbarIcons";
+import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, TextWidthIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel, StanzaLayoutIcon } from "./ToolbarIcons";
 import {
   clearAllAvailability,
   clearFormatAvailability,
@@ -13,7 +13,7 @@ import {
   stanzaTargets,
   structureAvailability,
   undoAvailability,
-  stanzaLayoutAvailability,
+  stanzaLayoutAvailability, textWidthAvailability,
 } from "@/lib/toolbarAvailability";
 
 import { SwatchesPicker } from 'react-color';
@@ -22,6 +22,8 @@ import React, { useContext, useEffect, useCallback, useRef, useState } from 'rea
 
 import { FormatContext, cloneHighlightCache, cloneWordsColorMap } from '../index';
 import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType, ColorPickerProps, LanguageMode, StructureUpdateType } from "@/lib/types";
+import { hasProse } from "@/lib/verseLayout";
+import { useIsPhone } from "../Passage/useIsPhone";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 
 import { ColorSource, StudyMetadata, StropheProps, WordProps, ColorData } from '@/lib/data';
@@ -36,12 +38,12 @@ import { isPracticeMode } from "@/lib/practiceMode";
   just after it; those two are only put back on steps that changed them.
   When the step belongs to another layer, the passage switches to it and a
   short notice at the bottom of the screen says so. How the passage is shown
-  (language display, word boxes, text wrap,
-  stacked stanzas, zoom) is not a step: it stays as it is now.
+  (language display, word boxes, stacked stanzas,
+  text width, zoom) is not a step: it stays as it is now.
 */
 const withDisplaySettingsOf = (metadata: StudyMetadata, current: StudyMetadata): StudyMetadata => {
-  const { lang, nonEnglishDisplayMode, boxStyle, stackStanzas, scaleValue } = current;
-  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, stackStanzas, scaleValue };
+  const { lang, nonEnglishDisplayMode, boxStyle, stackStanzas, readingWidth, scaleValue } = current;
+  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, stackStanzas, readingWidth, scaleValue };
 };
 
 const useHistoryStep = (direction: "undo" | "redo") => {
@@ -965,8 +967,8 @@ export const StanzaLayoutBtn = () => {
     }
   };
 
-  const layout = isStacked ? "Stanzas stacked" : "Stanzas side by side";
-  const next = isStacked ? "click to set side by side" : "click to stack";
+  const layout = isStacked ? "Stanzas stacked vertically" : "Stanzas stacked horizontally";
+  const next = isStacked ? "click for horizontally" : "click for vertically";
   return (
     <ToolbarButton
       label={availability.enabled ? `${layout} (${next})` : layout}
@@ -974,6 +976,38 @@ export const StanzaLayoutBtn = () => {
       onClick={handleClick}
     >
       <StanzaLayoutIcon stacked={isStacked} />
+    </ToolbarButton>
+  );
+};
+
+/*
+  How wide prose gets: compact (a comfortable reading width) or the full width
+  of the screen. In between, the user drags the edge of a stanza (WidthHandle);
+  from there the button goes to full width, and then to compact.
+*/
+export const TextWidthBtn = () => {
+  const { ctxReadingWidth, ctxSetReadingWidth, ctxPassageProps, ctxStudyId, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
+  const isPhone = useIsPhone();
+  const availability = textWidthAvailability({ hasProse: hasProse(ctxPassageProps), isPhone });
+  const isFull = ctxReadingWidth === "full";
+
+  const handleClick = () => {
+    const width = isFull ? undefined : "full";
+    ctxStudyMetadata.readingWidth = width;
+    ctxSetReadingWidth(width);
+    if (!ctxInViewMode) {
+      updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
+    }
+  };
+
+  const name = isFull ? "Full width" : ctxReadingWidth === undefined ? "Compact width" : "Custom width";
+  return (
+    <ToolbarButton
+      label={availability.enabled ? `${name} (click for ${isFull ? "compact" : "full width"})` : "Text width"}
+      availability={availability}
+      onClick={handleClick}
+    >
+      <TextWidthIcon full={isFull} />
     </ToolbarButton>
   );
 };

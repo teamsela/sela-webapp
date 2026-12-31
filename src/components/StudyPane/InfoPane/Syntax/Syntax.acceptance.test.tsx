@@ -318,6 +318,8 @@ function Harness({
     ctxWrapText: false,
     ctxStackStanzas: false,
     ctxSetStackStanzas: () => {},
+    ctxReadingWidth: undefined,
+    ctxSetReadingWidth: () => {},
     ctxLayers: [{ id: 0, name: "Default", fill: "#D9D9D9", border: "transparent", text: "#000000" }],
     ctxSetLayers: noop,
     ctxActiveLayerId: metadata.activeLayerId ?? 0,

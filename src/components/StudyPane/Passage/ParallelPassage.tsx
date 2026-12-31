@@ -3,7 +3,7 @@ import React, { useContext } from "react";
 import { FormatContext } from "..";
 import { LanguageContext } from "./PassageBlock";
 import { LANGUAGE_GAP } from "./ParallelHeading";
-import { PARALLEL_READING_WIDTH } from "./readingWidth";
+import { PARALLEL_WIDTH, parallelProseWidth } from "./readingWidth";
 import { StanzaBlock } from "./StanzaBlock";
 
 /*
@@ -22,14 +22,15 @@ const BOX_LANGUAGE = { ctxIsHebrew: false, ctxDisplayMode: "gloss" as const };
 
 /** How the two languages share the width: any two numbers in the right ratio. */
 export type ColumnSplit = { hebrew: number; english: number };
+/** Hebrew's share of the room for prose where poetry sets the columns' widths, and what of the width is not room. */
+export type ProseSplit = { share: number; frame: number };
 
-export const ParallelPassage = ({ gridRef, split }: {
+export const ParallelPassage = ({ gridRef, split, prose }: {
   gridRef: (node: HTMLDivElement | null) => void;
-  /**
-   * The columns' shares when the passage fits the screen. Where there is poetry each
-   * column is as wide as its longest line, and this is how wide prose may get in it.
-   */
+  /** The columns' shares when the passage fits the screen. */
   split: ColumnSplit;
+  /** Where there is poetry, each column is as wide as its longest line, prose no wider than this. */
+  prose: ProseSplit;
 }) => {
   const { ctxPassageProps, ctxWrapText } = useContext(FormatContext);
 
@@ -40,7 +41,7 @@ export const ParallelPassage = ({ gridRef, split }: {
 
   return (
     <LanguageContext.Provider value={BOX_LANGUAGE}>
-      <div className={`relative px-2 py-4 ${ctxWrapText ? "w-full min-w-0 mx-auto" : "w-fit max-w-none shrink-0"}`} style={ctxWrapText ? { maxWidth: PARALLEL_READING_WIDTH } : undefined}>
+      <div className={`relative px-2 py-4 ${ctxWrapText ? "w-full min-w-0 mx-auto" : "w-fit max-w-none shrink-0"}`} style={ctxWrapText ? { maxWidth: PARALLEL_WIDTH } : undefined}>
         <div
           ref={gridRef}
           id="selaPassage_parallel"
@@ -49,8 +50,8 @@ export const ParallelPassage = ({ gridRef, split }: {
           style={{
             gridTemplateColumns: columns,
             columnGap: LANGUAGE_GAP,
-            "--prose-hebrew": `${split.hebrew}px`,
-            "--prose-english": `${split.english}px`,
+            "--prose-hebrew": parallelProseWidth(prose.share, prose.frame),
+            "--prose-english": parallelProseWidth(1 - prose.share, prose.frame),
           } as React.CSSProperties}
         >
           {ctxPassageProps.stanzaProps.map((stanza) => (

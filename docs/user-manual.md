@@ -111,7 +111,7 @@ The buttons above the passage. To change words or strophes, select them first, t
 - Each color you pick is its own step.
 - Undo also brings back colors removed by Smart Highlight, `Clear color` or `Clear workspace color`, letter colors included.
 - Undoing a merge splits the strophes or stanzas again and puts their headings back.
-- Undo and Redo leave the display as it is: language, word boxes, stanza layout and zoom.
+- Undo and Redo leave the display as it is: language, word boxes, stanza layout, text width and zoom.
 - If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.
 - Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.
 
@@ -138,18 +138,33 @@ These only change how the passage looks, never where a line, strophe or stanza s
 
 **You'll see:** Only the passage changes size; the toolbar and panels stay the same.
 
-#### How do I stack stanzas, or set them side by side?
+#### How do I stack stanzas vertically or horizontally?
 
-1. Click the stanza layout button. Its icon shows the layout in use: `Two columns` side by side or `Two rows` stacked.
+1. Click the stanza layout button. Its icon shows the layout in use: `Two columns` horizontally (side by side) or `Two rows` vertically (one below the other).
 
-**You'll see:** Side by side (how a study starts), you can compare stanzas. Stacked, you can read straight down the passage.
+**You'll see:** Horizontally (how a study starts), you can compare stanzas. Vertically, you can read straight down the passage.
 
 **Good to know:**
 
-- Side by side in Hebrew, the first stanza is on the right.
-- In Parallel, stanzas always stack. Your choice returns when you go back to one language.
+- Stacked horizontally in Hebrew, the first stanza is on the right.
+- In Parallel, stanzas always stack vertically. Your choice returns when you go back to one language.
 
 **Works when:** Only one language showing, and at least two stanzas.
+
+#### How do I make the text wider or narrower?
+
+1. Click the text width button to switch between `Short lines` compact and `Long lines` full width.
+2. For any width in between, drag the left or right edge of a stanza. Double-click the edge to go back to compact.
+
+**You'll see:** The whole passage takes the new width, and it is saved with the study. With a wide passage and a smaller zoom you can see much of a chapter at once.
+
+**Good to know:**
+
+- With stanzas stacked horizontally, drag the edge between two stanzas.
+- Poetry has no width to choose: it is always as wide as its longest line.
+- At full width, the lines wrap again when a side panel opens or closes. Compact lines usually stay as they are.
+
+**Works when:** A passage with narrative in it, on a screen wider than a phone's.
 
 #### Why do some lines wrap and others not?
 
@@ -427,7 +442,7 @@ A stanza is a larger section of one or more strophes, marked by a bigger shift i
 
 Stanza buttons move whole strophes, so first make at least two strophes.
 
-With one language showing, stanzas sit side by side, or stack if you choose. With both, they always stack.
+With one language showing, stanzas stack horizontally, or vertically if you choose. With both, they always stack vertically.
 
 #### Why it matters
 

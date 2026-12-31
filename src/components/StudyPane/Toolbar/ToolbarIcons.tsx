@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 
 /*
   Toolbar icons drawn in the same style as Lucide (react-icons/lu): 24px
@@ -7,9 +7,10 @@ import React from "react";
 
     Line     a long and a short box     New = +   Merge prev = up   Merge next = down
              (as in Boxes)
-    Strophe  a box of lines             New = +   Merge prev = up   Merge next = down
-    Stanza   two columns side by side   New = +   Merge prev = toward the previous
-                                                  stanza (left, or right in Hebrew)
+    Strophe  the dashed box of lines    New = +   Merge prev = up   Merge next = down
+             of the select button
+    Stanza   two columns with headings  New = +   Merge prev = toward the previous
+             (as in Stanza layout)                stanza (left, or right in Hebrew)
 
   Strophes stack top to bottom and stanzas sit side by side in the single
   language view, so the arrows point the way the text actually moves.
@@ -93,15 +94,17 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
   if (level === "strophe") {
     return (
       <>
-        <rect x="2" y="2" width="15" height="12" rx="2.5" />
-        <path d="M5.5 6h8M5.5 10h5" strokeWidth={1.8} />
+        {/* Lucide's text-select, which the strophes' select buttons use. */}
+        <path d="M5 3a2 2 0 0 0-2 2M19 3a2 2 0 0 1 2 2M21 19a2 2 0 0 1-2 2M5 21a2 2 0 0 1-2-2M9 3h1M9 21h1M14 3h1M14 21h1M3 9v1M21 9v1M3 14v1M21 14v1" />
+        <path d="M7 8h8M7 12h10M7 16h6" />
       </>
     );
   }
   return (
     <>
-      <rect x="2" y="2" width="7" height="11" rx="1.8" />
-      <rect x="11" y="2" width="7" height="11" rx="1.8" />
+      <rect x="2.5" y="2.5" width="8" height="19" rx="2" />
+      <rect x="13.5" y="2.5" width="8" height="19" rx="2" />
+      <path d="M5.4 6.5h2.2M16.4 6.5h2.2" />
     </>
   );
 };
@@ -121,12 +124,28 @@ const Marker = ({ level, action, rtl }: { level: StructureLevel; action: Structu
     : <path d="M14 18h8M18.5 14.5 22 18l-3.5 3.5" strokeWidth={2.2} />;
 };
 
-export const StructureIcon = ({ level, action, rtl = false, ...p }: IconProps & { level: StructureLevel; action: StructureAction; rtl?: boolean }) => (
-  <Svg {...p}>
-    <LevelShape level={level} />
-    <Marker level={level} action={action} rtl={rtl} />
-  </Svg>
-);
+/*
+  The strophe and stanza are drawn a little smaller than elsewhere, and the marker lies
+  over their corner. A clear margin is cut out round it, as round the eraser of Clear
+  workspace color, so that the two don't run together on any background.
+*/
+export const StructureIcon = ({ level, action, rtl = false, ...p }: IconProps & { level: StructureLevel; action: StructureAction; rtl?: boolean }) => {
+  const maskId = `marker-${useId().replace(/:/g, "")}`;
+  const marker = <Marker level={level} action={action} rtl={rtl} />;
+  if (level === "line") return <Svg {...p}><LevelShape level={level} />{marker}</Svg>;
+  return (
+    <Svg {...p}>
+      <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+        <rect width="24" height="24" fill="white" stroke="none" />
+        <g className="[&>path]:[stroke-width:6.4px]" stroke="black">{marker}</g>
+      </mask>
+      <g mask={`url(#${maskId})`}>
+        <g transform="translate(-0.9 -0.9) scale(0.84)" strokeWidth={2.1}><LevelShape level={level} /></g>
+      </g>
+      {marker}
+    </Svg>
+  );
+};
 
 /*
   Strophe heading: a heading bar (a short and a long line, like a label and
@@ -221,5 +240,16 @@ export const StanzaLayoutIcon = ({ stacked, ...p }: IconProps & { stacked: boole
       <rect x="2.5" y="13.5" width="19" height="8" rx="2" />
     </g>
     <path d={stacked ? "M6 6h4.5M6 17h4.5" : "M5.4 6.5h2.2M16.4 6.5h2.2"} strokeWidth={1.8} />
+  </Svg>
+);
+
+/*
+  Text width: lines of text between the two edges of the screen. They stop short
+  of the edges (compact) or reach them (full width).
+*/
+export const TextWidthIcon = ({ full, ...p }: IconProps & { full: boolean }) => (
+  <Svg {...p}>
+    <path d="M2 4v16M22 4v16" />
+    <path d={full ? "M6 7h12M6 12h12M6 17h12" : "M9.5 7h5M9.5 12h5M9.5 17h5"} />
   </Svg>
 );

@@ -16,8 +16,14 @@ const OK: Availability = { enabled: true };
 const no = (reason: string): Availability => ({ enabled: false, reason });
 
 export const stanzaLayoutAvailability = (input: { isParallel: boolean; stanzaCount: number }): Availability => {
-  if (input.isParallel) return no("Stanzas always stack when English and Hebrew are side by side.");
+  if (input.isParallel) return no("Stanzas always stack vertically when both languages are showing.");
   if (input.stanzaCount < 2) return no("This passage has only one stanza.");
+  return OK;
+};
+
+export const textWidthAvailability = (input: { hasProse: boolean; isPhone: boolean }): Availability => {
+  if (!input.hasProse) return no("Poetry is always as wide as its longest line.");
+  if (input.isPhone) return no("On a phone, the text always fills the screen.");
   return OK;
 };
 

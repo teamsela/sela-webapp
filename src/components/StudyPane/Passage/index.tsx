@@ -2,10 +2,10 @@ import React, { useEffect, useContext, useMemo, useCallback, useLayoutEffect } f
 
 import { FormatContext } from '../index';
 import { usePinnedButtons } from "./usePinnedButtons";
-import { PARALLEL_READING_WIDTH } from "./readingWidth";
-import { useScreenWidth } from "./useProseWidth";
+import { READING_WIDTH, readingWidthVariables } from "./readingWidth";
+import { useScreenWidth } from "./useScreenWidth";
 import { PassageBlock } from './PassageBlock';
-import { ParallelPassage, type ColumnSplit } from './ParallelPassage';
+import { ParallelPassage, type ColumnSplit, type ProseSplit } from './ParallelPassage';
 import { StropheAlignContext, createHeadingDraftStore } from './stropheAlign';
 
 import { hebrewShare, type Line, type VerseWidths } from '@/lib/columnSplit';
@@ -32,9 +32,9 @@ const hasActiveLineBreak = (word: WordProps, metadata: WordProps["metadata"] | u
 
 // Each wrapping verse's word widths in both languages, the width there is for text,
 // and how much of each column goes to the boxes' borders, padding and buttons.
-// `screenWidth`: given when poetry sets the columns' widths, so that they don't tell
-// how much room prose has.
-const measureVerses = (grid: HTMLElement, screenWidth?: number) => {
+// `width`: given when poetry sets the columns' widths, so that they don't tell how
+// much room prose has; then `outside` is what of it is not room.
+const measureVerses = (grid: HTMLElement, width?: number) => {
   // Zooming scales what getBoundingClientRect reports, but not offsetWidth.
   const zoom = grid.getBoundingClientRect().width / grid.offsetWidth || 1;
   const tracks = getComputedStyle(grid).gridTemplateColumns.split(" ").map(parseFloat);
@@ -46,7 +46,7 @@ const measureVerses = (grid: HTMLElement, screenWidth?: number) => {
     if (row.closest("[data-collapsed-words]") || !row.querySelector("[data-wraps]")) return;
     const lines = (language: "hebrew" | "english"): Line[] => {
       const cell = row.querySelector<HTMLElement>(`[data-language="${language}"]`);
-      if (screenWidth && cell) frame[language] = columns[language] - cell.offsetWidth;
+      if (width && cell) frame[language] = columns[language] - cell.offsetWidth;
       return Array.from(row.querySelectorAll<HTMLElement>(`[data-language="${language}"] [data-strophe-line]`), (line) => {
         room[language] = line.offsetWidth;
         return {
@@ -58,14 +58,14 @@ const measureVerses = (grid: HTMLElement, screenWidth?: number) => {
     };
     verses.push({ hebrew: lines("hebrew"), english: lines("english") });
   });
-  if (screenWidth) {
-    const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-    const width = Math.min(PARALLEL_READING_WIDTH, screenWidth) - 16;
-    return { verses, room: width - gap - frame.hebrew - frame.english, frame: { hebrew: 0, english: 0 } };
+  if (width) {
+    const outside = (parseFloat(getComputedStyle(grid).columnGap) || 0) + frame.hebrew + frame.english;
+    return { verses, room: width - outside, outside, frame };
   }
   return {
     verses,
     room: room.hebrew + room.english,
+    outside: 0,
     frame: { hebrew: tracks[0] - room.hebrew, english: tracks[tracks.length - 1] - room.english },
   };
 };
@@ -81,7 +81,7 @@ const Passage = ({
     ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxStructureUpdateType, ctxSetStructureUpdateType, ctxAddToHistory, 
     ctxStudyNotes, ctxSetStudyNotes, ctxSetNoteMerge, ctxLanguageMode, ctxWrapText,
-    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode, ctxStudyBook, ctxStackStanzas, ctxBoxDisplayConfig, ctxInTextCounterOn,
+    ctxNonEnglishDisplayMode, ctxActiveLayerId, ctxPracticeMode, ctxStudyBook, ctxStackStanzas, ctxBoxDisplayConfig, ctxInTextCounterOn, ctxReadingWidth,
   } = useContext(FormatContext);
 
   const nonEnglishDisplayMode = nonEnglishTextMode(ctxNonEnglishDisplayMode);
@@ -103,7 +103,8 @@ const Passage = ({
   // rows in both languages (see hebrewShare). A word's own width doesn't depend
   // on its column's, so changing the split doesn't change what is measured.
   const [gridNode, setGridNode] = useState<HTMLDivElement | null>(null);
-  const [split, setSplit] = useState<ColumnSplit>({ hebrew: 315, english: 385 });
+  const [split, setSplit] = useState<ColumnSplit>({ hebrew: 45, english: 55 });
+  const [proseSplit, setProseSplit] = useState<ProseSplit>({ share: 0.45, frame: 100 });
   useLayoutEffect(() => {
     if (!gridNode) return;
     // The passage fits the screen, unless poetry makes it wider.
@@ -113,10 +114,15 @@ const Passage = ({
     const measure = () => {
       if (!current) return;
       measuredWidth = screen.offsetWidth;
-      const { verses, room, frame } = measureVerses(gridNode, ctxWrapText ? undefined : measuredWidth);
+      const width = ctxReadingWidth === "full" ? Infinity : ctxReadingWidth ?? READING_WIDTH;
+      const { verses, room, outside, frame } = measureVerses(gridNode, ctxWrapText ? undefined : Math.min(width, measuredWidth - 16));
       // With everything collapsed there is nothing to measure: keep the split.
       if (verses.length === 0) return;
       const share = hebrewShare(verses, room);
+      if (!ctxWrapText) {
+        setProseSplit({ share, frame: outside });
+        return;
+      }
       setSplit({
         hebrew: Math.round(frame.hebrew + room * share),
         english: Math.round(frame.english + room * (1 - share)),
@@ -143,7 +149,7 @@ const Passage = ({
       clearTimeout(settled);
       observer.disconnect();
     };
-  }, [ctxWrapText, gridNode, ctxPassageProps, ctxBoxDisplayConfig, ctxInTextCounterOn, nonEnglishDisplayMode]);
+  }, [ctxWrapText, gridNode, ctxPassageProps, ctxBoxDisplayConfig, ctxInTextCounterOn, nonEnglishDisplayMode, ctxReadingWidth]);
 
   // Per-strophe measured heading height, reported by the language StropheBlock and
   // consumed by the counts beside it so it reserves matching vertical space instead
@@ -708,6 +714,7 @@ const Passage = ({
       <div
         className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxWrapText ? `w-full min-w-0 ${fitsScreen ? 'overflow-x-clip' : ''}` : 'w-full'}`}
         id='selaPassage'
+        style={readingWidthVariables(ctxReadingWidth, !fitsScreen && !ctxPassageProps.isPoetry) as React.CSSProperties}
       >
         { ctxLanguageMode == LanguageMode.English && 
           <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-max shrink-0'}`}>
@@ -716,7 +723,7 @@ const Passage = ({
         }
         { ctxLanguageMode == LanguageMode.Parallel &&
           <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-max shrink-0'}`}>
-            <ParallelPassage gridRef={setGridNode} split={split}/>
+            <ParallelPassage gridRef={setGridNode} split={split} prose={proseSplit}/>
           </div>
         }
         { ctxLanguageMode == LanguageMode.Hebrew && 

@@ -127,6 +127,7 @@ describe("Undo / Redo and how the passage is shown", () => {
     nonEnglishDisplayMode: NonEnglishDisplayMode.HebrewTransliteration,
     boxStyle: { style: BoxDisplayStyle.noBox },
     stackStanzas: true,
+    readingWidth: 1000,
     scaleValue: 0.8,
   };
 
@@ -146,9 +147,9 @@ describe("Undo / Redo and how the passage is shown", () => {
 
     const restored = ctx.ctxSetStudyMetadata.mock.calls[0][0] as StudyMetadata;
     expect(Object.keys(restored.words)).toEqual([Btn === UndoBtn ? "1" : "3"]);
-    const { lang, nonEnglishDisplayMode, boxStyle, stackStanzas, scaleValue } = restored;
-    expect({ lang, nonEnglishDisplayMode, boxStyle, stackStanzas, scaleValue }).toEqual({
-      nonEnglishDisplayMode: undefined, boxStyle: undefined, stackStanzas: undefined, scaleValue: undefined, ...current,
+    const { lang, nonEnglishDisplayMode, boxStyle, stackStanzas, readingWidth, scaleValue } = restored;
+    expect({ lang, nonEnglishDisplayMode, boxStyle, stackStanzas, readingWidth, scaleValue }).toEqual({
+      nonEnglishDisplayMode: undefined, boxStyle: undefined, stackStanzas: undefined, readingWidth: undefined, scaleValue: undefined, ...current,
     });
     // What is saved matches what is shown.
     expect(vi.mocked(updateMetadataInDb).mock.calls.at(-1)![1]).toBe(restored);

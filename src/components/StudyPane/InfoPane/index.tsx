@@ -1,4 +1,4 @@
-import { MouseEvent, useEffect, useState } from "react";
+import { MouseEvent, useContext, useEffect, useState } from "react";
 import { MdClose } from "react-icons/md";
 
 import Structure from "./Structure";
@@ -8,6 +8,8 @@ import Sounds from "./Sounds";
 import Layers from "./Layers";
 import { infoPaneLimits, infoPaneWidth } from "@/lib/infoPaneWidth";
 import { InfoPaneActionType } from "@/lib/types";
+import { FormatContext } from "..";
+import { holdPassageWidth } from "../Passage/holdPassageWidth";
 
 const InfoPane = ({
   infoPaneAction,
@@ -21,6 +23,8 @@ const InfoPane = ({
   draggedWidth: number | null;
   setDraggedWidth: (width: number) => void;
 }) => {
+  const { ctxReadingWidth } = useContext(FormatContext);
+
   // The panel only opens on a click, so it never renders on the server.
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
 
@@ -41,6 +45,8 @@ const InfoPane = ({
     event.preventDefault();
     const startX = event.clientX;
     const startWidth = width;
+    // Text wider than the usual would wrap anew at every step of the drag.
+    const releasePassage = ctxReadingWidth === undefined ? undefined : holdPassageWidth();
 
     const handleMouseMove = (moveEvent: globalThis.MouseEvent) => {
       const deltaX = moveEvent.clientX - startX;
@@ -50,6 +56,7 @@ const InfoPane = ({
     const handleMouseUp = () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseup", handleMouseUp);
+      releasePassage?.();
     };
 
     window.addEventListener("mousemove", handleMouseMove);
