@@ -291,7 +291,7 @@ export const StropheBlock = ({
       return (
         <div
           data-word-slot="true"
-          className={`transition-transform duration-150 ease-out motion-reduce:transition-none ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'my-0.5' : 'my-[3px]'} ${hangs && wordIdx === 0 ? '-ms-8' : ''}`}
+          className={`${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'my-0.5' : 'my-[3px]'} ${hangs && wordIdx === 0 ? '-ms-8' : ''}`}
           key={wordRenderKey}
         >
           <WordBlock key={wordRenderKey} wordProps={word} isFirstLineInStrophe={lineId === 0} />
