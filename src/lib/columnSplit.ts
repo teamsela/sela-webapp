@@ -17,7 +17,7 @@ export type Line = { words: number[]; indent: number; firstRowGap?: number };
 export type VerseWidths = { hebrew: Line[]; english: Line[] };
 
 /** English always gets at least half. Below this, Hebrew looks cramped and few more verses match. */
-const MIN_PERCENT = 37;
+const MIN_PERCENT = 36;
 const MAX_PERCENT = 50;
 /** Where to stay when the split makes no difference, as in short lines of poetry. */
 const USUAL_PERCENT = 45;

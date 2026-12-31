@@ -113,14 +113,12 @@ export const StropheBlock = ({
     () => {
       // Raised while hovered or focused, so a tooltip draws over the next strophe's buttons.
       const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent';
-      if (!stanzaExpanded) {
-        if (isParallel) return `${base} top-[2.5] right-2`;
-        return `${base} inset-0 flex items-center justify-center`;
-      }
+      // In a collapsed stanza the select button is all there is: in the middle of the box.
+      if (!stanzaExpanded) return `${base} inset-0 flex items-center justify-center`;
       // Select, heading and collapse sit in one evenly spaced row, at the end of the heading's.
       return `${base} top-2 ${ctxIsHebrew ? 'left-1' : 'right-1'} flex items-center`;
     },
-    [ctxIsHebrew, stanzaExpanded, isParallel]
+    [ctxIsHebrew, stanzaExpanded]
   );
   // Each button is the same square, so icons of different sizes still line
   // up on their centres.
