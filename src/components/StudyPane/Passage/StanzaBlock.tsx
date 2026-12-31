@@ -224,7 +224,7 @@ export const StanzaBlock = ({
           data-tour="stanza-heading"
           data-stanza-id={stanzaProps.stanzaId}
           dir="auto"
-          className={`w-full resize-none rounded border border-primary bg-transparent py-1 text-base font-semibold outline-none placeholder-shown:whitespace-nowrap ${headingAlignClass} ${headingReservedSidePaddingClass}`}
+          className={`block w-full resize-none rounded bg-transparent py-1 text-base ${isParallelMode ? '' : 'border border-primary'} font-semibold outline-none placeholder-shown:whitespace-nowrap ${headingAlignClass} ${headingReservedSidePaddingClass}`}
           style={{ color: contrastingForegroundColor }}
           placeholder={placeholderText}
         />
@@ -249,6 +249,18 @@ export const StanzaBlock = ({
       );
     }
 
+    const headingText = (
+      <span
+        className={`block w-full truncate text-base font-semibold ${!hasHeading ? 'italic opacity-0 transition-opacity group-hover:opacity-50' : ''} ${headingAlignClass}`}
+        dir="auto"
+        style={{ color: contrastingForegroundColor }}
+      >
+        {hasHeading ? stanzaProps.metadata?.title : placeholderText}
+      </span>
+    );
+    // In parallel the whole row is the button (see ParallelHeading).
+    if (isParallelMode) return <div className={`py-1 ${headingReservedSidePaddingClass}`}>{headingText}</div>;
+
     return (
       <button
         type="button"
@@ -258,13 +270,7 @@ export const StanzaBlock = ({
         className={`group flex w-full items-center rounded py-1 hover:bg-theme active:bg-transparent ${headingReservedSidePaddingClass}`}
         title={hasHeading ? "Edit heading" : "Add heading"}
       >
-        <span
-          className={`block w-full truncate text-base font-semibold ${!hasHeading ? 'italic opacity-0 transition-opacity group-hover:opacity-50' : ''} ${headingAlignClass}`}
-          dir="auto"
-          style={{ color: contrastingForegroundColor }}
-        >
-          {hasHeading ? stanzaProps.metadata?.title : placeholderText}
-        </span>
+        {headingText}
       </button>
     );
   };
@@ -299,10 +305,23 @@ export const StanzaBlock = ({
           language column instead (see below). */}
       {expanded && stanzaProps.strophes.length > 0 && !useCounterColumns && (
         ctxLanguageMode == LanguageMode.Parallel ? (
-          // In parallel mode, one heading, centred between the languages.
+          // In parallel mode, one heading, as wide as the strophes below it and a
+          // small gap clear of the stanza's border, its text centred between the languages.
           // One row tall even when empty (view mode, no heading), so the stanza's
           // collapse arrow never sits on the first strophe's.
-          <ParallelHeading ref={headingEditorAreaRef} className="min-h-8">
+          <ParallelHeading
+            ref={headingEditorAreaRef}
+            rowClassName="mt-1"
+            className="min-h-8"
+            editing={isEditingHeading}
+            onEdit={isEditingHeading || ctxInViewMode ? undefined : startEditing}
+            buttonProps={{
+              "data-tour": "stanza-heading",
+              "data-stanza-id": stanzaProps.stanzaId,
+              title: hasHeading ? "Edit heading" : "Add heading",
+              "aria-label": stanzaProps.metadata?.title || "Add stanza heading",
+            }}
+          >
             <div className="w-full max-w-3xl">{renderHeadingContent(isEditingHeading)}</div>
           </ParallelHeading>
         ) : (

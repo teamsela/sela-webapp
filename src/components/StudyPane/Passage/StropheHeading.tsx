@@ -99,6 +99,8 @@ export const StropheHeadingEditor = ({
       // The tutorial's bubble isn't the page, and this strophe's own heading
       // button closes the box itself (closing here first would reopen it).
       if (target.closest("[data-tour-ui]")) return;
+      // In parallel the box's frame is wider than the box.
+      if (target.closest("[data-heading-frame]")?.contains(el)) return;
       const headingButton = target.closest('[data-tour="strophe-heading-btn"]');
       if (headingButton && el.closest("[data-strophe-block]")?.contains(headingButton)) return;
       flushSync(() => el.blur());
@@ -137,7 +139,7 @@ export const StropheHeadingEditor = ({
       aria-label="Strophe heading"
       placeholder="Add strophe heading..."
       dir="auto"
-      className={`block w-full resize-none overflow-hidden rounded border border-primary bg-transparent px-1 py-px text-base font-semibold outline-none placeholder-shown:whitespace-nowrap placeholder:font-normal placeholder:italic placeholder:opacity-60 ${textClassName}`}
+      className={`block w-full resize-none overflow-hidden bg-transparent py-px text-base font-semibold outline-none placeholder-shown:whitespace-nowrap placeholder:font-normal placeholder:italic placeholder:opacity-60 ${textClassName}`}
       style={{ color }}
     />
   );

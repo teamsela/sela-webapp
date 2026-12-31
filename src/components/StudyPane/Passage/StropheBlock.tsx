@@ -27,11 +27,22 @@ const getLineRenderKey = (stropheId: number, line: StropheProps["lines"][number]
 const getWordRenderKey = (wordId: number, stanzaId: number, stropheId: number, lineId: number) =>
   `word-${wordId}-stanza-${stanzaId}-strophe-${stropheId}-line-${lineId}`;
 
-/** The row a strophe's heading sits in: no wider than the words, so it never stretches the strophe. */
-const HeadingRow = React.forwardRef<HTMLDivElement, { parallel: boolean; className: string; children: React.ReactNode }>(
-  function HeadingRow({ parallel, className, children }, ref) {
-    if (parallel) return <ParallelHeading ref={ref} className={className}>{children}</ParallelHeading>;
-    return <div ref={ref} className={`flex w-0 min-w-full items-center ${className}`}>{children}</div>;
+// A strophe's heading row reaches past the words, to just inside the strophe's border.
+const HEADING_ROW = "-mx-4";
+
+/** The row a strophe's heading sits in: takes its width from the strophe, so it never stretches it. */
+const HeadingRow = React.forwardRef<HTMLDivElement, {
+  parallel: boolean;
+  className: string;
+  /** In parallel, see ParallelHeading. */
+  editing?: boolean;
+  onEdit?: () => void;
+  buttonProps?: React.ComponentProps<typeof ParallelHeading>["buttonProps"];
+  children: React.ReactNode;
+}>(
+  function HeadingRow({ parallel, className, children, ...parallelProps }, ref) {
+    if (parallel) return <ParallelHeading ref={ref} rowClassName={`${HEADING_ROW} px-[15px]`} className={className} {...parallelProps}>{children}</ParallelHeading>;
+    return <div ref={ref} className={`flex w-0 min-w-[calc(100%+2rem)] items-center ${HEADING_ROW} ${className}`}>{children}</div>;
   }
 );
 
@@ -86,13 +97,15 @@ export const StropheBlock = ({
   );
 
   const headingWrapperClass = useMemo(
-    // The buttons share this row, so the heading keeps clear of them (on both
-    // sides in parallel, so it stays centred between the languages).
-    () => (isParallel ? 'px-16' : ctxIsHebrew ? 'pl-16 justify-end' : 'pr-16 justify-start'),
+    // The buttons share this row, so in parallel the heading keeps clear of them on
+    // both sides, which keeps it centred between the languages.
+    () => (isParallel ? 'px-16' : ''),
     [ctxIsHebrew, isParallel]
   );
   const headingAlignClass = useMemo(
-    () => (isParallel ? 'max-w-2xl text-center' : ctxIsHebrew ? 'text-right' : 'text-left'),
+    // In a single language the text starts level with the words (the row starts 1rem
+    // before them) and stops short of the buttons.
+    () => (isParallel ? 'max-w-2xl text-center' : ctxIsHebrew ? 'pl-16 pr-5 text-right' : 'pl-5 pr-16 text-left'),
     [ctxIsHebrew, isParallel]
   );
   const actionButtonWrapperClass = useMemo(
@@ -103,8 +116,8 @@ export const StropheBlock = ({
         if (isParallel) return `${base} top-[2.5] right-2`;
         return `${base} inset-0 flex items-center justify-center`;
       }
-      // Select, heading and collapse sit in one evenly spaced row.
-      return `${base} top-1 ${ctxIsHebrew ? 'left-0' : 'right-0'} flex items-center`;
+      // Select, heading and collapse sit in one evenly spaced row, at the end of the heading's.
+      return `${base} top-2 ${ctxIsHebrew ? 'left-1' : 'right-1'} flex items-center`;
     },
     [ctxIsHebrew, stanzaExpanded, isParallel]
   );
@@ -264,8 +277,6 @@ export const StropheBlock = ({
     headingAreaObserverRef.current = null;
   }, []);
 
-  const contentWidthClass = "w-full min-w-0";
-
   // With no heading, the buttons sit in the corner beside the first row of words,
   // which stops short of them. Every other row gets the full width.
   const hasHeadingRow = Boolean(stropheHeading) || editingHeading;
@@ -317,7 +328,7 @@ export const StropheBlock = ({
     if (!shouldRenderWordArea) return null;
     if (editingHeading) {
       return (
-        <HeadingRow ref={attachHeadingArea} parallel={isParallel} className={`min-h-7 ${headingWrapperClass}`}>
+        <HeadingRow ref={attachHeadingArea} parallel={isParallel} editing className={`min-h-7 ${headingWrapperClass}`}>
           <StropheHeadingEditor
             value={headingDraft}
             onChange={setHeadingDraft}
@@ -325,28 +336,38 @@ export const StropheBlock = ({
             onCancel={() => setEditingHeading(false)}
             stropheId={stropheProps.stropheId}
             color={contrastingForegroundColor}
-            textClassName={headingAlignClass}
+            textClassName={`${headingAlignClass} ${isParallel ? '' : 'rounded border border-primary'}`}
           />
         </HeadingRow>
       );
     }
     if (!stropheHeading) return null;
     const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold ${headingAlignClass}`;
+    const plainHeading = (
+      <span className={headingTextClass} dir="auto" style={{ color: contrastingForegroundColor }}>
+        {stropheHeading}
+      </span>
+    );
+    const buttonProps = {
+      onMouseDown: (e: React.MouseEvent) => e.stopPropagation(),
+      "data-tour": "strophe-heading-text",
+      "data-strophe-id": stropheProps.stropheId,
+      title: "Edit heading",
+    };
     return (
-      <HeadingRow ref={attachHeadingArea} parallel={isParallel} className={`min-h-7 ${headingWrapperClass}`}>
-        {ctxInViewMode ? (
-          <span className={headingTextClass} dir="auto" style={{ color: contrastingForegroundColor }}>
-            {stropheHeading}
-          </span>
-        ) : (
+      <HeadingRow
+        ref={attachHeadingArea}
+        parallel={isParallel}
+        className={`min-h-7 ${headingWrapperClass}`}
+        onEdit={ctxInViewMode ? undefined : startEditingHeading}
+        buttonProps={{ ...buttonProps, "aria-label": stropheHeading }}
+      >
+        {ctxInViewMode || isParallel ? plainHeading : (
           <button
             type="button"
             onClick={startEditingHeading}
-            onMouseDown={(e) => e.stopPropagation()}
-            data-tour="strophe-heading-text"
-            data-strophe-id={stropheProps.stropheId}
-            title="Edit heading"
-            className={`${headingTextClass} rounded px-1 py-0.5 hover:bg-theme active:bg-transparent`}
+            {...buttonProps}
+            className={`${headingTextClass} min-h-7 rounded py-0.5 hover:bg-theme active:bg-transparent`}
             dir="auto"
             style={{ color: contrastingForegroundColor }}
           >
@@ -481,7 +502,7 @@ export const StropheBlock = ({
           </span>
         </HeadingRow>
       )}
-      <div className={!shouldRenderWordArea ? 'hidden' : isParallel ? 'col-span-full grid grid-cols-[subgrid]' : `${contentWidthClass} overflow-x-auto`}>
+      <div className={!shouldRenderWordArea ? 'hidden' : isParallel ? 'col-span-full grid grid-cols-[subgrid]' : '-mx-4 min-w-0 overflow-x-auto px-4'}>
         {/* Wrapped, the counts beside a single language keep in step with it. */}
         {ctxWrapText && !isParallel && (stropheHeading || editingHeading)
           ? <VerseRow rowKey={-firstWordId}>{renderStropheHeading()}</VerseRow>
