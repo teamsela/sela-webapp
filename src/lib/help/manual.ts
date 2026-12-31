@@ -302,14 +302,14 @@ export const MANUAL: ManualPart[] = [
             title: "How do I make the passage wider or narrower?",
             icon: "width-full",
             button: "Text width",
-            steps: ["Click the text width button to switch between {{width-compact}} compact and {{width-full}} full width.", "For any width in between, drag the grey bar on the left or right edge of a stanza. Double-click the edge to go back to compact."],
+            steps: ["Click the text width button to switch between {{width-compact}} compact and {{width-full}} full width.", "For any width in between, drag the left or right edge of a stanza; it turns blue under the mouse. Double-click the edge to go back to compact."],
             result: "The whole passage takes the new width, and it is saved with the study. With a wide passage and a smaller zoom you can see much of a chapter at once.",
             details: [
               "With stanzas stacked horizontally, full width shares the screen among them. Drag the edge between two stanzas to give them all that width.",
               "Lines of poetry never break. A wider passage only gives them more white space, and it can't get narrower than its longest line.",
               "At full width, the lines wrap again when a side panel opens or closes. Compact lines usually stay as they are.",
             ],
-            needs: "The bars to drag need a screen wider than a phone's.",
+            needs: "Dragging needs a screen wider than a phone's.",
             keywords: ["width", "resize", "drag", "wide", "full screen", "whole chapter", "margins"],
           },
           {

@@ -62,7 +62,6 @@ export const WidthHandle = ({ side, sharesScreen }: {
       aria-label="Text width"
       aria-valuetext={ctxReadingWidth === "full" ? "Full width" : ctxReadingWidth === undefined ? "Compact" : `${ctxReadingWidth} pixels`}
       tabIndex={0}
-      title="Drag to change the width of the text. Double-click to reset."
       className={`group/width absolute inset-y-0 z-[2] hidden w-4 cursor-col-resize touch-none outline-none sm:block ${side === "left" ? "-left-[9px]" : "-right-[9px]"}`}
       // Not the start of a selection.
       onMouseDown={(event) => { event.preventDefault(); event.stopPropagation(); }}
@@ -103,9 +102,8 @@ export const WidthHandle = ({ side, sharesScreen }: {
         save(draggedWidth(width + (wider ? KEY_STEP : -KEY_STEP), room, least));
       }}
     >
-      <div className={`mx-auto h-full w-[3px] rounded-full bg-primary transition-opacity group-hover/width:opacity-100 group-focus-visible/width:opacity-100 ${dragging ? "opacity-100" : "opacity-0"}`} />
-      {/* Shows that the edge can be dragged, near the top as a stanza can be taller than the screen. */}
-      <div aria-hidden="true" className={`absolute left-1/2 top-[min(50%,220px)] h-12 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-body ring-2 ring-[#F1F5F9] transition-opacity group-hover/width:opacity-0 ${dragging ? "opacity-0" : ""}`} />
+      {/* Lies on the border, between its rounded corners. */}
+      <div className={`absolute inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-primary transition-opacity group-hover/width:opacity-100 group-focus-visible/width:opacity-100 ${dragging ? "opacity-100" : "opacity-0"}`} />
     </div>
   );
 };
