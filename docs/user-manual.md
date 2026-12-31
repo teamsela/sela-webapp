@@ -171,7 +171,7 @@ The View buttons only change how the passage is laid out, never where a line, st
 
 #### Why do some lines wrap and others not?
 
-**You'll see:** A verse divided into lines is poetry: each line stays on one row, and the boxes are as wide as the longest. A verse with no line divisions, as in narrative, wraps at a comfortable reading width.
+**You'll see:** In poetry each line stays on one row, and the boxes are as wide as the longest. Any verse divided into lines counts as poetry, and so does a one-line verse among them. Narrative wraps at a comfortable reading width.
 
 **Good to know:**
 

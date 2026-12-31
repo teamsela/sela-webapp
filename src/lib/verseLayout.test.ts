@@ -78,19 +78,22 @@ describe("verse layout", () => {
     expect(hangs(passage("21:1 abcd", "21:2 ef"), "leviticus", { 3: { lineBreak: true } })).toEqual([true, true, false]);
   });
 
-  it("keeps the lines of a divided verse on one row, and lets an undivided verse wrap", () => {
+  it("keeps the lines of poetry on one row, and lets prose wrap", () => {
     const oneRow = (words: WordProps[], book: string, meta: StudyMetadata["words"] = {}) =>
       mergeData(words, { words: meta } as StudyMetadata, book)
         .stanzaProps.flatMap((s) => s.strophes).flatMap((s) => s.lines).map((l) => Boolean(l.oneRow));
     // A poem inside a narrative.
     expect(oneRow(passage("4:22 ab", "4:23 cd/ef", "4:25 gh"), "genesis")).toEqual([false, true, true, false]);
-    // A psalm's title is one undivided line.
-    expect(oneRow(passage("1:1 ab", "1:2 cd/ef"), "psalms")).toEqual([false, true, true]);
+    // One-line verses among poetry: Psalm 52:6, and in a prophet between two divided verses.
+    expect(oneRow(passage("52:5 ab/cd", "52:6 ef", "52:7 gh/ij"), "psalms").every(Boolean)).toBe(true);
+    expect(oneRow(passage("40:1 ab/cd", "40:2 e", "40:3 fg/h"), "isaiah").every(Boolean)).toBe(true);
+    // Unless too long, as some titles of psalms are.
+    expect(oneRow(passage("1:1 abcdefghijklm", "1:2 no/pq"), "psalms")).toEqual([false, true, true]);
     // A paragraph break inside a prose verse is not a line division.
     expect(oneRow(passage("2:4 ab¶cd", "2:5 ef"), "genesis").every((kept) => !kept)).toBe(true);
-    // The user divides verse 1, or merges a verse back into one line.
+    // The user divides verse 1, or merges a verse of poetry into one line.
     expect(oneRow(passage("21:1 abcd", "21:2 ef"), "leviticus", { 3: { lineBreak: true } })).toEqual([true, true, false]);
-    expect(oneRow(passage("1:1 ab/cd", "1:2 ef/gh"), "psalms", { 3: { ignoreNewLine: true } })).toEqual([false, true, true]);
+    expect(oneRow(passage("1:1 ab/cd", "1:2 ef/gh"), "psalms", { 3: { ignoreNewLine: true } })).toEqual([true, true, true]);
     // A strophe or stanza may start in the middle of a verse.
     expect(oneRow(passage("1:1 ab/cd"), "psalms", { 3: { stanzaDiv: true } })).toEqual([true, true]);
     // Too long for a line of poetry.

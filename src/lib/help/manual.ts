@@ -329,7 +329,7 @@ export const MANUAL: ManualPart[] = [
             id: "wrap",
             title: "Why do some lines wrap and others not?",
             steps: [],
-            result: "A verse divided into lines is poetry: each line stays on one row, and the boxes are as wide as the longest. A verse with no line divisions, as in narrative, wraps at a comfortable reading width.",
+            result: "In poetry each line stays on one row, and the boxes are as wide as the longest. Any verse divided into lines counts as poetry, and so does a one-line verse among them. Narrative wraps at a comfortable reading width.",
             details: [
               "To keep part of a long verse on its own row, divide it with {{line-new}} New line.",
               "When poetry is wider than the screen, scroll sideways. The strophe and stanza buttons stay in reach, and collapsing a wide strophe gives its room back.",
