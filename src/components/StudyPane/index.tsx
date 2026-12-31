@@ -290,7 +290,8 @@ const StudyPane = ({
   const { vocalization } = useUserPreferences();
   const [openSections, setOpenSections] = useState<Record<string, PanelSectionValue>>({});
   const panelSections = useMemo(() => ({ open: openSections, setOpen: setOpenSections }), [openSections]);
-  const [infoPaneWidth, setInfoPaneWidth] = useState(360);
+  // Kept here so the panel reopens at the width it was dragged to.
+  const [draggedInfoPaneWidth, setDraggedInfoPaneWidth] = useState<number | null>(null);
   const [structureUpdateType, setStructureUpdateType] = useState(StructureUpdateType.none);
   const [initialPgnHighlight] = useState(() =>
     getPersonGenderNumberHighlightState(_initialStudyMetadata, passageData.bibleData),
@@ -933,8 +934,8 @@ const StudyPane = ({
                 <InfoPane
                   infoPaneAction={infoPaneAction}
                   setInfoPaneAction={setInfoPaneAction}
-                  infoPaneWidth={infoPaneWidth}
-                  setInfoPaneWidth={setInfoPaneWidth}
+                  draggedWidth={draggedInfoPaneWidth}
+                  setDraggedWidth={setDraggedInfoPaneWidth}
                 />
               )
           }

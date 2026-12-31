@@ -6,77 +6,45 @@ import Motif from "./Motif/index";
 import Syntax from "./Syntax/index";
 import Sounds from "./Sounds";
 import Layers from "./Layers";
+import { infoPaneLimits, infoPaneWidth } from "@/lib/infoPaneWidth";
 import { InfoPaneActionType } from "@/lib/types";
 
 const InfoPane = ({
   infoPaneAction,
   setInfoPaneAction,
-  infoPaneWidth,
-  setInfoPaneWidth,
+  draggedWidth,
+  setDraggedWidth,
 }: {
   infoPaneAction: InfoPaneActionType;
   setInfoPaneAction: (arg: InfoPaneActionType) => void;
-  infoPaneWidth: number;
-  setInfoPaneWidth: (width: number) => void;
+  /** The width the user dragged the panel to; null until they do. */
+  draggedWidth: number | null;
+  setDraggedWidth: (width: number) => void;
 }) => {
-  const [viewportWidth, setViewportWidth] = useState<number | null>(null);
+  // The panel only opens on a click, so it never renders on the server.
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    const updateViewportWidth = () => {
-      setViewportWidth(window.innerWidth);
-    };
-
-    updateViewportWidth();
+    const updateViewportWidth = () => setViewportWidth(window.innerWidth);
     window.addEventListener("resize", updateViewportWidth);
-
-    return () => {
-      window.removeEventListener("resize", updateViewportWidth);
-    };
+    return () => window.removeEventListener("resize", updateViewportWidth);
   }, []);
 
-  useEffect(() => {
-    if (viewportWidth === null) {
-      return;
-    }
-
-    const minWidth = viewportWidth / 4;
-    const maxWidth = viewportWidth / 2;
-    const clampedWidth = Math.min(maxWidth, Math.max(minWidth, infoPaneWidth));
-
-    if (clampedWidth !== infoPaneWidth) {
-      setInfoPaneWidth(clampedWidth);
-    }
-  }, [viewportWidth, infoPaneWidth, setInfoPaneWidth]);
-
-  const minWidth = viewportWidth ? viewportWidth / 4 : undefined;
-  const maxWidth = viewportWidth ? viewportWidth / 2 : undefined;
+  const { min: minWidth, max: maxWidth } = infoPaneLimits(viewportWidth);
+  const width = infoPaneWidth(viewportWidth, draggedWidth);
 
   const handleClick = () => {
     setInfoPaneAction(InfoPaneActionType.none);
   };
 
   const handleResizeStart = (event: MouseEvent<HTMLDivElement>) => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
     event.preventDefault();
     const startX = event.clientX;
-    const startWidth = infoPaneWidth;
+    const startWidth = width;
 
     const handleMouseMove = (moveEvent: globalThis.MouseEvent) => {
       const deltaX = moveEvent.clientX - startX;
-      const currentMinWidth = viewportWidth ? viewportWidth / 4 : 0;
-      const currentMaxWidth = viewportWidth ? viewportWidth / 2 : Infinity;
-      const newWidth = Math.min(
-        currentMaxWidth,
-        Math.max(currentMinWidth, startWidth - deltaX)
-      );
-      setInfoPaneWidth(newWidth);
+      setDraggedWidth(infoPaneWidth(viewportWidth, startWidth - deltaX));
     };
 
     const handleMouseUp = () => {
@@ -99,7 +67,7 @@ const InfoPane = ({
         flexShrink: 0,
         minWidth,
         maxWidth,
-        width: infoPaneWidth,
+        width,
       }}
     >
       <div
