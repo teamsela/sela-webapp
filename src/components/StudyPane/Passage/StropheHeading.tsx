@@ -40,6 +40,8 @@ export const useSaveStropheHeading = (stropheId: number, firstWordId: number, la
   );
 };
 
+export const STROPHE_HEADING_PLACEHOLDER = "Add strophe heading...";
+
 // The text box a heading is typed in. Enter keeps it, Escape drops the edit.
 export const StropheHeadingEditor = ({
   value,
@@ -137,7 +139,7 @@ export const StropheHeadingEditor = ({
       data-tour="strophe-heading"
       data-strophe-id={stropheId}
       aria-label="Strophe heading"
-      placeholder="Add strophe heading..."
+      placeholder={STROPHE_HEADING_PLACEHOLDER}
       dir="auto"
       className={`block w-full resize-none overflow-hidden bg-transparent py-px text-base font-semibold outline-none placeholder-shown:whitespace-nowrap placeholder:font-normal placeholder:italic placeholder:opacity-60 ${textClassName}`}
       style={{ color }}

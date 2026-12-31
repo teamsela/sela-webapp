@@ -11,12 +11,13 @@ import { LanguageContext } from './PassageBlock';
 import { ParallelHeading } from "./ParallelHeading";
 import { WordRow } from "./WordRow";
 import { StropheAlignContext } from './stropheAlign';
-import { StropheHeadingEditor, useSaveStropheHeading } from './StropheHeading';
+import { STROPHE_HEADING_PLACEHOLDER, StropheHeadingEditor, useSaveStropheHeading } from './StropheHeading';
 import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
 import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
 import { groupVerseRows, indentsOverflow } from '@/lib/verseLayout';
 import { ParallelCountBox } from './ParallelCounts';
+import { HeadingWidth } from './HeadingWidth';
 import { ParallelVerse } from './ParallelVerse';
 import { VerseRow } from './VerseRow';
 
@@ -515,6 +516,10 @@ export const StropheBlock = ({
         <></>
       }
       </div>
+      {/* The heading's padding and buttons (98px) and its frame, less the 32px it reaches past the words. */}
+      {!isParallel && stanzaExpanded && hasHeadingRow && (
+        <HeadingWidth text={editingHeading ? headingDraft || STROPHE_HEADING_PLACEHOLDER : stropheHeading} reserve={70} />
+      )}
       {shouldShowCollapsedHeading && (
         <HeadingRow parallel={isParallel} className={headingWrapperClass}>
           <span

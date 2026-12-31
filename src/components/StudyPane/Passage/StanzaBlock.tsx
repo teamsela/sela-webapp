@@ -4,6 +4,7 @@ import React, { useContext, useEffect, useState, useRef, useMemo } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "..";
 import { READING_WIDTH } from "./readingWidth";
 import { COUNT_ROOM, ParallelCountLabel } from "./ParallelCounts";
+import { HeadingWidth } from "./HeadingWidth";
 import { ParallelHeading } from "./ParallelHeading";
 import { StropheBlock } from "./StropheBlock";
 import { CounterLabel, CounterStropheBlock } from "./CounterStropheBlock";
@@ -168,6 +169,12 @@ export const StanzaBlock = ({
   // Heading display helpers
   const hasHeading = Boolean(stanzaProps.metadata?.title);
   const placeholderText = "Add stanza heading...";
+
+  // Room for the heading in a single language: its padding, its frame while typed in
+  // and the collapse button.
+  const headingWidth = expanded && !isParallelMode && (isEditingHeading || hasHeading)
+    ? <HeadingWidth text={isEditingHeading ? editHeadingValue || placeholderText : stanzaProps.metadata?.title ?? ""} reserve={60} />
+    : null;
 
   const renderArrow = () => {
     if (shouldStackStanzas) {
@@ -375,10 +382,12 @@ export const StanzaBlock = ({
           <div className="flex flex-col flex-1 min-w-0">
             <div
               ref={headingEditorAreaRef}
-              className={`flex h-10 items-center ${headingEndClass} ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
+              // Takes the column's width without asking for any (HeadingWidth does that).
+              className={`flex h-10 w-0 min-w-full items-center ${headingEndClass} ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
             >
               {renderHeadingContent(isEditingHeading)}
             </div>
+            {headingWidth}
             {stanzaProps.strophes.map((strophe) => (
               <StropheBlock
                 stropheProps={strophe}
@@ -390,6 +399,7 @@ export const StanzaBlock = ({
         </div>
       ) : (
         <div className={`flex flex-col ${shouldStackStanzas ? 'w-full min-w-0' : ''}`}>
+        {headingWidth}
         {
             stanzaProps.strophes.map((strophe) => {
                 return (
