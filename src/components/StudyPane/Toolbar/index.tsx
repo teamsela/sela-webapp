@@ -33,7 +33,7 @@ const Group = ({
   last?: boolean;
   children: React.ReactNode;
 }) => (
-  <div className={`flex min-w-[74px] flex-col items-center px-2 max-[1420px]:px-1 border-stroke ${last ? "" : "border-r"}`} data-tour={tour}>
+  <div className={`flex flex-col items-center px-2 max-[1420px]:px-1 border-stroke ${last ? "" : "border-r"}`} data-tour={tour}>
     <div className="flex h-4 w-full items-center">
       <ButtonInfoModal section={section} activeSection={info.activeSection} setActiveSection={info.setActiveSection} />
     </div>
@@ -75,10 +75,10 @@ const Toolbar = ({
             <div className="flex flex-row items-center justify-between space-x-4">
               <div className="flex h-8 items-center gap-1">
                 <ScaleDropDown setScaleValue={setScaleValue} />
-                <LanguageSwitcher />
-                <span className="mx-1 h-5 w-px shrink-0 bg-stroke" aria-hidden="true" />
                 <StanzaLayoutBtn />
                 <UniformWidthBtn setBoxStyle={setBoxStyle} />
+                <span className="mx-1 h-5 w-px shrink-0 bg-stroke" aria-hidden="true" />
+                <LanguageSwitcher />
               </div>
               <div className="flex h-8 items-center justify-end gap-3">
                 {
@@ -96,14 +96,12 @@ const Toolbar = ({
                 <UndoBtn />
                 <RedoBtn />
               </Group>
-              <Group section="Zoom" info={info}>
+              <Group section="Display" info={info}>
                 <ScaleDropDown setScaleValue={setScaleValue} />
+                <StanzaLayoutBtn />
               </Group>
               <Group section="Language" tour="group-language" info={info}>
                 <LanguageSwitcher />
-              </Group>
-              <Group section="View" tour="group-view" info={info}>
-                <StanzaLayoutBtn />
               </Group>
               <Group section="Color" tour="group-format" info={info}>
                 <ColorActionBtn colorAction={ColorActionType.colorFill} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />

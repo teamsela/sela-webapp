@@ -270,8 +270,9 @@ export const MANUAL: ManualPart[] = [
         ],
       },
       {
-        id: "zoom",
-        title: "Zoom",
+        id: "display",
+        title: "Display",
+        intro: ["These only change how the passage looks, never where a line, strophe or stanza starts."],
         topics: [
           {
             id: "zoom",
@@ -280,37 +281,6 @@ export const MANUAL: ManualPart[] = [
             result: "Only the passage changes size; the toolbar and panels stay the same.",
             keywords: ["zoom", "scale", "size", "enlarge", "reduce"],
           },
-        ],
-      },
-      {
-        id: "language-display",
-        title: "Language",
-        intro: ["Three buttons choose which text is shown. They never change the study."],
-        topics: [
-          {
-            id: "language",
-            title: "How do I switch between English and Hebrew?",
-            icon: "lang-both",
-            steps: [
-              "Click {{lang-hebrew}} Hebrew, {{lang-both}} both side by side, or {{lang-english}} English.",
-              "With the Hebrew showing, click the arrow {{lang-arrow}} on the {{lang-hebrew}} button to choose Hebrew text or a transliteration.",
-            ],
-            result: "Your colors and divisions are the same in every view.",
-            details: [
-              "No arrow on {{lang-hebrew}}? It shows only while the Hebrew is on screen.",
-              "Sound, letter and affix highlights show only in the Hebrew or transliteration.",
-            ],
-            keywords: ["english", "hebrew", "parallel", "side by side", "both", "transliteration", "OHB", "language"],
-          },
-        ],
-      },
-      {
-        id: "view-options",
-        title: "View",
-        intro: [
-          "The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.",
-        ],
-        topics: [
           {
             id: "stanza-stack",
             title: "How do I stack stanzas, or set them side by side?",
@@ -336,6 +306,28 @@ export const MANUAL: ManualPart[] = [
               "On a phone every line wraps. In poetry, an indented row is the rest of the line above, not a new line.",
             ],
             keywords: ["wrap", "word wrap", "reader view", "read mode", "paragraph", "verse by verse", "scroll", "width"],
+          },
+        ],
+      },
+      {
+        id: "language-display",
+        title: "Language",
+        intro: ["Three buttons choose which text is shown. They never change the study."],
+        topics: [
+          {
+            id: "language",
+            title: "How do I switch between English and Hebrew?",
+            icon: "lang-both",
+            steps: [
+              "Click {{lang-hebrew}} Hebrew, {{lang-both}} both side by side, or {{lang-english}} English.",
+              "With the Hebrew showing, click the arrow {{lang-arrow}} on the {{lang-hebrew}} button to choose Hebrew text or a transliteration.",
+            ],
+            result: "Your colors and divisions are the same in every view.",
+            details: [
+              "No arrow on {{lang-hebrew}}? It shows only while the Hebrew is on screen.",
+              "Sound, letter and affix highlights show only in the Hebrew or transliteration.",
+            ],
+            keywords: ["english", "hebrew", "parallel", "side by side", "both", "transliteration", "OHB", "language"],
           },
         ],
       },

@@ -4,12 +4,12 @@ import { BsInfoCircle } from "react-icons/bs";
 
 import { ManualInfoDialog } from "@/components/Help/ManualInfoDialog";
 
-export type InfoModalSection = "Zoom" | "History" | "Color" | "Word Box" | "Line" | "Strophe" | "Stanza" | "Language" | "View";
+export type InfoModalSection = "Display" | "History" | "Color" | "Word Box" | "Line" | "Strophe" | "Stanza" | "Language";
 
 // Each toolbar group's ⓘ opens that group's section of the manual
 // (src/lib/help/manual.ts), so the pop-up and the Help manual say the same.
 const MANUAL_SECTION: Record<InfoModalSection, string> = {
-  Zoom: "zoom",
+  Display: "display",
   History: "undo-redo",
   Color: "color",
   "Word Box": "word-box",
@@ -17,7 +17,6 @@ const MANUAL_SECTION: Record<InfoModalSection, string> = {
   Strophe: "strophe",
   Stanza: "stanza",
   Language: "language-display",
-  View: "view-options",
 };
 
 type ButtonInfoModalProps = {

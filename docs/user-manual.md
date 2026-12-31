@@ -127,7 +127,9 @@ The buttons above the passage. To change words or strophes, select them first, t
 
 **Works when:** A change you just undid.
 
-### Zoom
+### Display
+
+These only change how the passage looks, never where a line, strophe or stanza starts.
 
 #### How do I zoom in or out?
 
@@ -135,26 +137,6 @@ The buttons above the passage. To change words or strophes, select them first, t
 2. Or click the percentage and pick 25% to 200%.
 
 **You'll see:** Only the passage changes size; the toolbar and panels stay the same.
-
-### Language
-
-Three buttons choose which text is shown. They never change the study.
-
-#### How do I switch between English and Hebrew?
-
-1. Click `א` Hebrew, `אA` both side by side, or `A` English.
-2. With the Hebrew showing, click the arrow `⌄` on the `א` button to choose Hebrew text or a transliteration.
-
-**You'll see:** Your colors and divisions are the same in every view.
-
-**Good to know:**
-
-- No arrow on `א`? It shows only while the Hebrew is on screen.
-- Sound, letter and affix highlights show only in the Hebrew or transliteration.
-
-### View
-
-The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.
 
 #### How do I stack stanzas, or set them side by side?
 
@@ -178,6 +160,22 @@ The View buttons only change how the passage is laid out, never where a line, st
 - To keep part of a long verse on its own row, divide it with `New line`.
 - When poetry is wider than the screen, scroll sideways. The strophe and stanza buttons stay in reach, and collapsing a wide strophe gives its room back.
 - On a phone every line wraps. In poetry, an indented row is the rest of the line above, not a new line.
+
+### Language
+
+Three buttons choose which text is shown. They never change the study.
+
+#### How do I switch between English and Hebrew?
+
+1. Click `א` Hebrew, `אA` both side by side, or `A` English.
+2. With the Hebrew showing, click the arrow `⌄` on the `א` button to choose Hebrew text or a transliteration.
+
+**You'll see:** Your colors and divisions are the same in every view.
+
+**Good to know:**
+
+- No arrow on `א`? It shows only while the Hebrew is on screen.
+- Sound, letter and affix highlights show only in the Hebrew or transliteration.
 
 ### Color
 
