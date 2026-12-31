@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { infoPaneWidth, roomBesidePanel } from "./infoPaneWidth";
+import { infoPaneWidth, roomBesidePanel, stopAtPassage } from "./infoPaneWidth";
 
 describe("infoPaneWidth", () => {
   it("opens as wide as the passage leaves room for", () => {
@@ -20,6 +20,13 @@ describe("infoPaneWidth", () => {
     expect(infoPaneWidth(1280, null, 1300)).toBe(432);
     expect(infoPaneWidth(1920, null, 1488)).toBe(576);
     expect(infoPaneWidth(1280, 500, 894)).toBe(500);
+  });
+
+  it("stops at the longest line of poetry when dragged, unless pulled on", () => {
+    expect(stopAtPassage(500, 1440, 894)).toBe(500);
+    expect(stopAtPassage(560, 1440, 894)).toBe(530);
+    expect(stopAtPassage(600, 1440, 894)).toBe(600);
+    expect(stopAtPassage(560, 1440, undefined)).toBe(560);
   });
 
   it("leaves room for text at its reading width", () => {

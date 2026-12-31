@@ -307,7 +307,7 @@ export const MANUAL: ManualPart[] = [
             details: [
               "With stanzas stacked horizontally, full width shares the screen among them. Drag the edge between two stanzas to give them all that width.",
               "Lines of poetry never break. A wider passage only gives them more white space, and it can't get narrower than its longest line.",
-              "At full width, the lines wrap again when a side panel opens or closes. Compact lines usually stay as they are.",
+              "A side panel pushes the passage inward as you drag it wider. Lines of poetry can't shrink, so the panel stops at the longest one; pull further to go past it.",
             ],
             needs: "Dragging needs a screen wider than a phone's.",
             keywords: ["width", "resize", "drag", "wide", "full screen", "whole chapter", "margins"],

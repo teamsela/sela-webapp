@@ -17,15 +17,32 @@ export const infoPaneLimits = (viewport: number) => ({ min: viewport / 4, max: v
 /** The passage's margins and its scroll bar. */
 const PASSAGE_EDGES = 32;
 
+/** How far the panel must be pulled past the passage's longest line before it follows. */
+const RESISTANCE = 48;
+
+/** The widest the panel can be without the passage having to scroll. */
+const widthBeside = (viewport: number, passage: number) => Math.floor(viewport - passage - PASSAGE_EDGES / 2);
+
+/**
+ * Where a drag of the panel's edge ends up. Prose makes room and so does white space, but
+ * a line of poetry can't: there the panel stops, unless it is pulled on well past it.
+ * `passage`: what the passage can't do without, if anything.
+ */
+export const stopAtPassage = (width: number, viewport: number, passage: number | undefined): number => {
+  if (passage === undefined) return width;
+  const stop = widthBeside(viewport, passage);
+  return width > stop && width < stop + RESISTANCE ? stop : width;
+};
+
 /**
  * The panel's width: as the user dragged it (null if they haven't), within its limits.
- * `passage`: how wide the passage is with its margins. Poetry can't shrink, so the
+ * `passage`: what the passage can't do without, if anything (poetry can't shrink). The
  * panel opens narrower if that is enough to keep the passage from scrolling sideways.
  */
 export const infoPaneWidth = (viewport: number, dragged: number | null, passage = 0): number => {
   const { min, max } = infoPaneLimits(viewport);
   const roomy = Math.min(viewport - PASSAGE_ROOM, Math.max(COMFORTABLE, viewport * 0.3));
-  const besidePassage = viewport - passage - PASSAGE_EDGES / 2;
+  const besidePassage = widthBeside(viewport, passage);
   const fitting = besidePassage >= Math.max(min, SMALLEST_DEFAULT) ? Math.min(roomy, besidePassage) : roomy;
   const width = dragged ?? Math.max(SMALLEST_DEFAULT, fitting);
   return Math.min(max, Math.max(min, width));

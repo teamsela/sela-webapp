@@ -1,4 +1,4 @@
-import { MouseEvent, useContext, useEffect, useState } from "react";
+import { MouseEvent, useEffect, useState } from "react";
 import { MdClose } from "react-icons/md";
 
 import Structure from "./Structure";
@@ -6,10 +6,9 @@ import Motif from "./Motif/index";
 import Syntax from "./Syntax/index";
 import Sounds from "./Sounds";
 import Layers from "./Layers";
-import { infoPaneLimits, infoPaneWidth } from "@/lib/infoPaneWidth";
+import { infoPaneLimits, infoPaneWidth, stopAtPassage } from "@/lib/infoPaneWidth";
 import { InfoPaneActionType } from "@/lib/types";
-import { FormatContext } from "..";
-import { holdPassageWidth } from "../Passage/holdPassageWidth";
+import { lockedPassageWidth } from "../Passage/lockedPassageWidth";
 
 const InfoPane = ({
   infoPaneAction,
@@ -23,8 +22,6 @@ const InfoPane = ({
   draggedWidth: number | null;
   setDraggedWidth: (width: number) => void;
 }) => {
-  const { ctxReadingWidth } = useContext(FormatContext);
-
   // The panel only opens on a click, so it never renders on the server.
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
 
@@ -35,8 +32,7 @@ const InfoPane = ({
   }, []);
 
   const { min: minWidth, max: maxWidth } = infoPaneLimits(viewportWidth);
-  // How wide the passage is when the panel opens. Prose fills the screen here and wraps to fit.
-  const [passageWidth] = useState(() => document.querySelector("#selaPassage > *")?.getBoundingClientRect().width);
+  const [passageWidth] = useState(lockedPassageWidth);
   const width = infoPaneWidth(viewportWidth, draggedWidth, passageWidth);
 
   const handleClick = () => {
@@ -47,18 +43,22 @@ const InfoPane = ({
     event.preventDefault();
     const startX = event.clientX;
     const startWidth = width;
-    // Text wider than the usual would wrap anew at every step of the drag.
-    const releasePassage = ctxReadingWidth === undefined ? undefined : holdPassageWidth();
+    const lockedWidth = lockedPassageWidth();
+    // The pointer can run ahead of the panel, over the passage, which shouldn't respond.
+    const passageArea = document.querySelector<HTMLElement>("[data-tour='passage-area']");
+    if (passageArea) passageArea.style.pointerEvents = "none";
+    document.body.style.cursor = "col-resize";
 
     const handleMouseMove = (moveEvent: globalThis.MouseEvent) => {
       const deltaX = moveEvent.clientX - startX;
-      setDraggedWidth(infoPaneWidth(viewportWidth, startWidth - deltaX));
+      setDraggedWidth(infoPaneWidth(viewportWidth, stopAtPassage(startWidth - deltaX, viewportWidth, lockedWidth)));
     };
 
     const handleMouseUp = () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseup", handleMouseUp);
-      releasePassage?.();
+      if (passageArea) passageArea.style.pointerEvents = "";
+      document.body.style.cursor = "";
     };
 
     window.addEventListener("mousemove", handleMouseMove);
