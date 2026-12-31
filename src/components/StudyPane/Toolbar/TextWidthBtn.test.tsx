@@ -16,14 +16,13 @@ import { FormatContext } from "../index";
 
 const metadata = { words: {} } as StudyMetadata;
 
-const Harness = ({ oneRow = false, viewOnly = false }) => {
+const Harness = ({ viewOnly = false }) => {
   const [width, setWidth] = useState(metadata.readingWidth);
   return (
     <FormatContext.Provider
       value={{
         ctxReadingWidth: width,
         ctxSetReadingWidth: setWidth,
-        ctxPassageProps: { stanzaProps: [{ strophes: [{ lines: [{ oneRow }] }] }] },
         ctxStudyId: "s1",
         ctxStudyMetadata: metadata,
         ctxInViewMode: viewOnly,
@@ -64,11 +63,8 @@ describe("TextWidthBtn", () => {
     expect(metadata.readingWidth).toBe("full");
   });
 
-  it("can't be used for poetry, and doesn't save in view mode", () => {
-    const { rerender } = render(<Harness oneRow />);
-    expect(button().getAttribute("aria-disabled")).toBe("true");
-
-    rerender(<Harness viewOnly />);
+  it("doesn't save in view mode", () => {
+    render(<Harness viewOnly />);
     fireEvent.click(button());
     expect(name()).toMatch(/^Full width/);
     expect(updateMetadataInDb).not.toHaveBeenCalled();

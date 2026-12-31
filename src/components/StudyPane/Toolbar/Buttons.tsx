@@ -13,7 +13,7 @@ import {
   stanzaTargets,
   structureAvailability,
   undoAvailability,
-  stanzaLayoutAvailability, textWidthAvailability,
+  stanzaLayoutAvailability,
 } from "@/lib/toolbarAvailability";
 
 import { SwatchesPicker } from 'react-color';
@@ -22,8 +22,6 @@ import React, { useContext, useEffect, useCallback, useRef, useState } from 'rea
 
 import { FormatContext, cloneHighlightCache, cloneWordsColorMap } from '../index';
 import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType, ColorPickerProps, LanguageMode, StructureUpdateType } from "@/lib/types";
-import { hasProse } from "@/lib/verseLayout";
-import { useIsPhone } from "../Passage/useIsPhone";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 
 import { ColorSource, StudyMetadata, StropheProps, WordProps, ColorData } from '@/lib/data';
@@ -981,14 +979,12 @@ export const StanzaLayoutBtn = () => {
 };
 
 /*
-  How wide prose gets: compact (a comfortable reading width) or the full width
-  of the screen. In between, the user drags the edge of a stanza (WidthHandle);
+  How wide the passage is: compact (as wide as its lines of poetry, or a
+  comfortable reading width for prose) or the full width of the screen. In between, the user drags the edge of a stanza (WidthHandle);
   from there the button goes to full width, and then to compact.
 */
 export const TextWidthBtn = () => {
-  const { ctxReadingWidth, ctxSetReadingWidth, ctxPassageProps, ctxStudyId, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
-  const isPhone = useIsPhone();
-  const availability = textWidthAvailability({ hasProse: hasProse(ctxPassageProps), isPhone });
+  const { ctxReadingWidth, ctxSetReadingWidth, ctxStudyId, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
   const isFull = ctxReadingWidth === "full";
 
   const handleClick = () => {
@@ -1003,8 +999,7 @@ export const TextWidthBtn = () => {
   const name = isFull ? "Full width" : ctxReadingWidth === undefined ? "Compact width" : "Custom width";
   return (
     <ToolbarButton
-      label={availability.enabled ? `${name} (click for ${isFull ? "compact" : "full width"})` : "Text width"}
-      availability={availability}
+      label={`${name} (click for ${isFull ? "compact" : "full width"})`}
       onClick={handleClick}
     >
       <TextWidthIcon full={isFull} />

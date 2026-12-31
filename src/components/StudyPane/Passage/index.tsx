@@ -714,7 +714,7 @@ const Passage = ({
       <div
         className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxWrapText ? `w-full min-w-0 ${fitsScreen ? 'overflow-x-clip' : ''}` : 'w-full'}`}
         id='selaPassage'
-        style={readingWidthVariables(ctxReadingWidth, !fitsScreen && !ctxPassageProps.isPoetry) as React.CSSProperties}
+        style={readingWidthVariables(ctxReadingWidth, fitsScreen ? undefined : ctxPassageProps.isPoetry ? "poetry" : "prose") as React.CSSProperties}
       >
         { ctxLanguageMode == LanguageMode.English && 
           <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-max shrink-0'}`}>

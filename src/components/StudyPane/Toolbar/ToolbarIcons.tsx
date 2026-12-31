@@ -7,8 +7,8 @@ import React, { useId } from "react";
 
     Line     a long and a short box     New = +   Merge prev = up   Merge next = down
              (as in Boxes)
-    Strophe  the dashed box of lines    New = +   Merge prev = up   Merge next = down
-             of the select button
+    Strophe  the select button's box    New = +   Merge prev = up   Merge next = down
+             of lines, with a solid border
     Stanza   two columns with headings  New = +   Merge prev = toward the previous
              (as in Stanza layout)                stanza (left, or right in Hebrew)
 
@@ -94,8 +94,8 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
   if (level === "strophe") {
     return (
       <>
-        {/* Lucide's text-select, which the strophes' select buttons use. */}
-        <path d="M5 3a2 2 0 0 0-2 2M19 3a2 2 0 0 1 2 2M21 19a2 2 0 0 1-2 2M5 21a2 2 0 0 1-2-2M9 3h1M9 21h1M14 3h1M14 21h1M3 9v1M21 9v1M3 14v1M21 14v1" />
+        {/* The strophes' select button (Lucide's text-select), but solid: dashes mean selecting. */}
+        <rect x="3" y="3" width="18" height="18" rx="2" />
         <path d="M7 8h8M7 12h10M7 16h6" />
       </>
     );

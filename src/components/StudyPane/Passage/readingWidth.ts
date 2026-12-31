@@ -1,10 +1,11 @@
-// How wide prose gets before it wraps. It stops at a comfortable reading width, in
-// the middle of a wide screen (long lines make it hard to find the next one), until
-// the user drags the edge of a stanza: see WidthHandle. Poetry sets its own width.
+// How wide the passage is. Until the user chooses, prose stops at a comfortable
+// reading width, in the middle of a wide screen (long lines make it hard to find the
+// next one), and poetry is as wide as its longest line. The user can drag the edge of
+// a stanza (WidthHandle) or have it fill the screen (TextWidthBtn). Prose then wraps
+// at that width. A line of poetry never wraps, so its boxes only gain white space.
 //
 // #selaPassage carries the width as CSS variables, which everything below it reads,
-// so that a drag needs no rendering: --reading-width, --stanza-limit (below) and
-// --screen-width (useScreenWidth).
+// so that a drag needs no rendering: those below and --screen-width (useScreenWidth).
 
 /** Pixels, or "full": the whole screen, whatever its size. */
 export type ReadingWidth = number | "full";
@@ -12,7 +13,7 @@ export type ReadingWidth = number | "full";
 export const READING_WIDTH = 800;
 export const MIN_READING_WIDTH = 480;
 /** Dragged this close to the edge of the screen, the passage fills it. */
-const SNAP = 24;
+export const SNAP = 24;
 
 const UNLIMITED = "100000px";
 const SCREEN = "var(--screen-width, 100vw)";
@@ -20,17 +21,32 @@ const SCREEN = "var(--screen-width, 100vw)";
 const PASSAGE_PADDING = 16;
 
 /**
- * `sharesScreen`: other stanzas are beside it. A narrative verse is nearly always
- * long, so there a stanza stops at half the screen, to leave room to compare it with
- * the next (unless half would be too narrow to read, under 1100px). Not once the user
- * has chosen a width.
+ * `beside`: stanzas are side by side, and are prose or poetry. A narrative verse is
+ * nearly always long, so there a stanza stops at half the screen, to leave room to
+ * compare it with the next (unless half would be too narrow to read, under 1100px).
+ * Not once the user has chosen a width. To fill the screen they share what is left.
  */
-export const readingWidthVariables = (width: ReadingWidth | undefined, sharesScreen: boolean): Record<string, string> => ({
-  "--reading-width": width === "full" ? UNLIMITED : `${width ?? READING_WIDTH}px`,
-  "--stanza-limit": width === undefined && sharesScreen
-    ? `clamp((${SCREEN} - ${PASSAGE_PADDING}px) / 2, (1100px - ${SCREEN}) * 9999, ${UNLIMITED})`
-    : UNLIMITED,
-});
+export const readingWidthVariables = (width: ReadingWidth | undefined, beside?: "prose" | "poetry"): Record<string, string> => {
+  const chosen = width === undefined ? "0px" : width === "full" ? UNLIMITED : `${width}px`;
+  const fillsRow = beside !== undefined && width === "full";
+  return {
+    "--reading-width": width === undefined ? `${READING_WIDTH}px` : chosen,
+    "--stanza-limit": width === undefined && beside === "prose"
+      ? `clamp((${SCREEN} - ${PASSAGE_PADDING}px) / 2, (1100px - ${SCREEN}) * 9999, ${UNLIMITED})`
+      : UNLIMITED,
+    "--stanza-min": fillsRow ? "0px" : chosen,
+    "--stanza-grow": fillsRow ? "1" : "0",
+    "--row-min": fillsRow ? UNLIMITED : "0px",
+  };
+};
+
+const ROOM = `${SCREEN} - ${PASSAGE_PADDING}px`;
+/** What a stanza is widened to at least, however short its text. */
+export const STANZA_MIN_WIDTH = `min(var(--stanza-min), ${ROOM})`;
+/** The same for a row of stanzas. */
+export const ROW_MIN_WIDTH = `min(var(--row-min), ${ROOM})`;
+/** And for both languages; 480px leaves room for headings and buttons when the longer lines are collapsed. */
+export const PARALLEL_MIN_WIDTH = `max(480px, min(var(--stanza-min), ${ROOM}))`;
 
 /** A stanza's greatest width in a single language. */
 export const STANZA_WIDTH = "min(var(--reading-width), var(--stanza-limit), 100%)";
@@ -56,6 +72,6 @@ export const proseWidth = (besideCounts: boolean) =>
 export const parallelProseWidth = (share: number, frame: number) =>
   `calc((min(var(--reading-width), ${SCREEN} - ${PASSAGE_PADDING}px) - ${Math.round(frame)}px) * ${share.toFixed(3)})`;
 
-/** The width a drag asks for, on a screen with room for `room`. */
-export const draggedWidth = (width: number, room: number): ReadingWidth =>
-  width >= room - SNAP ? "full" : Math.round(Math.max(Math.min(MIN_READING_WIDTH, room), width));
+/** The width a drag asks for, on a screen with room for `room`; no narrower than `least`. */
+export const draggedWidth = (width: number, room: number, least = MIN_READING_WIDTH): ReadingWidth =>
+  width >= room - SNAP ? "full" : Math.round(Math.max(Math.min(least, room), width));

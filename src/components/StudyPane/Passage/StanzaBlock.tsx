@@ -2,9 +2,8 @@ import { LanguageMode } from "@/lib/types";
 import { StanzaProps } from "@/lib/data";
 import React, { useContext, useEffect, useState, useRef, useMemo } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "..";
-import { STANZA_WIDTH } from "./readingWidth";
+import { STANZA_MIN_WIDTH, STANZA_WIDTH } from "./readingWidth";
 import { WidthHandle } from "./WidthHandle";
-import { hasProse } from "@/lib/verseLayout";
 import { COUNT_ROOM, ParallelCountLabel } from "./ParallelCounts";
 import { HeadingWidth } from "./HeadingWidth";
 import { ParallelHeading } from "./ParallelHeading";
@@ -46,10 +45,9 @@ export const StanzaBlock = ({
   const stanzaHorizontalPaddingClass = isParallelMode
     ? (expanded ? 'px-2' : 'pl-2 pr-10')
     : (ctxIsHebrew ? 'pl-2' : 'pr-2');
-  // Only prose has a width to choose. Beside other stanzas, the edge reading ends at.
+  // Beside other stanzas, only the edge reading ends at can be dragged.
   const sharesScreen = !shouldStackStanzas && ctxPassageProps.stanzaProps?.length > 1;
-  const hasWidthHandle = expanded && hasProse({ isPoetry: ctxPassageProps.isPoetry, stanzaProps: [stanzaProps] });
-  const widthHandleSides: ("left" | "right")[] = !hasWidthHandle ? [] : sharesScreen ? [ctxIsHebrew ? "left" : "right"] : ["left", "right"];
+  const widthHandleSides: ("left" | "right")[] = !expanded ? [] : sharesScreen ? [ctxIsHebrew ? "left" : "right"] : ["left", "right"];
   const showsParallelCounts = isParallelMode && ctxInTextCounterOn && expanded && stanzaProps.strophes.length > 0;
   const stanzaCollapseButtonSideClass = ctxIsHebrew ? 'left-0' : 'right-0';
   // In parallel the heading is centred between the languages, so it keeps clear
@@ -282,7 +280,10 @@ export const StanzaBlock = ({
       <div
       key={"stanza_" + stanzaProps.stanzaId}
       data-stanza-block={stanzaProps.stanzaId}
-      style={wrapsSideBySide ? { maxWidth: STANZA_WIDTH } : showsParallelCounts ? { paddingLeft: COUNT_ROOM } : undefined}
+      style={!shouldStackStanzas ? {
+        maxWidth: wrapsSideBySide ? STANZA_WIDTH : undefined,
+        ...(expanded && { minWidth: STANZA_MIN_WIDTH, flexGrow: "var(--stanza-grow)" }),
+      } : showsParallelCounts ? { paddingLeft: COUNT_ROOM } : undefined}
       className={`relative ${isParallelMode ? 'col-span-full grid grid-cols-[subgrid]' : `flex flex-col ${useCounterColumns ? '' : 'pt-10'}`} ${isParallelMode ? '' : isStackedSingle ? 'w-full min-w-0' : 'flex-none'} ${stanzaHorizontalPaddingClass} rounded border`}
       >
       {widthHandleSides.map((side) => <WidthHandle key={side} side={side} sharesScreen={sharesScreen} />)}

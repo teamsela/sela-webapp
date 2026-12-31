@@ -92,7 +92,3 @@ export const keepLinesOnOneRow = (passage: PassageProps) => {
 /** Whether any line of the passage must stay on one row. */
 export const hasOneRowLines = (passage: PassageProps) =>
   passage.stanzaProps.some((stanza) => stanza.strophes.some((strophe) => strophe.lines.some((line) => line.oneRow)));
-
-/** Whether these stanzas hold prose, which wraps, so that its width can be chosen. */
-export const hasProse = ({ isPoetry, stanzaProps }: Pick<PassageProps, "isPoetry" | "stanzaProps">) =>
-  !isPoetry && stanzaProps.some((stanza) => stanza.strophes.some((strophe) => strophe.lines.some((line) => !line.oneRow)));

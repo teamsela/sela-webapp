@@ -187,7 +187,7 @@ export const FormatContext = createContext({
   // One language: stanzas one under another instead of side by side.
   ctxStackStanzas: false,
   ctxSetStackStanzas: (arg: boolean) => {},
-  /** How wide prose gets, once the user has dragged the edge of a stanza. */
+  /** How wide the passage is, once the user has chosen (see readingWidth.ts). */
   ctxReadingWidth: undefined as ReadingWidth | undefined,
   ctxSetReadingWidth: (_arg: ReadingWidth | undefined) => {},
   ctxLayers: [INITIAL_LAYER_DEF] as LayerDef[],

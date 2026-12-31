@@ -9,7 +9,6 @@ import {
   structureAvailability,
   type SelectionInput,
   stanzaLayoutAvailability,
-  textWidthAvailability,
 } from "./toolbarAvailability";
 
 /*
@@ -124,13 +123,5 @@ describe("stanza layout", () => {
     expect(stanzaLayoutAvailability({ isParallel: false, stanzaCount: 2 }).enabled).toBe(true);
     expect(stanzaLayoutAvailability({ isParallel: true, stanzaCount: 2 }).reason).toMatch(/always stack/);
     expect(stanzaLayoutAvailability({ isParallel: false, stanzaCount: 1 }).reason).toMatch(/only one stanza/);
-  });
-});
-
-describe("text width", () => {
-  it("can be chosen for prose, on a screen wider than a phone's", () => {
-    expect(textWidthAvailability({ hasProse: true, isPhone: false }).enabled).toBe(true);
-    expect(textWidthAvailability({ hasProse: false, isPhone: false }).reason).toMatch(/longest line/);
-    expect(textWidthAvailability({ hasProse: true, isPhone: true }).reason).toMatch(/phone/);
   });
 });

@@ -21,12 +21,6 @@ export const stanzaLayoutAvailability = (input: { isParallel: boolean; stanzaCou
   return OK;
 };
 
-export const textWidthAvailability = (input: { hasProse: boolean; isPhone: boolean }): Availability => {
-  if (!input.hasProse) return no("Poetry is always as wide as its longest line.");
-  if (input.isPhone) return no("On a phone, the text always fills the screen.");
-  return OK;
-};
-
 export const areWordsContiguous = (words: WordProps[]): boolean => {
   if (words.length <= 1) return true;
   const sorted = [...words].sort((a, b) => a.wordId - b.wordId);

@@ -3,7 +3,7 @@ import React, { useContext } from "react";
 import { FormatContext } from "..";
 import { LanguageContext } from "./PassageBlock";
 import { LANGUAGE_GAP } from "./ParallelHeading";
-import { PARALLEL_WIDTH, parallelProseWidth } from "./readingWidth";
+import { PARALLEL_MIN_WIDTH, PARALLEL_WIDTH, parallelProseWidth } from "./readingWidth";
 import { StanzaBlock } from "./StanzaBlock";
 
 /*
@@ -45,11 +45,11 @@ export const ParallelPassage = ({ gridRef, split, prose }: {
         <div
           ref={gridRef}
           id="selaPassage_parallel"
-          // The minimum leaves room for headings and buttons when all the longer lines are collapsed.
-          className={`grid gap-y-2 ${ctxWrapText ? "w-full" : "w-max min-w-[480px]"}`}
+          className={`grid gap-y-2 ${ctxWrapText ? "w-full" : "w-max"}`}
           style={{
             gridTemplateColumns: columns,
             columnGap: LANGUAGE_GAP,
+            minWidth: ctxWrapText ? undefined : PARALLEL_MIN_WIDTH,
             "--prose-hebrew": parallelProseWidth(prose.share, prose.frame),
             "--prose-english": parallelProseWidth(1 - prose.share, prose.frame),
           } as React.CSSProperties}
