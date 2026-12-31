@@ -21,8 +21,8 @@ const SCREEN = "var(--screen-width, 100vw)";
 /** The space on both sides of the passage. */
 const PASSAGE_PADDING = 16;
 
-/** Narrower, a stanza of prose is hard to read. */
-const MIN_COLUMN = 400;
+/** Beside others, a stanza of prose narrower than this is hard to read. */
+export const MIN_COLUMN = 400;
 
 /**
  * `beside`: stanzas are side by side, and are prose or poetry. A narrative verse is
@@ -80,3 +80,21 @@ export const parallelProseWidth = (share: number, frame: number) =>
 /** The width a drag asks for, on a screen with room for `room`; no narrower than `least`. */
 export const draggedWidth = (width: number, room: number, least = MIN_READING_WIDTH): ReadingWidth =>
   width >= room - SNAP ? "full" : Math.round(Math.max(Math.min(least, room), width));
+
+/**
+ * The width that puts the end of the last of `stanzas`, side by side from the row's
+ * start, `distance` from there. An open stanza gets that width, or its longest line of
+ * poetry (`width`) if that is wider; a collapsed one keeps its own.
+ */
+export const widthToReach = (distance: number, stanzas: { width: number; open: boolean }[], least: number, room: number): number => {
+  const endAt = (tried: number) => stanzas.reduce((sum, { width, open }) => sum + (open ? Math.max(width, tried) : width), 0);
+  let [low, high] = [Math.min(least, room), room];
+  if (endAt(low) >= distance) return low;
+  if (endAt(high) <= distance) return high;
+  while (high - low > 0.05) {
+    const middle = (low + high) / 2;
+    if (endAt(middle) < distance) low = middle;
+    else high = middle;
+  }
+  return Math.round(high * 10) / 10;
+};

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { draggedWidth, MIN_READING_WIDTH, readingWidthVariables } from "./readingWidth";
+import { draggedWidth, MIN_READING_WIDTH, readingWidthVariables, widthToReach } from "./readingWidth";
 
 describe("reading width", () => {
   it("follows the drag, down to a width that can still be read", () => {
@@ -32,5 +32,16 @@ describe("reading width", () => {
     expect(variables["--stanza-min"]).toBe("0px");
     expect(variables["--stanza-grow"]).toBe("1");
     expect(variables["--row-min"]).not.toBe("0px");
+  });
+
+  it("puts the edge of a stanza in a row where it is dragged to", () => {
+    const [prose, poem, collapsed] = [{ width: 400, open: true }, { width: 600, open: true }, { width: 80, open: false }];
+    expect(widthToReach(700, [prose], 400, 1400)).toBeCloseTo(700, 0);
+    // The poem keeps its 600 until the others get wider than that.
+    expect(widthToReach(1100, [prose, poem], 400, 1400)).toBeCloseTo(500, 0);
+    expect(widthToReach(1400, [prose, poem], 400, 1400)).toBeCloseTo(700, 0);
+    expect(widthToReach(1080, [collapsed, prose, prose], 400, 1400)).toBeCloseTo(500, 0);
+    expect(widthToReach(100, [prose], 400, 1400)).toBe(400);
+    expect(widthToReach(3000, [prose], 400, 1400)).toBe(1400);
   });
 });
