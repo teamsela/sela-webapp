@@ -1,14 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useClerk, useUser } from "@clerk/nextjs";
 
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 import { HEBREW_FONT_OPTIONS } from "@/lib/hebrewFont";
 import { VOCALIZATION_OPTIONS } from "@/lib/vocalization";
+import { guestAuthPath } from "@/lib/guestStudy";
 import { HelpManualHost, openHelpManual } from "@/components/Help/HelpManual";
 import { isManualBadgeNew, useManualAnnouncement } from "@/components/Help/manualAnnouncement";
-import { LuBookOpen } from "react-icons/lu";
+import { LuBookOpen, LuCloudOff } from "react-icons/lu";
 
 const PersonIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -101,7 +103,11 @@ const dividerClass = "my-1 border-t border-[#E2E8F0]";
 const sectionLabelClass =
   "px-3.5 pb-0.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]";
 
-const SettingsMenu = () => {
+const SettingsMenu = ({ isGuest = false, onGuestAuth }: {
+  isGuest?: boolean;
+  /** Keeps the guest's work for after they sign up or in. False when it couldn't. */
+  onGuestAuth?: () => boolean;
+}) => {
   const [open, setOpen] = useState(false);
   const [flyout, setFlyout] = useState<Flyout>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -122,6 +128,12 @@ const SettingsMenu = () => {
     setOpen(false);
     setFlyout(null);
     if (announcing) dismissAnnouncement();
+  };
+  const leaveToAuth = (event: React.MouseEvent) => {
+    if (onGuestAuth?.() === false &&
+      !window.confirm("This browser can’t keep your study while you sign in, so it will be lost. Continue?")) {
+      event.preventDefault();
+    }
   };
   const toggleFlyout = (f: Exclude<Flyout, null>) => setFlyout((cur) => (cur === f ? null : f));
 
@@ -168,7 +180,23 @@ const SettingsMenu = () => {
           onClick={close}
         />
       )}
-      {/* Profile photo opens the menu (generic person icon when signed out). */}
+      {/* Profile photo opens the menu (generic person icon when signed out).
+          In a guest study a "not saved" button takes its place. */}
+      {isGuest ? (
+        <button
+          type="button"
+          aria-label="Guest study, not saved. Open settings"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => (open ? close() : setOpen(true))}
+          className={`flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-[#F59E0B] bg-[#FEF3C7] px-3 text-sm font-medium text-[#92400E] transition-shadow ${
+            open ? "ring-2 ring-[#F59E0B] ring-offset-2" : "hover:ring-2 hover:ring-[#FCD34D] hover:ring-offset-1"
+          }`}
+        >
+          <LuCloudOff size={16} aria-hidden="true" />
+          Guest · Not saved
+        </button>
+      ) : (
       <button
         type="button"
         aria-label="Account and settings"
@@ -186,6 +214,7 @@ const SettingsMenu = () => {
           <PersonIcon />
         )}
       </button>
+      )}
 
       {open && (
         <div
@@ -193,6 +222,36 @@ const SettingsMenu = () => {
           aria-label="Settings"
           className="absolute right-0 top-full z-50 mt-2 w-[280px] rounded-[10px] border border-[#D9D9D9] bg-white py-1.5 shadow-lg"
         >
+          {isGuest && (
+            <>
+              <div className="px-3.5 pb-3 pt-2">
+                <p className="text-sm font-semibold text-black">Sign in to save the study</p>
+                <p className="mt-1 text-sm text-[#475569]">
+                  What you’ve done here will be saved to your account. Otherwise it’s lost when you leave this page.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <Link
+                    href={guestAuthPath("/sign-up")}
+                    onClick={leaveToAuth}
+                    role="menuitem"
+                    className="flex-1 rounded-full bg-primary px-3 py-2 text-center text-sm font-medium text-white transition hover:bg-opacity-90"
+                  >
+                    Sign up
+                  </Link>
+                  <Link
+                    href={guestAuthPath("/sign-in")}
+                    onClick={leaveToAuth}
+                    role="menuitem"
+                    className="flex-1 rounded-full border border-primary px-3 py-2 text-center text-sm font-medium text-primary transition hover:bg-primary hover:text-white"
+                  >
+                    Sign in
+                  </Link>
+                </div>
+              </div>
+              <div className={dividerClass} />
+            </>
+          )}
+
           {isSignedIn && user && (
             <>
               <div className="flex items-center gap-2.5 px-3.5 pb-2.5 pt-2">

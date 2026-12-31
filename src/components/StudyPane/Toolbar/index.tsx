@@ -130,7 +130,8 @@ const Toolbar = ({
               <div className="flex h-10 flex-row items-center">
                 <ReadmeBtn />
                 <LanguageSwitcher />
-                {ctxPracticeMode && (
+                {/* Tutorials only: a guest study isn't stored, so there is nothing to copy. */}
+                {ctxPracticeMode && study.tutorial && (
                   <div className="ml-3">
                     <CloneStudyBtn setCloneStudyOpen={setCloneStudyOpen} />
                   </div>
