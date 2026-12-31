@@ -82,7 +82,7 @@ const InfoPane = ({
 
       {/* Fixed close button, level with the first heading (whose text is smaller below md) */}
       <button
-        className="absolute right-6 top-[30px] md:right-8 md:top-8"
+        className="absolute right-6 top-3.5 md:right-8 md:top-4"
         onClick={handleClick}
         style={{ zIndex: 1000 }} // Keep z-index for the close button
       >
@@ -91,7 +91,7 @@ const InfoPane = ({
 
       {/* Scrollable content — kept separate from the aside so the resize handle
           and close button stay static and don't scroll off screen. */}
-      <div className="h-full overflow-y-auto pt-4">
+      <div className="h-full overflow-y-auto">
         {infoPaneAction === InfoPaneActionType.layers && <Layers />}
         {infoPaneAction === InfoPaneActionType.structure && <Structure />}
         {infoPaneAction === InfoPaneActionType.motif && <Motif />}

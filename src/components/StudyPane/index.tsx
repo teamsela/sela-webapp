@@ -908,7 +908,7 @@ const StudyPane = ({
 
         {/* Main Content: takes the height the footer leaves, so the passage's
             horizontal scroll bar always sits above it. */}
-        <div className="relative flex flex-1 overflow-hidden pt-32">
+        <div className="relative flex min-h-0 flex-1 overflow-hidden">
           {/* Hebrew alone, in Hebrew letters or transliteration, runs from the
               right, so what doesn't fit scrolls off to the left. Right-to-left
               text would also move the vertical scroll bar to the left, so the

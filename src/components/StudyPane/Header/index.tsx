@@ -39,7 +39,9 @@ const Header = ({
   const capitalizedBook = study.book.charAt(0).toUpperCase() + study.book.slice(1);
 
   return (
-    <header id="selaHeader" className="fixed top-0 left-0 w-full z-50 bg-white drop-shadow-2 z-9999 dark:bg-boxdark dark:drop-shadow-none">
+    // In the page's flow, so the passage and side panel start right below it,
+    // whatever its height. On a narrow screen the toolbar runs off the side.
+    <header id="selaHeader" className="relative w-full shrink-0 overflow-x-clip z-50 bg-white drop-shadow-2 z-9999 dark:bg-boxdark dark:drop-shadow-none">
       <div className="flex justify-between items-center px-6 py-4 border-b-2" style={{borderColor: 'rgb(203 213 225)'}}>
         <div className="flex-1 justify-left">        
           <div className="flex items-center">
