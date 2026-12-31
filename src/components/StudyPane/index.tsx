@@ -28,6 +28,7 @@ import { hasOneRowLines } from "@/lib/verseLayout";
 import { useIsPhone } from "./Passage/useIsPhone";
 import type { ReadingWidth } from "./Passage/readingWidth";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
+import { hasGuestWork, keepGuestWork } from "@/lib/guestStudy";
 
 export const DEFAULT_SCALE_VALUE: number = 1;
 export { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR } from "@/lib/colors";
@@ -227,7 +228,7 @@ const cloneWordMapWithoutColorAndNotes = (words: WordMap): WordMap => {
 };
 
 const StudyPane = ({
-  passageData, inViewMode, isDemo = false, practiceMode = false
+  passageData, inViewMode, isDemo = false, practiceMode = false, isGuest = false
 }: {
   passageData: PassageStaticData, // heb word data
   inViewMode: boolean;
@@ -235,9 +236,13 @@ const StudyPane = ({
   // Practice mode: a non-owner using every tool on a tutorial study. Nothing
   // is saved (see lib/studyPersistence) and the guided tour runs.
   practiceMode?: boolean;
+  // Guest study: a visitor without an account. Nothing is saved unless they
+  // sign up or in from its menu, and no tour runs.
+  isGuest?: boolean;
 }) => {
   // Set during render so it is in place before any child component saves.
-  setPracticeMode(practiceMode);
+  const neverSaves = practiceMode || isGuest;
+  setPracticeMode(neverSaves);
 
   const [passageProps, setPassageProps] = useState<PassageProps>({ stanzaProps: [], stanzaCount: 0, stropheCount: 0 });
 
@@ -680,7 +685,7 @@ const StudyPane = ({
     ctxSetIndentNum: setIndentNum,
     ctxInViewMode: inViewMode,
     ctxVocalization: vocalization,
-    ctxPracticeMode: practiceMode,
+    ctxPracticeMode: neverSaves,
     ctxEditingWordId: editingWordId,
     ctxSetEditingWordId: setEditingWordId,
     ctxStructureUpdateType: structureUpdateType,
@@ -804,7 +809,7 @@ const StudyPane = ({
   // Store the strophe notes -> headings migration for owners (practice
   // studies are never saved).
   useEffect(() => {
-    if (inViewMode || practiceMode || isPracticeMode()) return;
+    if (inViewMode || neverSaves || isPracticeMode()) return;
     const stored = passageData.study.notes;
     const migrated = migrateStropheNotesToHeadings(stored);
     if (!stored || migrated === stored) return;
@@ -813,7 +818,23 @@ const StudyPane = ({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ studyId: passageData.study.id, text: migrated }),
     }).catch((err) => console.error("Strophe heading migration save error:", err));
-  }, [passageData.study, inViewMode, practiceMode]);
+  }, [passageData.study, inViewMode, neverSaves]);
+
+  // Guest study: signing up or in from the menu takes the work along.
+  const keepGuestStudy = () => {
+    const { book, passage } = passageData.study;
+    return keepGuestWork({ book, passage, metadata: studyMetadata, notes: studyNotes });
+  };
+
+  // Guest study: the browser asks before a reload or closed tab loses the work.
+  useEffect(() => {
+    if (!isGuest) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      if (hasGuestWork(studyMetadata, studyNotes, [INITIAL_LAYER_DEF])) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isGuest, studyMetadata, studyNotes]);
 
   /*
     Practice mode: the tutorial saves the study state at the start of each step
@@ -913,6 +934,8 @@ const StudyPane = ({
           setBoxStyle={setBoxDisplayConfig}
           setCloneStudyOpen={setCloneStudyOpen}
           isDemo={isDemo}
+          isGuest={isGuest}
+          onGuestAuth={keepGuestStudy}
         />
 
         {/* Main Content: takes the height the footer leaves, so the passage's

@@ -23,7 +23,9 @@ const Header = ({
   setSelectedColor,
   setBoxStyle,
   setCloneStudyOpen,
-  isDemo = false
+  isDemo = false,
+  isGuest = false,
+  onGuestAuth
 }: {
   study: StudyData;
   setInfoPaneAction: (arg: InfoPaneActionType) => void;
@@ -35,9 +37,13 @@ const Header = ({
   setBoxStyle: (arg: BoxDisplayConfig) => void;
   setCloneStudyOpen: (arg: boolean) => void;
   isDemo?: boolean;
+  isGuest?: boolean;
+  onGuestAuth?: () => boolean;
 }) => {
 
   const capitalizedBook = study.book.charAt(0).toUpperCase() + study.book.slice(1);
+
+  const logo = <Image width={40} height={40} src={"/images/logo/logo-icon.svg"} alt="Logo" />;
 
   return (
     // In the page's flow, so the passage and side panel start right below it,
@@ -46,14 +52,13 @@ const Header = ({
       <ScrollRow className="flex justify-between min-h-16 items-center gap-4 px-6 max-[1420px]:px-4 py-3">
         <div className="flex-1 sm:min-w-0">
           <div className="flex items-center">
-            <Link className="block flex-shrink-0" href="/">
-              <Image
-                width={40}
-                height={40}
-                src={"/images/logo/logo-icon.svg"}
-                alt="Logo"
-              />
-            </Link>
+            {isGuest ? (
+              // A full page load, so the browser warns before a guest's work is lost.
+              // eslint-disable-next-line @next/next/no-html-link-for-pages
+              <a className="block flex-shrink-0" href="/">{logo}</a>
+            ) : (
+              <Link className="block flex-shrink-0" href="/">{logo}</Link>
+            )}
             <div className="min-w-0 sm:max-lg:max-w-[22vw] text-primary font-bold ml-3">
               <Title study={study} />
             </div>
@@ -84,8 +89,9 @@ const Header = ({
                 </Link>
               )}
 
-              {/* Settings (Hebrew font, export, account) — replaces the Clerk avatar */}
-              <SettingsMenu />
+              {/* Settings (Hebrew font, export, account) — replaces the Clerk avatar.
+                  Guests see a "Guest · Not saved" button here instead of the avatar. */}
+              <SettingsMenu isGuest={isGuest} onGuestAuth={onGuestAuth} />
           </div>
         </div>
       </ScrollRow>
