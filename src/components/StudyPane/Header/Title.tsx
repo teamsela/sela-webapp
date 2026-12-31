@@ -99,7 +99,7 @@ const Title = ({ study }:{
             {isEditing ? (
                 <div>
                     <input
-                        className="text-title-sm"
+                        className="text-lg leading-7"
                         type="text"
                         value={title}
                         size={Math.floor(window.innerWidth/50)}
@@ -111,7 +111,7 @@ const Title = ({ study }:{
             ) : (
                 <div className="flex">
                     <h1 
-                        className="text-title-sm whitespace-nowrap overflow-hidden text-ellipsis"
+                        className="truncate text-lg leading-7"
                         onClick={handleEditClick}
                     >
                         {truncateString(title, maxTitleLength)}

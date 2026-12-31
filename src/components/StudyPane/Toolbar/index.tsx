@@ -37,7 +37,7 @@ const Group = ({
     <div className="flex h-4 w-full items-center">
       <ButtonInfoModal section={section} activeSection={info.activeSection} setActiveSection={info.setActiveSection} />
     </div>
-    <div className="flex h-10 flex-row items-center gap-1 max-[1420px]:gap-0">{children}</div>
+    <div className="flex h-9 flex-row items-center gap-1 max-[1420px]:gap-0">{children}</div>
   </div>
 );
 
@@ -78,7 +78,7 @@ const Toolbar = ({
 
   /* TODO: may need to refactor this part after more features are added to view mode*/
   return (
-    <ScrollRow className="px-6 max-[1420px]:px-3 py-2 bg-white hbFontExemption">
+    <ScrollRow className="px-6 max-[1420px]:px-3 py-1 bg-white hbFontExemption">
 
       { // only show zoom in/out & uniform width buttons in view only mode
         ctxInViewMode ?

@@ -26,7 +26,7 @@ export const Tabs = ({
   return (
     <div className="flex items-center rounded-full">
       <button
-        className={`inline-flex rounded-l-full border border-primary font-medium text-black dark:border-strokedark hover:border-primary hover:bg-primary hover:text-white dark:text-white dark:hover:border-primary sm:px-4 sm:py-[6px]
+        className={`inline-flex rounded-l-full border border-primary text-sm font-medium text-black dark:border-strokedark hover:border-primary hover:bg-primary hover:text-white dark:text-white dark:hover:border-primary px-1.5 py-1 sm:px-4
           ${
             infoPaneAction === InfoPaneActionType.layers ? activeClasses : inactiveClasses
           }`}
@@ -36,7 +36,7 @@ export const Tabs = ({
         Layer
       </button>
       <button
-        className={`inline-flex border-y border-primary font-medium text-black dark:border-strokedark hover:border-primary hover:bg-primary hover:text-white dark:text-white dark:hover:border-primary sm:px-4 sm:py-[6px]
+        className={`inline-flex border-y border-primary text-sm font-medium text-black dark:border-strokedark hover:border-primary hover:bg-primary hover:text-white dark:text-white dark:hover:border-primary px-1.5 py-1 sm:px-4
           ${
             infoPaneAction === InfoPaneActionType.structure ? activeClasses : inactiveClasses
           }`}
@@ -46,7 +46,7 @@ export const Tabs = ({
         Structure
       </button>
       <button
-        className={`inline-flex border border-primary font-medium text-black dark:border-strokedark hover:border-primary hover:bg-primary hover:text-white dark:text-white dark:hover:border-primary sm:px-4 sm:py-[6px]
+        className={`inline-flex border border-primary text-sm font-medium text-black dark:border-strokedark hover:border-primary hover:bg-primary hover:text-white dark:text-white dark:hover:border-primary px-1.5 py-1 sm:px-4
           ${
             infoPaneAction === InfoPaneActionType.motif ? activeClasses : inactiveClasses
           }`}
@@ -56,7 +56,7 @@ export const Tabs = ({
         Motif
       </button>
       <button
-        className={`inline-flex border-y border-primary font-medium text-black dark:border-strokedark hover:border-primary hover:bg-primary hover:text-white dark:text-white dark:hover:border-primary sm:px-4 sm:py-[6px]
+        className={`inline-flex border-y border-primary text-sm font-medium text-black dark:border-strokedark hover:border-primary hover:bg-primary hover:text-white dark:text-white dark:hover:border-primary px-1.5 py-1 sm:px-4
           ${
             infoPaneAction === InfoPaneActionType.syntax ? activeClasses : inactiveClasses
           }`}
@@ -66,7 +66,7 @@ export const Tabs = ({
         Syntax
       </button>
       <button
-        className={`inline-flex rounded-r-full border border-primary font-medium text-black dark:border-strokedark hover:border-primary hover:bg-primary hover:text-white dark:text-white dark:hover:border-primary sm:px-4 sm:py-[6px]
+        className={`inline-flex rounded-r-full border border-primary text-sm font-medium text-black dark:border-strokedark hover:border-primary hover:bg-primary hover:text-white dark:text-white dark:hover:border-primary px-1.5 py-1 sm:px-4
           ${
             infoPaneAction === InfoPaneActionType.sounds ? activeClasses : inactiveClasses
           }`}
