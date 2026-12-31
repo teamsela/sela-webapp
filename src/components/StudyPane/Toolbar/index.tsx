@@ -41,17 +41,6 @@ const Group = ({
   </div>
 );
 
-// How the passage is shown, apart from the tools that edit it: wrapping, stanza
-// layout and language, in the same order whether editing or viewing.
-const ViewButtons = () => (
-  <>
-    <WrapTextBtn />
-    <StanzaLayoutBtn />
-    <span className="mx-1 h-5 w-px shrink-0 bg-stroke" aria-hidden="true" />
-    <LanguageSwitcher />
-  </>
-);
-
 const Toolbar = ({
   study,
   setScaleValue,
@@ -86,7 +75,10 @@ const Toolbar = ({
             <div className="flex flex-row items-center justify-between space-x-4">
               <div className="flex h-8 items-center gap-1">
                 <ScaleDropDown setScaleValue={setScaleValue} />
-                <ViewButtons />
+                <LanguageSwitcher />
+                <span className="mx-1 h-5 w-px shrink-0 bg-stroke" aria-hidden="true" />
+                <WrapTextBtn />
+                <StanzaLayoutBtn />
                 <UniformWidthBtn setBoxStyle={setBoxStyle} />
               </div>
               <div className="flex h-8 items-center justify-end gap-3">
@@ -108,8 +100,12 @@ const Toolbar = ({
               <Group section="Zoom" info={info}>
                 <ScaleDropDown setScaleValue={setScaleValue} />
               </Group>
+              <Group section="Language" tour="group-language" info={info}>
+                <LanguageSwitcher />
+              </Group>
               <Group section="View" tour="group-view" info={info}>
-                <ViewButtons />
+                <WrapTextBtn />
+                <StanzaLayoutBtn />
               </Group>
               <Group section="Color" tour="group-format" info={info}>
                 <ColorActionBtn colorAction={ColorActionType.colorFill} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />

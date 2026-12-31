@@ -136,9 +136,25 @@ The buttons above the passage. To change words or strophes, select them first, t
 
 **You'll see:** Only the passage changes size; the toolbar and panels stay the same.
 
+### Language
+
+Three buttons choose which text is shown. They never change the study.
+
+#### How do I switch between English and Hebrew?
+
+1. Click `א` Hebrew, `אA` both side by side, or `A` English.
+2. With the Hebrew showing, click the arrow `⌄` on the `א` button to choose Hebrew text or a transliteration.
+
+**You'll see:** Your colors and divisions are the same in every view.
+
+**Good to know:**
+
+- No arrow on `א`? It shows only while the Hebrew is on screen.
+- Sound, letter and affix highlights show only in the Hebrew or transliteration.
+
 ### View
 
-These buttons change how the passage is shown: its layout and its language. They never change your markings, or where a line, strophe or stanza starts.
+The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.
 
 #### How do I fit long lines to the screen, or let them run on?
 
@@ -165,18 +181,6 @@ These buttons change how the passage is shown: its layout and its language. They
 - In Parallel, stanzas always stack. Your choice returns when you go back to one language.
 
 **Works when:** Only one language showing, and at least two stanzas.
-
-#### How do I switch between English and Hebrew?
-
-1. Click `א` Hebrew, `אA` both side by side, or `A` English.
-2. With the Hebrew showing, click the arrow `⌄` on the `א` button to choose Hebrew text or a transliteration.
-
-**You'll see:** Your colors and divisions are the same in every view.
-
-**Good to know:**
-
-- No arrow on `א`? It shows only while the Hebrew is on screen.
-- Sound, letter and affix highlights show only in the Hebrew or transliteration.
 
 ### Color
 

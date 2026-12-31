@@ -284,10 +284,32 @@ export const MANUAL: ManualPart[] = [
         ],
       },
       {
+        id: "language-display",
+        title: "Language",
+        intro: ["Three buttons choose which text is shown. They never change the study."],
+        topics: [
+          {
+            id: "language",
+            title: "How do I switch between English and Hebrew?",
+            icon: "lang-both",
+            steps: [
+              "Click {{lang-hebrew}} Hebrew, {{lang-both}} both side by side, or {{lang-english}} English.",
+              "With the Hebrew showing, click the arrow {{lang-arrow}} on the {{lang-hebrew}} button to choose Hebrew text or a transliteration.",
+            ],
+            result: "Your colors and divisions are the same in every view.",
+            details: [
+              "No arrow on {{lang-hebrew}}? It shows only while the Hebrew is on screen.",
+              "Sound, letter and affix highlights show only in the Hebrew or transliteration.",
+            ],
+            keywords: ["english", "hebrew", "parallel", "side by side", "both", "transliteration", "OHB", "language"],
+          },
+        ],
+      },
+      {
         id: "view-options",
         title: "View",
         intro: [
-          "These buttons change how the passage is shown: its layout and its language. They never change your markings, or where a line, strophe or stanza starts.",
+          "The View buttons only change how the passage is laid out, never where a line, strophe or stanza starts.",
         ],
         topics: [
           {
@@ -318,21 +340,6 @@ export const MANUAL: ManualPart[] = [
             ],
             needs: "Only one language showing, and at least two stanzas.",
             keywords: ["vertical", "horizontal", "columns", "rows", "layout"],
-          },
-          {
-            id: "language",
-            title: "How do I switch between English and Hebrew?",
-            icon: "lang-both",
-            steps: [
-              "Click {{lang-hebrew}} Hebrew, {{lang-both}} both side by side, or {{lang-english}} English.",
-              "With the Hebrew showing, click the arrow {{lang-arrow}} on the {{lang-hebrew}} button to choose Hebrew text or a transliteration.",
-            ],
-            result: "Your colors and divisions are the same in every view.",
-            details: [
-              "No arrow on {{lang-hebrew}}? It shows only while the Hebrew is on screen.",
-              "Sound, letter and affix highlights show only in the Hebrew or transliteration.",
-            ],
-            keywords: ["english", "hebrew", "parallel", "side by side", "both", "transliteration", "OHB", "language"],
           },
         ],
       },
