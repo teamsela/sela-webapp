@@ -296,14 +296,15 @@ export const WordBlock = ({
   const shownVerse = wordProps.showVerseNum ? wordProps.verse : null;
 
 
-  // Use box-shadow instead of outline for the selection ring — avoids layout
-  // shift on wrapping lines. contain: paint creates a paint
-  // containment boundary so the shadow doesn't affect adjacent elements.
   // Selecting a word never changes its size or margins, which would push words to
-  // the next row. The ring is drawn in the margin every word always has: outside
-  // the letters' colors, and beside a neighbor's ring rather than over it.
-  const ringWidth = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 2 : 3;
-  const selectedBoxShadow = selected ? `0 0 0 ${ringWidth}px #FFC300` : undefined;
+  // the next row. Boxes have room for the ring between them. Words without boxes
+  // are only a space apart, so there the ring lies half on the word's own
+  // transparent edge and half on its neighbor's, and two selected neighbors share
+  // one line. A colored border isn't covered: the ring goes around it.
+  const isNoBox = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox;
+  const selectedRing: React.CSSProperties = !selected ? {} : isNoBox
+    ? { outline: "2px solid #FFC300", outlineOffset: hasBorder ? "0px" : "-1px" }
+    : { boxShadow: "0 0 0 3px #FFC300" };
 
   const renderIndents = (times: number) => {
     return (
@@ -311,7 +312,7 @@ export const WordBlock = ({
         {[...Array(times)].map((_, i) => (
           <div
             key={i}
-            className={`wordBlock ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'mx-0.5' : 'mx-1'} select-none rounded border outline-offset-[-4px]`}
+            className={`wordBlock ${isNoBox ? 'mx-0' : 'mx-[3px]'} select-none rounded border outline-offset-[-4px]`}
             style={{
               boxSizing: 'border-box',
               border: `${hasBorder ? '3px' : '2px'} solid transparent`,
@@ -343,7 +344,7 @@ export const WordBlock = ({
   // moving padding from top to bottom centres the ink without changing the
   // word box's size.
   // (Two lines of text fill a uniform box's height.)
-  const textPadBase = isUniform && ctxDisplayMode === "gloss" ? 0 : ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 2 : 4;
+  const textPadBase = isUniform && ctxDisplayMode === "gloss" ? 0 : 2;
   const textLift = ctxDisplayMode === "hebrew" ? HEBREW_TEXT_LIFT : 0;
   const textPadTop = textPadBase - textLift;
   const textPadBottom = textPadBase + textLift;
@@ -515,7 +516,7 @@ export const WordBlock = ({
         id={wordProps.wordId.toString()}
         data-word-id={wordProps.wordId}
         key={wordProps.wordId}
-        className={`wordBlock ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'mx-0.5' : 'mx-1'} rounded border ${selected ? 'drop-shadow-md' : 'outline-offset-[-4px]'}`}
+        className={`wordBlock ${isNoBox ? 'mx-0' : 'mx-[3px]'} rounded border ${selected ? 'drop-shadow-md' : 'outline-offset-[-4px]'}`}
         style={{
           background: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
             (hasFill ? colorFillLocal : 'transparent') : 
@@ -529,7 +530,7 @@ export const WordBlock = ({
             hasBorder ? '1px' : '2px'}`,
           color: `${textColorLocal}`,
           lineHeight: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? '0.8' : 'inherit'}`,
-          boxShadow: selectedBoxShadow,
+          ...selectedRing,
           contain: 'paint',
         }}>
         <span
@@ -547,7 +548,7 @@ export const WordBlock = ({
             /> : ''}
           <span
             className={`break-keep flex select-none ${isUniform && ctxDisplayMode === "gloss" ? 'text-wrap' : 'whitespace-nowrap'} ${isUniform ? 'min-w-0 flex-1' : ''} ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
-              (wordProps.showVerseNum ? 'px-1' : 'px-0') : isUniform ? '' : 'px-2'} items-center justify-center text-center hover:opacity-60 leading-none ClickBlock ${fontSize}
+              (wordProps.showVerseNum ? 'ps-1' : 'px-0') : isUniform ? '' : 'px-1.5'} items-center justify-center text-center hover:opacity-60 leading-none ClickBlock ${fontSize}
               ${ctxDisplayMode === "transliteration" ? 'hbFontExemption' : ''} relative`}
             data-clicktype="clickable"
             style={{

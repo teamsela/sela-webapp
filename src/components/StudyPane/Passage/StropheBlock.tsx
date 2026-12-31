@@ -276,7 +276,7 @@ export const StropheBlock = ({
       const wordRenderKey = getWordRenderKey(word.wordId, word.stanzaId, word.stropheId, word.lineId);
       return (
         <div
-          className={`${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'mt-0.5 mb-0.5' : 'mt-1 mb-1'} ${hangs && wordIdx === 0 ? '-ms-8' : ''}`}
+          className={`${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'my-0.5' : 'my-[3px]'} ${hangs && wordIdx === 0 ? '-ms-8' : ''}`}
           key={wordRenderKey}
         >
           <WordBlock key={wordRenderKey} wordProps={word} isFirstLineInStrophe={lineId === 0} />

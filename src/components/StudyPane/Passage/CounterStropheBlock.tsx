@@ -18,7 +18,7 @@ const buildCellGeometry = (style: BoxDisplayStyle, uniformHeight: number) => {
   const isUniform = style === BoxDisplayStyle.uniformBoxes;
   return {
     // renderWords() wrapper spacing
-    wordWrapperClass: isNoBox ? "mt-0.5 mb-0.5" : "mt-1 mb-1",
+    wordWrapperClass: isNoBox ? "my-0.5" : "my-[3px]",
     // WordBlock outer box (transparent, so only geometry shows through)
     boxStyle: {
       boxSizing: "border-box" as const,
@@ -29,7 +29,7 @@ const buildCellGeometry = (style: BoxDisplayStyle, uniformHeight: number) => {
     // WordBlock inner text span
     innerClass: [
       "flex select-none items-center justify-center text-center leading-none text-base text-body",
-      isNoBox ? "px-0 py-0.5" : "px-2 py-1",
+      isNoBox ? "px-0 py-0.5" : "px-1.5 py-0.5",
     ].join(" "),
     innerStyle: isUniform ? { height: uniformHeight } : undefined,
   };

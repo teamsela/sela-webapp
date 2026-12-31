@@ -33,7 +33,7 @@ const FONT_SIZES = [
 /** Inside the box's border and padding (4px on each side), in px. */
 export const uniformBoxSize = (displayMode: PassageDisplayMode, isParallel: boolean) => ({
   width: { hebrew: 76, transliteration: 104, gloss: 88 }[displayMode],
-  height: displayMode === "gloss" || isParallel ? 32 : 24,
+  height: displayMode === "gloss" || isParallel ? 32 : 20,
 });
 
 let canvas: HTMLCanvasElement | undefined;

@@ -52,10 +52,10 @@ const room = (style: BoxDisplayStyle, selected: boolean) => {
   );
   const el = container.querySelector<HTMLElement>(".wordBlock")!;
   const result = {
-    margin: el.className.match(/\bm[xy]?-[\d.]+/g),
+    margin: el.className.match(/\bm[xy]?-(\[[^\]]+\]|[\d.]+)/g),
     padding: el.style.padding,
     border: el.style.borderWidth,
-    ring: el.style.boxShadow !== "",
+    ring: el.style.boxShadow !== "" || el.style.outline !== "",
   };
   unmount();
   return result;

@@ -909,10 +909,15 @@ const StudyPane = ({
             horizontal scroll bar always sits above it. */}
         <div className="relative flex flex-1 overflow-hidden pt-32">
           {/* Hebrew alone, in Hebrew letters or transliteration, runs from the
-              right, so what doesn't fit scrolls off to the left. */}
-          <main data-tour="passage-area" className={`flex flex-row overflow-y-auto overflow-x-auto relative h-full flex-1 ${languageMode == LanguageMode.Hebrew ? "hbFont" : ""}`}>
+              right, so what doesn't fit scrolls off to the left. Right-to-left
+              text would also move the vertical scroll bar to the left, so the
+              scrolling area takes its right-hand start from a writing mode
+              (rtl-scroll) and only what is in it is right-to-left. */}
+          <main data-tour="passage-area" className={`overflow-y-auto overflow-x-auto relative h-full flex-1 ${languageMode == LanguageMode.Hebrew ? "rtl-scroll" : ""}`}>
             {/* Scrollable Passage Pane */}
-            <Passage bibleData={passageData.bibleData}/>
+            <div className={`flex h-full w-full flex-row ${languageMode == LanguageMode.Hebrew ? "hbFont" : ""}`}>
+              <Passage bibleData={passageData.bibleData}/>
+            </div>
             {
             <CloneStudyModal
               originalStudy={passageData.study}
