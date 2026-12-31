@@ -42,6 +42,10 @@ export const readingWidthVariables = (width: ReadingWidth | undefined, beside?: 
     "--stanza-min": fillsRow ? "0px" : chosen,
     "--stanza-grow": fillsRow ? "1" : "0",
     "--row-min": fillsRow ? UNLIMITED : "0px",
+    // A line of poetry can keep a stanza wider than the width chosen. Prose then fills it,
+    // rather than wrap ever narrower inside. It asks for no width: --stanza-min does.
+    "--prose-width": width === undefined || fillsRow ? "auto" : "0px",
+    "--prose-fills": width === undefined || fillsRow ? "0" : "1",
   };
 };
 
@@ -68,14 +72,24 @@ const COUNTS = 63;
 
 /**
  * A line of prose in a single language. Among poetry the boxes are sized by their
- * lines, so prose can't be sized as a share of its box and brings its own limit.
+ * lines, so prose can't be sized as a share of its box and brings its own limit, until
+ * the user chooses a width: then it fills its box, up to the width of the screen.
  */
-export const proseWidth = (besideCounts: boolean) =>
-  `calc(min(var(--reading-width), var(--stanza-limit), ${SCREEN} - ${PASSAGE_PADDING}px) - ${BOX_FRAME + (besideCounts ? COUNTS : 0)}px)`;
+export const proseWidth = (besideCounts: boolean) => {
+  const frame = BOX_FRAME + (besideCounts ? COUNTS : 0);
+  return {
+    maxWidth: `calc(min(var(--reading-width), var(--stanza-limit), ${ROOM}) - ${frame}px)`,
+    width: "var(--prose-width)",
+    minWidth: `min(100% * var(--prose-fills), ${ROOM} - ${frame}px)`,
+  };
+};
 
-/** The same in parallel: a language's share of what `frame` (borders, padding, the gap) leaves. */
-export const parallelProseWidth = (share: number, frame: number) =>
-  `calc((min(var(--reading-width), ${SCREEN} - ${PASSAGE_PADDING}px) - ${Math.round(frame)}px) * ${share.toFixed(3)})`;
+/**
+ * The same in parallel: a language's share of what `frame` (borders, padding, the gap)
+ * leaves. `poetry` is how wide the lines of poetry keep the passage.
+ */
+export const parallelProseWidth = (share: number, frame: number, poetry: number) =>
+  `calc((min(max(var(--reading-width), ${Math.round(poetry)}px * var(--prose-fills)), ${ROOM}) - ${Math.round(frame)}px) * ${share.toFixed(3)})`;
 
 /** The width a drag asks for, on a screen with room for `room`; no narrower than `least`. */
 export const draggedWidth = (width: number, room: number, least = MIN_READING_WIDTH): ReadingWidth =>

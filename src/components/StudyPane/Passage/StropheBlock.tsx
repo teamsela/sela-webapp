@@ -345,7 +345,7 @@ export const StropheBlock = ({
         data-wraps={wraps ? "true" : undefined}
         // Among poetry the boxes are sized by their lines, so prose brings its own limit.
         style={!wraps ? (gap ? { paddingInlineEnd: gap } : undefined) : ctxWrapText ? undefined
-          : { maxWidth: language ? `var(--prose-${language})` : proseWidth(ctxInTextCounterOn) }}
+          : language ? { maxWidth: `var(--prose-${language})` } : proseWidth(ctxInTextCounterOn)}
       >
         {gap > 0 && wraps && (
           <span data-button-gap="true" aria-hidden="true" className={`h-5 ${ctxIsHebrew ? 'float-left' : 'float-right'}`} style={{ width: gap }} />

@@ -107,7 +107,7 @@ const Passage = ({
   // on its column's, so changing the split doesn't change what is measured.
   const [gridNode, setGridNode] = useState<HTMLDivElement | null>(null);
   const [split, setSplit] = useState<ColumnSplit>({ hebrew: 45, english: 55 });
-  const [proseSplit, setProseSplit] = useState<ProseSplit>({ share: 0.45, frame: 100 });
+  const [proseSplit, setProseSplit] = useState<ProseSplit>({ share: 0.45, frame: 100, poetry: 0 });
   useLayoutEffect(() => {
     if (!gridNode) return;
     // The passage fits the screen, unless poetry makes it wider.
@@ -123,7 +123,16 @@ const Passage = ({
       if (verses.length === 0) return;
       const share = hebrewShare(verses, room);
       if (!ctxWrapText) {
-        setProseSplit({ share, frame: outside });
+        // Measured with prose as narrow as it goes, before anything is drawn.
+        const prose = ["--prose-hebrew", "--prose-english"].map((name) => [name, gridNode.style.getPropertyValue(name)]);
+        const passage = gridNode.closest<HTMLElement>("#selaPassage");
+        const stanzaMin = passage?.style.getPropertyValue("--stanza-min") ?? "";
+        prose.forEach(([name]) => gridNode.style.setProperty(name, "0px"));
+        passage?.style.setProperty("--stanza-min", "0px");
+        const poetry = gridNode.offsetWidth;
+        prose.forEach(([name, value]) => gridNode.style.setProperty(name, value));
+        passage?.style.setProperty("--stanza-min", stanzaMin);
+        setProseSplit({ share, frame: outside, poetry });
         return;
       }
       setSplit({

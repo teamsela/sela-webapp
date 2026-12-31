@@ -34,6 +34,17 @@ describe("reading width", () => {
     expect(variables["--row-min"]).not.toBe("0px");
   });
 
+  it("has prose fill its stanza once the user chooses a width, so poetry can't leave it narrower", () => {
+    expect(readingWidthVariables(undefined)["--prose-fills"]).toBe("0");
+    expect(readingWidthVariables(480)["--prose-fills"]).toBe("1");
+    expect(readingWidthVariables(480)["--prose-width"]).toBe("0px");
+    expect(readingWidthVariables("full", "prose")["--prose-fills"]).toBe("0");
+  });
+
+  it("stops where a line of poetry stops the stanza", () => {
+    expect(draggedWidth(100, 1424, 714)).toBe(714);
+  });
+
   it("puts the edge of a stanza in a row where it is dragged to", () => {
     const [prose, poem, collapsed] = [{ width: 400, open: true }, { width: 600, open: true }, { width: 80, open: false }];
     expect(widthToReach(700, [prose], 400, 1400)).toBeCloseTo(700, 0);
