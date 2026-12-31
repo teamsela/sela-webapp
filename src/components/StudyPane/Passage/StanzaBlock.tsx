@@ -18,10 +18,8 @@ import { PassageTip } from './PassageTip';
 // there a stanza stops at half the screen, to leave room to compare it with
 // the next (unless half would be too narrow to read, under 1100px).
 const HALF_SCREEN = "clamp(50%, (1100px - 100%) * 9999, 100%)";
-const sideBySideWidth = (stanzaCount: number, isPoetry: boolean, expanded: boolean): React.CSSProperties => ({
+const sideBySideWidth = (stanzaCount: number, isPoetry: boolean): React.CSSProperties => ({
   maxWidth: `min(${READING_WIDTH}px, ${!isPoetry && stanzaCount > 1 ? HALF_SCREEN : "100%"})`,
-  // Short stanzas share the same 600px they have with wrapping off.
-  minWidth: expanded ? `min(100%, ${600 / stanzaCount}px)` : undefined,
 });
 
 export const StanzaBlock = ({
@@ -60,7 +58,9 @@ export const StanzaBlock = ({
   // of the collapse button on both sides.
   const headingReservedSidePaddingClass = isParallelMode
     ? 'px-12'
-    : (ctxIsHebrew ? 'pl-12 pr-2' : 'pr-12 pl-2');
+    : 'px-2';
+  // In a single language the whole heading ends before that button.
+  const headingEndClass = ctxIsHebrew ? 'pl-10' : 'pr-10';
   const headingAlignClass = isParallelMode ? 'text-center' : ctxIsHebrew ? 'text-right' : 'text-left';
 
   // Single-language in-text counter: instead of an inline gutter, the stanza
@@ -278,8 +278,8 @@ export const StanzaBlock = ({
       <div
       key={"stanza_" + stanzaProps.stanzaId}
       data-stanza-block={stanzaProps.stanzaId}
-      style={wrapsSideBySide ? sideBySideWidth(ctxPassageProps.stanzaProps.length, Boolean(ctxPassageProps.isPoetry), expanded) : showsParallelCounts ? { paddingLeft: COUNT_ROOM } : undefined}
-      className={`relative ${isParallelMode ? 'col-span-full grid grid-cols-[subgrid]' : `flex flex-col ${useCounterColumns ? '' : 'pt-10'}`} ${isParallelMode ? '' : isStackedSingle ? 'w-full min-w-0' : wrapsSideBySide ? 'flex-none' : `grow-0 ${expanded ? 'flex-1' : ''}`} ${stanzaHorizontalPaddingClass} rounded border`}
+      style={wrapsSideBySide ? sideBySideWidth(ctxPassageProps.stanzaProps.length, Boolean(ctxPassageProps.isPoetry)) : showsParallelCounts ? { paddingLeft: COUNT_ROOM } : undefined}
+      className={`relative ${isParallelMode ? 'col-span-full grid grid-cols-[subgrid]' : `flex flex-col ${useCounterColumns ? '' : 'pt-10'}`} ${isParallelMode ? '' : isStackedSingle ? 'w-full min-w-0' : 'flex-none'} ${stanzaHorizontalPaddingClass} rounded border`}
       >
       <div
         // Raised while hovered or focused, so its tooltip draws over the
@@ -310,7 +310,8 @@ export const StanzaBlock = ({
           // collapse arrow never sits on the first strophe's.
           <ParallelHeading
             ref={headingEditorAreaRef}
-            rowClassName="mt-1"
+            // Ends before the collapse button, as do its hover color and text box frame.
+            rowClassName="mt-1 mr-9"
             className="min-h-8"
             editing={isEditingHeading}
             onEdit={isEditingHeading || ctxInViewMode ? undefined : startEditing}
@@ -328,7 +329,7 @@ export const StanzaBlock = ({
           // pt-10 space at the top of the stanza.
           <div
             ref={headingEditorAreaRef}
-            className={`absolute top-0 flex h-10 items-center ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
+            className={`absolute top-0 flex h-10 items-center ${headingEndClass} ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
             style={{ insetInlineStart: "0.25rem", insetInlineEnd: "0.25rem" }}
           >
             {renderHeadingContent(isEditingHeading)}
@@ -374,7 +375,7 @@ export const StanzaBlock = ({
           <div className="flex flex-col flex-1 min-w-0">
             <div
               ref={headingEditorAreaRef}
-              className={`flex h-10 items-center ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
+              className={`flex h-10 items-center ${headingEndClass} ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
             >
               {renderHeadingContent(isEditingHeading)}
             </div>

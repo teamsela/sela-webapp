@@ -43,7 +43,7 @@ const HeadingRow = React.forwardRef<HTMLDivElement, {
   children: React.ReactNode;
 }>(
   function HeadingRow({ parallel, className, children, ...parallelProps }, ref) {
-    if (parallel) return <ParallelHeading ref={ref} rowClassName={`${HEADING_ROW} px-[15px]`} className={className} {...parallelProps}>{children}</ParallelHeading>;
+    if (parallel) return <ParallelHeading ref={ref} rowClassName={`${HEADING_ROW} !mr-[54px] px-[15px]`} className={className} {...parallelProps}>{children}</ParallelHeading>;
     return <div ref={ref} className={`flex w-0 min-w-[calc(100%+2rem)] items-center ${HEADING_ROW} ${className}`}>{children}</div>;
   }
 );
@@ -100,15 +100,16 @@ export const StropheBlock = ({
   );
 
   const headingWrapperClass = useMemo(
-    // The buttons share this row, so in parallel the heading keeps clear of them on
-    // both sides, which keeps it centred between the languages.
-    () => (isParallel ? 'px-16' : ''),
+    // The buttons share this row: the heading, its hover color and the frame of its
+    // text box end before them. In parallel the row itself does (see HeadingRow), and
+    // the text keeps clear on both sides, which keeps it centred between the languages.
+    () => (isParallel ? 'px-16' : ctxIsHebrew ? 'pl-[70px]' : 'pr-[70px]'),
     [ctxIsHebrew, isParallel]
   );
   const headingAlignClass = useMemo(
     // In a single language the text starts level with the words (the row starts 1rem
     // before them) and stops short of the buttons.
-    () => (isParallel ? 'max-w-2xl text-center' : ctxIsHebrew ? 'pl-16 pr-5 text-right' : 'pl-5 pr-16 text-left'),
+    () => (isParallel ? 'max-w-2xl text-center' : ctxIsHebrew ? 'pl-2 pr-5 text-right' : 'pl-5 pr-2 text-left'),
     [ctxIsHebrew, isParallel]
   );
   const actionButtonWrapperClass = useMemo(
@@ -320,7 +321,10 @@ export const StropheBlock = ({
         data-line-start={line.words[0]?.wordId}
         // Only text that flows can shorten its first row alone, so a wrapped line
         // beside the buttons lays its words out as text, round a floated gap.
-        className={`relative my-1 ${!ctxWrapText ? 'flex' : gap ? '[&>*]:inline-block [&>*]:align-top' : 'flex flex-wrap'} ${hangs ? 'ps-8' : ''}`}
+        // Either way its rows are as far apart as two lines are (4px more than the
+        // words' own margins). As text the last row has those 4px below it too, so
+        // they take the place of the line's margin and the next line's.
+        className={`relative ${!ctxWrapText ? 'my-1 flex' : gap ? `mt-1 [&+*]:!mt-0 [&>*]:inline-block [&>*]:align-top ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? '[&>*]:!mb-1.5' : '[&>*]:!mb-[7px]'}` : 'my-1 flex flex-wrap gap-y-1'} ${hangs ? 'ps-8' : ''}`}
         style={gap && !ctxWrapText ? { paddingInlineEnd: gap } : undefined}
       >
         {gap > 0 && ctxWrapText && (
@@ -514,7 +518,7 @@ export const StropheBlock = ({
           </span>
         </HeadingRow>
       )}
-      <div className={!shouldRenderWordArea ? 'hidden' : isParallel ? 'col-span-full grid grid-cols-[subgrid]' : '-mx-4 min-w-0 overflow-x-auto px-4'}>
+      <div className={!shouldRenderWordArea ? 'hidden' : isParallel ? 'col-span-full grid grid-cols-[subgrid] [&>[data-verse-row]+[data-verse-row]]:-mt-1' : '-mx-4 min-w-0 overflow-x-auto px-4'}>
         {/* Wrapped, the counts beside a single language keep in step with it. */}
         {ctxWrapText && !isParallel && (stropheHeading || editingHeading)
           ? <VerseRow rowKey={-firstWordId}>{renderStropheHeading()}</VerseRow>

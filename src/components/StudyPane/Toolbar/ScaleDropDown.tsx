@@ -20,9 +20,9 @@ const ScaleDropDown = ({setScaleValue}: {
   const PRESET_SCALE_LEVELS:[number,string][] = [[0.25, '25%'], [0.5, '50%'], [0.75, '75%'],
         [0.9, '90%'], [1, '100%'], [1.25, '125%'], [1.5, '150%'], [2, '200%']];
 
-  // The width that fills the screen once scaled. Unwrapped text zoomed out
-  // keeps its own width: it runs as long as its lines.
-  const passageWidth = (scale: number) => (scale >= 1 || ctxWrapText ? `${100 / scale}%` : '');
+  // The width that fills the screen once scaled. The passage is centred in it, and
+  // unwrapped lines may run past it.
+  const passageWidth = (scale: number) => `${100 / scale}%`;
   const passageDiv = document.getElementById('selaPassage');
   if (passageDiv) {
     passageDiv.style.width = passageWidth(ctxScaleValue);

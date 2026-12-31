@@ -686,21 +686,21 @@ const Passage = ({
       {/* displayMode: this new class is here in case we need to redefine how 'fit' in zoom in/out feature works for parallel display mode */}
       {/* selaPassage is causing selection box shifting bug */}
       <div
-        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxWrapText ? `w-full min-w-0 ${fitsScreen ? 'overflow-x-clip' : ''}` : ctxLanguageMode == LanguageMode.Parallel ? 'w-fit max-w-full' : 'w-[100%]'}`}
+        className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxWrapText ? `w-full min-w-0 ${fitsScreen ? 'overflow-x-clip' : ''}` : 'w-full'}`}
         id='selaPassage'
       >
         { ctxLanguageMode == LanguageMode.English && 
-          <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-[100%]'}`}>
+          <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-max shrink-0'}`}>
             <PassageBlock displayMode="gloss"/>
           </div>
         }
         { ctxLanguageMode == LanguageMode.Parallel &&
-          <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-fit max-w-full'}`}>
+          <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-max shrink-0'}`}>
             <ParallelPassage gridRef={setGridNode} split={split}/>
           </div>
         }
         { ctxLanguageMode == LanguageMode.Hebrew && 
-          <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-[100%]'}`}>
+          <div className={`flex flex-row mx-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-max shrink-0'}`}>
           <PassageBlock displayMode={nonEnglishDisplayMode}/>
           </div>
         }

@@ -74,8 +74,16 @@ export const VerseRow = ({ rowKey, children }: {
     return rowLock.register(rowKey, outerRef.current, innerRef.current);
   }, [rowLock, rowKey]);
 
+  // The rows' margins don't collapse as those of plain lines do, so a verse moves
+  // up by one (my-1) after another verse. A heading has none.
+  const isHeading = rowKey < 0;
   return (
-    <div ref={outerRef} data-verse-row={rowKey}>
+    <div
+      ref={outerRef}
+      data-verse-row={rowKey}
+      data-words-row={isHeading ? undefined : "true"}
+      className={isHeading ? undefined : "[[data-words-row]+&]:-mt-1"}
+    >
       {/* flow-root keeps the lines' margins inside the measured height. */}
       <div ref={innerRef} className="flow-root">{children}</div>
     </div>

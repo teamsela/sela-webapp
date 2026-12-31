@@ -41,7 +41,7 @@ export const ParallelPassage = ({ gridRef, split }: {
         <div
           ref={gridRef}
           id="selaPassage_parallel"
-          className={`grid gap-y-2 ${ctxWrapText ? "w-full" : "w-max min-w-[600px]"}`}
+          className={`grid gap-y-2 ${ctxWrapText ? "w-full" : "w-max"}`}
           style={{ gridTemplateColumns: columns, columnGap: LANGUAGE_GAP }}
         >
           {ctxPassageProps.stanzaProps.map((stanza) => (
