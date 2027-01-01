@@ -485,6 +485,7 @@ export async function fetchStudySharing(studyId: string): Promise<StudySharing |
     model: !!flags.model,
     scriptura: !!flags.scriptura,
     sample: sample?.id === studyId,
+    ...(sample ? { sampleName: sample.name } : {}),
     classrooms: rooms.map((r) => ({ id: r.id, name: r.name, canManage: false, shared: shared.has(r.id) })),
   };
 }

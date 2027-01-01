@@ -328,6 +328,7 @@ export type StudySharing = {
     model: boolean;      // listed under Pre-Marked Studies (sys_admin only)
     scriptura: boolean;  // listed under Scriptura Studies (sys_admin only)
     sample: boolean;     // opens as the sample study, "Guest Study" in the dialog (sys_admin only)
+    sampleName?: string; // the current sample study, whichever it is (sys_admin only)
     classrooms: ShareTarget[];
 }
 

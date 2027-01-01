@@ -51,11 +51,14 @@ it("ignores the choice from anyone but a system admin, and refuses other people'
 it("tells nobody but a system admin about the option or the current study", async () => {
   for (const role of [undefined, "class_admin"]) {
     signIn("user_1", role);
-    expect(await fetchStudySharing("rec_old")).toMatchObject({ isSysAdmin: false, sample: false });
+    const sharing = await fetchStudySharing("rec_old");
+    expect(sharing).toMatchObject({ isSysAdmin: false, sample: false });
+    expect(sharing).not.toHaveProperty("sampleName");
   }
   expect(getSampleStudy).not.toHaveBeenCalled();
   signIn("user_1", "sys_admin");
   expect(await fetchStudySharing("rec_old")).toMatchObject({ isSysAdmin: true, sample: true });
+  expect(await fetchStudySharing("rec_new")).toMatchObject({ sample: false, sampleName: "Psalm 51" });
 });
 
 it("won't delete the study visitors see", async () => {

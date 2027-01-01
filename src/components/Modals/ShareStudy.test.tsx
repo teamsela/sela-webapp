@@ -35,6 +35,11 @@ describe("Guest Study in the share dialog", () => {
     expect(screen.getByRole("region", { name: "Systems Admin" })).not.toContainElement(screen.getByLabelText("Share as Public"));
   });
 
+  it("names the current one", async () => {
+    await openDialog({ sampleName: "Psalm 51" });
+    expect(screen.getByRole("region", { name: "Systems Admin" })).toHaveTextContent("Current: “Psalm 51”");
+  });
+
   it("asks before replacing the current one, naming both", async () => {
     updateStudySharing
       .mockResolvedValueOnce({ sampleToReplace: { id: "rec_old", name: "Psalm 51" } })
