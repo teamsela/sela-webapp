@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { draggedWidth, MIN_READING_WIDTH, readingWidthVariables, widthToReach } from "./readingWidth";
+import { draggedWidth, MIN_READING_WIDTH, parallelProseWidth, readingWidthVariables, widthToReach } from "./readingWidth";
 
 describe("reading width", () => {
   it("follows the drag, down to a width that can still be read", () => {
@@ -45,6 +45,21 @@ describe("reading width", () => {
     expect(variables["--stanza-min"]).toBe("280px");
     expect(variables["--reading-width"]).toBe("400px");
     expect(readingWidthVariables(280)["--reading-width"]).toBe("280px");
+  });
+
+  it("in parallel, is no wider than the width chosen or the poetry, whichever is more", () => {
+    // The CSS, worked out as the browser would on a 1600px screen.
+    const px = (css: string, reading: number, fills: number): number => new Function("min", "max", "return " + css
+      .replaceAll("var(--reading-width)", String(reading)).replaceAll("var(--prose-fills)", String(fills))
+      .replaceAll("var(--screen-width, 100vw)", "1600").replaceAll("px", ""))(Math.min, Math.max);
+    for (const [hebrew, english] of [[0, 0], [200, 300], [400, 300], [200, 600], [500, 700]])
+      for (const share of [0.36, 0.45, 0.5])
+        for (const reading of [480, 800, 1200])
+          for (const fills of [0, 1]) {
+            const passage = Math.max(hebrew, px(parallelProseWidth(share, 100, hebrew, english), reading, fills))
+              + Math.max(english, px(parallelProseWidth(1 - share, 100, english, hebrew), reading, fills)) + 100;
+            expect(passage).toBeLessThanOrEqual(Math.max(reading, hebrew + english + 100) + 0.01);
+          }
   });
 
   it("stops where a line of poetry stops the stanza", () => {

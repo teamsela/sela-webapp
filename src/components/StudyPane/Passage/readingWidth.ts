@@ -86,16 +86,17 @@ export const proseWidth = (besideCounts: boolean) => {
 
 /**
  * The same in parallel: a language's share of what `frame` (borders, padding, the gap)
- * leaves. Once the user chooses a width, each column is at least as wide as the lines of
- * poetry make it (`poetry`, `otherPoetry` in the other language), and as near that share
- * as this allows: one column pushed wider would keep the passage wider than was chosen.
+ * leaves. The lines of poetry may make the other column wider than its share
+ * (`poetry`, `otherPoetry` in the other language): this one then gives way, or both
+ * together would be wider than the reading width. Once the user chooses a width, prose
+ * also fills at least the column that poetry makes.
  */
 export const parallelProseWidth = (share: number, frame: number, poetry: number, otherPoetry: number) => {
   const room = `(min(var(--reading-width), ${ROOM}) - ${Math.round(frame)}px)`;
   const poetryShare = poetry / (poetry + otherPoetry || 1);
   // Not past the screen, where poetry may go.
-  const least = `min(${poetry}px, (${ROOM} - ${Math.round(frame)}px) * ${poetryShare.toFixed(3)})`;
-  return `clamp(${least} * var(--prose-fills), ${room} * ${share.toFixed(3)}, ${room} - ${otherPoetry}px * var(--prose-fills))`;
+  const column = `min(${poetry}px, (${ROOM} - ${Math.round(frame)}px) * ${poetryShare.toFixed(3)})`;
+  return `max(${column} * var(--prose-fills), min(${room} * ${share.toFixed(3)}, max(${column}, ${room} - ${otherPoetry}px)))`;
 };
 
 /** The width a drag asks for, on a screen with room for `room`; no narrower than `least`. */
