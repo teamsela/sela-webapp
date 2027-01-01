@@ -169,20 +169,27 @@ const ShareStudyModal = ({ studyItem }: { studyItem: StudyData }) => {
                         checked={flags.scriptura}
                         onChange={(v) => setFlags((f) => ({ ...f, scriptura: v }))}
                       />
-                      <FlagRow
-                        label="Guest Study"
-                        hint={isSample
-                          ? "This is the Guest Study now. To change it, share another study as the Guest Study."
-                          : "Opens from Sample Study on the login page, in place of the current one. Anyone can read all its layers and notes; nothing they do is saved."}
-                        checked={flags.sample}
-                        disabled={isSample}
-                        onChange={(v) => setFlags((f) => ({ ...f, sample: v }))}
-                      />
                     </>
                   )}
                 </>
               )}
             </div>
+
+            {/* Only a sys_admin ever gets this; the server refuses the choice from anyone else. */}
+            {targets !== null && isSysAdmin && (
+              <section aria-label="Systems Admin" className="mb-6 rounded-sm border border-stroke text-left dark:border-strokedark">
+                <h4 className="bg-gray-2 py-4 px-4 font-medium text-black dark:bg-meta-4 dark:text-white">Systems Admin</h4>
+                <FlagRow
+                  label="Guest Study"
+                  hint={isSample
+                    ? "This is the Guest Study now. To change it, share another study as the Guest Study."
+                    : "Opens from Sample Study on the login page, in place of the current one. Anyone can read all its layers and notes; nothing they do is saved."}
+                  checked={flags.sample}
+                  disabled={isSample}
+                  onChange={(v) => setFlags((f) => ({ ...f, sample: v }))}
+                />
+              </section>
+            )}
 
             <div className="max-h-[40vh] overflow-y-auto rounded-sm border border-stroke text-left dark:border-strokedark">
               <table className="w-full table-auto">

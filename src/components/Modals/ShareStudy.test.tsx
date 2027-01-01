@@ -26,6 +26,13 @@ describe("Guest Study in the share dialog", () => {
   it("is offered to system admins only", async () => {
     await openDialog({ isSysAdmin: false });
     expect(guest()).toBeNull();
+    expect(screen.queryByText("Systems Admin")).toBeNull();
+  });
+
+  it("has its own Systems Admin heading", async () => {
+    await openDialog();
+    expect(screen.getByRole("region", { name: "Systems Admin" })).toContainElement(guest());
+    expect(screen.getByRole("region", { name: "Systems Admin" })).not.toContainElement(screen.getByLabelText("Share as Public"));
   });
 
   it("asks before replacing the current one, naming both", async () => {

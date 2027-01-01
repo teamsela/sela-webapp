@@ -12,12 +12,12 @@ vi.mock("./sampleStudyChoice", () => ({ getSampleStudy, setSampleStudy }));
 // Every study belongs to user_1, who is in no classroom.
 vi.mock("../db", () => {
   const rows = [{ owner: "user_1" }];
-  const where = () => Object.assign(Promise.resolve([]), { limit: async () => rows });
+  const where = () => Object.assign(Promise.resolve([]), { limit: async () => rows, orderBy: async () => [] });
   return { db: { select: () => ({ from: () => ({ where }) }), update: () => ({ set }), delete: remove } };
 });
 
 import { deleteStudy } from "./actions";
-import { updateStudySharing } from "./classroomActions";
+import { fetchStudySharing, updateStudySharing } from "./classroomActions";
 
 const signIn = (id: string, role?: string) =>
   currentUser.mockResolvedValue({ id, emailAddresses: [], publicMetadata: { role } });
@@ -46,6 +46,16 @@ it("ignores the choice from anyone but a system admin, and refuses other people'
   signIn("user_2", "sys_admin");
   expect(await updateStudySharing("rec_new", { ...update, replacesSample: "rec_old" })).toHaveProperty("message");
   expect(setSampleStudy).not.toHaveBeenCalled();
+});
+
+it("tells nobody but a system admin about the option or the current study", async () => {
+  for (const role of [undefined, "class_admin"]) {
+    signIn("user_1", role);
+    expect(await fetchStudySharing("rec_old")).toMatchObject({ isSysAdmin: false, sample: false });
+  }
+  expect(getSampleStudy).not.toHaveBeenCalled();
+  signIn("user_1", "sys_admin");
+  expect(await fetchStudySharing("rec_old")).toMatchObject({ isSysAdmin: true, sample: true });
 });
 
 it("won't delete the study visitors see", async () => {
