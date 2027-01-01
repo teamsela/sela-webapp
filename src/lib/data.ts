@@ -2,13 +2,15 @@ import { BoxDisplayConfig, LanguageMode, NonEnglishDisplayMode } from "@/lib/typ
 import type { PersonGenderNumberCode } from "@/lib/personGenderNumber";
 import type { RootRef } from "@/lib/roots";
 
-// The sample study (/demo) opens this real study, edited by its owner at
-// /study/aFlMmZ8zm8_Eo7mn29GY/edit. Anyone can open it there, even if it isn't
-// marked public, and use every tool on it, but nothing done there is saved, not even
-// by its owner, who edits it at the address above.
-// Others can copy it only once it is shared, such as by making it a pre-marked study.
-// Deleting the study breaks the sample.
-export const DEMO_STUDY_ID = "rec_aFlMmZ8zm8_Eo7mn29GY";
+// The study that opens as the sample study (/demo) until a sys_admin picks another in
+// the share dialog (see sampleStudyChoice). Anyone can open the sample, even if the study
+// isn't marked public, and use every tool on it, but nothing done there is saved, not
+// even by its owner, who edits it on its own page. Others can copy it only once it is
+// shared, such as by making it a pre-marked study.
+export const DEFAULT_SAMPLE_STUDY = {
+  id: "rec_aFlMmZ8zm8_Eo7mn29GY",
+  name: "Guided Devotional - Psalm 51:1-9 - Part 1",
+};
 
 export type ColorSource = "syntax" | "motif" | "structure" | "pausal";
 
@@ -325,6 +327,7 @@ export type StudySharing = {
     public: boolean;
     model: boolean;      // listed under Pre-Marked Studies (sys_admin only)
     scriptura: boolean;  // listed under Scriptura Studies (sys_admin only)
+    sample: boolean;     // opens as the sample study, "Guest Study" in the dialog (sys_admin only)
     classrooms: ShareTarget[];
 }
 
@@ -332,5 +335,15 @@ export type StudySharingUpdate = {
     public: boolean;
     model?: boolean;
     scriptura?: boolean;
+    /** Make this the sample study. There is always one, so it can't be switched off, only replaced. */
+    sample?: boolean;
+    /** The id of the sample study the user agreed to replace. */
+    replacesSample?: string;
     classroomIds: string[];
+}
+
+export type StudySharingResult = {
+    message?: string;
+    /** Nothing was saved: the user must first agree to replace this sample study. */
+    sampleToReplace?: { id: string; name: string };
 }

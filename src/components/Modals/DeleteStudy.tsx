@@ -16,19 +16,25 @@ const DeleteStudyModal = ({
 } ) => {
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const trigger = useRef<any>(null);
   const modal = useRef<any>(null);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError(null);
     try {
-      deleteStudy(studyItem.id);
-    } catch (e) {
-      console.error(e);
-    } finally {
+      const result = await deleteStudy(studyItem.id);
+      if (result?.message) {
+        setError(result.message);
+        return;
+      }
       setTriggerFetch(true);
       setModalOpen(false);
+    } catch (e) {
+      console.error(e);
+      setError('This study could not be deleted.');
     }
   }
 
@@ -127,6 +133,7 @@ const DeleteStudyModal = ({
                 </button>
               </div>
             </div>
+            {error && <p role="alert" className="mt-6 text-red-700">{error}</p>}
           </form>
         </div>
       </div>

@@ -90,3 +90,14 @@ export const classroomStudy = pgTable('classroom_study', {
   sharedBy: text('sharedBy'),
   createdAt: text('createdTime'),
 }, (t) => [primaryKey({ columns: [t.classroomId, t.studyId] })]);
+
+/*
+  The study that opens as the sample study (/demo): one row at most. Created by
+  scripts/create-sample-study-table.js.
+*/
+export const sampleStudy = pgTable('sample_study', {
+  id: text('id').primaryKey(), // always 'current'
+  studyId: text('studyId').notNull(),
+  chosenBy: text('chosenBy'), // Clerk user id
+  updatedAt: text('updatedTime'),
+});

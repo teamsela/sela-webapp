@@ -4,16 +4,19 @@ import { useEffect, useRef, useState } from 'react';
 import { IconShare } from '@tabler/icons-react';
 
 import { fetchStudySharing, updateStudySharing } from '@/lib/classroomActions';
-import { ShareTarget, StudyData } from '@/lib/data';
+import { ShareTarget, StudyData, StudySharingResult } from '@/lib/data';
 
-type Flags = { public: boolean; model: boolean; scriptura: boolean };
+type Flags = { public: boolean; model: boolean; scriptura: boolean; sample: boolean };
 
 const ShareStudyModal = ({ studyItem }: { studyItem: StudyData }) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [targets, setTargets] = useState<ShareTarget[] | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [flags, setFlags] = useState<Flags>({ public: false, model: false, scriptura: false });
+  const [flags, setFlags] = useState<Flags>({ public: false, model: false, scriptura: false, sample: false });
   const [isSysAdmin, setIsSysAdmin] = useState(false);
+  // Already the Guest Study: it stays so until another study takes its place.
+  const [isSample, setIsSample] = useState(false);
+  const [toReplace, setToReplace] = useState<StudySharingResult['sampleToReplace']>();
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -23,6 +26,7 @@ const ShareStudyModal = ({ studyItem }: { studyItem: StudyData }) => {
     setModalOpen(true);
     setTargets(null);
     setError(null);
+    setToReplace(undefined);
     try {
       const result = await fetchStudySharing(studyItem.id);
       if (!result) {
@@ -31,7 +35,8 @@ const ShareStudyModal = ({ studyItem }: { studyItem: StudyData }) => {
         return;
       }
       setIsSysAdmin(result.isSysAdmin);
-      setFlags({ public: result.public, model: result.model, scriptura: result.scriptura });
+      setFlags({ public: result.public, model: result.model, scriptura: result.scriptura, sample: result.sample });
+      setIsSample(result.sample);
       setTargets(result.classrooms);
       setSelected(new Set(result.classrooms.filter((t) => t.shared).map((t) => t.id)));
     } catch (e) {
@@ -49,14 +54,17 @@ const ShareStudyModal = ({ studyItem }: { studyItem: StudyData }) => {
     });
   };
 
-  const onConfirm = async () => {
+  const save = async (replacesSample?: string) => {
     setSaving(true);
+    setError(null);
     try {
       const result = await updateStudySharing(studyItem.id, {
         public: flags.public,
-        ...(isSysAdmin ? { model: flags.model, scriptura: flags.scriptura } : {}),
+        ...(isSysAdmin ? { model: flags.model, scriptura: flags.scriptura, sample: flags.sample, replacesSample } : {}),
         classroomIds: Array.from(selected),
       });
+      setToReplace(result.sampleToReplace);
+      if (result.sampleToReplace) return;
       if (result.message) {
         setError(result.message);
         return;
@@ -95,8 +103,41 @@ const ShareStudyModal = ({ studyItem }: { studyItem: StudyData }) => {
         >
           <div
             ref={modal}
-            className="w-full max-w-180 rounded-lg bg-white px-6 py-10 text-center dark:bg-boxdark md:px-12"
+            className="max-h-full w-full max-w-180 overflow-y-auto rounded-lg bg-white px-6 py-10 text-center dark:bg-boxdark md:px-12"
           >
+            {toReplace ? (
+              <div role="alertdialog" aria-labelledby="replace-guest-study">
+                <h3 id="replace-guest-study" className="pb-4 text-xl font-bold text-black dark:text-white sm:text-2xl">
+                  Replace the Guest Study?
+                </h3>
+                <p>
+                  Visitors now see &ldquo;{toReplace.name}&rdquo;. They will see &ldquo;{studyItem.name}&rdquo; instead.
+                </p>
+                <p className="mt-2">The current one isn&rsquo;t deleted or changed.</p>
+            <div className="-mx-3 mt-8 flex flex-wrap gap-y-4">
+              <div className="w-full px-3 2xsm:w-1/2">
+                <button
+                  type="button"
+                  onClick={() => setToReplace(undefined)}
+                  className="block w-full rounded border border-stroke bg-gray p-3 text-center font-medium text-black transition hover:border-meta-1 hover:bg-meta-1 hover:text-white dark:border-strokedark dark:bg-meta-4 dark:text-white dark:hover:border-meta-1 dark:hover:bg-meta-1"
+                >
+                  Back
+                </button>
+              </div>
+              <div className="w-full px-3 2xsm:w-1/2">
+                <button
+                  type="button"
+                  onClick={() => save(toReplace.id)}
+                  disabled={saving}
+                  className="block w-full rounded border border-primary bg-primary p-3 text-center font-medium text-white transition hover:bg-opacity-90 disabled:opacity-60"
+                >
+                  {saving ? 'Saving…' : 'Replace'}
+                </button>
+              </div>
+            </div>
+              </div>
+            ) : (
+            <>
             <h3 className="pb-2 text-xl font-bold text-black dark:text-white sm:text-2xl">
               Share &ldquo;{studyItem.name}&rdquo;
             </h3>
@@ -127,6 +168,15 @@ const ShareStudyModal = ({ studyItem }: { studyItem: StudyData }) => {
                         hint="Listed on the Scriptura Studies page."
                         checked={flags.scriptura}
                         onChange={(v) => setFlags((f) => ({ ...f, scriptura: v }))}
+                      />
+                      <FlagRow
+                        label="Guest Study"
+                        hint={isSample
+                          ? "This is the Guest Study now. To change it, share another study as the Guest Study."
+                          : "Opens from Sample Study on the login page, in place of the current one. Anyone can read all its layers and notes; nothing they do is saved."}
+                        checked={flags.sample}
+                        disabled={isSample}
+                        onChange={(v) => setFlags((f) => ({ ...f, sample: v }))}
                       />
                     </>
                   )}
@@ -198,7 +248,7 @@ const ShareStudyModal = ({ studyItem }: { studyItem: StudyData }) => {
               <div className="w-full px-3 2xsm:w-1/2">
                 <button
                   type="button"
-                  onClick={onConfirm}
+                  onClick={() => save()}
                   disabled={saving || !targets}
                   className="block w-full rounded border border-primary bg-primary p-3 text-center font-medium text-white transition hover:bg-opacity-90 disabled:opacity-60"
                 >
@@ -206,6 +256,8 @@ const ShareStudyModal = ({ studyItem }: { studyItem: StudyData }) => {
                 </button>
               </div>
             </div>
+            </>
+            )}
             {error && (
               <div className="mt-6 rounded-lg border border-red-400 bg-red-100 px-4 py-3 text-red-700">{error}</div>
             )}
@@ -220,19 +272,22 @@ const FlagRow = ({
   label,
   hint,
   checked,
+  disabled = false,
   onChange,
 }: {
   label: string;
   hint: string;
   checked: boolean;
+  disabled?: boolean;
   onChange: (value: boolean) => void;
 }) => (
-  <label className="flex cursor-pointer items-center gap-4 border-t border-[#eee] py-4 px-4 hover:bg-gray-2 dark:border-strokedark dark:hover:bg-meta-4">
+  <label className={`flex items-center gap-4 border-t border-[#eee] py-4 px-4 dark:border-strokedark ${disabled ? "" : "cursor-pointer hover:bg-gray-2 dark:hover:bg-meta-4"}`}>
     <input
       type="checkbox"
       aria-label={`Share as ${label}`}
-      className="h-4 w-4 cursor-pointer accent-primary"
+      className="h-4 w-4 shrink-0 cursor-pointer accent-primary disabled:cursor-default"
       checked={checked}
+      disabled={disabled}
       onChange={(e) => onChange(e.target.checked)}
     />
     <span>

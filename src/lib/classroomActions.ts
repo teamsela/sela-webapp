@@ -14,8 +14,10 @@ import {
   MyClassroomsResult,
   StudyMetadata,
   StudySharing,
+  StudySharingResult,
   StudySharingUpdate,
 } from './data';
+import { getSampleStudy, setSampleStudy } from './sampleStudyChoice';
 
 const PAGINATION_SIZE = 10;
 const MAX_NAME_LENGTH = 80;
@@ -464,7 +466,7 @@ export async function fetchStudySharing(studyId: string): Promise<StudySharing |
   const flags = await ownedStudyFlags(viewer, studyId);
   if (!flags) return null;
 
-  const [rooms, sharedRows] = await Promise.all([
+  const [rooms, sharedRows, sample] = await Promise.all([
     db
       .select({ id: classroom.id, name: classroom.name })
       .from(classroom)
@@ -474,6 +476,7 @@ export async function fetchStudySharing(studyId: string): Promise<StudySharing |
       .select({ classroomId: classroomStudy.classroomId })
       .from(classroomStudy)
       .where(eq(classroomStudy.studyId, studyId)),
+    viewer.isSysAdmin ? getSampleStudy() : null,
   ]);
   const shared = new Set(sharedRows.map((r) => r.classroomId));
   return {
@@ -481,6 +484,7 @@ export async function fetchStudySharing(studyId: string): Promise<StudySharing |
     public: !!flags.public,
     model: !!flags.model,
     scriptura: !!flags.scriptura,
+    sample: sample?.id === studyId,
     classrooms: rooms.map((r) => ({ id: r.id, name: r.name, canManage: false, shared: shared.has(r.id) })),
   };
 }
@@ -490,13 +494,28 @@ export async function fetchStudySharing(studyId: string): Promise<StudySharing |
     - public: any owner may set it.
     - model / scriptura (Pre-Marked / Scriptura Studies): only a sys_admin;
       ignored for anyone else.
+    - sample (Guest Study): only a sys_admin. It takes the place of the current
+      one, so nothing is saved until the user has agreed to replace that one.
     - classroomIds: the study ends up shared to exactly these among the
       classrooms the viewer belongs to; links to other classrooms are left alone.
 */
-export async function updateStudySharing(studyId: string, update: StudySharingUpdate): Promise<{ message?: string }> {
+export async function updateStudySharing(studyId: string, update: StudySharingUpdate): Promise<StudySharingResult> {
   const viewer = await getViewer();
   if (!viewer || !(await ownedStudyFlags(viewer, studyId))) {
     return { message: 'Unauthorized: You can only share your own studies.' };
+  }
+
+  if (viewer.isSysAdmin && update.sample) {
+    const current = await getSampleStudy();
+    if (current.id !== studyId) {
+      if (update.replacesSample !== current.id) return { sampleToReplace: current };
+      try {
+        await setSampleStudy(studyId, viewer.id);
+      } catch (error) {
+        console.error('Database Error:', error);
+        return { message: 'Database Error: Failed to change the Guest Study. Nothing was saved.' };
+      }
+    }
   }
 
   const mine = (await db.select({ id: classroom.id }).from(classroom).where(memberOf(viewer))).map((r) => r.id);
