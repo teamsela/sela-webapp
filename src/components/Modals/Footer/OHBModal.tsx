@@ -8,7 +8,7 @@ type OHBModalProps = {
 
 const OHBModal = ({ triggerClassName }: OHBModalProps) => {
   return (
-    <CopyrightModal label="OHB" title="Open Scriptures Hebrew Bible" triggerClassName={triggerClassName}>
+    <CopyrightModal label="Open Scriptures Hebrew Bible (OHB)" title="Open Scriptures Hebrew Bible" triggerClassName={triggerClassName}>
       <p>
         Original Hebrew text based on the Westminster Leningrad Codex (WLC), which is in the <a href="https://creativecommons.org/publicdomain/mark/1.0/" className="text-primary hover:underline">public domain</a>. Metadata for the WLC is maintained by <a href="https://openscriptures.org" className="text-primary hover:underline">OpenScriptures.org</a>.
       </p>

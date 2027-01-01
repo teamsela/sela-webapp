@@ -8,7 +8,7 @@ type ESVModalProps = {
 
 const ESVModal = ({ triggerClassName }: ESVModalProps) => {
   return (
-    <CopyrightModal label="ESV" title="English Standard Version" triggerClassName={triggerClassName}>
+    <CopyrightModal label="English Standard Version (ESV)" title="English Standard Version" triggerClassName={triggerClassName}>
       <p>
         Scripture quotations marked “ESV” are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved. The ESV text may not be quoted in any publication made available to the public by a Creative Commons license. The ESV may not be translated into any other language.
       </p>

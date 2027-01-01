@@ -137,7 +137,8 @@ const EsvPopover = ({
   );
 
   return (
-    <div>
+    // No height of its own, so a word with a number is as tall as the others.
+    <div className="h-0">
       <div>
         <div className={`relative inline-block ${popoversOpen ? 'z-30' : 'z-0'}`}>
           <button

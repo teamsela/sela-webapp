@@ -6,82 +6,59 @@ import Motif from "./Motif/index";
 import Syntax from "./Syntax/index";
 import Sounds from "./Sounds";
 import Layers from "./Layers";
+import { infoPaneLimits, infoPaneWidth, stopAtPassage } from "@/lib/infoPaneWidth";
 import { InfoPaneActionType } from "@/lib/types";
+import { lockedPassageWidth } from "../Passage/lockedPassageWidth";
 
 const InfoPane = ({
   infoPaneAction,
   setInfoPaneAction,
-  infoPaneWidth,
-  setInfoPaneWidth,
+  draggedWidth,
+  setDraggedWidth,
 }: {
   infoPaneAction: InfoPaneActionType;
   setInfoPaneAction: (arg: InfoPaneActionType) => void;
-  infoPaneWidth: number;
-  setInfoPaneWidth: (width: number) => void;
+  /** The width the user dragged the panel to; null until they do. */
+  draggedWidth: number | null;
+  setDraggedWidth: (width: number) => void;
 }) => {
-  const [viewportWidth, setViewportWidth] = useState<number | null>(null);
+  // The panel only opens on a click, so it never renders on the server.
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
 
   useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    const updateViewportWidth = () => {
-      setViewportWidth(window.innerWidth);
-    };
-
-    updateViewportWidth();
+    const updateViewportWidth = () => setViewportWidth(window.innerWidth);
     window.addEventListener("resize", updateViewportWidth);
-
-    return () => {
-      window.removeEventListener("resize", updateViewportWidth);
-    };
+    return () => window.removeEventListener("resize", updateViewportWidth);
   }, []);
 
-  useEffect(() => {
-    if (viewportWidth === null) {
-      return;
-    }
-
-    const minWidth = viewportWidth / 4;
-    const maxWidth = viewportWidth / 2;
-    const clampedWidth = Math.min(maxWidth, Math.max(minWidth, infoPaneWidth));
-
-    if (clampedWidth !== infoPaneWidth) {
-      setInfoPaneWidth(clampedWidth);
-    }
-  }, [viewportWidth, infoPaneWidth, setInfoPaneWidth]);
-
-  const minWidth = viewportWidth ? viewportWidth / 4 : undefined;
-  const maxWidth = viewportWidth ? viewportWidth / 2 : undefined;
+  const { min: minWidth, max: maxWidth } = infoPaneLimits(viewportWidth);
+  const [passageWidth] = useState(lockedPassageWidth);
+  const width = infoPaneWidth(viewportWidth, draggedWidth, passageWidth);
 
   const handleClick = () => {
     setInfoPaneAction(InfoPaneActionType.none);
   };
 
   const handleResizeStart = (event: MouseEvent<HTMLDivElement>) => {
-    if (typeof window === "undefined") {
-      return;
-    }
-
     event.preventDefault();
     const startX = event.clientX;
-    const startWidth = infoPaneWidth;
+    const startWidth = width;
+    const lockedWidth = lockedPassageWidth();
+    // The pointer can run ahead of the panel, over the passage, which shouldn't respond.
+    const passageArea = document.querySelector<HTMLElement>("[data-tour='passage-area']");
+    if (passageArea) passageArea.style.pointerEvents = "none";
+    document.body.style.cursor = "col-resize";
 
     const handleMouseMove = (moveEvent: globalThis.MouseEvent) => {
       const deltaX = moveEvent.clientX - startX;
-      const currentMinWidth = viewportWidth ? viewportWidth / 4 : 0;
-      const currentMaxWidth = viewportWidth ? viewportWidth / 2 : Infinity;
-      const newWidth = Math.min(
-        currentMaxWidth,
-        Math.max(currentMinWidth, startWidth - deltaX)
-      );
-      setInfoPaneWidth(newWidth);
+      setDraggedWidth(infoPaneWidth(viewportWidth, stopAtPassage(startWidth - deltaX, viewportWidth, lockedWidth)));
     };
 
     const handleMouseUp = () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseup", handleMouseUp);
+      if (passageArea) passageArea.style.pointerEvents = "";
+      document.body.style.cursor = "";
     };
 
     window.addEventListener("mousemove", handleMouseMove);
@@ -99,7 +76,7 @@ const InfoPane = ({
         flexShrink: 0,
         minWidth,
         maxWidth,
-        width: infoPaneWidth,
+        width,
       }}
     >
       <div
@@ -112,9 +89,9 @@ const InfoPane = ({
         <div className="h-12 w-1 ml-1 rounded-full bg-bodydark transition-colors group-hover:bg-bodydark2" />
       </div>
 
-      {/* Fixed close button */}
+      {/* Fixed close button, level with the first heading (whose text is smaller below md) */}
       <button
-        className="absolute right-6 top-6 md:right-8"
+        className="absolute right-6 top-3.5 md:right-8 md:top-4"
         onClick={handleClick}
         style={{ zIndex: 1000 }} // Keep z-index for the close button
       >
@@ -123,7 +100,7 @@ const InfoPane = ({
 
       {/* Scrollable content — kept separate from the aside so the resize handle
           and close button stay static and don't scroll off screen. */}
-      <div className="h-full overflow-y-auto pt-4">
+      <div className="h-full overflow-y-auto">
         {infoPaneAction === InfoPaneActionType.layers && <Layers />}
         {infoPaneAction === InfoPaneActionType.structure && <Structure />}
         {infoPaneAction === InfoPaneActionType.motif && <Motif />}

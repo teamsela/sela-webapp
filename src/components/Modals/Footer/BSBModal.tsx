@@ -8,7 +8,7 @@ type BSBModalProps = {
 
 const BSBModal = ({ triggerClassName }: BSBModalProps) => {
   return (
-    <CopyrightModal label="BSB" title="Berean Standard Bible" triggerClassName={triggerClassName}>
+    <CopyrightModal label="Berean Standard Bible (BSB)" title="Berean Standard Bible" triggerClassName={triggerClassName}>
       <p>
         The line divisions found in the <a href="https://berean.bible/index.html" className="text-primary hover:underline">Berean Standard Bible</a> have been adapted for displaying the default lines found in the Bible passages here. Some discrepancies remain due to word order differences in the Hebrew text and this translation.
       </p>

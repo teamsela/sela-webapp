@@ -3,8 +3,9 @@ import React, { useContext, useState } from "react";
 import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn, 
   IndentBtn, UniformWidthBtn, StructureUpdateBtn, CloneStudyBtn, 
   ClearAllFormatBtn, EditWordBtn, BoxlessBtn,
-  ReadmeBtn} from "./Buttons";
+  StanzaLayoutBtn, TextWidthBtn} from "./Buttons";
 import ScaleDropDown from "./ScaleDropDown";
+import { ScrollRow } from "./ScrollRow";
 import { FormatContext } from '../index';
 import { ColorActionType, StructureUpdateType, BoxDisplayConfig, LanguageMode } from "@/lib/types";
 import { StudyData } from '@/lib/data';
@@ -14,9 +15,10 @@ import ButtonInfoModal, { InfoModalSection } from "@/components/Modals/Toolbar/B
 
 /*
   One group of toolbar buttons. Every group has the same two rows, so all
-  the icons sit on one line: a heading row (the group's name and its ⓘ, or
-  empty for zoom and undo/redo) and a row of buttons, each the same square,
-  evenly spaced. Groups are divided by a thin line.
+  the icons sit on one line: a heading row (the group's name and its ⓘ) and a
+  row of buttons, each the same square, evenly spaced. Groups are divided by a
+  thin line. Laptop screens get tighter spacing, so they all still fit;
+  narrower ones scroll the row (ScrollRow).
 */
 const Group = ({
   section,
@@ -25,17 +27,17 @@ const Group = ({
   last = false,
   children,
 }: {
-  section?: InfoModalSection;
+  section: InfoModalSection;
   tour?: string;
-  info?: { activeSection: InfoModalSection | null; setActiveSection: (s: InfoModalSection | null) => void };
+  info: { activeSection: InfoModalSection | null; setActiveSection: (s: InfoModalSection | null) => void };
   last?: boolean;
   children: React.ReactNode;
 }) => (
-  <div className={`flex flex-col items-center px-2 ${last ? "" : "border-r border-stroke"}`} data-tour={tour}>
+  <div className={`flex flex-col items-center px-2 max-[1420px]:px-1 border-stroke ${last ? "" : "border-r"}`} data-tour={tour}>
     <div className="flex h-4 w-full items-center">
-      {section && info && <ButtonInfoModal section={section} activeSection={info.activeSection} setActiveSection={info.setActiveSection} />}
+      <ButtonInfoModal section={section} activeSection={info.activeSection} setActiveSection={info.setActiveSection} />
     </div>
-    <div className="flex h-10 flex-row items-center gap-1">{children}</div>
+    <div className="flex h-9 flex-row items-center gap-1 max-[1420px]:gap-0">{children}</div>
   </div>
 );
 
@@ -57,7 +59,7 @@ const Toolbar = ({
   setCloneStudyOpen: (arg: boolean) => void;
 }) => {
 
-  const { ctxInViewMode, ctxLanguageMode, ctxPracticeMode } = useContext(FormatContext);
+  const { ctxInViewMode, ctxLanguageMode } = useContext(FormatContext);
   const [activeInfoSection, setActiveInfoSection] = useState<InfoModalSection | null>(null);
 
   const isHebrew = (ctxLanguageMode == LanguageMode.Hebrew);
@@ -65,20 +67,23 @@ const Toolbar = ({
 
   /* TODO: may need to refactor this part after more features are added to view mode*/
   return (
-    <div className="mx-auto px-6 py-2 bg-white w-full hbFontExemption">
+    <ScrollRow className="px-6 max-[1420px]:px-3 py-1 bg-white hbFontExemption">
 
       { // only show zoom in/out & uniform width buttons in view only mode
         ctxInViewMode ?
           (
             <div className="flex flex-row items-center justify-between space-x-4">
-              <div className="flex h-8 basis-1/3 items-center justify-left">
+              <div className="flex h-8 items-center gap-1">
                 <ScaleDropDown setScaleValue={setScaleValue} />
+                <TextWidthBtn />
+                <StanzaLayoutBtn />
                 <UniformWidthBtn setBoxStyle={setBoxStyle} />
-              </div>
-              <div className="flex h-8 basis-2/3 items-center justify-end gap-3">
+                <span className="mx-1 h-5 w-px shrink-0 bg-stroke" aria-hidden="true" />
                 <LanguageSwitcher />
+              </div>
+              <div className="flex h-8 items-center justify-end gap-3">
                 {
-                  (study.model || study.scriptura || study.tutorial) &&
+                  (study.model || study.scriptura) &&
                   (
                     <CloneStudyBtn setCloneStudyOpen={setCloneStudyOpen} />
                   )
@@ -87,60 +92,52 @@ const Toolbar = ({
             </div>
           )
         : (
-            <div className="flex items-end justify-between">
-              {/* Bottoms aligned: the controls on the right sit level with the icon row. */}
-              <div className="flex">
-                <Group>
-                  <ScaleDropDown setScaleValue={setScaleValue} />
-                </Group>
-                <Group>
-                  <UndoBtn />
-                  <RedoBtn />
-                </Group>
-                <Group section="Color" tour="group-format" info={info}>
-                  <ColorActionBtn colorAction={ColorActionType.colorFill} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
-                  <ColorActionBtn colorAction={ColorActionType.borderColor} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
-                  <ColorActionBtn colorAction={ColorActionType.textColor} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
-                  <ClearFormatBtn setColorAction={setColorAction} />
-                  <ClearAllFormatBtn setColorAction={setColorAction} />
-                </Group>
-                <Group section="Word Box" tour="group-word" info={info}>
-                  <BoxlessBtn setBoxStyle={setBoxStyle}/>
-                  <UniformWidthBtn setBoxStyle={setBoxStyle} />
-                  <IndentBtn leftIndent={true} />
-                  <IndentBtn leftIndent={false} />
-                  <EditWordBtn />
-                </Group>
-                <Group section="Line" tour="group-line" info={info}>
-                  <StructureUpdateBtn updateType={StructureUpdateType.newLine} toolTip="New line" />
-                  <StructureUpdateBtn updateType={StructureUpdateType.mergeWithPrevLine} toolTip="Merge with previous line" />
-                  <StructureUpdateBtn updateType={StructureUpdateType.mergeWithNextLine} toolTip="Merge with next line" />
-                </Group>
-                <Group section="Strophe" tour="group-strophe" info={info}>
-                  <StructureUpdateBtn updateType={StructureUpdateType.newStrophe} toolTip="New strophe" />
-                  <StructureUpdateBtn updateType={StructureUpdateType.mergeWithPrevStrophe} toolTip="Merge with previous strophe" />
-                  <StructureUpdateBtn updateType={StructureUpdateType.mergeWithNextStrophe} toolTip="Merge with next strophe" />
-                </Group>
-                <Group section="Stanza" tour="group-stanza" info={info}>
-                  <StructureUpdateBtn updateType={StructureUpdateType.newStanza} toolTip="New stanza" />
-                  <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithNextStanza : StructureUpdateType.mergeWithPrevStanza} toolTip={isHebrew ? "Merge with next stanza" : "Merge with previous stanza"} />
-                  <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithPrevStanza : StructureUpdateType.mergeWithNextStanza} toolTip={isHebrew ? "Merge with previous stanza" : "Merge with next stanza"} />
-                </Group>
-              </div>
-              <div className="flex h-10 flex-row items-center">
-                <ReadmeBtn />
+            <div className="flex">
+              <Group section="Undo" info={info}>
+                <UndoBtn />
+                <RedoBtn />
+              </Group>
+              <Group section="Display" info={info}>
+                <ScaleDropDown setScaleValue={setScaleValue} />
+                <TextWidthBtn />
+                <StanzaLayoutBtn />
+              </Group>
+              <Group section="Language" tour="group-language" info={info}>
                 <LanguageSwitcher />
-                {/* Tutorials only: a guest study isn't stored, so there is nothing to copy. */}
-                {ctxPracticeMode && study.tutorial && (
-                  <div className="ml-3">
-                    <CloneStudyBtn setCloneStudyOpen={setCloneStudyOpen} />
-                  </div>
-                )}
-              </div>
+              </Group>
+              <Group section="Color" tour="group-format" info={info}>
+                <ColorActionBtn colorAction={ColorActionType.colorFill} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
+                <ColorActionBtn colorAction={ColorActionType.borderColor} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
+                <ColorActionBtn colorAction={ColorActionType.textColor} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
+                <ClearFormatBtn setColorAction={setColorAction} />
+                <ClearAllFormatBtn setColorAction={setColorAction} />
+              </Group>
+              <Group section="Word Box" tour="group-word" info={info}>
+                <BoxlessBtn setBoxStyle={setBoxStyle}/>
+                <UniformWidthBtn setBoxStyle={setBoxStyle} />
+                <IndentBtn leftIndent={true} />
+                <IndentBtn leftIndent={false} />
+                <EditWordBtn />
+              </Group>
+              <Group section="Line" tour="group-line" info={info}>
+                <StructureUpdateBtn updateType={StructureUpdateType.newLine} toolTip="New line" />
+                <StructureUpdateBtn updateType={StructureUpdateType.mergeWithPrevLine} toolTip="Merge with previous line" />
+                <StructureUpdateBtn updateType={StructureUpdateType.mergeWithNextLine} toolTip="Merge with next line" />
+              </Group>
+              <Group section="Strophe" tour="group-strophe" info={info}>
+                <StructureUpdateBtn updateType={StructureUpdateType.newStrophe} toolTip="New strophe" />
+                <StructureUpdateBtn updateType={StructureUpdateType.mergeWithPrevStrophe} toolTip="Merge with previous strophe" />
+                <StructureUpdateBtn updateType={StructureUpdateType.mergeWithNextStrophe} toolTip="Merge with next strophe" />
+              </Group>
+              <Group section="Stanza" tour="group-stanza" info={info} last>
+                <StructureUpdateBtn updateType={StructureUpdateType.newStanza} toolTip="New stanza" />
+                <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithNextStanza : StructureUpdateType.mergeWithPrevStanza} toolTip={isHebrew ? "Merge with next stanza" : "Merge with previous stanza"} />
+                <StructureUpdateBtn updateType={isHebrew ? StructureUpdateType.mergeWithPrevStanza : StructureUpdateType.mergeWithNextStanza} toolTip={isHebrew ? "Merge with previous stanza" : "Merge with next stanza"} />
+              </Group>
             </div>
             )
       }
-    </div>
+    </ScrollRow>
   );
 };
 

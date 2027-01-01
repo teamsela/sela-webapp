@@ -1,27 +1,55 @@
 import React, { useState, useEffect, useContext, useRef, useMemo, useCallback } from 'react';
 import { LuTextSelect, LuChevronDown, LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, FormatContext } from '../index';
-import { CLEAR_SWATCH, hasBorderColor } from '@/lib/colors';
+import { CLEAR_SWATCH } from '@/lib/colors';
 import { WordBlock } from './WordBlock';
-import { ColorActionType, BoxDisplayStyle, LanguageMode } from "@/lib/types";
+import { ColorActionType, BoxDisplayStyle, LanguageMode, nonEnglishTextMode } from "@/lib/types";
 import { ColorData, StropheProps } from '@/lib/data';
 import { readStropheHeading } from "@/lib/counter";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from './PassageBlock';
-import { StropheAlignContext, useHeadingDraftHeight } from './stropheAlign';
-import { StropheHeadingEditor, StropheHeadingMirror, useSaveStropheHeading } from './StropheHeading';
+import { ParallelHeading } from "./ParallelHeading";
+import { WordRow } from "./WordRow";
+import { StropheAlignContext } from './stropheAlign';
+import { STROPHE_HEADING_PLACEHOLDER, StropheHeadingEditor, useSaveStropheHeading } from './StropheHeading';
 import { StropheHeadingIcon } from '../Toolbar/ToolbarIcons';
+import { STROPHE_FRAME, stropheFrame } from './frame';
 import { PassageTip } from './PassageTip';
 import { getReadableTextColor } from '@/lib/color';
+import { groupVerseRows, indentsOverflow } from '@/lib/verseLayout';
+import { ParallelCountBox } from './ParallelCounts';
+import { HeadingWidth } from './HeadingWidth';
+import { ParallelVerse } from './ParallelVerse';
+import { proseWidth } from './readingWidth';
+import { VerseRow } from './VerseRow';
 
 const getLineRenderKey = (stropheId: number, line: StropheProps["lines"][number]) => {
   const firstWordId = line.words[0]?.wordId ?? "empty";
   const lastWordId = line.words.at(-1)?.wordId ?? "empty";
-  return `strophe-${stropheId}-line-${firstWordId}-${lastWordId}-${line.paragraphBreakBefore ? "paragraph" : "plain"}`;
+  return `strophe-${stropheId}-line-${firstWordId}-${lastWordId}`;
 };
 
 const getWordRenderKey = (wordId: number, stanzaId: number, stropheId: number, lineId: number) =>
   `word-${wordId}-stanza-${stanzaId}-strophe-${stropheId}-line-${lineId}`;
+
+// A strophe's heading row reaches past the words, to just inside the strophe's border.
+const HEADING_ROW = "-mx-4";
+
+/** The row a strophe's heading sits in: takes its width from the strophe, so it never stretches it. */
+const HeadingRow = React.forwardRef<HTMLDivElement, {
+  parallel: boolean;
+  className: string;
+  /** In parallel, see ParallelHeading. */
+  editing?: boolean;
+  onEdit?: () => void;
+  buttonProps?: React.ComponentProps<typeof ParallelHeading>["buttonProps"];
+  children: React.ReactNode;
+}>(
+  function HeadingRow({ parallel, className, children, ...parallelProps }, ref) {
+    if (parallel) return <ParallelHeading ref={ref} rowClassName={`${HEADING_ROW} !mr-[54px] px-[15px]`} className={className} {...parallelProps}>{children}</ParallelHeading>;
+    return <div ref={ref} className={`flex w-0 min-w-[calc(100%+2rem)] items-center ${HEADING_ROW} ${className}`}>{children}</div>;
+  }
+);
 
 export const StropheBlock = ({
     stropheProps,
@@ -33,21 +61,22 @@ export const StropheBlock = ({
 
   const ACTION_ICON_SIZE = 22;
   
-  const { ctxStudyId, ctxStudyMetadata, ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
+  const { ctxStudyId, ctxStackStanzas, ctxPassageProps, ctxStudyMetadata, ctxSelectedStrophes, ctxSetSelectedStrophes, ctxSetNumSelectedStrophes,
     ctxSetSelectedWords, ctxSetNumSelectedWords, ctxColorAction, ctxSelectedColor, ctxSetColorFill, ctxSetBorderColor,
-    ctxInViewMode, ctxStudyNotes, ctxBoxDisplayConfig, ctxLanguageMode, ctxScaleValue,
-    ctxActiveLayerId, ctxReadmeBtnOn, ctxInTextCounterOn, ctxCloseHeadingBoxesKey,
+    ctxInViewMode, ctxStudyNotes, ctxBoxDisplayConfig, ctxLanguageMode, ctxNonEnglishDisplayMode, ctxScaleValue,
+    ctxActiveLayerId, ctxWrapText, ctxInTextCounterOn, ctxCloseHeadingBoxesKey, ctxSelectedWords
   } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext)
   const stropheAlign = useContext(StropheAlignContext);
+  // One box across both languages (see ParallelPassage).
+  const isParallel = ctxLanguageMode === LanguageMode.Parallel;
+  const isStacked = !isParallel && ctxStackStanzas && ctxPassageProps?.stanzaProps.length > 1;
 
   const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(stropheProps.metadata?.expanded ?? true);
   // The heading text box: open while a heading is being added or edited.
   const [editingHeading, setEditingHeading] = useState(false);
   const [headingDraft, setHeadingDraft] = useState("");
-  // True while this strophe's heading is being typed, in either language column.
-  const headingDraftOpen = useHeadingDraftHeight(stropheProps.stropheId) !== null;
   // Closed from outside (the tutorial, between steps and on Back), dropping
   // any unsaved edit.
   useEffect(() => {
@@ -74,32 +103,34 @@ export const StropheBlock = ({
   );
 
   const headingWrapperClass = useMemo(
-    () => (ctxIsHebrew ? 'pl-16 justify-end' : 'pr-16 justify-start'),
-    [ctxIsHebrew]
+    // The buttons share this row: the heading, its hover color and the frame of its
+    // text box end before them. In parallel the row itself does (see HeadingRow), and
+    // the text keeps clear on both sides, which keeps it centred between the languages.
+    () => (isParallel ? 'px-16' : ctxIsHebrew ? 'pl-[70px] pr-[9px]' : 'pl-[9px] pr-[70px]'),
+    [ctxIsHebrew, isParallel]
   );
   const headingAlignClass = useMemo(
-    () => (ctxIsHebrew ? 'text-right' : 'text-left'),
-    [ctxIsHebrew]
+    // In a single language the text starts level with the words, 8px inside its text box.
+    () => (isParallel ? 'max-w-2xl text-center' : `rounded border px-2 ${ctxIsHebrew ? 'text-right' : 'text-left'}`),
+    [ctxIsHebrew, isParallel]
   );
   const actionButtonWrapperClass = useMemo(
     () => {
       // Raised while hovered or focused, so a tooltip draws over the next strophe's buttons.
-      const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent';
-      if (!stanzaExpanded) {
-        const shouldPinToLanguageSide = ctxLanguageMode === LanguageMode.Parallel;
-        if (shouldPinToLanguageSide) {
-          return `${base} top-[2.5] ${ctxIsHebrew ? 'left-2' : 'right-2'}`;
-        }
-        return `${base} inset-0 flex items-center justify-center`;
+      const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent [scale:var(--zoom-cap,1)]';
+      // Select, heading and collapse sit in one evenly spaced row, at the end of the heading's.
+      if (!expanded) {
+        // A single row: they stay halfway down it, level with the heading, at any zoom.
+        return `${base} inset-y-0 my-auto h-fit ${ctxIsHebrew ? 'left-1 origin-[-4px_50%]' : 'right-1 origin-[calc(100%+4px)_50%]'} flex items-center`;
       }
-      // Select, heading and collapse sit in one evenly spaced row.
-      return `${base} top-1 ${ctxIsHebrew ? 'left-0' : 'right-0'} flex items-center`;
+      // Scaled from the strophe's own corner, so zoomed in they stay as close to it.
+      return `${base} top-2 ${ctxIsHebrew ? 'left-1 origin-[-4px_-8px]' : 'right-1 origin-[calc(100%+4px)_-8px]'} flex items-center`;
     },
-    [ctxIsHebrew, stanzaExpanded, ctxLanguageMode]
+    [ctxIsHebrew, expanded]
   );
   // Each button is the same square, so icons of different sizes still line
   // up on their centres.
-  const actionButtonClass = stanzaExpanded ? 'flex h-7 w-[22px] items-center justify-center rounded' : '';
+  const actionButtonClass = 'flex h-7 w-[22px] items-center justify-center rounded';
 
   const startEditingHeading = () => {
     if (ctxInViewMode) return;
@@ -216,6 +247,18 @@ export const StropheBlock = ({
   }, [stropheProps.metadata.expanded])
 
   const shouldRenderWordArea = expanded && stanzaExpanded;
+  // In a passage that fits the screen, collapsed words still hold the width (unseen, with no height), so
+  // collapsing a strophe never moves its buttons. Only a stanza collapsed beside
+  // others gives its width up.
+  // Where there is poetry they don't count: the passage is as wide as the longest
+  // line on show. In a single language they ask for a little room for the buttons; ParallelPassage has a minimum of its own.
+  const collapsedKeepsWidth = ctxWrapText ? stanzaExpanded || isParallel || isStacked : !isParallel && (stanzaExpanded || isStacked);
+  const wordAreaClass = `${isParallel ? 'col-span-full grid grid-cols-[subgrid] [&>[data-verse-row]+[data-verse-row]]:-mt-1' : '-mx-4 min-w-0 px-4'} ${
+    shouldRenderWordArea ? (isParallel ? '' : 'max-[639px]:overflow-x-auto')
+      : collapsedKeepsWidth ? `invisible h-0 overflow-hidden ${ctxWrapText ? '' : 'max-w-[240px]'}` : '!hidden'}`;
+  // A collapsed stanza shows none of its strophes, which at most hold its width.
+  const boxClass = stanzaExpanded ? 'my-1 min-h-[45px] border-2 py-2'
+    : collapsedKeepsWidth ? 'invisible h-0 overflow-hidden border-x-2' : '!hidden';
   const shouldShowCollapsedHeading = !expanded && stanzaExpanded && Boolean(stropheHeading);
   // Leaving the expanded view (collapsing the strophe or its stanza) keeps
   // whatever was typed.
@@ -227,8 +270,7 @@ export const StropheBlock = ({
   // Report the rendered heading height to the counter column (via context) so it
   // reserves matching vertical space instead of a single placeholder line. Height
   // is divided by the zoom scale (like syncWordAreaHeight) since the counter
-  // applies it in the same scaled subtree. Both parallel language columns report
-  // for the same stropheId; because they share a width their heights match.
+  // applies it in the same scaled subtree.
   const reportHeadingHeight = stropheAlign?.reportHeadingHeight;
   const stropheId = stropheProps.stropheId;
   const measureHeadingHeight = useCallback((node: HTMLElement) => {
@@ -254,14 +296,20 @@ export const StropheBlock = ({
     headingAreaObserverRef.current = null;
   }, []);
 
-  const contentWidthClass = "w-full min-w-0";
+  // With no heading, the buttons sit in the corner beside the first row of words,
+  // which stops short of them. Every other row gets the full width.
+  const hasHeadingRow = Boolean(stropheHeading) || editingHeading;
+  const buttonGap = hasHeadingRow ? 0 : ctxInViewMode ? 12 : 56;
 
-  const renderWords = (line: StropheProps["lines"][number], lineId: number) =>
-    line.words.map((word) => {
+  const selectedWordIds = new Set(ctxSelectedWords.map((word) => word.wordId));
+
+  const renderWords = (line: StropheProps["lines"][number], lineId: number, hangs: boolean) =>
+    line.words.map((word, wordIdx) => {
       const wordRenderKey = getWordRenderKey(word.wordId, word.stanzaId, word.stropheId, word.lineId);
       return (
         <div
-          className={`${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'mt-0.5 mb-0.5' : 'mt-1 mb-1'}`}
+          data-word-slot="true"
+          className={`${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'my-0.5' : 'my-[3px]'} ${hangs && wordIdx === 0 ? '-ms-8' : ''}`}
           key={wordRenderKey}
         >
           <WordBlock key={wordRenderKey} wordProps={word} isFirstLineInStrophe={lineId === 0} />
@@ -269,31 +317,49 @@ export const StropheBlock = ({
       );
     });
 
-  // Reader mode normally lets a line wrap to fill the reading width. When the
-  // in-text counter is on (single or parallel) each line must stay on a single
-  // row so its count box stays aligned, breaking only where the data (or the
-  // user) put a line break. With the counter off, keep wrapping.
-  const wrapReaderLines = ctxReadmeBtnOn && !ctxInTextCounterOn;
-  const renderWordRow = (line: StropheProps["lines"][number], lineId: number) => (
-    <div
-      data-strophe-line="true"
-      data-line-id={line.lineId}
-      data-line-start={line.words[0]?.wordId}
-      className={`flex my-1 ${wrapReaderLines ? 'flex-wrap' : ''}`}
-    >
-      {renderWords(line, lineId)}
-    </div>
-  );
+  // Prose wraps at the reading width and a line of poetry stays on one row, setting
+  // the width of its boxes. On a phone it wraps too, its overflow indented. VerseRow keeps the columns beside it (the other
+  // language, the counts) in step.
+  const renderWordRow = (line: StropheProps["lines"][number], lineId: number, besideButtons: boolean, language?: "hebrew" | "english") => {
+    const wraps = ctxWrapText || !line.oneRow;
+    const hangs = wraps && indentsOverflow(stropheProps.lines, lineId);
+    const gap = besideButtons && lineId === 0 ? buttonGap : 0;
+    return (
+      <WordRow
+        selected={line.words.map((word) => selectedWordIds.has(word.wordId))}
+        buttonGap={gap}
+        data-strophe-line="true"
+        data-line-id={line.lineId}
+        data-line-start={line.words[0]?.wordId}
+        // Only text that flows can shorten its first row alone, so a wrapped line
+        // beside the buttons lays its words out as text, round a floated gap.
+        // Either way its rows are as far apart as two lines are (4px more than the
+        // words' own margins). As text the last row has those 4px below it too, so
+        // they take the place of the line's margin and the next line's.
+        className={`relative ${!wraps ? 'my-1 flex' : gap ? `mt-1 [&+*]:!mt-0 [&>*]:inline-block [&>*]:align-top ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? '[&>*]:!mb-1.5' : '[&>*]:!mb-[7px]'}` : 'my-1 flex flex-wrap gap-y-1'} ${hangs ? 'ps-8' : ''}`}
+        data-wraps={wraps ? "true" : undefined}
+        // Among poetry the boxes are sized by their lines, so prose brings its own limit.
+        style={!wraps ? (gap ? { paddingInlineEnd: gap } : undefined) : ctxWrapText ? undefined
+          : language ? { maxWidth: `var(--prose-${language})` } : proseWidth(ctxInTextCounterOn)}
+      >
+        {gap > 0 && wraps && (
+          <span data-button-gap="true" aria-hidden="true" className={`h-5 ${ctxIsHebrew ? 'float-left' : 'float-right'}`} style={{ width: gap }} />
+        )}
+        {renderWords(line, lineId, hangs)}
+      </WordRow>
+    );
+  };
 
   // The strophe heading above the word rows: the text box while it is being
   // added or edited, else the heading itself (click it to edit). The
-  // single-language counter stack (CounterStropheBlock) reserves matching
-  // vertical space for it so the two stacks stay row-aligned.
+  // buttons sit in the same row (with no heading, see buttonGap).
+  // The single-language counter stack (CounterStropheBlock) reserves matching
+  // vertical space so the two stacks stay row-aligned.
   const renderStropheHeading = () => {
     if (!shouldRenderWordArea) return null;
     if (editingHeading) {
       return (
-        <div ref={attachHeadingArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
+        <HeadingRow ref={attachHeadingArea} parallel={isParallel} editing className={`min-h-7 ${headingWrapperClass}`}>
           <StropheHeadingEditor
             value={headingDraft}
             onChange={setHeadingDraft}
@@ -301,92 +367,104 @@ export const StropheBlock = ({
             onCancel={() => setEditingHeading(false)}
             stropheId={stropheProps.stropheId}
             color={contrastingForegroundColor}
-            textClassName={headingAlignClass}
+            textClassName={`${headingAlignClass} ${isParallel ? '' : 'border-primary'}`}
           />
-        </div>
-      );
-    }
-    // Being typed in the other language column: make the same space here.
-    if (headingDraftOpen) {
-      return (
-        <div className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
-          <StropheHeadingMirror
-            stropheId={stropheProps.stropheId}
-            color={contrastingForegroundColor}
-            textClassName={headingAlignClass}
-          />
-        </div>
+        </HeadingRow>
       );
     }
     if (!stropheHeading) return null;
-    const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold ${headingAlignClass}`;
+    const headingTextClass = `block w-full whitespace-normal break-words text-base font-semibold border-transparent ${headingAlignClass}`;
+    const plainHeading = (
+      <span className={headingTextClass} dir="auto" style={{ color: contrastingForegroundColor }}>
+        {stropheHeading}
+      </span>
+    );
+    const buttonProps = {
+      onMouseDown: (e: React.MouseEvent) => e.stopPropagation(),
+      "data-tour": "strophe-heading-text",
+      "data-strophe-id": stropheProps.stropheId,
+      title: "Edit heading",
+    };
     return (
-      <div ref={attachHeadingArea} className={`mb-2 flex w-0 min-w-full items-center ${headingWrapperClass}`}>
-        {ctxInViewMode ? (
-          <span className={headingTextClass} dir="auto" style={{ color: contrastingForegroundColor }}>
-            {stropheHeading}
-          </span>
-        ) : (
+      <HeadingRow
+        ref={attachHeadingArea}
+        parallel={isParallel}
+        className={`min-h-7 ${headingWrapperClass}`}
+        onEdit={ctxInViewMode ? undefined : startEditingHeading}
+        buttonProps={{ ...buttonProps, "aria-label": stropheHeading }}
+      >
+        {ctxInViewMode || isParallel ? plainHeading : (
           <button
             type="button"
             onClick={startEditingHeading}
-            onMouseDown={(e) => e.stopPropagation()}
-            data-tour="strophe-heading-text"
-            data-strophe-id={stropheProps.stropheId}
-            title="Edit heading"
-            className={`${headingTextClass} rounded px-1 py-0.5 hover:bg-theme active:bg-transparent`}
+            {...buttonProps}
+            className={`${headingTextClass} min-h-7 py-px hover:bg-theme active:bg-transparent`}
             dir="auto"
             style={{ color: contrastingForegroundColor }}
           >
             {stropheHeading}
           </button>
         )}
-      </div>
+      </HeadingRow>
     );
   };
 
   // The strophe's line list. The in-text counter is rendered as a separate
-  // side-by-side stack (single language: StanzaBlock + CounterStropheBlock;
-  // parallel: the dedicated counter column), so here we only lay out the words.
-  const renderLines = () =>
-    stropheProps.lines.map((line, lineId) => {
+  // side-by-side stack in a single language (StanzaBlock + CounterStropheBlock),
+  // and as part of each verse's row in parallel (ParallelVerse, ParallelCounts).
+  const renderLines = () => {
+    const renderLine = (line: StropheProps["lines"][number], lineId: number, language?: "hebrew" | "english") => {
       const lineRenderKey = getLineRenderKey(stropheProps.stropheId, line);
       return (
-        <React.Fragment key={lineRenderKey}>
-          {line.paragraphBreakBefore && <div className="h-6" aria-hidden="true" />}
-          {renderWordRow(line, lineId)}
-        </React.Fragment>
+        <React.Fragment key={lineRenderKey}>{renderWordRow(line, lineId, language !== "hebrew", language)}</React.Fragment>
       );
-    });
+    };
+    if (isParallel) {
+      return groupVerseRows(stropheProps.lines, ctxInTextCounterOn).map((lines) => (
+        <ParallelVerse
+          key={lines[0].words[0].wordId}
+          lines={lines}
+          hebrewMode={nonEnglishTextMode(ctxNonEnglishDisplayMode)}
+          showCount={ctxInTextCounterOn}
+          wraps={ctxWrapText}
+          renderLine={(line, language) => renderLine(line, line.lineId, language)}
+        />
+      ));
+    }
+    return groupVerseRows(stropheProps.lines, ctxInTextCounterOn).map((row) => (
+      <VerseRow key={row[0].words[0].wordId} rowKey={row[0].words[0].wordId}>
+        {row.map((line) => renderLine(line, line.lineId))}
+      </VerseRow>
+    ));
+  };
 
   return (
     <div 
       key={"strophe_" + stropheProps.stropheId}
       data-strophe-block={stropheProps.stropheId}
-      className={`w-full relative flex flex-col px-5 py-2 mx-1 my-1 min-h-[45px] ${stanzaExpanded?ctxIsHebrew?'pl-20':'pr-20':'pr-5'} ${selected ? 'rounded border outline outline-offset-1 outline-2 outline-[#FFC300] drop-shadow-md' : 'rounded border'}`}
+      className={`relative ${isParallel ? 'col-span-full grid grid-cols-[subgrid] content-start' : 'w-full flex flex-col mx-1'} px-5 rounded ${boxClass} ${STROPHE_FRAME} ${selected ? 'outline outline-offset-1 outline-2 outline-[#FFC300] shadow-md' : ''}`}
       style={
         {
           background: `${colorFillLocal}`,
-          border: `2px solid ${borderColorLocal}`,
-          // A chosen border colour draws twice as thick (like word boxes) so it
-          // reads from a distance. Drawn as an inner shadow so the strophe's
-          // size and text position don't change.
-          boxShadow: hasBorderColor(borderColorLocal) ? `inset 0 0 0 2px ${borderColorLocal}` : undefined,
+          ...stropheFrame(borderColorLocal),
         }
       }
     >
+      {isParallel && ctxInTextCounterOn && stanzaExpanded && <ParallelCountBox />}
       <div
-        className={actionButtonWrapperClass}
+        className={`${actionButtonWrapperClass} rounded data-[pinned]:bg-[var(--strophe-fill)] data-[pinned]:ring-4 data-[pinned]:ring-[var(--strophe-fill)]`}
+        data-pinned-buttons
+        style={{ "--strophe-fill": colorFillLocal || DEFAULT_COLOR_FILL } as React.CSSProperties}
         >
       {
       /* The select icon only enables color editing, so hide it for read-only users. */
       !ctxInViewMode &&
-      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} text="Select strophe">
+      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} text="Select strophe" edge={expanded ? undefined : ctxIsHebrew ? "left" : "right"}>
       <button
         key={"strophe" + stropheProps.stropheId + "Selector"}
         data-tour="strophe-select"
         data-strophe-id={stropheProps.stropheId}
-        className={`${stanzaExpanded ? '' : 'mx-1'} hover:bg-theme active:bg-transparent ${actionButtonClass}`}
+        className={`hover:bg-theme active:bg-transparent ${actionButtonClass}`}
         aria-label="Select strophe"
         onClick={() => handleStropheBlockClick()}
         data-clicktype={'clickable'}
@@ -400,8 +478,8 @@ export const StropheBlock = ({
       </PassageTip>
       }
       {
-      expanded && stanzaExpanded && !ctxInViewMode ?
-      <PassageTip wrap text={editingHeading ? "Done (Enter)" : stropheHeading ? "Edit strophe heading" : "Add strophe heading"}>
+      expanded && !ctxInViewMode ?
+      <PassageTip wrap edge={ctxIsHebrew ? "left" : "right"} text={editingHeading ? "Done (Enter)" : stropheHeading ? "Edit strophe heading" : "Add strophe heading"}>
       <button
         key={"strophe" + stropheProps.stropheId + "heading"}
         data-tour="strophe-heading-btn"
@@ -421,7 +499,7 @@ export const StropheBlock = ({
       }
       {
         stanzaExpanded?
-        <PassageTip text={expanded ? "Collapse strophe" : "Expand strophe"}>
+        <PassageTip text={expanded ? "Collapse strophe" : "Expand strophe"} edge={ctxIsHebrew ? "left" : "right"}>
         <button
           key={"strophe" + stropheProps.stropheId + "CollapseButton"}
           data-tour="strophe-collapse"
@@ -441,19 +519,26 @@ export const StropheBlock = ({
         <></>
       }
       </div>
+      {/* The heading's padding and buttons (98px) and its frame, less the 32px it reaches past the words. */}
+      {!isParallel && stanzaExpanded && hasHeadingRow && (
+        <HeadingWidth text={editingHeading ? headingDraft || STROPHE_HEADING_PLACEHOLDER : stropheHeading} reserve={70} />
+      )}
       {shouldShowCollapsedHeading && (
-        <div className={`flex w-0 min-w-full items-center ${headingWrapperClass}`}>
+        <HeadingRow parallel={isParallel} className={headingWrapperClass}>
           <span
-            className={`block w-full truncate text-base font-semibold ${headingAlignClass}`}
+            className={`block w-full truncate border-transparent text-base font-semibold ${headingAlignClass}`}
             dir="auto"
             style={{ color: contrastingForegroundColor }}
           >
             {stropheHeading}
           </span>
-        </div>
+        </HeadingRow>
       )}
-      <div className={`${contentWidthClass} ${shouldRenderWordArea ? '' : 'hidden'} min-w-0 overflow-x-auto`}>
-        {renderStropheHeading()}
+      <div className={wordAreaClass} data-collapsed-words={shouldRenderWordArea ? undefined : "true"}>
+        {/* The counts beside a single language keep in step with it. */}
+        {!isParallel && (stropheHeading || editingHeading)
+          ? <VerseRow rowKey={-firstWordId}>{renderStropheHeading()}</VerseRow>
+          : renderStropheHeading()}
         {renderLines()}
       </div>
     </div>

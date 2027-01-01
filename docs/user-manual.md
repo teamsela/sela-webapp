@@ -60,10 +60,10 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 
 #### How do I collapse a strophe or stanza?
 
-1. Click `Collapse` at the top corner of the strophe (for a stanza, the sideways arrow at its top).
+1. Click `Collapse` at the top corner of the strophe (for a stanza, the arrow at its top).
 2. Click it again to expand.
 
-**You'll see:** It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.
+**You'll see:** It folds up to save space, but still shows its heading. A stanza collapsed beside others is only a narrow column. Nothing is deleted.
 
 #### How do I read a verse in the ESV?
 
@@ -96,16 +96,7 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 
 ## 2. Toolbar
 
-The buttons above the passage. Select first, then click. A greyed-out button can't act on your selection: hover over or tap it to see why.
-
-### Zoom
-
-#### How do I zoom in or out?
-
-1. Click + or − to change the size by 5%.
-2. Or click the percentage and pick 25% to 200%.
-
-**You'll see:** Only the passage changes size; the toolbar and panels stay the same.
+The buttons above the passage. To change words or strophes, select them first, then click. A greyed-out button can't act on your selection: hover over or tap it to see why.
 
 ### Undo and Redo
 
@@ -120,7 +111,7 @@ The buttons above the passage. Select first, then click. A greyed-out button can
 - Each color you pick is its own step.
 - Undo also brings back colors removed by Smart Highlight, `Clear color` or `Clear workspace color`, letter colors included.
 - Undoing a merge splits the strophes or stanzas again and puts their headings back.
-- Undo and Redo leave the display as it is: language, word boxes and zoom.
+- Undo and Redo leave the display as it is: language, word boxes, stanza layout, text width and zoom.
 - If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.
 - Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.
 
@@ -135,6 +126,71 @@ The buttons above the passage. Select first, then click. A greyed-out button can
 - Making a new change after Undo clears what Redo could put back.
 
 **Works when:** A change you just undid.
+
+### Display
+
+These only change how the passage looks, never where a line, strophe or stanza starts.
+
+#### How do I zoom in or out?
+
+1. Click + or − to change the size by 5%.
+2. Or click the percentage and pick 25% to 200%.
+
+**You'll see:** Only the passage changes size; the toolbar and the Smart Tools panel stay the same. The strophe and stanza buttons and plain borders shrink with it but never grow past their normal size. A border you colored grows too.
+
+#### How do I stack stanzas vertically or horizontally?
+
+1. Click the stanza layout button. Its icon shows the layout in use: `Two columns` horizontally (side by side) or `Two rows` vertically (one below the other).
+
+**You'll see:** Horizontally (how a study starts), you can compare stanzas. Vertically, you can read straight down the passage.
+
+**Good to know:**
+
+- Stacked horizontally in Hebrew, the first stanza is on the right.
+- In Parallel, stanzas always stack vertically. Your choice returns when you go back to one language.
+
+**Works when:** Only one language showing, and at least two stanzas.
+
+#### How do I make the passage wider or narrower?
+
+1. Click `Arrows outward` for full width, and `Arrows inward` to go back to compact.
+2. For any width in between, drag the left or right edge of a stanza; it turns yellow under the mouse. To reset it, click `Arrows inward` or double-click the edge.
+
+**You'll see:** The whole passage takes the new width, and it is saved with the study. With a wide passage and a smaller zoom you can see much of a chapter at once.
+
+**Good to know:**
+
+- With stanzas stacked horizontally, full width shares the screen equally among them, if they fit. Drag any open stanza's edge to change them all together; the row stops when it fills the screen. Dragging the outer edge of the first or last one moves both ends of the row; at the edge of the screen it becomes full width.
+- Lines of poetry never break. A wider passage only gives them more white space, and it can't get narrower than its longest line.
+- The Smart Tools panel (it opens on the right when you click Layer, Structure, Motif, Syntax or Sounds) pushes the passage inward as you drag it wider. Lines of poetry can't shrink, so the panel stops at the longest one; pull further to go past it.
+
+**Works when:** Dragging needs a screen wider than a phone's.
+
+#### Why do some lines wrap and others not?
+
+**You'll see:** In poetry each line stays on one row, and the boxes are as wide as the longest. Any verse divided into lines counts as poetry, and so does every verse in Psalms, Proverbs, Song of Songs and Lamentations. Narrative wraps at a comfortable reading width.
+
+**Good to know:**
+
+- To keep part of a long verse on its own row, divide it with `New line`.
+- When poetry is wider than the screen, scroll sideways. The strophe and stanza buttons stay in reach, and collapsing a wide strophe gives its room back.
+- On a phone every line wraps. In poetry, an indented row is the rest of the line above, not a new line.
+
+### Language
+
+Three buttons choose which text is shown. They never change the study.
+
+#### How do I switch between English and Hebrew?
+
+1. Click `א` Hebrew, `אA` both side by side, or `A` English.
+2. With the Hebrew showing, click the arrow `⌄` on the `א` button to choose Hebrew text or a transliteration.
+
+**You'll see:** Your colors and divisions are the same in every view.
+
+**Good to know:**
+
+- No arrow on `א`? It shows only while the Hebrew is on screen.
+- Sound, letter and affix highlights show only in the Hebrew or transliteration.
 
 ### Color
 
@@ -252,14 +308,14 @@ Change how the boxes look, line up parallel words, and edit a gloss.
 
 #### How do I edit an English gloss?
 
-1. Switch to the English view (A).
+1. Switch to the English view: click `A`.
 2. Click one word.
 3. Click `Edit gloss` Edit English gloss.
 4. Type, then press Enter to save (Esc cancels).
 
 **You'll see:** The new gloss shows in this study only. The Hebrew never changes.
 
-**Works when:** One word selected, in the English view (A).
+**Works when:** One word selected, in the English view `A`.
 
 ### Line
 
@@ -375,7 +431,6 @@ Each strophe is a white box with `Select` select, `Strophe heading` heading and 
 
 **Good to know:**
 
-- In Parallel, the heading shows on both sides as you type.
 - To remove a heading, click it, delete the text and press Enter.
 - Each layer has its own strophe headings.
 - Merging strophes joins their headings with " | ".
@@ -387,7 +442,7 @@ A stanza is a larger section of one or more strophes, marked by a bigger shift i
 
 Stanza buttons move whole strophes, so first make at least two strophes.
 
-In the A and א views stanzas sit side by side; in Aא they stack.
+With one language showing, stanzas stack horizontally, or vertically if you choose. With both, they always stack vertically.
 
 #### Why it matters
 
@@ -396,17 +451,17 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 
 #### How do I create a new stanza?
 
-1. Click `Select` on each strophe that belongs in the new stanza (adjacent strophes).
+1. Click `Select` on the strophe where the new stanza should start.
 2. Click `New stanza`.
 
-**You'll see:** Those strophes move into a new grey box.
+**You'll see:** That strophe and the ones after it in the stanza move into a new grey box.
 
 **Good to know:**
 
-- Only the selected strophes move. Strophes after them become a separate stanza.
+- To move only some strophes, select each of them (they must be next to each other). Any after them become a separate stanza.
 - Selecting a word also works: its strophe is used.
 
-**Works when:** A strophe or a word in it, and at least two strophes in the passage.
+**Works when:** A strophe that isn't the first in its stanza, or a word in it.
 
 #### How do I join a stanza to the one before?
 
@@ -418,7 +473,7 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 **Good to know:**
 
 - The selected strophe and those before it move; later strophes stay as their own stanza.
-- In the Hebrew view (א) the two merge buttons swap sides, following the right-to-left text.
+- In the Hebrew view `א` the two merge buttons swap sides, following the right-to-left text.
 
 **Works when:** A strophe not in the first stanza.
 
@@ -440,7 +495,7 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 1. Point to the space at the top of the stanza, just above its first strophe, and click "Add stanza heading...".
 2. Type the heading, then press Enter (or click outside) to save. Esc cancels.
 
-**You'll see:** The heading shows at the top of the stanza, even when it is collapsed. Click it to edit.
+**You'll see:** The heading shows at the top of the stanza, and in its bar when it is collapsed in Parallel or with stanzas stacked vertically. Click it to edit.
 
 **Good to know:**
 
@@ -448,34 +503,9 @@ In the A and א views stanzas sit side by side; in Aא they stack.
 - Each layer has its own stanza headings.
 - Merging stanzas keeps both headings, joined with " | ".
 
-### Reader View
-
-The button at the right end of the toolbar changes the view, not the study.
-
-#### How do I read the passage as plain text?
-
-1. Click `Reader view`. Click again to return.
-
-**You'll see:** The passage follows the translation's own line and paragraph breaks, with stanzas stacked.
-
-### Language Display
-
-The A, Aא and א buttons change which text is shown, not the study.
-
-#### How do I switch between English and Hebrew?
-
-1. Click A (English), Aא (both) or א (Hebrew).
-2. Click the arrow beside Aא or א to show Hebrew text or a transliteration.
-
-**You'll see:** Your colors and divisions are the same in every view.
-
-**Good to know:**
-
-- Sound, letter and affix highlights show only in the Hebrew or transliteration.
-
 ## 3. Smart Tools
 
-The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize. Each tool has its own part below.
+The Smart Tools panel opens on the right when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize. Each tool has its own part below.
 
 ### How Smart Tools Work
 
@@ -487,7 +517,7 @@ Each tool lists labels: small buttons with a name and a count, such as "Verb 24"
 2. Color them with `Fill color` `Border color` `Font color` in the toolbar.
 3. Click the label again to deselect.
 
-**You'll see:** Once all its words share a color, the label shows that color, so the panel works as your legend.
+**You'll see:** Once all its words share a color, the label shows that color, so the Smart Tools panel works as your legend.
 
 #### How do I color everything at once?
 
@@ -934,7 +964,7 @@ Colors only the letters that mark person, gender and number, inside each Hebrew 
 
 #### How do I highlight affix letters?
 
-1. Switch to the Aא or א view.
+1. Show the Hebrew: click `א` or `אA`.
 2. Open Syntax > PGN Hebrew Affixes.
 3. Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.
 
@@ -999,7 +1029,7 @@ Groups letters by how they sound: כ and ק both make a "k" sound.
 
 #### How do I find sound patterns?
 
-1. Switch to a Hebrew or transliteration view.
+1. Show the Hebrew or a transliteration: click `א` or `אA`.
 2. Open Sounds > Hebrew Sound Distribution.
 3. Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.
 
@@ -1022,7 +1052,7 @@ Groups letters by how they're written: ב is one letter whether it sounds "b" or
 
 #### How do I find letter patterns?
 
-1. Switch to the Aא or א view.
+1. Show the Hebrew: click `א` or `אA`.
 2. Open Sounds > Hebrew Letters Distribution.
 3. Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.
 

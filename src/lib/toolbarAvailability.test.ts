@@ -8,6 +8,7 @@ import {
   stanzaTargets,
   structureAvailability,
   type SelectionInput,
+  stanzaLayoutAvailability,
 } from "./toolbarAvailability";
 
 /*
@@ -84,6 +85,14 @@ describe("structure buttons", () => {
     expect(check(T.newStanza, sel([], [A, C])).reason).toMatch(/next to each other/);
   });
 
+  it("New stanza: not at a stanza's first strophe, unless with some of the next ones", () => {
+    expect(check(T.newStanza, sel([], [B])).enabled).toBe(true);
+    expect(check(T.newStanza, sel([], [A])).reason).toMatch(/already starts a stanza/);
+    expect(check(T.newStanza, sel([2])).reason).toMatch(/already starts a stanza/);
+    expect(check(T.newStanza, sel([], [A, B])).reason).toMatch(/whole stanza/);
+    expect(check(T.newStanza, sel([], [B, C])).enabled).toBe(true);
+  });
+
   it("stanza buttons need more than one strophe", () => {
     const one = { ...passage, stropheCount: 1 };
     expect(structureAvailability(T.newStanza, { ...sel([1]), passage: one }).reason).toMatch(/one strophe so far/);
@@ -114,5 +123,13 @@ describe("other buttons", () => {
     expect(editGlossAvailability({ selectedCount: 1, isHebrew: true, inViewMode: false }).reason).toMatch(/English view/);
     expect(editGlossAvailability({ selectedCount: 2, isHebrew: false, inViewMode: false }).reason).toMatch(/exactly one word/);
     expect(editGlossAvailability({ selectedCount: 1, isHebrew: false, inViewMode: false }).enabled).toBe(true);
+  });
+});
+
+describe("stanza layout", () => {
+  it("needs one language and at least two stanzas, and says so", () => {
+    expect(stanzaLayoutAvailability({ isParallel: false, stanzaCount: 2 }).enabled).toBe(true);
+    expect(stanzaLayoutAvailability({ isParallel: true, stanzaCount: 2 }).reason).toMatch(/always stack/);
+    expect(stanzaLayoutAvailability({ isParallel: false, stanzaCount: 1 }).reason).toMatch(/only one stanza/);
   });
 });

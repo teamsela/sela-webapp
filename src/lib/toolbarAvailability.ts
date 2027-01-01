@@ -15,6 +15,12 @@ export type Availability = { enabled: boolean; reason?: string };
 const OK: Availability = { enabled: true };
 const no = (reason: string): Availability => ({ enabled: false, reason });
 
+export const stanzaLayoutAvailability = (input: { isParallel: boolean; stanzaCount: number }): Availability => {
+  if (input.isParallel) return no("Stanzas always stack vertically when both languages are showing.");
+  if (input.stanzaCount < 2) return no("This passage has only one stanza.");
+  return OK;
+};
+
 export const areWordsContiguous = (words: WordProps[]): boolean => {
   if (words.length <= 1) return true;
   const sorted = [...words].sort((a, b) => a.wordId - b.wordId);
@@ -62,7 +68,7 @@ export type SelectionInput = {
 /**
   The strophes a stanza button acts on: the strophes picked with their select
   icon, or else the strophes holding the selected words (so selecting a word
-  is enough to move its strophe into a new stanza).
+  is enough to start a new stanza at its strophe).
 */
 export const stanzaTargets = (input: SelectionInput): { strophes: StropheProps[]; fromWords: boolean } => {
   const picked = input.selectedStrophes.filter(Boolean);
@@ -127,6 +133,12 @@ export const structureAvailability = (type: StructureUpdateType, input: Selectio
       if (passage.stropheCount <= 1) return no("The passage is one strophe so far. Make a new strophe first.");
       if (!areStrophesContiguous(targets)) return no("Select strophes that are next to each other.");
       const stanzaId = targets[0].lines[0].words[0].stanzaId ?? 0;
+      if (type === StructureUpdateType.newStanza && targets[0].firstStropheInStanza) {
+        if (targets.length === 1) return no("This strophe already starts a stanza. Select the strophe where the new one should start.");
+        if (targets.length === passage.stanzaProps[stanzaId]?.strophes.length && targets[targets.length - 1].lastStropheInStanza) {
+          return no("These strophes already make up a whole stanza.");
+        }
+      }
       if (type === StructureUpdateType.mergeWithPrevStanza && stanzaId <= 0) return no("This is the first stanza.");
       if (type === StructureUpdateType.mergeWithNextStanza && stanzaId >= passage.stanzaCount - 1) return no("This is the last stanza.");
       return OK;

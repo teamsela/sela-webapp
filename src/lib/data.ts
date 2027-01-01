@@ -64,6 +64,8 @@ export type StudyMetadata = {
     words: WordMap;
     scaleValue?: number;
     boxStyle?: BoxDisplayConfig;
+    stackStanzas?: boolean; // side by side unless true
+    readingWidth?: number | "full"; // how wide the passage is, if the user has chosen (see readingWidth.ts)
     lang?: LanguageMode;
     nonEnglishDisplayMode?: NonEnglishDisplayMode;
     layerDefs?: LayerDef[];
@@ -151,7 +153,8 @@ export interface WordProps {
 export interface LineProps {
     lineId: number; // line id
     words: WordProps[];
-    paragraphBreakBefore?: boolean;
+    poetic?: boolean; // in a verse set as poetry (see verseLayout.ts)
+    oneRow?: boolean; // never wraps (see keepLinesOnOneRow in verseLayout.ts)
 }
 
 export interface StropheProps {
@@ -173,6 +176,7 @@ export type PassageProps = {
     stanzaProps: StanzaProps[];
     stanzaCount: number;
     stropheCount: number;
+    isPoetry?: boolean; // every verse is set as poetry
 }
 
 export type LayerData = {

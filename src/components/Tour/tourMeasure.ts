@@ -59,13 +59,6 @@ export const visibleArea = (el: Element): Box => {
       });
     }
   }
-  // The study header (toolbar) is fixed over the page: what is under it
-  // can't be seen, so nothing under it is lit (a side panel's top edge sits
-  // just beneath it). Not for the header's own controls.
-  const header = document.getElementById("selaHeader");
-  if (header && !header.contains(el) && window.getComputedStyle(header).position === "fixed") {
-    box = intersect(box, { top: header.getBoundingClientRect().bottom, left: -Infinity, bottom: Infinity, right: Infinity });
-  }
   return box;
 };
 
@@ -204,7 +197,7 @@ export const outlinePads = (boxes: Rect[], ring = 3): Pads[] => {
   return pads;
 };
 
-export const measure = (selector?: string, withTooltips = true): Measured => {
+export const measure = (selector?: string, withTooltips = true, merge = true): Measured => {
   if (!selector) return NOTHING;
   const visible: Box[] = [];
   let offscreen: Offscreen | null = null;
@@ -241,7 +234,7 @@ export const measure = (selector?: string, withTooltips = true): Measured => {
   const left = Math.min(...visible.map((b) => b.left));
   const bottom = Math.max(...visible.map((b) => b.bottom));
   const right = Math.max(...visible.map((b) => b.right));
-  const boxes = mergeClose(visible).map((b) => ({ top: b.top, left: b.left, width: b.right - b.left, height: b.bottom - b.top }));
+  const boxes = (merge ? mergeClose(visible) : visible).map((b) => ({ top: b.top, left: b.left, width: b.right - b.left, height: b.bottom - b.top }));
   return { rect: { top, left, width: right - left, height: bottom - top }, boxes, tips, offscreen: null, partlyHidden };
 };
 

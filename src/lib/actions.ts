@@ -241,15 +241,10 @@ export async function createStudy(passage: string, book: string) {
 /*
   Copy a study into the signed-in user's studies.
 
-  Only the study's id is trusted from the client for what is copied from: the
-  book, passage and name limits come from the stored study, and the visitor
-  must be allowed to read it (their own, or a shared one). In practice mode the
-  visitor copies their own work on a tutorial, so the client's metadata and
-  notes are taken, but the notes are sanitized exactly like /api/noteSync does
-  and both are size-capped. Returns an error message, or redirects on success.
+  Only the study's id is trusted from the client: everything copied comes from
+  the stored study, and the visitor must be allowed to read it (their own, or a
+  shared one). Returns an error message, or redirects on success.
 */
-const MAX_CLONE_JSON_BYTES = 2_000_000;
-
 export async function cloneStudy(originalStudy: StudyData, newName: string) {
   const user = await currentUser();
   if (!user) return { message: 'Sign in to copy this study.' };
@@ -267,22 +262,6 @@ export async function cloneStudy(originalStudy: StudyData, newName: string) {
     source.public || source.model || source.scriptura || source.tutorial;
   if (!readable) return { message: 'Unauthorized: You cannot copy this study.' };
 
-  // Practice work on a tutorial travels with the copy; anything else is copied as stored.
-  const useClientWork = source.tutorial;
-  let metadata = source.metadata;
-  let notes = source.notes;
-  if (useClientWork) {
-    try {
-      const metadataJson = JSON.stringify(originalStudy.metadata ?? {});
-      if (metadataJson.length > MAX_CLONE_JSON_BYTES) return { message: 'This study is too large to copy.' };
-      metadata = JSON.parse(metadataJson);
-      notes = originalStudy.notes ? sanitizeStudyNotes(originalStudy.notes) : '';
-      if (notes.length > MAX_CLONE_JSON_BYTES) return { message: 'This study is too large to copy.' };
-    } catch {
-      return { message: 'This study could not be copied.' };
-    }
-  }
-
   const name = (typeof newName === 'string' ? newName.trim() : '').slice(0, 200) || `Copy of ${source.name}`;
   let newId: string | null = null;
 
@@ -295,8 +274,8 @@ export async function cloneStudy(originalStudy: StudyData, newName: string) {
         book: source.book,
         passage: source.passage,
         owner: user.id,
-        metadata,
-        notes,
+        metadata: source.metadata,
+        notes: source.notes,
         public: false,
         model: false,
         starred: false,
@@ -316,9 +295,11 @@ export async function cloneStudy(originalStudy: StudyData, newName: string) {
   redirect('/study/' + newId.replace(/^rec_/, '') + '/edit');
 }
 
+const MAX_GUEST_JSON_BYTES = 2_000_000;
+
 /*
   Store a guest's work as a new study of the user who has just signed in.
-  Everything comes from the client, so it is checked like cloneStudy's.
+  Everything comes from the client, so it is checked and size-capped.
   Returns the new study's id for its address (without "rec_"), or an error.
 */
 export async function saveGuestStudy(work: GuestWork): Promise<{ id: string } | { message: string }> {
@@ -333,7 +314,7 @@ export async function saveGuestStudy(work: GuestWork): Promise<{ id: string } | 
   try {
     const metadataJson = JSON.stringify(work.metadata);
     notes = work.notes ? sanitizeStudyNotes(work.notes) : '';
-    if (metadataJson.length > MAX_CLONE_JSON_BYTES || notes.length > MAX_CLONE_JSON_BYTES) {
+    if (metadataJson.length > MAX_GUEST_JSON_BYTES || notes.length > MAX_GUEST_JSON_BYTES) {
       return { message: 'This study is too large to save.' };
     }
     metadata = JSON.parse(metadataJson);
