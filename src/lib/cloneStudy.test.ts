@@ -16,7 +16,7 @@ vi.mock("../db", () => ({
 }));
 
 import { cloneStudy } from "./actions";
-import { DEMO_STUDY_ID } from "./data";
+import { DEFAULT_SAMPLE_STUDY } from "./data";
 
 const copyAs = (user: string, id: string, study: Record<string, unknown>) => {
   currentUser.mockResolvedValue({ id: user });
@@ -27,11 +27,11 @@ const copyAs = (user: string, id: string, study: Record<string, unknown>) => {
 beforeEach(() => vi.clearAllMocks());
 
 it("lets others copy the sample study only once it is a pre-marked study", async () => {
-  expect(await copyAs("visitor", DEMO_STUDY_ID, {})).toHaveProperty("message");
+  expect(await copyAs("visitor", DEFAULT_SAMPLE_STUDY.id, {})).toHaveProperty("message");
   expect(values).not.toHaveBeenCalled();
 
-  await copyAs("visitor", DEMO_STUDY_ID, { model: true });
-  await copyAs("owner", DEMO_STUDY_ID, {});
+  await copyAs("visitor", DEFAULT_SAMPLE_STUDY.id, { model: true });
+  await copyAs("owner", DEFAULT_SAMPLE_STUDY.id, {});
   expect(values).toHaveBeenCalledTimes(2);
 });
 
