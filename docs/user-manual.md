@@ -136,7 +136,7 @@ These only change how the passage looks, never where a line, strophe or stanza s
 1. Click + or − to change the size by 5%.
 2. Or click the percentage and pick 25% to 200%.
 
-**You'll see:** Only the passage changes size; the toolbar and panels stay the same. The strophe and stanza buttons and plain borders shrink with it but never grow past their normal size. A border you colored grows too.
+**You'll see:** Only the passage changes size; the toolbar and the Smart Tools panel stay the same. The strophe and stanza buttons and plain borders shrink with it but never grow past their normal size. A border you colored grows too.
 
 #### How do I stack stanzas vertically or horizontally?
 
@@ -162,7 +162,7 @@ These only change how the passage looks, never where a line, strophe or stanza s
 
 - With stanzas stacked horizontally, full width shares the screen among them. Drag the edge between two stanzas to give them all that width.
 - Lines of poetry never break. A wider passage only gives them more white space, and it can't get narrower than its longest line.
-- A side panel pushes the passage inward as you drag it wider. Lines of poetry can't shrink, so the panel stops at the longest one; pull further to go past it.
+- The Smart Tools panel (it opens on the right when you click Layer, Structure, Motif, Syntax or Sounds) pushes the passage inward as you drag it wider. Lines of poetry can't shrink, so the panel stops at the longest one; pull further to go past it.
 
 **Works when:** Dragging needs a screen wider than a phone's.
 
@@ -505,7 +505,7 @@ With one language showing, stanzas stack horizontally, or vertically if you choo
 
 ## 3. Smart Tools
 
-The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize. Each tool has its own part below.
+The Smart Tools panel opens on the right when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize. Each tool has its own part below.
 
 ### How Smart Tools Work
 
@@ -517,7 +517,7 @@ Each tool lists labels: small buttons with a name and a count, such as "Verb 24"
 2. Color them with `Fill color` `Border color` `Font color` in the toolbar.
 3. Click the label again to deselect.
 
-**You'll see:** Once all its words share a color, the label shows that color, so the panel works as your legend.
+**You'll see:** Once all its words share a color, the label shows that color, so the Smart Tools panel works as your legend.
 
 #### How do I color everything at once?
 

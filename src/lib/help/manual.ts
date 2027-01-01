@@ -280,7 +280,7 @@ export const MANUAL: ManualPart[] = [
             id: "zoom",
             title: "How do I zoom in or out?",
             steps: ["Click + or − to change the size by 5%.", "Or click the percentage and pick 25% to 200%."],
-            result: "Only the passage changes size; the toolbar and panels stay the same. The strophe and stanza buttons and plain borders shrink with it but never grow past their normal size. A border you colored grows too.",
+            result: "Only the passage changes size; the toolbar and the Smart Tools panel stay the same. The strophe and stanza buttons and plain borders shrink with it but never grow past their normal size. A border you colored grows too.",
             keywords: ["zoom", "scale", "size", "enlarge", "reduce"],
           },
           {
@@ -307,7 +307,7 @@ export const MANUAL: ManualPart[] = [
             details: [
               "With stanzas stacked horizontally, full width shares the screen among them. Drag the edge between two stanzas to give them all that width.",
               "Lines of poetry never break. A wider passage only gives them more white space, and it can't get narrower than its longest line.",
-              "A side panel pushes the passage inward as you drag it wider. Lines of poetry can't shrink, so the panel stops at the longest one; pull further to go past it.",
+              "The Smart Tools panel (it opens on the right when you click Layer, Structure, Motif, Syntax or Sounds) pushes the passage inward as you drag it wider. Lines of poetry can't shrink, so the panel stops at the longest one; pull further to go past it.",
             ],
             needs: "Dragging needs a screen wider than a phone's.",
             keywords: ["width", "resize", "drag", "wide", "full screen", "whole chapter", "margins", "reset", "default"],
@@ -712,7 +712,7 @@ export const MANUAL: ManualPart[] = [
     id: "smart-tools",
     title: "Smart Tools",
     intro:
-      "The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize. Each tool has its own part below.",
+      "The Smart Tools panel opens on the right when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize. Each tool has its own part below.",
     sections: [
       {
         id: "how-smart-tools-work",
@@ -727,7 +727,7 @@ export const MANUAL: ManualPart[] = [
               "Color them with {{fill}} {{border}} {{font}} in the toolbar.",
               "Click the label again to deselect.",
             ],
-            result: "Once all its words share a color, the label shows that color, so the panel works as your legend.",
+            result: "Once all its words share a color, the label shows that color, so the Smart Tools panel works as your legend.",
             keywords: ["chip", "label", "count", "select"],
           },
           {
