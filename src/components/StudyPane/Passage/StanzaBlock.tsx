@@ -1,8 +1,8 @@
-import { BoxDisplayStyle, LanguageMode } from "@/lib/types";
+import { LanguageMode } from "@/lib/types";
 import { StanzaProps } from "@/lib/data";
 import React, { useContext, useEffect, useState, useRef, useMemo } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "..";
-import { COLLAPSED_STANZA, STANZA_MIN_WIDTH, STANZA_WIDTH } from "./readingWidth";
+import { STANZA_MIN_WIDTH, STANZA_WIDTH } from "./readingWidth";
 import { WidthHandle } from "./WidthHandle";
 import { COUNT_ROOM, ParallelCountLabel } from "./ParallelCounts";
 import { HeadingWidth } from "./HeadingWidth";
@@ -14,23 +14,15 @@ import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from "./PassageBlock";
 import { getReadableTextColor } from "@/lib/color";
 import { STANZA_FRAME } from "./frame";
-import { CollapsedColumnLabel, CollapsedLabel } from "./CollapsedLabel";
-import { longest, type StanzaVerses } from "@/lib/passageVerses";
 import { PassageTip } from './PassageTip';
 
 export const StanzaBlock = ({
   stanzaProps,
-  index,
-  passageVerses,
 }: {
   stanzaProps: StanzaProps,
-  /** Its place in the passage. */
-  index: number,
-  /** The verse numbers of every stanza in the passage. */
-  passageVerses: StanzaVerses[],
 }) => {
 
-  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxWrapText, ctxStackStanzas, ctxPassageProps, ctxInTextCounterOn, ctxBoxDisplayConfig, ctxSelectedStrophes, ctxSetSelectedStrophes } = useContext(FormatContext);
+  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxWrapText, ctxStackStanzas, ctxPassageProps, ctxInTextCounterOn } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext);
   const [expanded, setExpanded] = useState(stanzaProps.metadata?.expanded ?? true);
   const [isEditingHeading, setIsEditingHeading] = useState(false);
@@ -49,9 +41,10 @@ export const StanzaBlock = ({
   const shouldStackStanzas = ctxLanguageMode == LanguageMode.Parallel || isStackedSingle;
   const wrapsSideBySide = ctxWrapText && !shouldStackStanzas;
   const isParallelMode = ctxLanguageMode == LanguageMode.Parallel;
-  // In parallel the text gets the side margin: the collapse button only needs the heading row.
-  const stanzaHorizontalPaddingClass = !expanded && !shouldStackStanzas ? '' : isParallelMode
-    ? 'px-2'
+  // In parallel, an open stanza gives its side margin to the text: the collapse
+  // button only needs the heading row.
+  const stanzaHorizontalPaddingClass = isParallelMode
+    ? (expanded ? 'px-2' : 'pl-2 pr-10')
     : (ctxIsHebrew ? 'pl-2' : 'pr-2');
   // Beside other stanzas, the edge reading ends at can be dragged, which is also where the
   // next one starts, and the first stanza's outer edge.
@@ -61,12 +54,8 @@ export const StanzaBlock = ({
     : [ctxIsHebrew ? "left" : "right", ...(isFirst ? [ctxIsHebrew ? "right" as const : "left" as const] : [])];
   const showsParallelCounts = isParallelMode && ctxInTextCounterOn && expanded && stanzaProps.strophes.length > 0;
   // Scaled from the top, and from the side the strophe buttons are (15px from the arrow's centre), so the arrows stay in line.
-  // Collapsed beside others, the stanza is only as wide as this button. Stacked it is a
-  // single row, and the button stays halfway down it at any zoom.
-  const isBar = !expanded && shouldStackStanzas;
-  const stanzaCollapseButtonSideClass = !expanded && !shouldStackStanzas ? 'inset-x-0 top-0 flex justify-center origin-top'
-    : isBar ? `inset-y-0 flex items-center ${ctxIsHebrew ? 'left-0 origin-[calc(50%-15px)_50%]' : 'right-0 origin-[calc(50%+15px)_50%]'}`
-    : ctxIsHebrew ? 'left-0 top-0 origin-[calc(50%-15px)_0]' : 'right-0 top-0 origin-[calc(50%+15px)_0]';
+  // Collapsed beside others, the stanza is as narrow as its select buttons: centred above them.
+  const stanzaCollapseButtonSideClass = !expanded && !shouldStackStanzas ? 'inset-x-0 flex justify-center origin-top' : ctxIsHebrew ? 'left-0 origin-[calc(50%-15px)_0]' : 'right-0 origin-[calc(50%+15px)_0]';
   // In parallel the heading is centred between the languages, so it keeps clear
   // of the collapse button on both sides.
   const headingReservedSidePaddingClass = isParallelMode
@@ -74,8 +63,7 @@ export const StanzaBlock = ({
     : 'px-2';
   // In a single language the whole heading ends before that button.
   const headingEndClass = ctxIsHebrew ? 'pl-10' : 'pr-10';
-  // On the right in the Hebrew view; in the English view by the heading's own language (dir="auto").
-  const headingAlignClass = isParallelMode ? 'text-center' : ctxIsHebrew ? 'text-right' : 'text-start';
+  const headingAlignClass = isParallelMode ? 'text-center' : ctxIsHebrew ? 'text-right' : 'text-left';
 
   // Single-language in-text counter: instead of an inline gutter, the stanza
   // renders a second stack of (neutral) count boxes side by side with the
@@ -99,12 +87,8 @@ export const StanzaBlock = ({
 
   const startEditing = () => {
     setIsEditingHeading(true);
-    // Focus the input after it mounts, ready to type after the text.
-    setTimeout(() => {
-      const input = headingInputRef.current;
-      input?.focus();
-      input?.setSelectionRange(input.value.length, input.value.length);
-    }, 0);
+    // Focus the input after it mounts
+    setTimeout(() => headingInputRef.current?.focus(), 0);
   };
 
   const cancelEditing = () => {
@@ -162,10 +146,10 @@ export const StanzaBlock = ({
 
     stanzaProps.metadata.expanded = !expanded;
     const firstWordIdinStanza = stanzaProps.strophes[0].lines[0].words[0].wordId;
-    ctxStudyMetadata.words[firstWordIdinStanza] ??= {};
-    const firstWordMetadata = ctxStudyMetadata.words[firstWordIdinStanza];
-    firstWordMetadata.stanzaMd ??= {};
-    firstWordMetadata.stanzaMd.expanded = stanzaProps.metadata.expanded;
+    if (ctxStudyMetadata.words[firstWordIdinStanza]) {
+      ctxStudyMetadata.words[firstWordIdinStanza].stanzaMd ??= {};
+      ctxStudyMetadata.words[firstWordIdinStanza].stanzaMd.expanded = stanzaProps.metadata.expanded;  
+    }
 
     if (!ctxInViewMode) {
       updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
@@ -174,9 +158,6 @@ export const StanzaBlock = ({
     // remove any selected word blocks if stanza block is collapsed or expanded
     ctxSetSelectedWords([]);
     ctxSetNumSelectedWords(0);
-    // Nor can its strophes stay selected out of sight.
-    const visible = ctxSelectedStrophes.filter(({ stropheId }) => !stanzaProps.strophes.some((strophe) => strophe.stropheId === stropheId));
-    if (expanded && visible.length < ctxSelectedStrophes.length) ctxSetSelectedStrophes(visible);
   }
   
   useEffect(() => {
@@ -189,29 +170,11 @@ export const StanzaBlock = ({
   // Heading display helpers
   const hasHeading = Boolean(stanzaProps.metadata?.title);
   const placeholderText = "Add stanza heading...";
-  const { stanza: verses, strophes: stropheVerses } = passageVerses[index];
-  const stanzaVerses = passageVerses.map(({ stanza }) => stanza);
-  const collapsedLabel = (editor?: React.ComponentProps<typeof CollapsedLabel>["editor"]) => (
-    <CollapsedLabel
-      editor={editor}
-      verses={verses}
-      alignWith={isParallelMode ? undefined : stanzaVerses}
-      heading={stanzaProps.metadata?.title}
-      color={contrastingForegroundColor}
-      rtl={ctxIsHebrew && !isParallelMode}
-      centered={isParallelMode}
-      edit={ctxInViewMode ? undefined : {
-        onClick: startEditing,
-        placeholder: placeholderText,
-        buttonProps: { "data-tour": "stanza-heading", "data-stanza-id": stanzaProps.stanzaId },
-      }}
-    />
-  );
 
   // Room for the heading in a single language: its padding, its frame while typed in
   // and the collapse button.
-  const headingWidth = (expanded || isBar) && !isParallelMode && (isBar || isEditingHeading || hasHeading)
-    ? <HeadingWidth text={`${isBar ? `${longest(stanzaVerses)}  ` : ""}${isEditingHeading ? editHeadingValue || placeholderText : stanzaProps.metadata?.title ?? ""}`} reserve={60} />
+  const headingWidth = expanded && !isParallelMode && (isEditingHeading || hasHeading)
+    ? <HeadingWidth text={isEditingHeading ? editHeadingValue || placeholderText : stanzaProps.metadata?.title ?? ""} reserve={60} />
     : null;
 
   const renderArrow = () => {
@@ -245,7 +208,7 @@ export const StanzaBlock = ({
   // Shared heading content (used in both expanded and collapsed modes)
   const renderHeadingContent = (isEditing: boolean) => {
     if (isEditing) {
-      const box = (
+      return (
         <textarea
           ref={headingInputRef}
           rows={1}
@@ -268,23 +231,16 @@ export const StanzaBlock = ({
           data-tour="stanza-heading"
           data-stanza-id={stanzaProps.stanzaId}
           dir="auto"
-          className={`block w-full resize-none rounded bg-transparent text-base font-semibold outline-none placeholder-shown:whitespace-nowrap ${headingAlignClass} ${isBar ? `overflow-hidden whitespace-nowrap ${isParallelMode ? '' : 'px-1'} -my-px border border-primary` : `${isParallelMode ? 'py-1' : 'border border-primary py-0.5'} ${headingReservedSidePaddingClass}`}`}
+          className={`block w-full resize-none rounded bg-transparent text-base ${isParallelMode ? 'py-1' : 'border border-primary py-0.5'} font-semibold outline-none placeholder-shown:whitespace-nowrap ${headingAlignClass} ${headingReservedSidePaddingClass}`}
           style={{ color: contrastingForegroundColor }}
           placeholder={placeholderText}
         />
-      );
-      if (!isBar) return box;
-      return (
-        <div className={`w-full ${isParallelMode ? 'py-1' : 'border border-transparent py-0.5'} ${headingReservedSidePaddingClass}`}>
-          {collapsedLabel({ text: editHeadingValue || placeholderText, box })}
-        </div>
       );
     }
 
     // Read-only users can't edit the heading, so never show the "Add stanza
     // heading..." affordance. Render an existing heading as plain text; render
     // nothing when there's no heading.
-    if (isBar) return <div className={`w-full ${isParallelMode ? 'py-1' : 'border border-transparent py-0.5'} ${headingReservedSidePaddingClass}`}>{collapsedLabel()}</div>;
     if (ctxInViewMode) {
       if (!hasHeading) {
         return null;
@@ -332,7 +288,6 @@ export const StanzaBlock = ({
       data-stanza-block={stanzaProps.stanzaId}
       style={!shouldStackStanzas ? {
         maxWidth: wrapsSideBySide ? STANZA_WIDTH : undefined,
-        ...(!expanded && { width: COLLAPSED_STANZA }),
         ...(expanded && { minWidth: wrapsSideBySide ? STANZA_MIN_WIDTH : "var(--stanza-least)", flexGrow: "var(--stanza-grow)", ...(!wrapsSideBySide && { flexBasis: "var(--stanza-basis)" }) }),
       } : showsParallelCounts ? { paddingLeft: COUNT_ROOM } : undefined}
       className={`relative ${isParallelMode ? 'col-span-full grid grid-cols-[subgrid]' : `flex flex-col ${useCounterColumns ? '' : 'pt-10'}`} ${isParallelMode ? '' : isStackedSingle ? 'w-full min-w-0' : 'flex-none'} ${stanzaHorizontalPaddingClass} rounded border ${STANZA_FRAME}`}
@@ -341,7 +296,7 @@ export const StanzaBlock = ({
       <div
         // Raised while hovered or focused, so its tooltip draws over the
         // strophe buttons below it (they come later, at the same z-index).
-        className={`z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent [scale:var(--zoom-cap,1)] data-[pinned]:[background:linear-gradient(#F1F5F9,#F1F5F9)_center/100%_28px_no-repeat] ${stanzaCollapseButtonSideClass}`}
+        className={`z-1 hover:z-30 focus-within:z-30 absolute top-0 p-[0.5] m-[0.5] bg-transparent [scale:var(--zoom-cap,1)] data-[pinned]:[background:linear-gradient(#F1F5F9,#F1F5F9)_center/100%_28px_no-repeat] ${stanzaCollapseButtonSideClass}`}
         data-pinned-buttons
         >
       <PassageTip text={expanded ? "Collapse stanza" : "Expand stanza"} edge={ctxIsHebrew !== (!expanded && sharesScreen && isFirst) ? "left" : "right"}>
@@ -360,7 +315,7 @@ export const StanzaBlock = ({
       {/* Expanded heading display (parallel + single-no-counter). In the
           side-by-side counter layout the heading is rendered in-flow inside the
           language column instead (see below). */}
-      {(expanded || isBar) && stanzaProps.strophes.length > 0 && !useCounterColumns && (
+      {expanded && stanzaProps.strophes.length > 0 && !useCounterColumns && (
         ctxLanguageMode == LanguageMode.Parallel ? (
           // In parallel mode, one heading, as wide as the strophes below it and a
           // small gap clear of the stanza's border, its text centred between the languages.
@@ -369,10 +324,10 @@ export const StanzaBlock = ({
           <ParallelHeading
             ref={headingEditorAreaRef}
             // Ends before the collapse button, as do its hover color and text box frame.
-            rowClassName={`mr-9 ${isBar ? "my-1" : "mt-1"}`}
+            rowClassName="mt-1 mr-9"
             className="min-h-8"
-            editing={isEditingHeading && !isBar}
-            onEdit={isBar || isEditingHeading || ctxInViewMode ? undefined : startEditing}
+            editing={isEditingHeading}
+            onEdit={isEditingHeading || ctxInViewMode ? undefined : startEditing}
             buttonProps={{
               "data-tour": "stanza-heading",
               "data-stanza-id": stanzaProps.stanzaId,
@@ -388,7 +343,7 @@ export const StanzaBlock = ({
           // margin, that is halfway between the stanza's border and the strophe.
           <div
             ref={headingEditorAreaRef}
-            className={`absolute ${isBar ? "top-0" : "top-0.5"} flex h-10 items-center ${headingEndClass} ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
+            className={`absolute top-0.5 flex h-10 items-center ${headingEndClass} ${ctxIsHebrew ? 'justify-end' : 'justify-start'}`}
             style={{ insetInlineStart: "0.25rem", insetInlineEnd: "0.25rem" }}
           >
             {renderHeadingContent(isEditingHeading)}
@@ -396,15 +351,11 @@ export const StanzaBlock = ({
         )
       )}
 
-      {!expanded && !isBar && (
-        <CollapsedColumnLabel verses={verses} boxed={ctxBoxDisplayConfig.style !== BoxDisplayStyle.noBox} color={contrastingForegroundColor} />
-      )}
-
       {showsParallelCounts && <ParallelCountLabel />}
 
       {isParallelMode ? (
-        stanzaProps.strophes.map((strophe, stropheIndex) => (
-          <StropheBlock stropheProps={strophe} key={strophe.stropheId} stanzaExpanded={expanded} verses={stropheVerses[stropheIndex]} stanzaVerses={stropheVerses} />
+        stanzaProps.strophes.map((strophe) => (
+          <StropheBlock stropheProps={strophe} key={strophe.stropheId} stanzaExpanded={expanded} />
         ))
       ) : useCounterColumns ? (
         // Single-language + counter: two stacks side by side, kept inside the
@@ -444,13 +395,11 @@ export const StanzaBlock = ({
               {renderHeadingContent(isEditingHeading)}
             </div>
             {headingWidth}
-            {stanzaProps.strophes.map((strophe, stropheIndex) => (
+            {stanzaProps.strophes.map((strophe) => (
               <StropheBlock
                 stropheProps={strophe}
                 key={strophe.stropheId}
                 stanzaExpanded={expanded}
-                verses={stropheVerses[stropheIndex]}
-                stanzaVerses={stropheVerses}
               />
             ))}
           </div>
@@ -459,14 +408,12 @@ export const StanzaBlock = ({
         <div className={`flex flex-col ${shouldStackStanzas ? 'w-full min-w-0' : ''}`}>
         {headingWidth}
         {
-            stanzaProps.strophes.map((strophe, stropheIndex) => {
+            stanzaProps.strophes.map((strophe) => {
                 return (
                     <StropheBlock
                     stropheProps={strophe}
                     key={strophe.stropheId}
                     stanzaExpanded={expanded}
-                    verses={stropheVerses[stropheIndex]}
-                    stanzaVerses={stropheVerses}
                     />
                 )
             })

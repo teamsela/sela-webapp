@@ -1,6 +1,5 @@
 import { useContext, createContext } from "react"
 import { FormatContext } from ".."
-import { passageVerses } from "@/lib/passageVerses";
 import { StanzaBlock } from './StanzaBlock';
 import { ROW_MIN_WIDTH, STANZA_MIN_WIDTH, STANZA_WIDTH } from './readingWidth';
 
@@ -38,14 +37,12 @@ export const PassageBlock = ({ displayMode }: { displayMode: PassageDisplayMode 
     ? `w-full min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
     : `w-max ${isNonEnglish ? 'hbFont' : ''}`;
 
-  const verses = passageVerses(ctxPassageProps.stanzaProps);
-
   return (
     <LanguageContext.Provider value={languageContextValue}>
     <div id={`selaPassage_${displayMode}`} className={`${passageWidthClass} flex relative px-2 py-4`}>
         <div className={`flex ${stanzaLayoutClass}`} style={isStacked ? (ctxWrapText ? { maxWidth: STANZA_WIDTH } : { minWidth: STANZA_MIN_WIDTH }) : { minWidth: ROW_MIN_WIDTH }}>
-          {ctxPassageProps.stanzaProps.map((stanza, index) => (
-            <StanzaBlock stanzaProps={stanza} key={stanza.stanzaId} index={index} passageVerses={verses} />
+          {ctxPassageProps.stanzaProps.map((stanza) => (
+            <StanzaBlock stanzaProps={stanza} key={stanza.stanzaId} />
           ))}
         </div>
     </div>
