@@ -296,3 +296,33 @@ export const linesAfterMove = (
   }
   return { from: k, to: k, lines: nonEmpty([before, chosen, after]) };
 };
+
+/**
+  Where each word of some lines goes, for drawing a preview: its row, counted
+  from the first line's, and its distance from the side reading starts.
+  `lines` holds the words' widths. A line longer than `room` goes on to another
+  row, indented; `firstRoom` is the room on the very first row, if it has less.
+*/
+export const flowLines = (
+  lines: number[][],
+  { gap, indent, room, firstRoom = room }: { gap: number; indent: number; room: number; firstRoom?: number }
+): { rows: number; lines: { row: number; start: number }[][] } => {
+  let row = -1;
+  const placed = lines.map((widths) => {
+    row += 1;
+    let x = 0;
+    let empty = true;
+    return widths.map((width) => {
+      // Half a pixel to spare, for rounding.
+      if (!empty && x + width > (row === 0 ? firstRoom : room) + 0.5) {
+        row += 1;
+        x = indent;
+      }
+      const start = x;
+      x += width + gap;
+      empty = false;
+      return { row, start };
+    });
+  });
+  return { rows: row + 1, lines: placed };
+};

@@ -5,6 +5,7 @@ import type { PassageProps } from "@/lib/data";
 import {
   Box,
   canDropOn,
+  flowLines,
   GAP_REACH,
   GapEdit,
   LineDropTarget,
@@ -14,7 +15,7 @@ import {
   MovableSelection,
   movedWordIds,
 } from "@/lib/structureGaps";
-import { isTouch } from "./StructureGapLayer";
+import { isTouch, languageOf, shownLines } from "./StructureGapLayer";
 
 /*
   Dragging selected words to another line (desktop).
@@ -65,9 +66,7 @@ const rectOf = (el: Element): Box => {
 const findDrop = (row: Element, sel: MovableSelection, x: number, y: number): Drop => {
   const strophe = row.closest("[data-strophe-block]");
   if (!strophe) return { target: null };
-  const rows = Array.from(strophe.querySelectorAll("[data-strophe-line]")).filter(
-    (r) => r.getBoundingClientRect().height > 0
-  );
+  const rows = shownLines(strophe, languageOf(row));
   const k = rows.indexOf(row);
   if (k < 0) return { target: null };
   const own = rectOf(row);
@@ -96,12 +95,27 @@ const findDrop = (row: Element, sel: MovableSelection, x: number, y: number): Dr
 
 /** `html`: a copy of the word box itself (its colours, border, verse number, text), drawn again in the preview. */
 type WordShape = { id: number; box: Box; html: string; font: string };
-type RowShape = { box: Box; words: WordShape[] };
+/** `wraps`: the line goes on to another row when it is too long for its box. */
+type RowShape = { box: Box; words: WordShape[]; wraps: boolean };
 /** The strophe as it looks when the drag starts (it doesn't change during it). */
-type StropheShape = { box: Box; rows: RowShape[]; rtl: boolean; gap: number; hebrewFont: boolean };
+type StropheShape = {
+  box: Box;
+  rows: RowShape[];
+  rtl: boolean;
+  /** Space between two words, and from one row of words to the next. */
+  gap: number;
+  pitch: number;
+  /** How far the rows after a wrapped line's first are indented. */
+  indent: number;
+  /** Room kept at the end of the strophe's first row, for its buttons. */
+  buttonGap: number;
+  /** The passage's zoom, which the boxes on the page already have and the copies don't. */
+  zoom: number;
+  hebrewFont: boolean;
+};
 
 type Ghost = { id: number; box: Box; html: string; font: string; moving: boolean };
-/** `outline`: the strophe's new size, when the drop adds or removes a line. */
+/** `outline`: the strophe's new size, when the drop adds or removes a row. */
 type Preview = { veil?: Box; ghosts: Ghost[]; marks: Box[]; outline?: Box };
 
 // The colour that marks words being moved: a light yellow, a paler cousin of
@@ -118,8 +132,10 @@ const copyOfWordBox = (word: Element): string => {
   [copy, ...Array.from(copy.querySelectorAll<HTMLElement>("*"))].forEach((el) => {
     ["id", "data-word-id", "data-tour", "data-clicktype"].forEach((a) => el.removeAttribute(a));
   });
-  copy.classList.remove("drop-shadow-md", "mx-1", "mx-0");
-  copy.style.boxShadow = "none";
+  copy.classList.remove("drop-shadow-md", "mx-[3px]", "mx-0");
+  // (Plain borders come from the class, so they stay.)
+  copy.style.boxShadow = "";
+  copy.style.outline = "";
   copy.style.margin = "0";
   copy.style.width = "100%";
   copy.style.height = "100%";
@@ -133,26 +149,45 @@ const copyOfWordBox = (word: Element): string => {
 const measureStrophe = (row: Element): StropheShape | null => {
   const strophe = row.closest("[data-strophe-block]");
   if (!strophe) return null;
-  const rows: RowShape[] = Array.from(strophe.querySelectorAll("[data-strophe-line]"))
-    .filter((r) => r.getBoundingClientRect().height > 0)
-    .map((r) => ({
-      box: rectOf(r),
-      words: Array.from(r.querySelectorAll("[data-word-id]")).map((w) => {
-        const css = getComputedStyle(w);
-        return {
-          id: Number(w.getAttribute("data-word-id")),
-          box: rectOf(w),
-          html: copyOfWordBox(w),
-          font: css.font,
-        };
-      }),
-    }));
-  const column = row.closest('[id^="selaPassage_"]');
-  const rtl = column?.id === "selaPassage_hebrew" || getComputedStyle(row).direction === "rtl";
-  // The space between two word boxes, as laid out now.
-  const pair = rows.find((r) => r.words.length > 1)?.words;
-  const gap = pair ? Math.abs(rtl ? pair[0].box.left - pair[1].box.right : pair[1].box.left - pair[0].box.right) : 8;
-  return { box: rectOf(strophe), rows, rtl, gap, hebrewFont: !!row.closest(".hbFont") };
+  const lines = shownLines(strophe, languageOf(row)) as HTMLElement[];
+  const rows: RowShape[] = lines.map((r) => ({
+    box: rectOf(r),
+    wraps: r.hasAttribute("data-wraps"),
+    words: Array.from(r.querySelectorAll("[data-word-id]")).map((w) => ({
+      id: Number(w.getAttribute("data-word-id")),
+      box: rectOf(w),
+      html: copyOfWordBox(w),
+      font: getComputedStyle(w).font,
+    })),
+  }));
+  const rtl = getComputedStyle(row).direction === "rtl";
+  // Zooming scales the boxes, but not offsetWidth or the styles.
+  const zoom = row.getBoundingClientRect().width / (row as HTMLElement).offsetWidth || 1;
+  // The space between two word boxes, and between two rows, as laid out now.
+  const words = rows.flatMap((r) => r.words);
+  const sameRow = (a: Box, b: Box) => Math.abs(a.top - b.top) < (a.bottom - a.top) / 2;
+  const gaps = rows.flatMap((r) =>
+    r.words.slice(1).flatMap((w, i) => {
+      const before = r.words[i].box;
+      return sameRow(before, w.box) ? [rtl ? before.left - w.box.right : w.box.left - before.right] : [];
+    })
+  );
+  const drops = words.slice(1).flatMap((w, i) => (sameRow(words[i].box, w.box) ? [] : [w.box.top - words[i].box.top]));
+  const height = words[0] ? words[0].box.bottom - words[0].box.top : 0;
+  const styles = lines.map((line) => getComputedStyle(line));
+  const inFirst = lines[0]?.querySelector("[data-button-gap]")?.getBoundingClientRect().width;
+  return {
+    box: rectOf(strophe),
+    rows,
+    rtl,
+    gap: gaps.length ? Math.max(0, Math.min(...gaps)) : 6 * zoom,
+    // Rows in parallel may be further apart, beside longer ones in the other language.
+    pitch: Math.min(height + 10 * zoom, ...drops),
+    indent: Math.max(0, ...styles.map((css) => parseFloat(css.paddingInlineStart) || 0)) * zoom,
+    buttonGap: inFirst ?? 0,
+    zoom,
+    hebrewFont: !!row.closest(".hbFont"),
+  };
 };
 
 /** Outlines of the lines a drop would make, over the lines it changes. */
@@ -165,44 +200,62 @@ const previewOf = (shape: StropheShape, sel: MovableSelection, target: LineDropT
   const after = linesAfterMove(shape.rows.map((r) => r.words.map((w) => w.id)), sel, target);
   if (!after) return { ghosts: [], marks: [] };
   const moving = new Set(movedWordIds(sel, target));
-  const { rows, rtl, gap } = shape;
-  const first = rows[after.from];
-  const pitch = rows.length > 1 ? rows[1].box.top - rows[0].box.top : first.box.bottom - first.box.top + 4;
-  const startX = rtl ? Math.max(...rows.map((r) => r.words[0]?.box.right ?? -Infinity)) : Math.min(...rows.map((r) => r.words[0]?.box.left ?? Infinity));
-  // The changed lines, then (when the drop adds or removes a line) every
-  // later line of the strophe, moved down or up to where it will be.
-  const delta = after.lines.length - (after.to - after.from + 1);
-  const later = delta !== 0 ? rows.slice(after.to + 1).map((r) => r.words.map((w) => w.id)) : [];
-  const newLines = [...after.lines, ...later];
+  const { rows, rtl, gap, pitch, indent, buttonGap } = shape;
+  const firstTop = (r: RowShape) => r.words[0]?.box.top ?? r.box.top;
+  const lastTop = (r: RowShape) => r.words.at(-1)?.box.top ?? r.box.top;
+  const starts = rows.map((r) => r.words[0]?.box).filter((b): b is Box => !!b);
+  // Distances from the side reading starts.
+  const origin = rtl ? Math.max(...starts.map((b) => b.right)) : Math.min(...starts.map((b) => b.left));
+  const wraps = rows.slice(after.from, after.to + 1).some((r) => r.wraps);
+  const room = Math.max(...rows.map((r) => (rtl ? origin - r.box.left : r.box.right - origin)));
   const ghosts: Ghost[] = [];
-  newLines.forEach((line, j) => {
-    const rowTop = first.box.top + j * pitch;
-    let x = startX;
-    line.forEach((id) => {
-      const w = all.get(id);
-      if (!w) return;
+  const top = firstTop(rows[after.from]);
+  const flow = flowLines(
+    after.lines.map((line) => line.map((id) => all.get(id)!.box).map((b) => b.right - b.left)),
+    { gap, indent, room: wraps ? room : Infinity, firstRoom: wraps && after.from === 0 ? room - buttonGap : undefined }
+  );
+  after.lines.forEach((line, i) =>
+    line.forEach((id, j) => {
+      const w = all.get(id)!;
+      const { row, start } = flow.lines[i][j];
       const width = w.box.right - w.box.left;
-      const top = rowTop + (w.box.top - rows.find((r) => r.words.includes(w))!.box.top);
-      const left = rtl ? x - width : x;
+      const left = rtl ? origin - start - width : origin + start;
+      const y = top + row * pitch;
       ghosts.push({
         id,
-        box: { left, right: left + width, top, bottom: top + (w.box.bottom - w.box.top) },
+        box: { left, right: left + width, top: y, bottom: y + (w.box.bottom - w.box.top) },
         html: w.html,
         font: w.font,
         moving: moving.has(id),
       });
-      x = rtl ? x - width - gap : x + width + gap;
-    });
-  });
-  const changed = rows.slice(after.from, delta !== 0 ? rows.length : after.to + 1);
-  const boxes = [...changed.map((r) => r.box), ...ghosts.map((g) => g.box)];
+    })
+  );
+  // When the drop adds or removes a row, every later line of the strophe moves
+  // down or up by as much.
+  const shift = flow.rows * pitch - (lastTop(rows[after.to]) + pitch - top);
+  const moves = Math.abs(shift) > 1;
+  const later = moves ? rows.slice(after.to + 1) : [];
+  later.forEach((r) =>
+    r.words.forEach((w) =>
+      ghosts.push({
+        id: w.id,
+        box: { ...w.box, top: w.box.top + shift, bottom: w.box.bottom + shift },
+        html: w.html,
+        font: w.font,
+        moving: false,
+      })
+    )
+  );
+  // Around the words only: the strophe's buttons beside them stay in sight.
+  const covered = [...rows.slice(after.from, after.to + 1), ...later].flatMap((r) => r.words);
+  const boxes = [...covered, ...ghosts].map((w) => w.box);
   const veil: Box = {
     top: Math.min(...boxes.map((b) => b.top)) - 2,
     bottom: Math.max(...boxes.map((b) => b.bottom)) + 2,
     left: Math.min(...boxes.map((b) => b.left)) - 6,
     right: Math.max(...boxes.map((b) => b.right)) + 6,
   };
-  const outline = delta !== 0 ? { ...shape.box, bottom: shape.box.bottom + delta * pitch } : undefined;
+  const outline = moves ? { ...shape.box, bottom: shape.box.bottom + shift } : undefined;
   return { veil, ghosts, marks: [], outline };
 };
 
@@ -221,7 +274,7 @@ export const LineDragLayer = ({
   onMove: (edits: GapEdit[]) => void;
   onDraggingChange?: (dragging: boolean) => void;
 }) => {
-  const [drag, setDrag] = useState<{ x: number; y: number; drop: Drop; label: string; preview: Preview; hebrewFont: boolean } | null>(null);
+  const [drag, setDrag] = useState<{ x: number; y: number; drop: Drop; label: string; preview: Preview; hebrewFont: boolean; zoom: number } | null>(null);
 
   // The latest values, for listeners added once per press.
   const latest = useRef({ passage, selectedWordIds, onMove, onDraggingChange });
@@ -290,7 +343,7 @@ export const LineDragLayer = ({
         if (drop.target && !canDropOn(sel, drop.target)) drop = { target: null };
         html.classList.toggle("sela-line-nodrop", !drop.target);
         const preview = shape ? previewOf(shape, sel, drop.target, latest.current.selectedWordIds) : { ghosts: [], marks: [] };
-        setDrag({ x: m.clientX, y: m.clientY, drop, label: dropLabel(sel, drop.target), preview, hebrewFont: !!shape?.hebrewFont });
+        setDrag({ x: m.clientX, y: m.clientY, drop, label: dropLabel(sel, drop.target), preview, hebrewFont: !!shape?.hebrewFont, zoom: shape?.zoom ?? 1 });
       };
       const onUp = (u?: MouseEvent) => {
         // This press is ours: the passage's selection box doesn't see its end
@@ -406,9 +459,20 @@ export const LineDragLayer = ({
                 font: g.font,
                 boxShadow: g.moving ? MOVING_RING : undefined,
               }}
-              // A copy of the word box, from the page.
-              dangerouslySetInnerHTML={{ __html: g.html }}
-            />
+            >
+              <div
+                style={{
+                  width: (g.box.right - g.box.left) / drag.zoom,
+                  height: (g.box.bottom - g.box.top) / drag.zoom,
+                  transform: `scale(${drag.zoom})`,
+                  transformOrigin: "0 0",
+                  // The layer itself reads left to right, which the corner above goes by.
+                  ...(drag.hebrewFont && { position: "absolute", left: 0, top: 0 }),
+                }}
+                // A copy of the word box, from the page.
+                dangerouslySetInnerHTML={{ __html: g.html }}
+              />
+            </div>
           ))}
           <div
             role="status"

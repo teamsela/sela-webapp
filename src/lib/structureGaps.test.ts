@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { PassageProps, StudyMetadata, WordProps } from "@/lib/data";
 import { mergeData } from "@/lib/utils";
-import { applyGapEdit, canDropOn, GapEdit, lineMoveEdits, LineDropTarget, linesAfterMove, movableSelection, movedWordIds, sideGapAt, stackedGapAt } from "@/lib/structureGaps";
+import { applyGapEdit, canDropOn, GapEdit, lineMoveEdits, LineDropTarget, linesAfterMove, movableSelection, movedWordIds, sideGapAt, stackedGapAt, flowLines } from "@/lib/structureGaps";
 
 // Eight words; the Bible's own lines start at words 1, 4 and 6.
 const bible = (): WordProps[] =>
@@ -165,5 +165,40 @@ describe("previewing a move", () => {
 
   it("previews nothing for a drop that isn't allowed", () => {
     expect(preview([1], "prevLine")).toBeNull();
+  });
+});
+
+describe("flowLines", () => {
+  it("keeps each line on a row of its own when there is room", () => {
+    expect(flowLines([[50, 40], [30]], { gap: 6, indent: 32, room: Infinity })).toEqual({
+      rows: 2,
+      lines: [[{ row: 0, start: 0 }, { row: 0, start: 56 }], [{ row: 1, start: 0 }]],
+    });
+  });
+
+  it("wraps a long line, indented, and starts the next one below it", () => {
+    const { rows, lines } = flowLines([[50, 50, 50], [30]], { gap: 6, indent: 32, room: 110 });
+    expect(rows).toBe(3);
+    expect(lines[0]).toEqual([{ row: 0, start: 0 }, { row: 0, start: 56 }, { row: 1, start: 32 }]);
+    expect(lines[1]).toEqual([{ row: 2, start: 0 }]);
+  });
+
+  it("leaves room for the buttons on the first row only", () => {
+    const { lines } = flowLines([[50, 50], [50, 50]], { gap: 6, indent: 0, room: 110, firstRoom: 60 });
+    expect(lines.map((line) => line.map((w) => w.row))).toEqual([[0, 1], [2, 2]]);
+  });
+});
+
+describe("with the verse-by-verse layout", () => {
+  // Two verses; the second has no line break of its own in the Bible text.
+  const verses = (): WordProps[] =>
+    [1, 2, 3, 4].map((wordId) => ({ wordId, chapter: 1, verse: wordId < 3 ? 1 : 2 }) as unknown as WordProps);
+  const linesOf = (metadata: StudyMetadata) =>
+    mergeData(verses(), metadata).stanzaProps[0].strophes[0].lines.map((line) => line.words.map((w) => w.wordId));
+
+  it("joins two verses onto one line", () => {
+    expect(linesOf(start)).toEqual([[1, 2], [3, 4]]);
+    const joined = applyGapEdit(start, mergeData(verses(), start), { kind: "joinLines", wordId: 3 });
+    expect(linesOf(joined)).toEqual([[1, 2, 3, 4]]);
   });
 });

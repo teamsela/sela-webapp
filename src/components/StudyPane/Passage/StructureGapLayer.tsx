@@ -42,10 +42,28 @@ const rectOf = (el: Element): Box => {
   const r = el.getBoundingClientRect();
   return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
 };
+// Collapsed words are out of sight but still have a place on the page.
 const visible = (el: Element) => {
   const r = el.getBoundingClientRect();
-  return r.width > 0 && r.height > 0;
+  return r.width > 0 && r.height > 0 && !el.closest("[data-collapsed-words]");
 };
+/**
+  A strophe's lines on show, in one language. In parallel a strophe is one box
+  across both, each verse holding its lines in Hebrew and then in English.
+*/
+export const shownLines = (strophe: Element, language: string | null): Element[] =>
+  Array.from(strophe.querySelectorAll("[data-strophe-line]")).filter((line) => visible(line) && languageOf(line) === language);
+/** In parallel, the language something on the page is in; otherwise null. */
+export const languageOf = (el: Element): string | null =>
+  el.closest("[data-language]")?.getAttribute("data-language") ?? null;
+/** In parallel, the language whose column `x` is in. */
+const languageAt = (strophe: Element, x: number): string | null =>
+  languageOf(
+    Array.from(strophe.querySelectorAll("[data-language]")).find((cell) => {
+      const r = cell.getBoundingClientRect();
+      return x >= r.left && x <= r.right;
+    }) ?? strophe
+  );
 const firstWordIdIn = (el: Element): number | null => {
   const id = el.querySelector("[data-word-id]")?.getAttribute("data-word-id");
   return id == null ? null : Number(id);
@@ -57,15 +75,15 @@ const WORD_REACH = 2;
 // Stanzas side by side share a border, so their gap is only what this reaches.
 const STANZA_REACH = 6;
 
-/** The gap under the pointer, if any, inside one language column. */
+/** The gap under the pointer, if any, inside the passage. */
 const findGapIn = (target: Element, x: number, y: number): Omit<Found, "rtl"> | null => {
   const column = target.closest('[id^="selaPassage_"]');
-  if (!column || column.id === "selaPassage_counter") return null;
+  if (!column) return null;
   const p = { x, y };
 
   const strophe = target.closest("[data-strophe-block]");
   if (strophe) {
-    const rows = Array.from(strophe.querySelectorAll("[data-strophe-line]")).filter(visible);
+    const rows = shownLines(strophe, languageAt(strophe, x));
     const boxes = rows.map(rectOf);
     // Between two lines.
     const i = stackedGapAt(boxes, p);
@@ -122,8 +140,7 @@ const findGapIn = (target: Element, x: number, y: number): Omit<Found, "rtl"> | 
     }
   }
 
-  // Between two stanzas: side by side (often sharing a border), or stacked
-  // (notes and reader views).
+  // Between two stanzas: side by side (often sharing a border), or stacked.
   const stanzas = Array.from(column.querySelectorAll("[data-stanza-block]")).filter(visible);
   const boxes = stanzas.map(rectOf);
   const side = sideGapAt(boxes, p, STANZA_REACH);
@@ -148,13 +165,11 @@ const findGapIn = (target: Element, x: number, y: number): Omit<Found, "rtl"> | 
   };
 };
 
-/** The gap under the pointer, if any, inside one language column. */
+/** The gap under the pointer, if any, and which way its text reads. */
 export const findGap = (target: Element, x: number, y: number): Found | null => {
   const found = findGapIn(target, x, y);
   if (!found) return null;
-  const column = target.closest('[id^="selaPassage_"]');
-  const rtl = column?.id === "selaPassage_hebrew" || getComputedStyle(column ?? target).direction === "rtl";
-  return { ...found, rtl };
+  return { ...found, rtl: getComputedStyle(target).direction === "rtl" };
 };
 
 /* Each edit's button shows the toolbar's icon for the same change. */
