@@ -9,6 +9,7 @@ import type { LineProps, PassageProps, WordProps } from "./data";
 
 /** Books that are poetry throughout, one-line verses included. */
 const POETRY_BOOKS = new Set(["psalms", "proverbs", "songs", "lamentations"]);
+const isPoetryBook = (book?: string) => book !== undefined && POETRY_BOOKS.has(book.toLowerCase());
 
 /** Whether `word` begins a verse other than the passage's first. */
 export const startsNewVerse = (word: WordProps, previous: WordProps | undefined) =>
@@ -21,24 +22,17 @@ export const startsSourceLine = (word: WordProps) =>
 const verseKey = (word: WordProps) => `${word.chapter}:${word.verse}`;
 
 /**
- * The verses set as poetry: those divided into lines, plus a one-line verse
- * between two of them. A paragraph break alone doesn't count: prose has
- * those in the middle of verses too.
+ * The verses set as poetry: those divided into lines. A paragraph break alone
+ * doesn't count: prose has those in the middle of verses too.
  */
 export const findPoeticVerses = (words: WordProps[], book?: string): { has: (word: WordProps) => boolean } => {
-  if (book && POETRY_BOOKS.has(book.toLowerCase())) return { has: () => true };
+  if (isPoetryBook(book)) return { has: () => true };
 
-  const verses: string[] = [];
   const divided = new Set<string>();
   words.forEach((word, i) => {
-    const key = verseKey(word);
-    if (i === 0 || startsNewVerse(word, words[i - 1])) verses.push(key);
-    else if (word.BSBnewLine && !word.BSBstanzaBreak) divided.add(key);
+    if (i > 0 && !startsNewVerse(word, words[i - 1]) && word.BSBnewLine && !word.BSBstanzaBreak) divided.add(verseKey(word));
   });
-  const poetic = new Set(
-    verses.filter((key, i) => divided.has(key) || (divided.has(verses[i - 1]) && divided.has(verses[i + 1]))),
-  );
-  return { has: (word) => poetic.has(verseKey(word)) };
+  return { has: (word) => divided.has(verseKey(word)) };
 };
 
 /**
@@ -71,10 +65,10 @@ const MAX_WORDS_ON_ONE_ROW = 12;
 
 /**
  * Marks the lines that never wrap: those of the verses set as poetry (see
- * findPoeticVerses), one-line verses among them included, and those of a prose verse
+ * findPoeticVerses), unless merged into one line outside POETRY_BOOKS, and those of a prose verse
  * the user has divided into lines. A paragraph break in a prose verse doesn't count.
  */
-export const keepLinesOnOneRow = (passage: PassageProps) => {
+export const keepLinesOnOneRow = (passage: PassageProps, book?: string) => {
   const lines = passage.stanzaProps.flatMap((stanza) => stanza.strophes).flatMap((strophe) => strophe.lines);
   const verses: LineProps[][] = [];
   lines.forEach((line, i) => {
@@ -82,7 +76,7 @@ export const keepLinesOnOneRow = (passage: PassageProps) => {
     else verses[verses.length - 1].push(line);
   });
   verses.forEach((verse) => {
-    const isPoetry = verse.some((line, i) => line.poetic || (i > 0 && line.words[0].metadata?.lineBreak));
+    const isPoetry = verse.some((line, i) => (line.poetic && (verse.length > 1 || isPoetryBook(book))) || (i > 0 && line.words[0].metadata?.lineBreak));
     verse.forEach((line) => {
       line.oneRow = isPoetry && line.words.length <= MAX_WORDS_ON_ONE_ROW;
     });

@@ -655,7 +655,7 @@ export const mergeData = (
     currentLineData.words.push(wordProps);
   });
 
-  keepLinesOnOneRow(passageProps);
+  keepLinesOnOneRow(passageProps, book);
 
   passageProps.stanzaProps.map((stanza) => {
     stanza.strophes.map((strophe, stropheId) => {

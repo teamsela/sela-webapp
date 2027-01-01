@@ -84,9 +84,9 @@ describe("verse layout", () => {
         .stanzaProps.flatMap((s) => s.strophes).flatMap((s) => s.lines).map((l) => Boolean(l.oneRow));
     // A poem inside a narrative.
     expect(oneRow(passage("4:22 ab", "4:23 cd/ef", "4:25 gh"), "genesis")).toEqual([false, true, true, false]);
-    // One-line verses among poetry: Psalm 52:6, and in a prophet between two divided verses.
+    // A one-line verse is poetry in the Psalms (52:6), but not between divided verses elsewhere (Isaiah 10:11).
     expect(oneRow(passage("52:5 ab/cd", "52:6 ef", "52:7 gh/ij"), "psalms").every(Boolean)).toBe(true);
-    expect(oneRow(passage("40:1 ab/cd", "40:2 e", "40:3 fg/h"), "isaiah").every(Boolean)).toBe(true);
+    expect(oneRow(passage("40:1 ab/cd", "40:2 e", "40:3 fg/h"), "isaiah")).toEqual([true, true, false, true, true]);
     // Unless too long, as some titles of psalms are.
     expect(oneRow(passage("1:1 abcdefghijklm", "1:2 no/pq"), "psalms")).toEqual([false, true, true]);
     // A paragraph break inside a prose verse is not a line division.
@@ -94,6 +94,7 @@ describe("verse layout", () => {
     // The user divides verse 1, or merges a verse of poetry into one line.
     expect(oneRow(passage("21:1 abcd", "21:2 ef"), "leviticus", { 3: { lineBreak: true } })).toEqual([true, true, false]);
     expect(oneRow(passage("1:1 ab/cd", "1:2 ef/gh"), "psalms", { 3: { ignoreNewLine: true } })).toEqual([true, true, true]);
+    expect(oneRow(passage("10:1 ab/cd", "10:2 ef/gh"), "isaiah", { 3: { ignoreNewLine: true } })).toEqual([false, true, true]);
     // A strophe or stanza may start in the middle of a verse.
     expect(oneRow(passage("1:1 ab/cd"), "psalms", { 3: { stanzaDiv: true } })).toEqual([true, true]);
     // Too long for a line of poetry.
@@ -104,7 +105,8 @@ describe("verse layout", () => {
     const isPoetry = (words: WordProps[], book: string) =>
       mergeData(words, { words: {} } as StudyMetadata, book).isPoetry;
     expect(isPoetry(passage("1:1 ab", "1:2 cd"), "psalms")).toBe(true);
-    expect(isPoetry(passage("40:1 ab/cd", "40:2 e", "40:3 fg/h"), "isaiah")).toBe(true);
+    expect(isPoetry(passage("40:1 ab/cd", "40:3 fg/h"), "isaiah")).toBe(true);
+    expect(isPoetry(passage("40:1 ab/cd", "40:2 e", "40:3 fg/h"), "isaiah")).toBe(false);
     expect(isPoetry(passage("4:22 ab", "4:23 cd/ef"), "genesis")).toBe(false);
   });
 
