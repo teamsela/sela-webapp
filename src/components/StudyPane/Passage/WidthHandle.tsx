@@ -7,7 +7,7 @@ import { collapsedStanzas, draggedWidth, MIN_COLUMN, MIN_READING_WIDTH, readingW
 const KEY_STEP = 40;
 
 /** `widthAt`: the width that brings the edge `moved` px (unzoomed, outward) from where it was; undefined: none does. `place` puts a row where it belongs at that width. */
-type Drag = { x: number; zoom: number; widthAt: (moved: number) => ReadingWidth | undefined; end: () => void; result?: ReadingWidth; place?: () => void };
+type Drag = { x: number; zoom: number; widthAt: (moved: number) => ReadingWidth | undefined; end: () => void; result?: ReadingWidth; place?: (width: ReadingWidth | undefined) => void };
 
 /** Not collapsed: it has an edge to drag. */
 const isOpen = (stanza: HTMLElement) => stanza.querySelector(":scope > [role=separator]") !== null;
@@ -36,6 +36,7 @@ export const WidthHandle = ({ side, sharesScreen }: {
     if (!ctxInViewMode) updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
   };
 
+  const rowOf = (box: HTMLElement) => Array.from(box.parentElement!.querySelectorAll<HTMLElement>("[data-stanza-block]"));
   const measure = () => {
     const box = ref.current!.parentElement!;
     const room = passage().offsetWidth - 16;
@@ -59,7 +60,14 @@ export const WidthHandle = ({ side, sharesScreen }: {
     return stop;
   };
 
-  const rowOf = (box: HTMLElement) => Array.from(box.parentElement!.querySelectorAll<HTMLElement>("[data-stanza-block]"));
+  const total = (stanzas: HTMLElement[]) => stanzas.reduce((sum, stanza) => sum + stanza.offsetWidth, 0);
+  /** How long the row is at full width, the most it can be. */
+  const longest = (row: HTMLElement[]) => {
+    show("full");
+    const most = total(row);
+    show(ctxReadingWidth);
+    return most;
+  };
   /** In a row with poetry, as narrow as the narrowest stanza gets. */
   const narrowestInRow = (box: HTMLElement, least: number) => {
     if (ctxWrapText) return least;
@@ -88,65 +96,67 @@ export const WidthHandle = ({ side, sharesScreen }: {
   };
 
   /**
-   * In a row, all stanzas get the same width. Dragged by either end, a row that fits the
-   * screen stays centred, as a stanza on its own does: both ends move, reach the edges of
-   * the screen together, and it is then "full".
+   * In a row, all stanzas get the same width, and the row never gets longer than at full
+   * width: there any drag stops, and is then "full". A row that fits the screen stays
+   * centred, as a stanza on its own does: dragged by either end, both ends move and reach
+   * the edges of the screen together.
    *
    * Dragged by an edge further in, the stanzas before it push it along. The row keeps its
    * start where it is until the drag ends (centred, the edge would move away from the
-   * pointer), and the edge stops at the edge of the screen. So it does in a row too long
-   * for the screen; by the outer edge of the first stanza, its other end stays in place.
+   * pointer), or until its other end is at the edge of the screen: then the start makes
+   * room. In a row too long for the screen, the edge stops at the edge of the screen; by
+   * the edge a stanza starts at, its end and what follows stay in place.
    */
   const dragInRow = (): Omit<Drag, "x"> => {
     const { box, room, zoom, least } = measure();
     const row = rowOf(box);
+    const index = row.indexOf(box);
+    const fromStart = side === (getComputedStyle(box).direction === "rtl" ? "right" : "left");
     const shared = narrowestInRow(box, least);
-    const startSide = getComputedStyle(box).direction === "rtl" ? "right" : "left";
-    const fromStart = side === startSide;
-    const atEnd = fromStart || !row.slice(row.indexOf(box) + 1).some(isOpen);
-    const total = row.reduce((sum, stanza) => sum + stanza.offsetWidth, 0);
-    if (atEnd && total <= room + 1) {
-      show(ctxWrapText ? least : 0);
-      const stanzas = row.map((stanza) => ({ width: stanza.offsetWidth, open: isOpen(stanza) }));
-      show(ctxReadingWidth);
-      const gap = (room - total) / 2;
+    const atEnd = !(fromStart ? row.slice(0, index) : row.slice(index + 1)).some(isOpen);
+    const length = total(row);
+    const most = longest(row);
+    const fits = length <= room + 1;
+    // The stanzas whose widths move this edge.
+    const moving = <T,>(all: T[]) => fromStart ? all.slice(index) : all.slice(0, index + 1);
+    const distance = total(moving(row));
+    show(ctxWrapText ? least : 0);
+    const stanzas = row.map((stanza) => ({ width: stanza.offsetWidth, open: isOpen(stanza) }));
+    show(ctxReadingWidth);
+    const upTo = (width: number): ReadingWidth =>
+      stanzas.reduce((sum, stanza) => sum + (stanza.open ? Math.max(stanza.width, width) : stanza.width), 0) >= most - 1 ? "full" : width;
+    const gap = Math.max(0, (room - length) / 2);
+
+    if (atEnd && fits) {
       return {
         zoom,
-        widthAt: (by) => by > 0 && by > gap - SNAP ? "full" : widthToReach(total + 2 * by, stanzas, shared, room),
+        widthAt: (by) => by > 0 && by > gap - SNAP ? "full" : upTo(widthToReach(length + 2 * by, stanzas, shared, room)),
         end: () => {},
       };
     }
-    const upToThis = fromStart ? row : row.slice(0, row.indexOf(box) + 1);
-    const held = [passage().firstElementChild as HTMLElement, row[0]];
-    const start = held.map((element) => {
-      const parent = element.parentElement!;
-      const inset = parseFloat(getComputedStyle(parent).paddingInlineStart) || 0;
-      return Math.abs(element.getBoundingClientRect()[startSide] - parent.getBoundingClientRect()[startSide]) / zoom - inset;
-    });
-    const hold = (margins: number[]) => held.forEach((element, i) => { element.style.marginInlineStart = `${margins[i]}px`; });
-    hold(start);
-
-    const length = () => upToThis.reduce((sum, stanza) => sum + stanza.offsetWidth, 0);
-    const distance = length();
     const screen = passage().closest("main")!.getBoundingClientRect();
-    const edge = box.getBoundingClientRect()[side];
-    const toScreenEdge = (side === "left" ? edge - screen.left : screen.right - edge) / zoom - 8;
-    show(ctxWrapText ? least : 0);
-    const stanzas = upToThis.map((stanza) => ({ width: stanza.offsetWidth, open: isOpen(stanza) }));
-    const shortest = stanzas.reduce((sum, stanza) => sum + stanza.width, 0);
-    show(ctxReadingWidth);
+    const edgeAt = box.getBoundingClientRect()[side];
+    const toScreenEdge = (side === "left" ? edgeAt - screen.left : screen.right - edgeAt) / zoom - 8;
+    const shortest = moving(stanzas).reduce((sum, stanza) => sum + stanza.width, 0);
     return {
       zoom,
       widthAt: (by) => {
-        const to = distance + (by > 0 && by > toScreenEdge - SNAP ? Math.max(0, toScreenEdge) : by);
+        // Already as long as it gets.
+        if (by > 0 && length >= most - 1) return undefined;
+        const atScreenEdge = by > 0 && by > toScreenEdge - SNAP;
+        if (atScreenEdge && fits) return "full";
+        const to = distance + (atScreenEdge ? Math.max(0, toScreenEdge) : by);
         // A stanza of a few words is narrower than any width to choose.
-        return by > 0 && to < shortest ? undefined : widthToReach(to, stanzas, shared, room);
+        return by > 0 && to < shortest ? undefined : upTo(widthToReach(to, moving(stanzas), shared, room));
       },
-      place: fromStart ? () => {
-        const outer = start[0] + distance - length();
-        hold([Math.max(0, outer), Math.max(0, start[1] + Math.min(0, outer))]);
-      } : undefined,
-      end: () => held.forEach((element) => { element.style.marginInlineStart = ""; }),
+      place: (width) => {
+        row[0].style.marginInlineStart = "";
+        if (width === undefined) return;
+        const now = total(row);
+        const start = fromStart ? gap + length - now : Math.min(gap, room - now);
+        row[0].style.marginInlineStart = `${Math.max(0, start)}px`;
+      },
+      end: () => { row[0].style.marginInlineStart = ""; },
     };
   };
 
@@ -182,7 +192,7 @@ export const WidthHandle = ({ side, sharesScreen }: {
         if (from.result === undefined && Math.abs(moved) < 3) return;
         from.result = from.widthAt(moved);
         show(from.result ?? ctxReadingWidth);
-        from.place?.();
+        from.place?.(from.result ?? ctxReadingWidth);
       }}
       onPointerUp={() => {
         const result = finish();
@@ -194,14 +204,17 @@ export const WidthHandle = ({ side, sharesScreen }: {
       }}
       onDoubleClick={() => save(undefined)}
       onKeyDown={(event) => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         const wider = event.key === (side === "left" ? "ArrowLeft" : "ArrowRight");
-        if (!wider && event.key !== (side === "left" ? "ArrowRight" : "ArrowLeft")) return;
         event.preventDefault();
         const { box, width, least, room } = measure();
         // In a row, poetry may keep this stanza wider than the width they share.
         const from = sharesScreen && typeof ctxReadingWidth === "number" ? Math.min(width, ctxReadingWidth) : width;
         const next = draggedWidth(from + (wider ? KEY_STEP : -KEY_STEP), room, sharesScreen ? narrowestInRow(box, least) : narrowest(box, least));
-        save(sharesScreen && next === "full" ? room : next);
+        if (!sharesScreen || next === "full") return save(next);
+        const most = longest(rowOf(box));
+        show(next);
+        save(wider && total(rowOf(box)) >= most - 1 ? "full" : next);
       }}
     >
       {/* Covers the border from top to bottom, tapering round its corners, in the yellow of a selection. */}

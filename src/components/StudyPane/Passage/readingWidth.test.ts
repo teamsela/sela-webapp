@@ -18,13 +18,13 @@ describe("reading width", () => {
     expect(readingWidthVariables(undefined, "prose")["--stanza-limit"]).toContain("/ 2");
     expect(readingWidthVariables(undefined, "poetry")["--stanza-limit"]).not.toContain("/ 2");
     expect(readingWidthVariables(undefined)["--stanza-limit"]).not.toContain("/ 2");
-    expect(readingWidthVariables(1000, "prose")["--stanza-limit"]).not.toContain("/ 2");
+    expect(readingWidthVariables(1000, "prose", [false])["--stanza-limit"]).not.toContain("/ 2");
   });
 
   it("widens short text only once the user chooses a width", () => {
     expect(readingWidthVariables(undefined)["--stanza-min"]).toBe("0px");
     expect(readingWidthVariables(1000)["--stanza-min"]).toBe("1000px");
-    expect(readingWidthVariables(1000, "poetry")["--stanza-min"]).toBe("1000px");
+    expect(readingWidthVariables(1000, "poetry")["--stanza-most"]).toBe("1000px");
   });
 
   it("fills the screen with side-by-side stanzas together, not with each of them", () => {
@@ -32,6 +32,16 @@ describe("reading width", () => {
     expect(variables["--stanza-min"]).toBe("0px");
     expect(variables["--stanza-grow"]).toBe("1");
     expect(variables["--row-min"]).not.toBe("0px");
+  });
+
+  it("with a width in pixels too, never makes side-by-side stanzas longer together than at full width", () => {
+    for (const kind of ["poetry", "prose"] as const) {
+      const { "--stanza-most": most, "--reading-width": _reading, ...full } = readingWidthVariables("full", kind, [false, false, true]);
+      const { "--stanza-most": dragged, "--reading-width": _dragged, ...pixels } = readingWidthVariables(1500, kind, [false, false, true]);
+      expect(pixels).toEqual(full);
+      expect(dragged).toBe("1500px");
+      expect(parseInt(most)).toBeGreaterThan(10000);
+    }
   });
 
   it("has prose fill its stanza once the user chooses a width, so poetry can't leave it narrower", () => {
@@ -45,14 +55,14 @@ describe("reading width", () => {
     const limits = (collapsed: boolean[], screen: number) => ["--stanza-limit", "--prose-limit"].map((name): number => new Function("min", "max", "return " + readingWidthVariables("full", "prose", collapsed)[name]
       .replaceAll("var(--screen-width, 100vw)", String(screen)).replaceAll("var(--window-width, 100vw)", "1900").replaceAll("px", ""))(Math.min, Math.max));
     expect(limits([false, false, false], 1900)).toEqual([628, 400]);
-    expect(limits([false, true, false], 1900)).toEqual([911, 400]);
+    expect(limits([false, true, false], 1900)).toEqual([919, 400]);
     expect(limits([false, false, false, false], 1300)).toEqual([400, 400]);
     expect(limits(Array(7).fill(false), 1900)).toEqual([1884, 1884]);
   });
 
   it("beside others, lets short poetry get narrower than prose", () => {
     const variables = readingWidthVariables(280, "prose");
-    expect(variables["--stanza-min"]).toBe("280px");
+    expect(variables["--stanza-most"]).toBe("280px");
     expect(variables["--reading-width"]).toBe("400px");
     expect(readingWidthVariables(280)["--reading-width"]).toBe("280px");
   });

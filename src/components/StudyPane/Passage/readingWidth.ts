@@ -23,7 +23,7 @@ const PASSAGE_PADDING = 16;
 
 const ROOM = `${SCREEN} - ${PASSAGE_PADDING}px`;
 /** A collapsed stanza, beside others. */
-const COLLAPSED_STANZA = 62;
+export const COLLAPSED_STANZA = 46;
 
 /** Beside others, a stanza of prose narrower than this is hard to read. */
 export const MIN_COLUMN = 400;
@@ -36,30 +36,33 @@ export const MIN_COLUMN = 400;
  * To fill the screen the stanzas share it equally, as in a drag (widthToReach), though
  * none gets narrower than its poetry or MIN_COLUMN. `collapsed`: for each stanza, whether
  * it is. Too many for that, even with no side panel, each get up to the whole screen.
+ * A width in pixels is the same, but no stanza gets wider than it: however it was chosen,
+ * with other stanzas collapsed or on a larger screen, the row never outgrows full width.
  */
 export const readingWidthVariables = (width: ReadingWidth | undefined, beside?: "prose" | "poetry", collapsed: boolean[] = []): Record<string, string> => {
   const chosen = width === undefined ? "0px" : width === "full" ? UNLIMITED : `${width}px`;
-  const fillsRow = beside !== undefined && width === "full";
+  const sharesRow = beside !== undefined && width !== undefined;
   const closed = collapsed.filter(Boolean).length;
   const open = Math.max(1, collapsed.length - closed);
   const share = `(${ROOM} - ${closed * COLLAPSED_STANZA}px) / ${open}`;
   // MIN_COLUMN, or the whole screen where they don't all fit (then the difference, times 1000, is more).
   const least = `min(${ROOM}, max(${MIN_COLUMN}px, (${open * MIN_COLUMN + closed * COLLAPSED_STANZA + PASSAGE_PADDING}px - var(--window-width, 100vw)) * 1000))`;
-  const limit = width === undefined && beside === "prose"
-    ? `max(${MIN_COLUMN}px, min(var(--room-beside-panel, 100vw), ${ROOM}) / 2)`
+  const limit = sharesRow ? `max(${share}, ${least})`
+    : beside === "prose" ? `max(${MIN_COLUMN}px, min(var(--room-beside-panel, 100vw), ${ROOM}) / 2)`
     : UNLIMITED;
   return {
     // Beside others, only short lines of poetry make a stanza narrower than MIN_COLUMN.
     "--reading-width": width === undefined ? `${READING_WIDTH}px`
       : beside !== undefined && typeof width === "number" ? `${Math.max(width, MIN_COLUMN)}px` : chosen,
-    "--stanza-limit": fillsRow ? `max(${share}, ${least})` : limit,
+    "--stanza-limit": limit,
     // Among poetry, prose asks for no more than that, and fills what its stanza gets.
-    "--prose-limit": fillsRow ? least : limit,
-    "--stanza-least": fillsRow ? "max-content" : `min(var(--stanza-min), ${ROOM})`,
-    "--stanza-basis": fillsRow ? "0px" : "auto",
-    "--stanza-min": fillsRow ? "0px" : chosen,
-    "--stanza-grow": fillsRow ? "1" : "0",
-    "--row-min": fillsRow ? UNLIMITED : "0px",
+    "--prose-limit": sharesRow ? least : limit,
+    "--stanza-least": sharesRow ? "max-content" : `min(var(--stanza-min), ${ROOM})`,
+    "--stanza-most": sharesRow ? chosen : UNLIMITED,
+    "--stanza-basis": sharesRow ? "0px" : "auto",
+    "--stanza-min": sharesRow ? "0px" : chosen,
+    "--stanza-grow": sharesRow ? "1" : "0",
+    "--row-min": sharesRow ? UNLIMITED : "0px",
     // A line of poetry can keep a stanza wider than the width chosen. Prose then fills it,
     // rather than wrap ever narrower inside.
     "--prose-fills": width === undefined ? "0" : "1",
@@ -74,7 +77,7 @@ export const ROW_MIN_WIDTH = `min(var(--row-min), ${ROOM})`;
 export const PARALLEL_MIN_WIDTH = `max(480px, min(var(--stanza-min), ${ROOM}))`;
 
 /** A stanza's greatest width in a single language. */
-export const STANZA_WIDTH = "min(var(--reading-width), var(--stanza-limit), 100%)";
+export const STANZA_WIDTH = "min(var(--reading-width), var(--stanza-limit), var(--stanza-most), 100%)";
 /**
  * The passage's in parallel, its padding included: the same for the stanzas as in a
  * single language, so they don't change size with the language.
