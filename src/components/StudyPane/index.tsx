@@ -233,7 +233,8 @@ const StudyPane = ({
 }: {
   passageData: PassageStaticData, // heb word data
   inViewMode: boolean;
-  // The sample study: opens on its overview, with its layers listed beside it.
+  // The sample study: opens on its overview, with its layers listed beside it. Nothing
+  // is saved, even for its owner, who edits it on its own page.
   isDemo?: boolean;
   // Practice mode: a non-owner using every tool on a tutorial study. Nothing
   // is saved (see lib/studyPersistence) and the guided tour runs.
@@ -243,7 +244,7 @@ const StudyPane = ({
   isGuest?: boolean;
 }) => {
   // Set during render so it is in place before any child component saves.
-  const neverSaves = practiceMode || isGuest;
+  const neverSaves = practiceMode || isGuest || isDemo;
   setPracticeMode(neverSaves);
 
   const [passageProps, setPassageProps] = useState<PassageProps>({ stanzaProps: [], stanzaCount: 0, stropheCount: 0 });

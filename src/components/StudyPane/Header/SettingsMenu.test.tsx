@@ -64,11 +64,14 @@ describe("SettingsMenu vocalization", () => {
     currentUser = makeUser({ vocalization: "full" });
   });
 
-  it("keeps a signed-in visitor's avatar in the sample study", () => {
+  it("tells a signed-in visitor to the sample, its owner too, that nothing is saved", async () => {
     currentUser = makeUser({});
     render(<SettingsMenu isSample />);
-    expect(screen.getByRole("button", { name: "Account and settings" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /not saved/ })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /Sample study, not saved/ }));
+    expect(screen.getByText("Sample study")).toBeInTheDocument();
+    expect(screen.getByText(/changes you make here are not saved/)).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Sign in" })).toBeNull();
+    expect(screen.getByRole("menuitem", { name: "Manage account" })).toBeInTheDocument();
   });
 
   it("starts from the account's saved choice", () => {

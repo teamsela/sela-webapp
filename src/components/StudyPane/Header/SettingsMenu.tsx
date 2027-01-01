@@ -116,8 +116,7 @@ const SettingsMenu = ({ isGuest = false, isSample = false, onGuestAuth }: {
 
   const { isSignedIn, user } = useUser();
   const { openUserProfile, signOut } = useClerk();
-  // A signed-in visitor to the sample keeps their avatar and account menu.
-  const unsaved = isGuest ? "Guest" : isSample && !isSignedIn ? "Sample" : null;
+  const unsaved = isGuest ? "Guest" : isSample ? "Sample" : null;
   const { hebrewFont, setHebrewFont, vocalization, setVocalization } = useUserPreferences();
 
   // Once per user: dim the page, open this menu and point at Sela Manual.
@@ -230,13 +229,14 @@ const SettingsMenu = ({ isGuest = false, isSample = false, onGuestAuth }: {
             <>
               <div className="px-3.5 pb-3 pt-2">
                 <p className="text-sm font-semibold text-black">
-                  {isGuest ? "Sign in to save the study" : "Sign in to create your own study"}
+                  {isGuest ? "Sign in to save the study" : isSignedIn ? "Sample study" : "Sign in to create your own study"}
                 </p>
                 <p className="mt-1 text-sm text-[#475569]">
                   {isGuest
                     ? "What you’ve done here will be saved to your account. Otherwise it’s lost when you leave this page."
                     : "This is a sample study, so there’s nothing to save. Any changes you make here are not saved."}
                 </p>
+                {(isGuest || !isSignedIn) && (
                 <div className="mt-3 flex gap-2">
                   <Link
                     href={isGuest ? guestAuthPath("/sign-up") : "/sign-up"}
@@ -255,6 +255,7 @@ const SettingsMenu = ({ isGuest = false, isSample = false, onGuestAuth }: {
                     Sign in
                   </Link>
                 </div>
+                )}
               </div>
               <div className={dividerClass} />
             </>
