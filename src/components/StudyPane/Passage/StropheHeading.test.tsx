@@ -66,7 +66,7 @@ const Harness = ({ initialNotes = "", viewMode = false }: { initialNotes?: strin
   } as unknown as ContextType<typeof FormatContext>;
   return (
     <FormatContext.Provider value={ctx}>
-      <StropheBlock stropheProps={strophe} stanzaExpanded />
+      <StropheBlock stropheProps={strophe} stanzaExpanded verses="1-2" />
       <output data-testid="notes">{notes}</output>
     </FormatContext.Provider>
   );
@@ -79,6 +79,7 @@ const storedTitle = () => {
 
 describe("strophe heading button", () => {
   beforeEach(() => {
+    (strophe as { metadata: object }).metadata = {};
     fetchMock.mockClear();
     vi.stubGlobal("fetch", fetchMock);
   });
@@ -127,6 +128,28 @@ describe("strophe heading button", () => {
     await user.keyboard("{Enter}");
     expect(storedTitle()).toBe("");
     expect(screen.queryByRole("button", { name: "Heading" })).toBeNull();
+  });
+
+  it("edits the heading of a collapsed strophe in place, its verse numbers still showing", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(screen.getByRole("button", { name: "Collapse strophe" }));
+    await user.click(screen.getByRole("button", { name: "Add strophe heading" }));
+    await user.keyboard("First{Enter}");
+    expect(storedTitle()).toBe("First");
+    await user.click(screen.getByRole("button", { name: "First" }));
+    expect(screen.getByText("1-2")).toBeInTheDocument();
+    await user.clear(screen.getByRole("textbox", { name: "Strophe heading" }));
+    await user.keyboard("Second{Enter}");
+    expect(storedTitle()).toBe("Second");
+    expect(screen.getByRole("button", { name: "Expand strophe" })).toBeInTheDocument();
+  });
+
+  it("offers no edit on a collapsed strophe in view mode", async () => {
+    const user = userEvent.setup();
+    render(<Harness viewMode />);
+    await user.click(screen.getByRole("button", { name: "Collapse strophe" }));
+    expect(screen.queryByRole("button", { name: "Add strophe heading" })).toBeNull();
   });
 
   it("Escape drops the edit", async () => {

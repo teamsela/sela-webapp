@@ -45,7 +45,7 @@ describe("reading width", () => {
     const limits = (collapsed: boolean[], screen: number) => ["--stanza-limit", "--prose-limit"].map((name): number => new Function("min", "max", "return " + readingWidthVariables("full", "prose", collapsed)[name]
       .replaceAll("var(--screen-width, 100vw)", String(screen)).replaceAll("var(--window-width, 100vw)", "1900").replaceAll("px", ""))(Math.min, Math.max));
     expect(limits([false, false, false], 1900)).toEqual([628, 400]);
-    expect(limits([false, true, false], 1900)).toEqual([911, 400]);
+    expect(limits([false, true, false], 1900)).toEqual([919, 400]);
     expect(limits([false, false, false, false], 1300)).toEqual([400, 400]);
     expect(limits(Array(7).fill(false), 1900)).toEqual([1884, 1884]);
   });

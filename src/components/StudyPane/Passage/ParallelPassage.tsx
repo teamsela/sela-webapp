@@ -4,6 +4,7 @@ import { FormatContext } from "..";
 import { LanguageContext } from "./PassageBlock";
 import { LANGUAGE_GAP } from "./ParallelHeading";
 import { PARALLEL_MIN_WIDTH, PARALLEL_WIDTH, parallelProseWidth } from "./readingWidth";
+import { passageVerses } from "@/lib/passageVerses";
 import { StanzaBlock } from "./StanzaBlock";
 
 /*
@@ -39,6 +40,8 @@ export const ParallelPassage = ({ gridRef, split, prose }: {
     ctxWrapText ? `minmax(0, ${split.english}fr)` : "auto",
   ].join(" ");
 
+  const verses = passageVerses(ctxPassageProps.stanzaProps);
+
   return (
     <LanguageContext.Provider value={BOX_LANGUAGE}>
       <div className={`relative px-2 py-4 ${ctxWrapText ? "w-full min-w-0 mx-auto" : "w-fit max-w-none shrink-0"}`} style={ctxWrapText ? { maxWidth: PARALLEL_WIDTH } : undefined}>
@@ -54,8 +57,8 @@ export const ParallelPassage = ({ gridRef, split, prose }: {
             "--prose-english": parallelProseWidth(1 - prose.share, prose.frame, prose.poetry.english, prose.poetry.hebrew),
           } as React.CSSProperties}
         >
-          {ctxPassageProps.stanzaProps.map((stanza) => (
-            <StanzaBlock key={stanza.stanzaId} stanzaProps={stanza} />
+          {ctxPassageProps.stanzaProps.map((stanza, index) => (
+            <StanzaBlock key={stanza.stanzaId} stanzaProps={stanza} index={index} passageVerses={verses} />
           ))}
         </div>
       </div>
