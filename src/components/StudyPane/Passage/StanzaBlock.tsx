@@ -14,7 +14,7 @@ import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { LanguageContext } from "./PassageBlock";
 import { getReadableTextColor } from "@/lib/color";
 import { STANZA_FRAME } from "./frame";
-import { CollapsedColumnLabel, CollapsedLabel, needsTwoRows } from "./CollapsedLabel";
+import { CollapsedColumnLabel, CollapsedLabel } from "./CollapsedLabel";
 import { longest, type StanzaVerses } from "@/lib/passageVerses";
 import { PassageTip } from './PassageTip';
 
@@ -392,7 +392,7 @@ export const StanzaBlock = ({
       )}
 
       {!expanded && !isBar && (
-        <CollapsedColumnLabel verses={verses} twoRows={stanzaVerses.some(needsTwoRows)} heading={stanzaProps.metadata?.title} color={contrastingForegroundColor} />
+        <CollapsedColumnLabel verses={verses} color={contrastingForegroundColor} />
       )}
 
       {showsParallelCounts && <ParallelCountLabel />}

@@ -192,7 +192,7 @@ export const MANUAL: ManualPart[] = [
               "Click {{collapse}} at the top corner of the strophe (for a stanza, the arrow at its top).",
               "Click it again to expand.",
             ],
-            result: "It folds up to save space, but still shows its verse numbers and heading. Nothing is deleted.",
+            result: "It folds up to save space, but still shows its verse numbers and heading. A stanza collapsed beside others shows only its verse numbers. Nothing is deleted.",
             keywords: ["hide", "fold", "chevron", "expand"],
           },
           {
@@ -694,7 +694,7 @@ export const MANUAL: ManualPart[] = [
               "Point to the space at the top of the stanza, just above its first strophe, and click \"Add stanza heading...\".",
               "Type the heading, then press Enter (or click outside) to save. Esc cancels.",
             ],
-            result: "The heading shows at the top of the stanza, even when it is collapsed. Click it to edit.",
+            result: "The heading shows at the top of the stanza, and in its bar when it is collapsed in Parallel or with stanzas stacked vertically. Click it to edit.",
             details: [
               "To remove a heading, click it, delete the text and press Enter.",
               "Each layer has its own stanza headings.",

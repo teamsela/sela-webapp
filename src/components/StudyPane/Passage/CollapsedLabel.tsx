@@ -42,17 +42,12 @@ export const CollapsedLabel = ({ verses, alignWith, heading, color, rtl = false,
   </span>
 );
 
-/** More than five characters don't fit beside each other in a collapsed stanza's column. */
-export const needsTwoRows = (verses: string) => verses.length > 5;
-
 /**
- * The same for a stanza collapsed beside others, which is only as wide as its button. The
- * numbers stay upright, on two rows when long; the heading runs down the column.
- * With `twoRows` a short number keeps the room of two, so headings side by side start level.
+ * A stanza collapsed beside others is only as wide as its button, so it shows just its
+ * verse numbers, upright, on two rows when more than five characters long.
  */
-export const CollapsedColumnLabel = ({ verses, heading, color, twoRows = false }: { verses: string; heading?: string; color: string; twoRows?: boolean }) => (
-  <span data-collapsed-label className="mt-1 flex flex-col items-center gap-2 pb-3" style={{ color }}>
-    <span dir="ltr" className={`text-center text-xs font-bold ${needsTwoRows(verses) ? "w-min" : "whitespace-nowrap"} ${twoRows ? "min-h-8" : ""}`}>{verses.replace("-", "-\u200b")}</span>
-    {heading && <span dir="auto" className="max-h-[300px] truncate text-base font-semibold [writing-mode:vertical-rl]">{heading}</span>}
+export const CollapsedColumnLabel = ({ verses, color }: { verses: string; color: string }) => (
+  <span data-collapsed-label className="mt-1 flex justify-center pb-3" style={{ color }}>
+    <span dir="ltr" className={`text-center text-xs font-bold ${verses.length > 5 ? "w-min" : "whitespace-nowrap"}`}>{verses.replace("-", "-\u200b")}</span>
   </span>
 );

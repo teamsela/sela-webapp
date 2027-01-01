@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { CollapsedColumnLabel, CollapsedLabel, needsTwoRows } from "./CollapsedLabel";
+import { CollapsedColumnLabel, CollapsedLabel } from "./CollapsedLabel";
 
 describe("CollapsedLabel", () => {
   it("puts the verses before the heading in reading order: on the left, or on the right in Hebrew", () => {
@@ -16,13 +16,6 @@ describe("CollapsedLabel", () => {
   it("keeps room for the widest numbers of the group", () => {
     render(<CollapsedLabel verses="5" alignWith={["1-3", "5", "10-12"]} heading="Table" color="#000" />);
     expect(screen.getByText("5")).toHaveAttribute("data-room", "1-3\n5\n10-12");
-  });
-
-  it("keeps room for two rows of numbers in every column when one needs them", () => {
-    expect(needsTwoRows("10-17")).toBe(false);
-    expect(needsTwoRows("100-102")).toBe(true);
-    render(<CollapsedColumnLabel verses="103" heading="Short" color="#000" twoRows />);
-    expect(screen.getByText("103")).toHaveClass("min-h-8");
   });
 
   it("names the verses without a heading, also in a narrow column", () => {
