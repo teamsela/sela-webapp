@@ -51,7 +51,8 @@ export const StanzaBlock = ({
   const widthHandleSides: ("left" | "right")[] = !expanded ? [] : sharesScreen ? [ctxIsHebrew ? "left" : "right"] : ["left", "right"];
   const showsParallelCounts = isParallelMode && ctxInTextCounterOn && expanded && stanzaProps.strophes.length > 0;
   // Scaled from the top, and from the side the strophe buttons are (15px from the arrow's centre), so the arrows stay in line.
-  const stanzaCollapseButtonSideClass = ctxIsHebrew ? 'left-0 origin-[calc(50%-15px)_0]' : 'right-0 origin-[calc(50%+15px)_0]';
+  // Collapsed beside others, the stanza is as narrow as its select buttons: centred above them.
+  const stanzaCollapseButtonSideClass = !expanded && !shouldStackStanzas ? 'inset-x-0 flex justify-center origin-top' : ctxIsHebrew ? 'left-0 origin-[calc(50%-15px)_0]' : 'right-0 origin-[calc(50%+15px)_0]';
   // In parallel the heading is centred between the languages, so it keeps clear
   // of the collapse button on both sides.
   const headingReservedSidePaddingClass = isParallelMode

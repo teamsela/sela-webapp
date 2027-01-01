@@ -124,16 +124,20 @@ export const StropheBlock = ({
       // shrinks to the width of the button.
       if (!stanzaExpanded) {
         const side = isParallel ? 'inset-y-0 right-3' : !isStacked ? 'inset-0 justify-center' : ctxIsHebrew ? 'inset-y-0 left-[22px]' : 'inset-y-0 right-[22px]';
-        // Zoomed in, it keeps to that column: scaled from the corner the other strophes' buttons are.
-        // In parallel that is outside its narrower box, so there it keeps to its own corner.
-        const origin = isParallel ? 'origin-[calc(100%+12px)_0]' : !isStacked ? 'origin-top' : ctxIsHebrew ? 'origin-[calc(50%-37px)_0]' : 'origin-[calc(50%+37px)_0]';
+        // Zoomed in, it keeps to that column, halfway down its box: scaled from the side the other
+        // strophes' buttons are. In parallel that is outside its narrower box, so there from its own.
+        const origin = isParallel ? 'origin-[calc(100%+12px)_50%]' : !isStacked ? 'origin-center' : ctxIsHebrew ? 'origin-[calc(50%-37px)_50%]' : 'origin-[calc(50%+37px)_50%]';
         return `${base} ${side} ${origin} flex items-center`;
       }
       // Select, heading and collapse sit in one evenly spaced row, at the end of the heading's.
+      if (!expanded) {
+        // A single row: they stay halfway down it, level with the heading, at any zoom.
+        return `${base} inset-y-0 my-auto h-fit ${ctxIsHebrew ? 'left-1 origin-[-4px_50%]' : 'right-1 origin-[calc(100%+4px)_50%]'} flex items-center`;
+      }
       // Scaled from the strophe's own corner, so zoomed in they stay as close to it.
       return `${base} top-2 ${ctxIsHebrew ? 'left-1 origin-[-4px_-8px]' : 'right-1 origin-[calc(100%+4px)_-8px]'} flex items-center`;
     },
-    [ctxIsHebrew, stanzaExpanded, isParallel, isStacked]
+    [ctxIsHebrew, expanded, stanzaExpanded, isParallel, isStacked]
   );
   // Each button is the same square, so icons of different sizes still line
   // up on their centres.
