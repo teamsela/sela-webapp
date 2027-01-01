@@ -40,8 +40,9 @@ import {
     between two stanzas                 start a new stanza
 
   Nothing else moves until the drop. What will move stays where it is, see-through,
-  with a yellow ring: the order of the text never changes, so dragging the middle of
-  something carries along what is beside it, which gets a paler ring. Anywhere else
+  and the selection keeps its yellow ring. The order of the text never changes, so
+  dragging the middle of something carries along what is beside it, which only
+  fades. Anywhere else
   there is no line, and letting go changes nothing; so does Escape.
 
   A drag starts only on what's already selected, so dragging anywhere else still
@@ -83,7 +84,6 @@ const BLOCK_LABELS: Record<BlockTarget, string> = {
 };
 
 const YELLOW = "#FFC300";
-const PALE_YELLOW = "#FFE08A";
 // The line is short, at the side reading starts: enough to show the place.
 const MARK_WIDTH = 3;
 const MARK_LENGTH = 72;
@@ -593,9 +593,9 @@ export const StructureDragLayer = ({
                 top: box.top,
                 width: box.right - box.left,
                 height: box.bottom - box.top,
-                // Makes what is under it look see-through; the ring around it stays solid.
+                // Makes what is under it look see-through; the selection's ring stays solid.
                 background: "rgba(255, 255, 255, 0.6)",
-                boxShadow: `0 0 0 2px ${chosen ? YELLOW : PALE_YELLOW}`,
+                boxShadow: chosen ? `0 0 0 2px ${YELLOW}` : undefined,
               }}
             />
           ))}
