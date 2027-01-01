@@ -93,7 +93,7 @@ const Toolbar = ({
           )
         : (
             <div className="flex">
-              <Group section="History" info={info}>
+              <Group section="Undo" info={info}>
                 <UndoBtn />
                 <RedoBtn />
               </Group>
