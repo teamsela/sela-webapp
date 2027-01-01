@@ -2,20 +2,13 @@ import type { PassageProps, StudyMetadata, WordMetadata, WordProps } from "@/lib
 import { startsSourceLine } from "@/lib/verseLayout";
 
 /*
-  Editing the passage's structure from the gaps between its pieces.
+  Changes to the passage's structure at one gap between its pieces: between two
+  lines, words, strophes or stanzas. Dragging words to another line
+  (Passage/LineDragLayer) is made up of these.
 
-  On desktop, hovering the gap between two lines, two words, two strophes or
-  two stanzas shows what can be done there (see Passage/StructureGapLayer):
-
-    between two lines of a strophe   join the lines, or start a strophe or a stanza
-    between two words of a line      split the line there
-    between two strophes             join them, or make the gap a stanza break
-    between two stanzas              join them
-
-  Divisions only ever start at the start of a line. Each edit names the word
-  just after the gap (the first word of the line, strophe or stanza below or
-  after it), and `applyGapEdit` turns it into the same word metadata the
-  toolbar's structure buttons write.
+  Each edit names the word just after the gap (the first word of the line,
+  strophe or stanza below or after it), and `applyGapEdit` turns it into the
+  same word metadata the toolbar's structure buttons write.
 */
 
 export type GapEditKind =
@@ -28,26 +21,6 @@ export type GapEditKind =
   | "joinStanzas";
 
 export type GapEdit = { kind: GapEditKind; wordId: number };
-
-/** What each edit is called on its button, and in the undo history. */
-export const GAP_EDIT_LABELS: Record<GapEditKind, string> = {
-  splitLine: "Split line here",
-  joinLines: "Join lines",
-  newStrophe: "New strophe",
-  newStanza: "New stanza",
-  joinStrophes: "Join strophes",
-  stropheToStanza: "Make it a stanza break",
-  joinStanzas: "Join stanzas",
-};
-
-/** The kinds of gap, and the edits each one offers, in button order. */
-export type GapKind = "word" | "line" | "strophe" | "stanza";
-export const GAP_EDITS: Record<GapKind, GapEditKind[]> = {
-  word: ["splitLine"],
-  line: ["joinLines", "newStrophe", "newStanza"],
-  strophe: ["joinStrophes", "stropheToStanza"],
-  stanza: ["joinStanzas"],
-};
 
 const findWord = (passage: PassageProps, wordId: number): WordProps | undefined => {
   for (const stanza of passage.stanzaProps) {
@@ -134,51 +107,10 @@ export const applyGapEdit = (metadata: StudyMetadata, passage: PassageProps, edi
   return next;
 };
 
-/* ---------- Finding the gap under the pointer (pure, for testing) ---------- */
-
 export type Box = { top: number; bottom: number; left: number; right: number };
-export type Point = { x: number; y: number };
 
 /** How far a gap reaches into the boxes on each side of it, in px. */
 export const GAP_REACH = 4;
-
-/**
-  The gap between two stacked boxes that holds `y` (from the bottom of one,
-  less `reach`, to the top of the next, plus `reach`), and inside the boxes'
-  horizontal span. Returns the index of the box AFTER the gap.
-*/
-export const stackedGapAt = (boxes: Box[], p: Point, reach = GAP_REACH): number | null => {
-  for (let i = 1; i < boxes.length; i++) {
-    const a = boxes[i - 1];
-    const b = boxes[i];
-    if (b.top < a.bottom - 1) continue; // not stacked
-    const left = Math.min(a.left, b.left);
-    const right = Math.max(a.right, b.right);
-    if (p.x < left || p.x > right) continue;
-    if (p.y >= a.bottom - reach && p.y <= b.top + reach) return i;
-  }
-  return null;
-};
-
-/**
-  The gap between two boxes side by side (in either reading direction) that
-  holds `x`, inside both boxes' vertical span. Returns the index of the box
-  AFTER the gap, in the order given.
-*/
-export const sideGapAt = (boxes: Box[], p: Point, reach = GAP_REACH): number | null => {
-  for (let i = 1; i < boxes.length; i++) {
-    const a = boxes[i - 1];
-    const b = boxes[i];
-    const top = Math.max(a.top, b.top);
-    const bottom = Math.min(a.bottom, b.bottom);
-    if (bottom <= top || p.y < top || p.y > bottom) continue;
-    // Left to right, or right to left (Hebrew).
-    const [lo, hi] = b.left >= a.right - 1 ? [a.right, b.left] : a.left >= b.right - 1 ? [b.right, a.left] : [NaN, NaN];
-    if (Number.isNaN(lo)) continue;
-    if (p.x >= lo - reach && p.x <= hi + reach) return i;
-  }
-  return null;
-};
 
 /* ---------- Moving selected words to another line (drag and drop) ---------- */
 

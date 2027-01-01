@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { PassageProps, StudyMetadata, WordProps } from "@/lib/data";
 import { mergeData } from "@/lib/utils";
-import { applyGapEdit, canDropOn, GapEdit, lineMoveEdits, LineDropTarget, linesAfterMove, movableSelection, movedWordIds, sideGapAt, stackedGapAt, flowLines } from "@/lib/structureGaps";
+import { applyGapEdit, canDropOn, GapEdit, lineMoveEdits, LineDropTarget, linesAfterMove, movableSelection, movedWordIds, flowLines } from "@/lib/structureGaps";
 
 // Eight words; the Bible's own lines start at words 1, 4 and 6.
 const bible = (): WordProps[] =>
@@ -75,28 +75,6 @@ describe("applyGapEdit", () => {
     const before = JSON.stringify(start);
     edit(start, { kind: "newStanza", wordId: 4 });
     expect(JSON.stringify(start)).toBe(before);
-  });
-});
-
-describe("finding a gap", () => {
-  const box = (top: number, bottom: number, left: number, right: number) => ({ top, bottom, left, right });
-
-  it("finds the gap between stacked boxes, reaching a little into each", () => {
-    const rows = [box(0, 40, 0, 300), box(44, 84, 0, 300), box(88, 128, 0, 300)];
-    expect(stackedGapAt(rows, { x: 100, y: 42 })).toBe(1);
-    expect(stackedGapAt(rows, { x: 100, y: 37 })).toBe(1);
-    expect(stackedGapAt(rows, { x: 100, y: 86 })).toBe(2);
-    expect(stackedGapAt(rows, { x: 100, y: 20 })).toBeNull();
-    expect(stackedGapAt(rows, { x: 400, y: 42 })).toBeNull();
-  });
-
-  it("finds the gap between boxes side by side, left to right or right to left", () => {
-    const ltr = [box(0, 30, 0, 50), box(0, 30, 58, 100)];
-    expect(sideGapAt(ltr, { x: 54, y: 15 }, 2)).toBe(1);
-    expect(sideGapAt(ltr, { x: 30, y: 15 }, 2)).toBeNull();
-    const rtl = [box(0, 30, 58, 100), box(0, 30, 0, 50)];
-    expect(sideGapAt(rtl, { x: 54, y: 15 }, 2)).toBe(1);
-    expect(sideGapAt(rtl, { x: 54, y: 40 }, 2)).toBeNull();
   });
 });
 

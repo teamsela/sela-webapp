@@ -22,7 +22,6 @@ import { RowLockContext, createRowLock } from './VerseRow';
 import { useState } from 'react';
 import { useDragToSelect } from '@/hooks/useDragToSelect';
 import { applyGapEdit, GapEdit } from '@/lib/structureGaps';
-import { StructureGapLayer } from './StructureGapLayer';
 import { LineDragLayer } from './LineDragLayer';
 
 
@@ -200,8 +199,8 @@ const Passage = ({
   }, [ctxPassageProps]);
 
   /*
-    Save a new structure (from a toolbar structure button or a gap edit, see
-    StructureGapLayer): keep the passage's first stanza, record the change
+    Save a new structure (from a toolbar structure button or a drag, see
+    LineDragLayer): keep the passage's first stanza, record the change
     for undo, lay the passage out again, move strophe headings to the strophes
     they now belong to, save, and clear the selection.
   */
@@ -312,13 +311,7 @@ const Passage = ({
     ctxSetNumSelectedStrophes(0);
   };
 
-  // A structure edit from a gap between lines, words, strophes or stanzas.
-  const handleGapEdit = (edit: GapEdit) => {
-    commitStructure(applyGapEdit(ctxStudyMetadata, ctxPassageProps, edit));
-  };
-
   // Selected words dragged to another line (LineDragLayer): one change, one undo step.
-  const [movingWords, setMovingWords] = useState(false);
   const selectedWordIds = useMemo(() => ctxSelectedWords.map((w) => w.wordId), [ctxSelectedWords]);
   const handleLineMove = (edits: GapEdit[]) => {
     const moved = edits.reduce((meta, edit) => applyGapEdit(meta, ctxPassageProps, edit), ctxStudyMetadata);
@@ -780,20 +773,12 @@ const Passage = ({
       </div>
       
       {isDragging && <div style={getSelectionBoxStyle()} />}
-      <StructureGapLayer
-        containerRef={containerRef}
-        // (Not tied to the selection box's state, which can stick when the
-        // mouse is released outside the window; the layer checks the buttons.)
-        enabled={!ctxInViewMode && !movingWords}
-        onEdit={handleGapEdit}
-      />
       <LineDragLayer
         containerRef={containerRef}
         enabled={!ctxInViewMode}
         passage={ctxPassageProps}
         selectedWordIds={selectedWordIds}
         onMove={handleLineMove}
-        onDraggingChange={setMovingWords}
       />
     </div>
     </RowLockContext.Provider>

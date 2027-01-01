@@ -15,7 +15,6 @@ import {
   MovableSelection,
   movedWordIds,
 } from "@/lib/structureGaps";
-import { isTouch, languageOf, shownLines } from "./StructureGapLayer";
 
 /*
   Dragging selected words to another line (desktop).
@@ -61,6 +60,23 @@ const rectOf = (el: Element): Box => {
   const r = el.getBoundingClientRect();
   return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
 };
+
+// Collapsed words are out of sight but still have a place on the page.
+const visible = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 && !el.closest("[data-collapsed-words]");
+};
+/**
+  A strophe's lines on show, in one language. In parallel a strophe is one box
+  across both, each verse holding its lines in Hebrew and then in English.
+*/
+const shownLines = (strophe: Element, language: string | null): Element[] =>
+  Array.from(strophe.querySelectorAll("[data-strophe-line]")).filter((line) => visible(line) && languageOf(line) === language);
+/** In parallel, the language something on the page is in; otherwise null. */
+const languageOf = (el: Element): string | null =>
+  el.closest("[data-language]")?.getAttribute("data-language") ?? null;
+/** Whether an event comes from a finger: told per event, as touch laptops have a mouse too. */
+const isTouch = (e: PointerEvent) => e.pointerType === "touch";
 
 /** The drop target under the pointer, for a selection in the line `row`. */
 const findDrop = (row: Element, sel: MovableSelection, x: number, y: number): Drop => {
@@ -265,20 +281,18 @@ export const LineDragLayer = ({
   passage,
   selectedWordIds,
   onMove,
-  onDraggingChange,
 }: {
   containerRef: React.RefObject<HTMLElement | null>;
   enabled: boolean;
   passage: PassageProps;
   selectedWordIds: number[];
   onMove: (edits: GapEdit[]) => void;
-  onDraggingChange?: (dragging: boolean) => void;
 }) => {
   const [drag, setDrag] = useState<{ x: number; y: number; drop: Drop; label: string; preview: Preview; hebrewFont: boolean; zoom: number } | null>(null);
 
   // The latest values, for listeners added once per press.
-  const latest = useRef({ passage, selectedWordIds, onMove, onDraggingChange });
-  latest.current = { passage, selectedWordIds, onMove, onDraggingChange };
+  const latest = useRef({ passage, selectedWordIds, onMove });
+  latest.current = { passage, selectedWordIds, onMove };
 
   // On for every device: a drag starts only from a mouse, trackpad or pen
   // (see onDown), so touch screens keep scrolling and tapping as before.
@@ -329,14 +343,12 @@ export const LineDragLayer = ({
         window.removeEventListener("keydown", onKey, true);
         html.classList.remove("sela-line-dragging", "sela-line-nodrop");
         setDrag(null);
-        if (dragging) latest.current.onDraggingChange?.(false);
       };
       const onDragMove = (m: MouseEvent) => {
         if (!dragging) {
           if (Math.hypot(m.clientX - startX, m.clientY - startY) < DRAG_THRESHOLD) return;
           dragging = true;
           shape = measureStrophe(row);
-          latest.current.onDraggingChange?.(true);
           html.classList.add("sela-line-dragging");
         }
         drop = findDrop(row, sel, m.clientX, m.clientY);
