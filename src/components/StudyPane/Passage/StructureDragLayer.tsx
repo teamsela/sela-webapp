@@ -332,7 +332,10 @@ const copyOf = (el: Element): HTMLElement => {
 };
 const copyOfWord = (word: Element): Copy => {
   const copy = copyOf(word);
-  copy.classList.remove("mx-[3px]", "mx-0");
+  copy.classList.remove("mx-[3px]", "mx-0", "drop-shadow-md");
+  // The selection's ring, which the word itself still shows. Its own border stays.
+  copy.style.boxShadow = "";
+  copy.style.outline = "";
   // Out of its line, the box's contents would sit at the top: centre them.
   copy.style.display = "flex";
   copy.style.alignItems = "center";
@@ -342,6 +345,8 @@ const copyOfWord = (word: Element): Copy => {
 const copyOfStrophe = (strophe: Element): Copy => {
   const copy = copyOf(strophe);
   copy.style.overflow = "hidden";
+  // Without the selection's ring, as for words.
+  copy.classList.remove("outline", "outline-offset-1", "outline-2", "outline-[#FFC300]", "shadow-md");
   // In parallel its columns are the passage's grid's, which the copy is not in.
   const [hebrew, english] = ["hebrew", "english"].map((language) => strophe.querySelector<HTMLElement>(`[data-language="${language}"]`));
   if (hebrew && english) {
