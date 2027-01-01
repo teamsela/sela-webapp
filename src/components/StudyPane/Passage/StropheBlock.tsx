@@ -72,6 +72,13 @@ export const StropheBlock = ({
   const isParallel = ctxLanguageMode === LanguageMode.Parallel;
   const isStacked = !isParallel && ctxStackStanzas && ctxPassageProps?.stanzaProps.length > 1;
 
+  // A collapsed stanza beside others is narrower than the tooltip: at either end of the row it opens inward.
+  const stanzas = ctxPassageProps?.stanzaProps ?? [];
+  const holdsThis = (stanza: (typeof stanzas)[number] | undefined) => !!stanza?.strophes.some((strophe) => strophe.stropheId === stropheProps.stropheId);
+  const collapsedTipEdge = isParallel || isStacked ? undefined
+    : holdsThis(stanzas.at(-1)) ? (ctxIsHebrew ? "left" : "right")
+    : holdsThis(stanzas[0]) ? (ctxIsHebrew ? "right" : "left") : undefined;
+
   const [selected, setSelected] = useState(false);
   const [expanded, setExpanded] = useState(stropheProps.metadata?.expanded ?? true);
   // The heading text box: open while a heading is being added or edited.
@@ -468,7 +475,7 @@ export const StropheBlock = ({
       {
       /* The select icon only enables color editing, so hide it for read-only users. */
       !ctxInViewMode &&
-      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} text="Select strophe" edge={expanded || !stanzaExpanded ? undefined : ctxIsHebrew ? "left" : "right"}>
+      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} text="Select strophe" edge={!stanzaExpanded ? collapsedTipEdge : expanded ? undefined : ctxIsHebrew ? "left" : "right"}>
       <button
         key={"strophe" + stropheProps.stropheId + "Selector"}
         data-tour="strophe-select"

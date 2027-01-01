@@ -49,8 +49,9 @@ export const StanzaBlock = ({
   // Beside other stanzas, the edge reading ends at can be dragged, which is also where the
   // next one starts, and the first stanza's outer edge.
   const sharesScreen = !shouldStackStanzas && ctxPassageProps.stanzaProps?.length > 1;
+  const isFirst = ctxPassageProps.stanzaProps?.[0]?.stanzaId === stanzaProps.stanzaId;
   const widthHandleSides: ("left" | "right")[] = !expanded ? [] : !sharesScreen ? ["left", "right"]
-    : [ctxIsHebrew ? "left" : "right", ...(ctxPassageProps.stanzaProps[0].stanzaId === stanzaProps.stanzaId ? [ctxIsHebrew ? "right" as const : "left" as const] : [])];
+    : [ctxIsHebrew ? "left" : "right", ...(isFirst ? [ctxIsHebrew ? "right" as const : "left" as const] : [])];
   const showsParallelCounts = isParallelMode && ctxInTextCounterOn && expanded && stanzaProps.strophes.length > 0;
   // Scaled from the top, and from the side the strophe buttons are (15px from the arrow's centre), so the arrows stay in line.
   // Collapsed beside others, the stanza is as narrow as its select buttons: centred above them.
@@ -287,7 +288,7 @@ export const StanzaBlock = ({
       data-stanza-block={stanzaProps.stanzaId}
       style={!shouldStackStanzas ? {
         maxWidth: wrapsSideBySide ? STANZA_WIDTH : undefined,
-        ...(expanded && { minWidth: STANZA_MIN_WIDTH, flexGrow: "var(--stanza-grow)" }),
+        ...(expanded && { minWidth: wrapsSideBySide ? STANZA_MIN_WIDTH : "var(--stanza-least)", flexGrow: "var(--stanza-grow)", ...(!wrapsSideBySide && { flexBasis: "var(--stanza-basis)" }) }),
       } : showsParallelCounts ? { paddingLeft: COUNT_ROOM } : undefined}
       className={`relative ${isParallelMode ? 'col-span-full grid grid-cols-[subgrid]' : `flex flex-col ${useCounterColumns ? '' : 'pt-10'}`} ${isParallelMode ? '' : isStackedSingle ? 'w-full min-w-0' : 'flex-none'} ${stanzaHorizontalPaddingClass} rounded border ${STANZA_FRAME}`}
       >
@@ -298,7 +299,7 @@ export const StanzaBlock = ({
         className={`z-1 hover:z-30 focus-within:z-30 absolute top-0 p-[0.5] m-[0.5] bg-transparent [scale:var(--zoom-cap,1)] data-[pinned]:[background:linear-gradient(#F1F5F9,#F1F5F9)_center/100%_28px_no-repeat] ${stanzaCollapseButtonSideClass}`}
         data-pinned-buttons
         >
-      <PassageTip text={expanded ? "Collapse stanza" : "Expand stanza"} edge={ctxIsHebrew ? "left" : "right"}>
+      <PassageTip text={expanded ? "Collapse stanza" : "Expand stanza"} edge={ctxIsHebrew !== (!expanded && sharesScreen && isFirst) ? "left" : "right"}>
       <button
         key={"strophe" + stanzaProps.stanzaId + "Selector"}
         className={`p-2 m-1 hover:bg-theme active:bg-transparent`}

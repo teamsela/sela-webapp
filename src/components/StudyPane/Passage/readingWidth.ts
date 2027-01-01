@@ -21,6 +21,10 @@ const SCREEN = "var(--screen-width, 100vw)";
 /** The space on both sides of the passage. */
 const PASSAGE_PADDING = 16;
 
+const ROOM = `${SCREEN} - ${PASSAGE_PADDING}px`;
+/** A collapsed stanza, beside others. */
+const COLLAPSED_STANZA = 62;
+
 /** Beside others, a stanza of prose narrower than this is hard to read. */
 export const MIN_COLUMN = 400;
 
@@ -29,28 +33,39 @@ export const MIN_COLUMN = 400;
  * nearly always long, so there a stanza stops at half the room there is beside an open
  * side panel (--room-beside-panel). Two can then be compared, and opening the panel
  * neither wraps them anew nor makes them scroll. Not once the user has chosen a width.
- * To fill the screen the stanzas share what is left.
+ * To fill the screen the stanzas share it equally, as in a drag (widthToReach), though
+ * none gets narrower than its poetry or MIN_COLUMN. `collapsed`: for each stanza, whether
+ * it is. Too many for that, even with no side panel, each get up to the whole screen.
  */
-export const readingWidthVariables = (width: ReadingWidth | undefined, beside?: "prose" | "poetry"): Record<string, string> => {
+export const readingWidthVariables = (width: ReadingWidth | undefined, beside?: "prose" | "poetry", collapsed: boolean[] = []): Record<string, string> => {
   const chosen = width === undefined ? "0px" : width === "full" ? UNLIMITED : `${width}px`;
   const fillsRow = beside !== undefined && width === "full";
+  const closed = collapsed.filter(Boolean).length;
+  const open = Math.max(1, collapsed.length - closed);
+  const share = `(${ROOM} - ${closed * COLLAPSED_STANZA}px) / ${open}`;
+  // MIN_COLUMN, or the whole screen where they don't all fit (then the difference, times 1000, is more).
+  const least = `min(${ROOM}, max(${MIN_COLUMN}px, (${open * MIN_COLUMN + closed * COLLAPSED_STANZA + PASSAGE_PADDING}px - var(--window-width, 100vw)) * 1000))`;
+  const limit = width === undefined && beside === "prose"
+    ? `max(${MIN_COLUMN}px, min(var(--room-beside-panel, 100vw), ${ROOM}) / 2)`
+    : UNLIMITED;
   return {
     // Beside others, only short lines of poetry make a stanza narrower than MIN_COLUMN.
     "--reading-width": width === undefined ? `${READING_WIDTH}px`
       : beside !== undefined && typeof width === "number" ? `${Math.max(width, MIN_COLUMN)}px` : chosen,
-    "--stanza-limit": width === undefined && beside === "prose"
-      ? `max(${MIN_COLUMN}px, min(var(--room-beside-panel, 100vw), ${SCREEN} - ${PASSAGE_PADDING}px) / 2)`
-      : UNLIMITED,
+    "--stanza-limit": fillsRow ? `max(${share}, ${least})` : limit,
+    // Among poetry, prose asks for no more than that, and fills what its stanza gets.
+    "--prose-limit": fillsRow ? least : limit,
+    "--stanza-least": fillsRow ? "max-content" : `min(var(--stanza-min), ${ROOM})`,
+    "--stanza-basis": fillsRow ? "0px" : "auto",
     "--stanza-min": fillsRow ? "0px" : chosen,
     "--stanza-grow": fillsRow ? "1" : "0",
     "--row-min": fillsRow ? UNLIMITED : "0px",
     // A line of poetry can keep a stanza wider than the width chosen. Prose then fills it,
     // rather than wrap ever narrower inside.
-    "--prose-fills": width === undefined || fillsRow ? "0" : "1",
+    "--prose-fills": width === undefined ? "0" : "1",
   };
 };
 
-const ROOM = `${SCREEN} - ${PASSAGE_PADDING}px`;
 /** What a stanza is widened to at least, however short its text. */
 export const STANZA_MIN_WIDTH = `min(var(--stanza-min), ${ROOM})`;
 /** The same for a row of stanzas. */
@@ -79,7 +94,7 @@ const COUNTS = 63;
 export const proseWidth = (besideCounts: boolean) => {
   const frame = BOX_FRAME + (besideCounts ? COUNTS : 0);
   return {
-    maxWidth: `calc(min(var(--reading-width), var(--stanza-limit), ${ROOM}) - ${frame}px)`,
+    maxWidth: `calc(min(var(--reading-width), var(--prose-limit), ${ROOM}) - ${frame}px)`,
     minWidth: `min(100% * var(--prose-fills), ${ROOM} - ${frame}px)`,
   };
 };
@@ -120,3 +135,6 @@ export const widthToReach = (distance: number, stanzas: { width: number; open: b
   }
   return Math.round(high * 10) / 10;
 };
+
+/** Which stanzas are collapsed (an expanded one may not say so). */
+export const collapsedStanzas = (stanzas: { metadata?: { expanded?: boolean } }[]) => stanzas.map(({ metadata }) => metadata?.expanded === false);

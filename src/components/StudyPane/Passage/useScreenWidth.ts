@@ -5,6 +5,7 @@ import { roomBesidePanel } from "@/lib/infoPaneWidth";
 /**
  * Tells the passage, in its own (unzoomed) pixels, how wide the screen is, as
  * `--screen-width`, and how much of it an open side panel leaves, as `--room-beside-panel`.
+ * `--window-width` is the whole window, whether or not the panel is open.
  */
 export const useScreenWidth = (passageRef: RefObject<HTMLElement>) => {
   useLayoutEffect(() => {
@@ -14,6 +15,7 @@ export const useScreenWidth = (passageRef: RefObject<HTMLElement>) => {
       if (!zoomed.offsetWidth) return;
       const zoom = zoomed.getBoundingClientRect().width / zoomed.offsetWidth || 1;
       zoomed.style.setProperty("--screen-width", `${zoomed.offsetWidth}px`);
+      zoomed.style.setProperty("--window-width", `${Math.floor(window.innerWidth / zoom)}px`);
       zoomed.style.setProperty("--room-beside-panel", `${Math.floor(roomBesidePanel(window.innerWidth) / zoom)}px`);
     };
     report();

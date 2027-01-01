@@ -2,7 +2,7 @@ import React, { useContext, useRef, useState } from "react";
 
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { FormatContext } from "..";
-import { draggedWidth, MIN_COLUMN, MIN_READING_WIDTH, readingWidthVariables, SNAP, type ReadingWidth, widthToReach } from "./readingWidth";
+import { collapsedStanzas, draggedWidth, MIN_COLUMN, MIN_READING_WIDTH, readingWidthVariables, SNAP, type ReadingWidth, widthToReach } from "./readingWidth";
 
 const KEY_STEP = 40;
 
@@ -27,7 +27,7 @@ export const WidthHandle = ({ side, sharesScreen }: {
 
   const passage = () => ref.current!.closest<HTMLElement>("#selaPassage")!;
   const show = (width: ReadingWidth | undefined) => {
-    Object.entries(readingWidthVariables(width, sharesScreen ? (ctxPassageProps.isPoetry ? "poetry" : "prose") : undefined)).forEach(([name, value]) => passage().style.setProperty(name, value));
+    Object.entries(readingWidthVariables(width, sharesScreen ? (ctxPassageProps.isPoetry ? "poetry" : "prose") : undefined, collapsedStanzas(ctxPassageProps.stanzaProps))).forEach(([name, value]) => passage().style.setProperty(name, value));
   };
   const save = (width: ReadingWidth | undefined) => {
     show(width);
@@ -88,10 +88,14 @@ export const WidthHandle = ({ side, sharesScreen }: {
   };
 
   /**
-   * In a row the stanzas before this one get the same width, so they push it along. The
-   * row keeps its start where it is until the drag ends (centred, it would move away from
-   * the pointer), and the edge stops at the edge of the screen. The outer edge of the
-   * first stanza moves all of them: there the row's other end is what stays in place.
+   * In a row, all stanzas get the same width. Dragged by either end, a row that fits the
+   * screen stays centred, as a stanza on its own does: both ends move, reach the edges of
+   * the screen together, and it is then "full".
+   *
+   * Dragged by an edge further in, the stanzas before it push it along. The row keeps its
+   * start where it is until the drag ends (centred, the edge would move away from the
+   * pointer), and the edge stops at the edge of the screen. So it does in a row too long
+   * for the screen; by the outer edge of the first stanza, its other end stays in place.
    */
   const dragInRow = (): Omit<Drag, "x"> => {
     const { box, room, zoom, least } = measure();
@@ -99,6 +103,19 @@ export const WidthHandle = ({ side, sharesScreen }: {
     const shared = narrowestInRow(box, least);
     const startSide = getComputedStyle(box).direction === "rtl" ? "right" : "left";
     const fromStart = side === startSide;
+    const atEnd = fromStart || !row.slice(row.indexOf(box) + 1).some(isOpen);
+    const total = row.reduce((sum, stanza) => sum + stanza.offsetWidth, 0);
+    if (atEnd && total <= room + 1) {
+      show(ctxWrapText ? least : 0);
+      const stanzas = row.map((stanza) => ({ width: stanza.offsetWidth, open: isOpen(stanza) }));
+      show(ctxReadingWidth);
+      const gap = (room - total) / 2;
+      return {
+        zoom,
+        widthAt: (by) => by > 0 && by > gap - SNAP ? "full" : widthToReach(total + 2 * by, stanzas, shared, room),
+        end: () => {},
+      };
+    }
     const upToThis = fromStart ? row : row.slice(0, row.indexOf(box) + 1);
     const held = [passage().firstElementChild as HTMLElement, row[0]];
     const start = held.map((element) => {

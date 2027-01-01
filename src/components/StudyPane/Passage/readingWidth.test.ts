@@ -37,7 +37,17 @@ describe("reading width", () => {
   it("has prose fill its stanza once the user chooses a width, so poetry can't leave it narrower", () => {
     expect(readingWidthVariables(undefined)["--prose-fills"]).toBe("0");
     expect(readingWidthVariables(480)["--prose-fills"]).toBe("1");
-    expect(readingWidthVariables("full", "prose")["--prose-fills"]).toBe("0");
+    expect(readingWidthVariables("full", "prose")["--prose-fills"]).toBe("1");
+  });
+
+  it("at full width shares the screen equally, unless the stanzas can't all fit", () => {
+    // Worked out as the browser would, in a 1900px window, with and without a side panel.
+    const limits = (collapsed: boolean[], screen: number) => ["--stanza-limit", "--prose-limit"].map((name): number => new Function("min", "max", "return " + readingWidthVariables("full", "prose", collapsed)[name]
+      .replaceAll("var(--screen-width, 100vw)", String(screen)).replaceAll("var(--window-width, 100vw)", "1900").replaceAll("px", ""))(Math.min, Math.max));
+    expect(limits([false, false, false], 1900)).toEqual([628, 400]);
+    expect(limits([false, true, false], 1900)).toEqual([911, 400]);
+    expect(limits([false, false, false, false], 1300)).toEqual([400, 400]);
+    expect(limits(Array(7).fill(false), 1900)).toEqual([1884, 1884]);
   });
 
   it("beside others, lets short poetry get narrower than prose", () => {

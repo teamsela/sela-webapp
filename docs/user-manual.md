@@ -160,7 +160,7 @@ These only change how the passage looks, never where a line, strophe or stanza s
 
 **Good to know:**
 
-- With stanzas stacked horizontally, full width shares the screen among them. Drag the edge between two stanzas, or the outer edge of the first or last one, to change them all together.
+- With stanzas stacked horizontally, full width shares the screen equally among them, if they fit. Drag any stanza's edge to change them all together. Dragging the outer edge of the first or last one moves both ends of the row; at the edge of the screen it becomes full width.
 - Lines of poetry never break. A wider passage only gives them more white space, and it can't get narrower than its longest line.
 - The Smart Tools panel (it opens on the right when you click Layer, Structure, Motif, Syntax or Sounds) pushes the passage inward as you drag it wider. Lines of poetry can't shrink, so the panel stops at the longest one; pull further to go past it.
 
