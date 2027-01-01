@@ -6,8 +6,8 @@ import { draggedWidth, MIN_COLUMN, MIN_READING_WIDTH, readingWidthVariables, SNA
 
 const KEY_STEP = 40;
 
-/** `widthAt`: the width that brings the edge `moved` px (unzoomed, outward) from where it was; undefined: none does. */
-type Drag = { x: number; zoom: number; widthAt: (moved: number) => ReadingWidth | undefined; end: () => void; result?: ReadingWidth };
+/** `widthAt`: the width that brings the edge `moved` px (unzoomed, outward) from where it was; undefined: none does. `place` puts a row where it belongs at that width. */
+type Drag = { x: number; zoom: number; widthAt: (moved: number) => ReadingWidth | undefined; end: () => void; result?: ReadingWidth; place?: () => void };
 
 /** Not collapsed: it has an edge to drag. */
 const isOpen = (stanza: HTMLElement) => stanza.querySelector(":scope > [role=separator]") !== null;
@@ -90,23 +90,27 @@ export const WidthHandle = ({ side, sharesScreen }: {
   /**
    * In a row the stanzas before this one get the same width, so they push it along. The
    * row keeps its start where it is until the drag ends (centred, it would move away from
-   * the pointer), and the edge stops at the edge of the screen.
+   * the pointer), and the edge stops at the edge of the screen. The outer edge of the
+   * first stanza moves all of them: there the row's other end is what stays in place.
    */
   const dragInRow = (): Omit<Drag, "x"> => {
     const { box, room, zoom, least } = measure();
     const row = rowOf(box);
     const shared = narrowestInRow(box, least);
-    const upToThis = row.slice(0, row.indexOf(box) + 1);
+    const startSide = getComputedStyle(box).direction === "rtl" ? "right" : "left";
+    const fromStart = side === startSide;
+    const upToThis = fromStart ? row : row.slice(0, row.indexOf(box) + 1);
     const held = [passage().firstElementChild as HTMLElement, row[0]];
-    const startSide = side === "left" ? "right" : "left";
     const start = held.map((element) => {
       const parent = element.parentElement!;
       const inset = parseFloat(getComputedStyle(parent).paddingInlineStart) || 0;
       return Math.abs(element.getBoundingClientRect()[startSide] - parent.getBoundingClientRect()[startSide]) / zoom - inset;
     });
-    held.forEach((element, i) => { element.style.marginInlineStart = `${start[i]}px`; });
+    const hold = (margins: number[]) => held.forEach((element, i) => { element.style.marginInlineStart = `${margins[i]}px`; });
+    hold(start);
 
-    const distance = upToThis.reduce((sum, stanza) => sum + stanza.offsetWidth, 0);
+    const length = () => upToThis.reduce((sum, stanza) => sum + stanza.offsetWidth, 0);
+    const distance = length();
     const screen = passage().closest("main")!.getBoundingClientRect();
     const edge = box.getBoundingClientRect()[side];
     const toScreenEdge = (side === "left" ? edge - screen.left : screen.right - edge) / zoom - 8;
@@ -121,6 +125,10 @@ export const WidthHandle = ({ side, sharesScreen }: {
         // A stanza of a few words is narrower than any width to choose.
         return by > 0 && to < shortest ? undefined : widthToReach(to, stanzas, shared, room);
       },
+      place: fromStart ? () => {
+        const outer = start[0] + distance - length();
+        hold([Math.max(0, outer), Math.max(0, start[1] + Math.min(0, outer))]);
+      } : undefined,
       end: () => held.forEach((element) => { element.style.marginInlineStart = ""; }),
     };
   };
@@ -157,6 +165,7 @@ export const WidthHandle = ({ side, sharesScreen }: {
         if (from.result === undefined && Math.abs(moved) < 3) return;
         from.result = from.widthAt(moved);
         show(from.result ?? ctxReadingWidth);
+        from.place?.();
       }}
       onPointerUp={() => {
         const result = finish();

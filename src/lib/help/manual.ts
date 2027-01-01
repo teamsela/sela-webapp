@@ -305,7 +305,7 @@ export const MANUAL: ManualPart[] = [
             steps: ["Click {{width-compact}} for full width, and {{width-full}} to go back to compact.", "For any width in between, drag the left or right edge of a stanza; it turns yellow under the mouse. To reset it, click {{width-full}} or double-click the edge."],
             result: "The whole passage takes the new width, and it is saved with the study. With a wide passage and a smaller zoom you can see much of a chapter at once.",
             details: [
-              "With stanzas stacked horizontally, full width shares the screen among them. Drag the edge between two stanzas to give them all that width.",
+              "With stanzas stacked horizontally, full width shares the screen among them. Drag the edge between two stanzas, or the outer edge of the first or last one, to change them all together.",
               "Lines of poetry never break. A wider passage only gives them more white space, and it can't get narrower than its longest line.",
               "The Smart Tools panel (it opens on the right when you click Layer, Structure, Motif, Syntax or Sounds) pushes the passage inward as you drag it wider. Lines of poetry can't shrink, so the panel stops at the longest one; pull further to go past it.",
             ],

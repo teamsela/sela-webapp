@@ -46,9 +46,11 @@ export const StanzaBlock = ({
   const stanzaHorizontalPaddingClass = isParallelMode
     ? (expanded ? 'px-2' : 'pl-2 pr-10')
     : (ctxIsHebrew ? 'pl-2' : 'pr-2');
-  // Beside other stanzas, only the edge reading ends at can be dragged.
+  // Beside other stanzas, the edge reading ends at can be dragged, which is also where the
+  // next one starts, and the first stanza's outer edge.
   const sharesScreen = !shouldStackStanzas && ctxPassageProps.stanzaProps?.length > 1;
-  const widthHandleSides: ("left" | "right")[] = !expanded ? [] : sharesScreen ? [ctxIsHebrew ? "left" : "right"] : ["left", "right"];
+  const widthHandleSides: ("left" | "right")[] = !expanded ? [] : !sharesScreen ? ["left", "right"]
+    : [ctxIsHebrew ? "left" : "right", ...(ctxPassageProps.stanzaProps[0].stanzaId === stanzaProps.stanzaId ? [ctxIsHebrew ? "right" as const : "left" as const] : [])];
   const showsParallelCounts = isParallelMode && ctxInTextCounterOn && expanded && stanzaProps.strophes.length > 0;
   // Scaled from the top, and from the side the strophe buttons are (15px from the arrow's centre), so the arrows stay in line.
   // Collapsed beside others, the stanza is as narrow as its select buttons: centred above them.
