@@ -6,6 +6,7 @@ import type { RootRef } from "@/lib/roots";
 // /study/aFlMmZ8zm8_Eo7mn29GY/edit. Anyone can open it there, even if it isn't
 // marked public, and use every tool on it, but nothing done there is saved, not even
 // by its owner, who edits it at the address above.
+// Nobody else can copy it (see cloneStudy).
 // Deleting the study breaks the sample.
 export const DEMO_STUDY_ID = "rec_aFlMmZ8zm8_Eo7mn29GY";
 
