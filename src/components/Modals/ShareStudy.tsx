@@ -114,27 +114,27 @@ const ShareStudyModal = ({ studyItem }: { studyItem: StudyData }) => {
                   Visitors now see &ldquo;{toReplace.name}&rdquo;. They will see &ldquo;{studyItem.name}&rdquo; instead.
                 </p>
                 <p className="mt-2">The current one isn&rsquo;t deleted or changed.</p>
-            <div className="-mx-3 mt-8 flex flex-wrap gap-y-4">
-              <div className="w-full px-3 2xsm:w-1/2">
-                <button
-                  type="button"
-                  onClick={() => setToReplace(undefined)}
-                  className="block w-full rounded border border-stroke bg-gray p-3 text-center font-medium text-black transition hover:border-meta-1 hover:bg-meta-1 hover:text-white dark:border-strokedark dark:bg-meta-4 dark:text-white dark:hover:border-meta-1 dark:hover:bg-meta-1"
-                >
-                  Back
-                </button>
-              </div>
-              <div className="w-full px-3 2xsm:w-1/2">
-                <button
-                  type="button"
-                  onClick={() => save(toReplace.id)}
-                  disabled={saving}
-                  className="block w-full rounded border border-primary bg-primary p-3 text-center font-medium text-white transition hover:bg-opacity-90 disabled:opacity-60"
-                >
-                  {saving ? 'Saving…' : 'Replace'}
-                </button>
-              </div>
-            </div>
+                <div className="-mx-3 mt-8 flex flex-wrap gap-y-4">
+                  <div className="w-full px-3 2xsm:w-1/2">
+                    <button
+                      type="button"
+                      onClick={() => setToReplace(undefined)}
+                      className="block w-full rounded border border-stroke bg-gray p-3 text-center font-medium text-black transition hover:border-meta-1 hover:bg-meta-1 hover:text-white dark:border-strokedark dark:bg-meta-4 dark:text-white dark:hover:border-meta-1 dark:hover:bg-meta-1"
+                    >
+                      Back
+                    </button>
+                  </div>
+                  <div className="w-full px-3 2xsm:w-1/2">
+                    <button
+                      type="button"
+                      onClick={() => save(toReplace.id)}
+                      disabled={saving}
+                      className="block w-full rounded border border-primary bg-primary p-3 text-center font-medium text-white transition hover:bg-opacity-90 disabled:opacity-60"
+                    >
+                      {saving ? 'Saving…' : 'Replace'}
+                    </button>
+                  </div>
+                </div>
               </div>
             ) : (
             <>
