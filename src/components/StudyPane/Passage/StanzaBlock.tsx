@@ -1,4 +1,4 @@
-import { LanguageMode } from "@/lib/types";
+import { BoxDisplayStyle, LanguageMode } from "@/lib/types";
 import { StanzaProps } from "@/lib/data";
 import React, { useContext, useEffect, useState, useRef, useMemo } from "react";
 import { FormatContext, DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR } from "..";
@@ -30,7 +30,7 @@ export const StanzaBlock = ({
   passageVerses: StanzaVerses[],
 }) => {
 
-  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxWrapText, ctxStackStanzas, ctxPassageProps, ctxInTextCounterOn, ctxSelectedStrophes, ctxSetSelectedStrophes } = useContext(FormatContext);
+  const { ctxStudyMetadata, ctxSetStudyMetadata, ctxAddToHistory, ctxSetNumSelectedWords, ctxSetSelectedWords, ctxStudyId, ctxInViewMode, ctxLanguageMode, ctxWrapText, ctxStackStanzas, ctxPassageProps, ctxInTextCounterOn, ctxBoxDisplayConfig, ctxSelectedStrophes, ctxSetSelectedStrophes } = useContext(FormatContext);
   const { ctxIsHebrew } = useContext(LanguageContext);
   const [expanded, setExpanded] = useState(stanzaProps.metadata?.expanded ?? true);
   const [isEditingHeading, setIsEditingHeading] = useState(false);
@@ -392,7 +392,7 @@ export const StanzaBlock = ({
       )}
 
       {!expanded && !isBar && (
-        <CollapsedColumnLabel verses={verses} color={contrastingForegroundColor} />
+        <CollapsedColumnLabel verses={verses} boxed={ctxBoxDisplayConfig.style !== BoxDisplayStyle.noBox} color={contrastingForegroundColor} />
       )}
 
       {showsParallelCounts && <ParallelCountLabel />}

@@ -21,7 +21,7 @@ describe("CollapsedLabel", () => {
   it("names the verses without a heading, also in a narrow column", () => {
     render(<CollapsedLabel verses="4" color="#000" />);
     expect(screen.getByText("4")).toBeInTheDocument();
-    render(<CollapsedColumnLabel verses="10-17" color="#000" />);
+    render(<CollapsedColumnLabel verses="10-17" boxed={false} color="#000" />);
     expect(screen.getByText(/10-.*17/)).toBeInTheDocument();
   });
 });

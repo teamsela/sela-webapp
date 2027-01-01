@@ -44,10 +44,11 @@ export const CollapsedLabel = ({ verses, alignWith, heading, color, rtl = false,
 
 /**
  * A stanza collapsed beside others is only as wide as its button, so it shows just its
- * verse numbers, upright, on two rows when more than five characters long.
+ * verse numbers, upright, on two rows when more than five characters long. They start
+ * level with the first verse number of an open strophe, which word boxes push down 4px.
  */
-export const CollapsedColumnLabel = ({ verses, color }: { verses: string; color: string }) => (
-  <span data-collapsed-label className="mt-1 flex justify-center pb-3" style={{ color }}>
+export const CollapsedColumnLabel = ({ verses, color, boxed }: { verses: string; color: string; boxed: boolean }) => (
+  <span data-collapsed-label className={`flex justify-center pb-3 ${boxed ? "pt-[26px]" : "pt-[22px]"}`} style={{ color }}>
     <span dir="ltr" className={`text-center text-xs font-bold ${verses.length > 5 ? "w-min" : "whitespace-nowrap"}`}>{verses.replace("-", "-\u200b")}</span>
   </span>
 );
