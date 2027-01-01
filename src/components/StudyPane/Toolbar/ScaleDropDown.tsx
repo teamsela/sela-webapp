@@ -165,17 +165,17 @@ const ScaleDropDown = ({setScaleValue}: {
       </div>
 
       {/* scale input & dropdown */}
-      <div className="relative flex-col inline-block">
+      <div className="relative self-center">
         <div
           ref={trigger}
           onClick={() => setDropdownOpen(!dropdownOpen)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-stroke px-2 py-1.5 font-medium text-sm"
+          className="flex h-7 items-center gap-1.5 rounded-md border border-stroke px-2 font-medium text-sm focus-within:border-primary"
         >
           <input id="scaleInput" 
             type="text" 
             value={displayScaleLevel}
             onChange={e => setDisplayScaleLevel(e.target.value)}
-            className="w-12 border-r">
+            className="w-12 border-r border-stroke bg-transparent outline-none">
           </input>
           <svg
             className={`fill-current duration-200 ease-linear ${
