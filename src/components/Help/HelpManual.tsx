@@ -51,13 +51,22 @@ export const HelpManual = ({
 
   useEffect(() => setMounted(true), []);
 
-  // Each time it opens: go to the asked-for section and clear the search.
+  // Each time it opens: go to the asked-for section and clear the search. Set while
+  // rendering, not in an effect, or the last size would flash up before the asked-for one.
+  const request = open ? `${openKey}|${initialSectionId}|${startMinimized}` : null;
+  const [shownRequest, setShownRequest] = useState<string | null>(null);
+  if (request !== shownRequest) {
+    setShownRequest(request);
+    if (open) {
+      setSectionId(initialSectionId && findSection(initialSectionId) ? initialSectionId : FIRST_SECTION);
+      setQuery("");
+      setMinimized(startMinimized);
+      setPos(null);
+    }
+  }
+
   useEffect(() => {
     if (!open) return;
-    setSectionId(initialSectionId && findSection(initialSectionId) ? initialSectionId : FIRST_SECTION);
-    setQuery("");
-    setMinimized(startMinimized);
-    setPos(null);
     window.setTimeout(() => (startMinimized ? miniRef.current : searchRef.current)?.focus(), 0);
   }, [open, initialSectionId, openKey, startMinimized]);
 
@@ -155,7 +164,7 @@ export const HelpManual = ({
         {current.section.id === current.part.sections[0].id && (
           <p className="mt-2 text-sm leading-relaxed text-body dark:text-bodydark">{current.part.intro}</p>
         )}
-        <div className={minimized ? "" : "mt-4"}>
+        <div className={minimized && current.section.id !== current.part.sections[0].id ? "" : "mt-4"}>
           <ManualSectionView section={current.section} />
         </div>
       </div>
@@ -216,9 +225,6 @@ export const HelpManual = ({
             <LuX size={16} />
           </button>
         </div>
-        <p className="border-b border-stroke bg-white px-4 py-1.5 text-xs text-body dark:bg-boxdark dark:border-strokedark">
-          You can work in your study now. Drag this bar to move the window.
-        </p>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">{page}</div>
       </div>,
       document.body,

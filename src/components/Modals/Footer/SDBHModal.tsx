@@ -8,7 +8,7 @@ type SDBHModalProps = {
 
 const SDBHModal = ({ triggerClassName }: SDBHModalProps) => {
   return (
-    <CopyrightModal label="SDBH" title="Semantic Dictionary of Biblical Hebrew" triggerClassName={triggerClassName}>
+    <CopyrightModal label="Semantic Dictionary of Biblical Hebrew (SDBH)" title="Semantic Dictionary of Biblical Hebrew" triggerClassName={triggerClassName}>
       <p>
         Semantic domains are from the <a href="https://github.com/ubsicap/ubs-open-license" className="text-primary hover:underline">UBS Dictionary of Biblical Hebrew</a> by Reinier de Blois, © United Bible Societies, 2023, adapted from the <a href="https://semanticdictionary.org" className="text-primary hover:underline">Semantic Dictionary of Biblical Hebrew</a> © 2000–2023 United Bible Societies, available under <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en" className="text-primary hover:underline">CC BY-SA 4.0</a>.
       </p>

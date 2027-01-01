@@ -1,35 +1,31 @@
 import { useContext, useState, useRef, useEffect } from 'react';
 import { FormatContext } from '../index';
+import { ToolTip } from '../Toolbar/ToolbarButton';
+import LanguageLetters from './LanguageLetters';
 import { LanguageMode, NonEnglishDisplayMode } from "@/lib/types";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 
-const LANGUAGE_TOOLTIP: Record<LanguageMode, string> = {
-  [LanguageMode.English]: "English gloss",
-  [LanguageMode.Parallel]: "English and Hebrew side by side",
-  [LanguageMode.Hebrew]: "Hebrew",
-};
+/*
+  Which text the page shows, in the order the page shows them: the left side
+  (Hebrew), both side by side, or the right side (English). One is always lit.
 
-type DropdownOption = { label: string; value?: NonEnglishDisplayMode };
+  While a side is showing, an arrow on its button lists the texts it can show.
+  English has only the gloss for now, so no arrow. The middle button never has
+  one: it only shows both sides.
+*/
+const VIEWS = [
+  { mode: LanguageMode.Hebrew, letters: "א", name: "Hebrew" },
+  { mode: LanguageMode.Parallel, letters: "אA", name: "Hebrew and English" },
+  { mode: LanguageMode.English, letters: "A", name: "English" },
+];
 
-const getDropdownOptions = (mode: LanguageMode): DropdownOption[] => {
-  switch (mode) {
-    case LanguageMode.English:
-      return [{ label: "English Gloss" }];
-    case LanguageMode.Parallel:
-      return [
-        { value: NonEnglishDisplayMode.Hebrew, label: "English Gloss / Hebrew OHB" },
-        { value: NonEnglishDisplayMode.HebrewTransliteration, label: "English Gloss / Hebrew Transliteration" },
-      ];
-    case LanguageMode.Hebrew:
-      return [
-        { value: NonEnglishDisplayMode.Hebrew, label: "Hebrew OHB" },
-        { value: NonEnglishDisplayMode.HebrewTransliteration, label: "Transliteration" },
-      ];
-  }
-};
+const HEBREW_TEXTS = [
+  { value: NonEnglishDisplayMode.Hebrew, label: "Hebrew OHB" },
+  { value: NonEnglishDisplayMode.HebrewTransliteration, label: "Transliteration" },
+];
 
 const Chevron = () => (
-  <svg width="10" height="6" viewBox="0 0 10 6" className="opacity-60">
+  <svg width="8" height="5" viewBox="0 0 10 6" className="opacity-60" aria-hidden="true">
     <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
   </svg>
 );
@@ -45,118 +41,92 @@ const LanguageSwitcher = () => {
     ctxInViewMode,
   } = useContext(FormatContext);
 
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) {
-        setDropdownOpen(false);
+        setMenuOpen(false);
       }
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const handleSwitcherClick = (mode: LanguageMode) => {
-    if (mode !== ctxLanguageMode) {
-      ctxStudyMetadata.lang = mode;
-      if (!ctxInViewMode) {
-        updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
-      }
-      ctxSetLanguageMode(mode);
+  const save = () => {
+    if (!ctxInViewMode) {
+      updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
     }
   };
 
-  const handleOptionClick = (opt: DropdownOption) => {
-    if (opt.value !== undefined && opt.value !== ctxNonEnglishDisplayMode) {
-      ctxStudyMetadata.nonEnglishDisplayMode = opt.value;
-      if (!ctxInViewMode) {
-        updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
-      }
-      ctxSetNonEnglishDisplayMode(opt.value);
-    }
-    setDropdownOpen(false);
+  const showView = (mode: LanguageMode) => {
+    setMenuOpen(false);
+    if (mode === ctxLanguageMode) return;
+    ctxStudyMetadata.lang = mode;
+    ctxSetLanguageMode(mode);
+    save();
   };
 
-  // Clicking the label area: switch mode, close any open dropdown
-  const handleMainClick = (mode: LanguageMode) => {
-    handleSwitcherClick(mode);
-    setDropdownOpen(false);
-  };
-
-  // Clicking the chevron area: switch mode if needed, then toggle dropdown
-  const handleChevronClick = (mode: LanguageMode) => {
-    handleSwitcherClick(mode);
-    const opts = getDropdownOptions(mode);
-    if (opts.length > 0) {
-      setDropdownOpen((prev) => !prev);
-    } else {
-      setDropdownOpen(false);
-    }
-  };
-
-  const activeClass = "bg-[#FFFFFF] font-bold";
-  const hoverClass = "hover:bg-[#E6E6E6]";
-  const options = getDropdownOptions(ctxLanguageMode);
-
-  const renderLangButton = (
-    mode: LanguageMode,
-    label: string,
-    outerClass: string,
-    labelRoundClass: string,
-    chevronRoundClass: string = "",
-  ) => {
-    const isActive = ctxLanguageMode === mode;
-    return (
-      <div className={`flex items-stretch ${outerClass}`}>
-        <span
-          data-tour={`lang-${LanguageMode[mode]}`}
-          title={LANGUAGE_TOOLTIP[mode]}
-          onClick={() => handleMainClick(mode)}
-          className={`flex items-center pl-[14px] pr-[6px] py-[6px] cursor-pointer select-none transition-colors ${hoverClass} ${labelRoundClass} ${isActive ? activeClass : ""}`}
-        >
-          {label}
-        </span>
-        <span
-          data-tour={`lang-chevron-${LanguageMode[mode]}`}
-          title={mode === LanguageMode.English ? undefined : "Show the Hebrew text or a transliteration"}
-          onClick={(e) => { e.stopPropagation(); handleChevronClick(mode); }}
-          className={`flex items-center justify-center w-[14px] py-[6px] cursor-pointer select-none transition-colors border-l border-l-transparent ${hoverClass} ${chevronRoundClass} ${isActive ? activeClass : ""}`}
-        >
-          <Chevron />
-        </span>
-      </div>
-    );
+  const chooseHebrewText = (value: NonEnglishDisplayMode) => {
+    setMenuOpen(false);
+    ctxStudyMetadata.nonEnglishDisplayMode = value;
+    ctxSetNonEnglishDisplayMode(value);
+    save();
   };
 
   return (
     <div className="relative" ref={ref} data-tour="language-switcher">
-      <label
-        htmlFor="toggleLang"
-        className="flex cursor-pointer select-none items-center ml-2"
-      >
-        <div className="flex flex-row rounded-[5px] bg-[#F2F2F2] border-[2px] border-[#D9D9D9] place-content-around items-center">
-          {renderLangButton(LanguageMode.English,  "A",  "rounded-tl-[5px] rounded-bl-[5px] border-r-2 border-r-[#D9D9D9]", "rounded-tl-[5px] rounded-bl-[5px]")}
-          {renderLangButton(LanguageMode.Parallel, "Aא", "", "")}
-          {renderLangButton(LanguageMode.Hebrew,   "א",  "rounded-tr-[5px] rounded-br-[5px] border-l-2 border-l-[#D9D9D9]", "", "rounded-tr-[5px] rounded-br-[5px]")}
-        </div>
-      </label>
+      <div role="group" aria-label="Language" className="flex items-center gap-1 max-[1420px]:gap-0">
+        {VIEWS.map(({ mode, letters, name }) => {
+          const isOn = ctxLanguageMode === mode;
+          const hasMenu = mode === LanguageMode.Hebrew && ctxLanguageMode !== LanguageMode.English;
+          return (
+            // The same square as every toolbar button, arrow included.
+            <div key={mode} className={`flex h-9 w-9 items-stretch rounded-md ${isOn ? "bg-primary/10 text-primary" : ""}`}>
+              <div className="group relative flex flex-1">
+                <button
+                  type="button"
+                  data-tour={`lang-${LanguageMode[mode]}`}
+                  aria-label={name}
+                  aria-pressed={isOn}
+                  onClick={() => showView(mode)}
+                  className={`flex flex-1 items-center justify-center rounded-md text-xl leading-none hover:text-primary ${hasMenu ? "pl-1" : ""}`}
+                >
+                  <LanguageLetters letters={letters} />
+                </button>
+                {!menuOpen && <ToolTip wrap text={name} />}
+              </div>
+              {hasMenu && (
+                <button
+                  type="button"
+                  data-tour={`lang-chevron-${LanguageMode[mode]}`}
+                  title="Show the Hebrew text or a transliteration"
+                  aria-label={`${name} text options`}
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen((open) => !open)}
+                  className="flex w-3.5 shrink-0 items-center rounded-md pl-0.5 hover:text-primary"
+                >
+                  <Chevron />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
 
-      {dropdownOpen && (
-        <div data-tour="language-dropdown" className={`absolute top-full mt-1 z-50 min-w-[280px] rounded-md border border-[#D9D9D9] bg-white py-1 shadow-lg ${ctxLanguageMode === LanguageMode.English ? "left-0" : "right-0"}`}>
-          {options.map((opt) => (
+      {menuOpen && (
+        <div data-tour="language-dropdown" className="absolute left-0 top-full z-50 mt-1 min-w-[170px] rounded-md border border-stroke bg-white py-1 shadow-card">
+          {HEBREW_TEXTS.map(({ value, label }) => (
             <button
-              key={opt.label}
+              key={label}
               type="button"
-              onClick={() => handleOptionClick(opt)}
+              onClick={() => chooseHebrewText(value)}
               className={`block w-full px-4 py-2 text-left text-sm transition-colors ${
-                (opt.value === ctxNonEnglishDisplayMode) || (ctxLanguageMode === LanguageMode.English)
-                  ? "bg-[#F2F2F2] font-semibold text-slate-900"
-                  : "text-slate-900 hover:bg-[#F2F2F2]"
+                value === ctxNonEnglishDisplayMode ? "bg-primary/10 font-medium text-primary" : "hover:bg-whiter hover:text-primary"
               }`}
             >
-              {opt.label}
+              {label}
             </button>
           ))}
         </div>

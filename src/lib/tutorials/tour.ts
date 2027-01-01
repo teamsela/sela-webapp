@@ -577,8 +577,7 @@ export type TourDefinition = {
   id: string;
   steps: TourStep[];
   /**
-    The last card's buttons. "copy": Restart, Keep exploring, Copy to My
-    Studies. "next": Restart, More tutorials, Start your own study.
+    The last card's buttons. "simple": Restart, Keep exploring. "next": Restart, More tutorials, Start your own study.
   */
-  finish: "copy" | "next";
+  finish: "simple" | "next";
 };

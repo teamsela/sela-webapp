@@ -33,6 +33,12 @@ export enum NonEnglishDisplayMode {
     HebrewTransliteration
 }
 
+/** What the Hebrew side shows for a display setting. */
+export const nonEnglishTextMode = (mode: NonEnglishDisplayMode) =>
+  mode === NonEnglishDisplayMode.Transliteration || mode === NonEnglishDisplayMode.HebrewTransliteration
+    ? "transliteration"
+    : "hebrew";
+
 export interface ColorPickerProps {
     colorAction: ColorActionType,
     setSelectedColor: (arg: string) => void;

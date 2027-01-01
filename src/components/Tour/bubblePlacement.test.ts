@@ -71,6 +71,15 @@ describe("placeBubble", () => {
     expect(s).toMatchObject({ top: 160, left: 1280 - EDGE - BUBBLE_WIDTH });
   });
 
+  it("covers part of a strophe rather than the whole of a button in it", () => {
+    // Hebrew in the middle of the screen: the strophe's button is at its left.
+    const strophe = { top: 430, left: 345, width: 590, height: 294 };
+    const above = { top: 144, left: 345, width: 590, height: 276 };
+    const button = { top: 438, left: 352, width: 22, height: 28 };
+    const s = placeBubble({ ...base, rtl: true, place: button, anchor: button, avoid: [above, strophe, button], bubbleHeight: 308 });
+    expect(s.left).toBe(1280 - EDGE - BUBBLE_WIDTH);
+  });
+
   it("centres in the space left of an open side panel", () => {
     const s = placeBubble({ ...base, panelOpen: true, rightLimit: 800 });
     expect(s.left).toBe(400);

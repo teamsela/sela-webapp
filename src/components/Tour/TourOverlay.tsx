@@ -136,8 +136,9 @@ const TourOverlay = ({ target, title, body, checklist, progress, done, clearance
   const [avoid, setAvoid] = useState<Rect[]>([]);
   useTourTick(() => {
     // The target's own pieces too (a word and a button far apart are kept
-    // clear of one by one, not as the area between them).
-    const next = keepClear ? measure([keepClear, target].filter(Boolean).join(", "), false).boxes : [];
+    // clear of one by one, not as the area between them; nor is a button
+    // folded into the strophe it is in).
+    const next = keepClear ? measure([keepClear, target].filter(Boolean).join(", "), false, false).boxes : [];
     setAvoid((prev) => (prev.length === next.length && prev.every((r, i) => sameRect(r, next[i])) ? prev : next));
   }, true, [keepClear, target]);
   // "over" steps: where the element the bubble sits on is.

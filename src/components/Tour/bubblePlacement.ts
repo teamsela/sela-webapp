@@ -53,12 +53,15 @@ export type PlacementInput = {
   reserveBottom?: number;
 };
 
-/** How much of these boxes a bubble at (top, left) would cover. */
+/**
+ * How much of these boxes a bubble at (top, left) would cover, each box as a
+ * share of itself: hiding a whole button is worse than hiding part of a strophe.
+ */
 const coverage = (keep: Rect[], top: number, left: number, h: number) =>
   keep.reduce((sum, r) => {
     const x = Math.min(left + BUBBLE_WIDTH, r.left + r.width + PAD) - Math.max(left, r.left - PAD);
     const y = Math.min(top + h, r.top + r.height + PAD) - Math.max(top, r.top - PAD);
-    return sum + Math.max(0, x) * Math.max(0, y);
+    return sum + (Math.max(0, x) * Math.max(0, y)) / ((r.width + 2 * PAD) * (r.height + 2 * PAD));
   }, 0);
 
 export function placeBubble(p: PlacementInput): CSSProperties {

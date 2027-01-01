@@ -99,7 +99,9 @@ const Title = ({ study }:{
             {isEditing ? (
                 <div>
                     <input
-                        className="text-title-sm"
+                        // As for the strophe and stanza headings. Pulled out by its border and
+                        // padding, so the title doesn't move when clicked.
+                        className="-mx-[9px] rounded border border-primary bg-transparent px-2 text-lg leading-7 outline-none"
                         type="text"
                         value={title}
                         size={Math.floor(window.innerWidth/50)}
@@ -111,7 +113,7 @@ const Title = ({ study }:{
             ) : (
                 <div className="flex">
                     <h1 
-                        className="text-title-sm whitespace-nowrap overflow-hidden text-ellipsis"
+                        className="truncate text-lg leading-7"
                         onClick={handleEditClick}
                     >
                         {truncateString(title, maxTitleLength)}

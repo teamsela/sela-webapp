@@ -42,9 +42,16 @@ export const MANUAL_ICONS = [
   "stanza-new",
   "stanza-prev",
   "stanza-next",
+  "stanza-side",
+  "stanza-stack",
+  "width-compact",
+  "width-full",
   "undo",
   "redo",
-  "reader",
+  "lang-hebrew",
+  "lang-both",
+  "lang-english",
+  "lang-arrow",
   "heading",
   "select",
   "collapse",
@@ -182,10 +189,10 @@ export const MANUAL: ManualPart[] = [
             title: "How do I collapse a strophe or stanza?",
             icon: "collapse",
             steps: [
-              "Click {{collapse}} at the top corner of the strophe (for a stanza, the sideways arrow at its top).",
+              "Click {{collapse}} at the top corner of the strophe (for a stanza, the arrow at its top).",
               "Click it again to expand.",
             ],
-            result: "It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.",
+            result: "It folds up to save space, but still shows its heading. A stanza collapsed beside others is only a narrow column. Nothing is deleted.",
             keywords: ["hide", "fold", "chevron", "expand"],
           },
           {
@@ -228,21 +235,8 @@ export const MANUAL: ManualPart[] = [
     id: "toolbar",
     title: "Toolbar",
     intro:
-      "The buttons above the passage. Select first, then click. A greyed-out button can't act on your selection: hover over or tap it to see why.",
+      "The buttons above the passage. To change words or strophes, select them first, then click. A greyed-out button can't act on your selection: hover over or tap it to see why.",
     sections: [
-      {
-        id: "zoom",
-        title: "Zoom",
-        topics: [
-          {
-            id: "zoom",
-            title: "How do I zoom in or out?",
-            steps: ["Click + or − to change the size by 5%.", "Or click the percentage and pick 25% to 200%."],
-            result: "Only the passage changes size; the toolbar and panels stay the same.",
-            keywords: ["zoom", "scale", "size", "enlarge", "reduce"],
-          },
-        ],
-      },
       {
         id: "undo-redo",
         title: "Undo and Redo",
@@ -258,12 +252,12 @@ export const MANUAL: ManualPart[] = [
               "Each color you pick is its own step.",
               "Undo also brings back colors removed by Smart Highlight, {{clear}} Clear color or {{clear-all}} Clear workspace color, letter colors included.",
               "Undoing a merge splits the strophes or stanzas again and puts their headings back.",
-              "Undo and Redo leave the display as it is: language, word boxes and zoom.",
+              "Undo and Redo leave the display as it is: language, word boxes, stanza layout, text width and zoom.",
               "If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.",
               "Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.",
             ],
             needs: "A change to undo.",
-            keywords: ["undo", "mistake", "revert", "back"],
+            keywords: ["undo", "history", "mistake", "revert", "back"],
           },
           {
             id: "redo",
@@ -273,7 +267,84 @@ export const MANUAL: ManualPart[] = [
             steps: ["Click {{redo}} Redo. Each click puts back one change you undid."],
             details: ["Making a new change after Undo clears what Redo could put back."],
             needs: "A change you just undid.",
-            keywords: ["redo", "forward"],
+            keywords: ["redo", "history", "forward"],
+          },
+        ],
+      },
+      {
+        id: "display",
+        title: "Display",
+        intro: ["These only change how the passage looks, never where a line, strophe or stanza starts."],
+        topics: [
+          {
+            id: "zoom",
+            title: "How do I zoom in or out?",
+            steps: ["Click + or − to change the size by 5%.", "Or click the percentage and pick 25% to 200%."],
+            result: "Only the passage changes size; the toolbar and the Smart Tools panel stay the same. The strophe and stanza buttons and plain borders shrink with it but never grow past their normal size. A border you colored grows too.",
+            keywords: ["zoom", "scale", "size", "enlarge", "reduce"],
+          },
+          {
+            id: "stanza-stack",
+            title: "How do I stack stanzas vertically or horizontally?",
+            icon: "stanza-stack",
+            button: "Stanza layout",
+            steps: ["Click the stanza layout button. Its icon shows the layout in use: {{stanza-side}} horizontally (side by side) or {{stanza-stack}} vertically (one below the other)."],
+            result: "Horizontally (how a study starts), you can compare stanzas. Vertically, you can read straight down the passage.",
+            details: [
+              "Stacked horizontally in Hebrew, the first stanza is on the right.",
+              "In Parallel, stanzas always stack vertically. Your choice returns when you go back to one language.",
+            ],
+            needs: "Only one language showing, and at least two stanzas.",
+            keywords: ["vertical", "horizontal", "side by side", "stack", "columns", "rows", "layout"],
+          },
+          {
+            id: "text-width",
+            title: "How do I make the passage wider or narrower?",
+            icon: "width-compact",
+            button: "Text width",
+            steps: ["Click {{width-compact}} for full width, and {{width-full}} to go back to compact.", "For any width in between, drag the left or right edge of a stanza; it turns yellow under the mouse. To reset it, click {{width-full}} or double-click the edge."],
+            result: "The whole passage takes the new width, and it is saved with the study. With a wide passage and a smaller zoom you can see much of a chapter at once.",
+            details: [
+              "With stanzas stacked horizontally, full width shares the screen equally among them, if they fit. Drag any open stanza's edge to change them all together; the row stops when it fills the screen. Dragging the outer edge of the first or last one moves both ends of the row; at the edge of the screen it becomes full width.",
+              "Lines of poetry never break. A wider passage only gives them more white space, and it can't get narrower than its longest line.",
+              "The Smart Tools panel (it opens on the right when you click Layer, Structure, Motif, Syntax or Sounds) pushes the passage inward as you drag it wider. Lines of poetry can't shrink, so the panel stops at the longest one; pull further to go past it.",
+            ],
+            needs: "Dragging needs a screen wider than a phone's.",
+            keywords: ["width", "resize", "drag", "wide", "full screen", "whole chapter", "margins", "reset", "default"],
+          },
+          {
+            id: "wrap",
+            title: "Why do some lines wrap and others not?",
+            steps: [],
+            result: "In poetry each line stays on one row, and the boxes are as wide as the longest. Any verse divided into lines counts as poetry, and so does every verse in Psalms, Proverbs, Song of Songs and Lamentations. Narrative wraps at a comfortable reading width.",
+            details: [
+              "To keep part of a long verse on its own row, divide it with {{line-new}} New line.",
+              "When poetry is wider than the screen, scroll sideways. The strophe and stanza buttons stay in reach, and collapsing a wide strophe gives its room back.",
+              "On a phone every line wraps. In poetry, an indented row is the rest of the line above, not a new line.",
+            ],
+            keywords: ["wrap", "word wrap", "reader view", "read mode", "paragraph", "verse by verse", "scroll", "width"],
+          },
+        ],
+      },
+      {
+        id: "language-display",
+        title: "Language",
+        intro: ["Three buttons choose which text is shown. They never change the study."],
+        topics: [
+          {
+            id: "language",
+            title: "How do I switch between English and Hebrew?",
+            icon: "lang-both",
+            steps: [
+              "Click {{lang-hebrew}} Hebrew, {{lang-both}} both side by side, or {{lang-english}} English.",
+              "With the Hebrew showing, click the arrow {{lang-arrow}} on the {{lang-hebrew}} button to choose Hebrew text or a transliteration.",
+            ],
+            result: "Your colors and divisions are the same in every view.",
+            details: [
+              "No arrow on {{lang-hebrew}}? It shows only while the Hebrew is on screen.",
+              "Sound, letter and affix highlights show only in the Hebrew or transliteration.",
+            ],
+            keywords: ["english", "hebrew", "parallel", "side by side", "both", "transliteration", "OHB", "language"],
           },
         ],
       },
@@ -406,13 +477,13 @@ export const MANUAL: ManualPart[] = [
             icon: "gloss",
             button: "Edit English gloss",
             steps: [
-              "Switch to the English view (A).",
+              "Switch to the English view: click {{lang-english}}.",
               "Click one word.",
               "Click {{gloss}} Edit English gloss.",
               "Type, then press Enter to save (Esc cancels).",
             ],
             result: "The new gloss shows in this study only. The Hebrew never changes.",
-            needs: "One word selected, in the English view (A).",
+            needs: "One word selected, in the English view {{lang-english}}.",
             keywords: ["translation", "edit english"],
           },
         ],
@@ -546,7 +617,6 @@ export const MANUAL: ManualPart[] = [
             ],
             result: "The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it.",
             details: [
-              "In Parallel, the heading shows on both sides as you type.",
               "To remove a heading, click it, delete the text and press Enter.",
               "Each layer has its own strophe headings.",
               "Merging strophes joins their headings with \" | \".",
@@ -562,7 +632,7 @@ export const MANUAL: ManualPart[] = [
         intro: [
           "A stanza is a larger section of one or more strophes, marked by a bigger shift in theme, image or speaker. It shows as a grey box, with room for a heading at the top.",
           "Stanza buttons move whole strophes, so first make at least two strophes.",
-          "In the A and א views stanzas sit side by side; in Aא they stack.",
+          "With one language showing, stanzas stack horizontally, or vertically if you choose. With both, they always stack vertically.",
         ],
         significance: [
           "A stanza is a larger collection of related ideas: a group of strophes that belong together.",
@@ -575,15 +645,15 @@ export const MANUAL: ManualPart[] = [
             icon: "stanza-new",
             button: "New stanza",
             steps: [
-              "Click {{select}} on each strophe that belongs in the new stanza (adjacent strophes).",
+              "Click {{select}} on the strophe where the new stanza should start.",
               "Click {{stanza-new}} New stanza.",
             ],
-            result: "Those strophes move into a new grey box.",
+            result: "That strophe and the ones after it in the stanza move into a new grey box.",
             details: [
-              "Only the selected strophes move. Strophes after them become a separate stanza.",
+              "To move only some strophes, select each of them (they must be next to each other). Any after them become a separate stanza.",
               "Selecting a word also works: its strophe is used.",
             ],
-            needs: "A strophe or a word in it, and at least two strophes in the passage.",
+            needs: "A strophe that isn't the first in its stanza, or a word in it.",
             keywords: ["split stanza", "section", "divide", "column"],
           },
           {
@@ -598,7 +668,7 @@ export const MANUAL: ManualPart[] = [
             result: "The whole stanza joins the one before. Headings are joined with \" | \".",
             details: [
               "The selected strophe and those before it move; later strophes stay as their own stanza.",
-              "In the Hebrew view (א) the two merge buttons swap sides, following the right-to-left text.",
+              "In the Hebrew view {{lang-hebrew}} the two merge buttons swap sides, following the right-to-left text.",
             ],
             needs: "A strophe not in the first stanza.",
             keywords: ["combine stanzas", "join stanzas", "merge"],
@@ -624,47 +694,13 @@ export const MANUAL: ManualPart[] = [
               "Point to the space at the top of the stanza, just above its first strophe, and click \"Add stanza heading...\".",
               "Type the heading, then press Enter (or click outside) to save. Esc cancels.",
             ],
-            result: "The heading shows at the top of the stanza, even when it is collapsed. Click it to edit.",
+            result: "The heading shows at the top of the stanza, and in its bar when it is collapsed in Parallel or with stanzas stacked vertically. Click it to edit.",
             details: [
               "To remove a heading, click it, delete the text and press Enter.",
               "Each layer has its own stanza headings.",
               "Merging stanzas keeps both headings, joined with \" | \".",
             ],
             keywords: ["title", "label", "name stanza", "stanza title"],
-          },
-        ],
-      },
-      {
-        id: "view-options",
-        title: "Reader View",
-        intro: ["The button at the right end of the toolbar changes the view, not the study."],
-        topics: [
-          {
-            id: "reader",
-            title: "How do I read the passage as plain text?",
-            icon: "reader",
-            button: "Reader view",
-            steps: ["Click {{reader}} Reader view. Click again to return."],
-            result: "The passage follows the translation's own line and paragraph breaks, with stanzas stacked.",
-            keywords: ["read mode", "readme", "book", "paragraph"],
-          },
-        ],
-      },
-      {
-        id: "language-display",
-        title: "Language Display",
-        intro: ["The A, Aא and א buttons change which text is shown, not the study."],
-        topics: [
-          {
-            id: "language",
-            title: "How do I switch between English and Hebrew?",
-            steps: [
-              "Click A (English), Aא (both) or א (Hebrew).",
-              "Click the arrow beside Aא or א to show Hebrew text or a transliteration.",
-            ],
-            result: "Your colors and divisions are the same in every view.",
-            details: ["Sound, letter and affix highlights show only in the Hebrew or transliteration."],
-            keywords: ["english", "hebrew", "parallel", "transliteration", "OHB", "language"],
           },
         ],
       },
@@ -676,7 +712,7 @@ export const MANUAL: ManualPart[] = [
     id: "smart-tools",
     title: "Smart Tools",
     intro:
-      "The panel that opens when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize. Each tool has its own part below.",
+      "The Smart Tools panel opens on the right when you click Layer, Structure, Motif, Syntax or Sounds at the top. Click the tab again to close it; drag its left edge to resize. Each tool has its own part below.",
     sections: [
       {
         id: "how-smart-tools-work",
@@ -691,7 +727,7 @@ export const MANUAL: ManualPart[] = [
               "Color them with {{fill}} {{border}} {{font}} in the toolbar.",
               "Click the label again to deselect.",
             ],
-            result: "Once all its words share a color, the label shows that color, so the panel works as your legend.",
+            result: "Once all its words share a color, the label shows that color, so the Smart Tools panel works as your legend.",
             keywords: ["chip", "label", "count", "select"],
           },
           {
@@ -1269,7 +1305,7 @@ export const MANUAL: ManualPart[] = [
             id: "affixes-use",
             title: "How do I highlight affix letters?",
             steps: [
-              "Switch to the Aא or א view.",
+              "Show the Hebrew: click {{lang-hebrew}} or {{lang-both}}.",
               "Open Syntax > PGN Hebrew Affixes.",
               "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
             ],
@@ -1328,7 +1364,7 @@ export const MANUAL: ManualPart[] = [
             id: "sound-use",
             title: "How do I find sound patterns?",
             steps: [
-              "Switch to a Hebrew or transliteration view.",
+              "Show the Hebrew or a transliteration: click {{lang-hebrew}} or {{lang-both}}.",
               "Open Sounds > Hebrew Sound Distribution.",
               "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
             ],
@@ -1353,7 +1389,7 @@ export const MANUAL: ManualPart[] = [
             id: "letters-use",
             title: "How do I find letter patterns?",
             steps: [
-              "Switch to the Aא or א view.",
+              "Show the Hebrew: click {{lang-hebrew}} or {{lang-both}}.",
               "Open Sounds > Hebrew Letters Distribution.",
               "Click the labels you want, then Smart Highlight. With no label selected, it highlights them all. Clear Highlight removes them.",
             ],
