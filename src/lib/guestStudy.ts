@@ -1,4 +1,5 @@
-import type { LayerDef, StudyData, StudyMetadata } from "./data";
+import type { LayerDef, StudyData, StudyMetadata, WordMap, WordProps } from "./data";
+import { chapterStanzas } from "./newStudy";
 import { parsePassageInfo } from "./utils";
 
 /*
@@ -29,14 +30,14 @@ export const readGuestPassage = (params: {
   return { book, passage: passage.trim() };
 };
 
-export const createGuestStudy = (book: string, passage: string): StudyData => ({
+export const createGuestStudy = (book: string, passage: string, bibleData: WordProps[] = []): StudyData => ({
   id: GUEST_STUDY_ID,
   name: "Guest Study",
   owner: undefined,
   book,
   passage,
   public: false,
-  metadata: { words: {} },
+  metadata: { words: chapterStanzas(bibleData) },
   notes: "",
 });
 
@@ -91,11 +92,11 @@ export const clearGuestWork = (): void => {
 
 /**
   Whether the study holds anything a guest would mind losing (not just zoom or
-  language). `newLayers` are the layers a new study starts with.
+  language). `newLayers` and `newWords` are what a new study starts with.
 */
-export const hasGuestWork = (metadata: StudyMetadata, notes: string, newLayers: LayerDef[]): boolean =>
+export const hasGuestWork = (metadata: StudyMetadata, notes: string, newLayers: LayerDef[], newWords: WordMap = {}): boolean =>
   [metadata.words, ...Object.values(metadata.layerWordMaps ?? {})].some((words) =>
-    Object.values(words ?? {}).some((word) => JSON.stringify(word) !== "{}"),
+    Object.entries(words ?? {}).some(([id, word]) => !["{}", JSON.stringify(newWords[Number(id)])].includes(JSON.stringify(word))),
   ) ||
   JSON.stringify(metadata.layerDefs ?? newLayers) !== JSON.stringify(newLayers) ||
   notes !== "";

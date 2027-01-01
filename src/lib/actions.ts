@@ -15,6 +15,7 @@ import { StudyData, PassageData, PassageStaticData, StudyMetadata, WordProps, Fe
 import { transliterateHebrew } from './transliterate';
 import { sanitizeStudyNotes } from './richText';
 import { readGuestPassage, type GuestWork } from './guestStudy';
+import { chapterStanzas } from './newStudy';
 
 const SORT_COLUMNS = {
   name: study.name,
@@ -202,12 +203,25 @@ export async function deleteStudy(studyId: string) {
   }
 }
 
+/** What a new study starts with. Without the passage's words it starts undivided, rather than not at all. */
+async function newStudyMetadata(passage: string, book: string): Promise<StudyMetadata> {
+  try {
+    const passageInfo = parsePassageInfo(passage, book);
+    if (passageInfo instanceof Error || passageInfo.startChapter === passageInfo.endChapter) return { words: {} };
+    return { words: chapterStanzas(await getBibleData(book, passage)) };
+  } catch (error) {
+    console.error('Failed to divide the new study by chapter:', error);
+    return { words: {} };
+  }
+}
+
 export async function createStudy(passage: string, book: string) {
   const user = await currentUser();
 
   let newId: string | null = null;
 
   if (user) {
+    const metadata = await newStudyMetadata(passage, book);
     try {
       const [record] = await db
         .insert(study)
@@ -217,7 +231,7 @@ export async function createStudy(passage: string, book: string) {
           passage: passage,
           book: book,
           owner: user.id,
-          metadata: { words: {} },
+          metadata,
           public: false,
           model: false,
           starred: false,

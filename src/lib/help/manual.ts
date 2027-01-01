@@ -140,7 +140,7 @@ export const MANUAL: ManualPart[] = [
           "Line: one row of boxes (a poetic line).",
           "Strophe: a white box of lines that belong together.",
           "Stanza: a grey box of strophes.",
-          "A new study is one strophe in one stanza. Divide it with the toolbar's Line, Strophe and Stanza buttons.",
+          "A new study is one strophe in one stanza, or one stanza for each chapter if the passage has several. Divide it with the toolbar's Line, Strophe and Stanza buttons.",
         ],
         significance: [
           "One box = one Hebrew word, so you see the Hebrew as it really is, even when you read the English. A gloss of several English words, such as \"and he will be\", is still one Hebrew word ([[he:וְהָיָה]], Ps 1:3), so the box count is the true word count.",

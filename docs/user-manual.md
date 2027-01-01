@@ -18,7 +18,7 @@ Strophe: a white box of lines that belong together.
 
 Stanza: a grey box of strophes.
 
-A new study is one strophe in one stanza. Divide it with the toolbar's Line, Strophe and Stanza buttons.
+A new study is one strophe in one stanza, or one stanza for each chapter if the passage has several. Divide it with the toolbar's Line, Strophe and Stanza buttons.
 
 #### Why it matters
 

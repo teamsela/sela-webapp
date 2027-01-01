@@ -67,4 +67,14 @@ describe("guest work kept through sign-in", () => {
     expect(hasGuestWork({ ...blank, layerDefs: [{ ...layers[0], name: "A" }] }, "", layers)).toBe(true);
     expect(hasGuestWork(blank, work.notes, layers)).toBe(true);
   });
+
+  it("doesn't count the stanzas a passage of several chapters starts with", () => {
+    const layers = [{ id: 0, name: "Default" }] as any;
+    const bibleData = [1, 2, 3].map((wordId) => ({ wordId, chapter: wordId < 3 ? 1 : 2 })) as any;
+    const { metadata } = createGuestStudy("psalms", "1-2", bibleData);
+    expect(metadata.words).toEqual({ 3: { stanzaDiv: true, stropheDiv: true } });
+    expect(hasGuestWork(metadata, "", layers, metadata.words)).toBe(false);
+    const merged = { words: { 1: { stanzaDiv: true } } } as unknown as StudyMetadata;
+    expect(hasGuestWork(merged, "", layers, metadata.words)).toBe(true);
+  });
 });

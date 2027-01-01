@@ -29,6 +29,7 @@ import { useIsPhone } from "./Passage/useIsPhone";
 import type { ReadingWidth } from "./Passage/readingWidth";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 import { hasGuestWork, keepGuestWork } from "@/lib/guestStudy";
+import { chapterStanzas } from "@/lib/newStudy";
 
 export const DEFAULT_SCALE_VALUE: number = 1;
 export { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR } from "@/lib/colors";
@@ -830,11 +831,11 @@ const StudyPane = ({
   useEffect(() => {
     if (!isGuest) return;
     const warn = (event: BeforeUnloadEvent) => {
-      if (hasGuestWork(studyMetadata, studyNotes, [INITIAL_LAYER_DEF])) event.preventDefault();
+      if (hasGuestWork(studyMetadata, studyNotes, [INITIAL_LAYER_DEF], chapterStanzas(passageData.bibleData))) event.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [isGuest, studyMetadata, studyNotes]);
+  }, [isGuest, studyMetadata, studyNotes, passageData.bibleData]);
 
   /*
     Practice mode: the tutorial saves the study state at the start of each step

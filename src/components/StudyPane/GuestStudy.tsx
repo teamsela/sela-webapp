@@ -7,7 +7,7 @@ import type { WordProps } from "@/lib/data";
 import { clearGuestWork, createGuestStudy, readGuestWork } from "@/lib/guestStudy";
 
 /*
-  A guest's study: blank, unless they left this passage for the sign-in page
+  A guest's study: new, unless they left this passage for the sign-in page
   and came back without signing in, which puts their work back.
 */
 export default function GuestStudy({ book, passage, bibleData }: {
@@ -17,7 +17,7 @@ export default function GuestStudy({ book, passage, bibleData }: {
 }) {
   // The guest layout shows its loader first, so this only runs in the browser.
   const [study] = useState(() => {
-    const blank = createGuestStudy(book, passage);
+    const blank = createGuestStudy(book, passage, bibleData);
     const kept = readGuestWork();
     return kept?.book === book && kept.passage === passage
       ? { ...blank, metadata: kept.metadata, notes: kept.notes }
