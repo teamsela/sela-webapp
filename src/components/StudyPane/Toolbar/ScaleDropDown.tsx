@@ -14,6 +14,14 @@ const ScaleDropDown = ({setScaleValue}: {
   const [fitScreen, setFitScreen] = useState(false);
   const [displayScaleLevel, setDisplayScaleLevel] = useState(`${Math.round(ctxScaleValue * 100)}%`); 
 
+  // The zoom can also change from outside (the sample study fits itself to the screen).
+  const shownScale = useRef(ctxScaleValue);
+  useEffect(() => {
+    if (shownScale.current === ctxScaleValue) return;
+    shownScale.current = ctxScaleValue;
+    setDisplayScaleLevel(`${Math.round(ctxScaleValue * 100)}%`);
+  }, [ctxScaleValue]);
+
   const trigger = useRef<any>(null);
   const dropdown = useRef<any>(null);
 
@@ -69,6 +77,7 @@ const ScaleDropDown = ({setScaleValue}: {
   });
 
   const setScaleValueAndScalePassage = (scale:number) => {
+    shownScale.current = scale;
     setScaleValue(scale);
 
     // persist the scale value in the database
