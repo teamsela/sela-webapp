@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { FaBible } from "react-icons/fa";
 
 import { StudyData } from '@/lib/data';
@@ -12,6 +14,9 @@ import Title from "./Title";
 import Toolbar from "../Toolbar";
 import { ScrollRow } from "../Toolbar/ScrollRow";
 import { BoxDisplayConfig, InfoPaneActionType } from "@/lib/types";
+
+// The export window (and its PowerPoint and Word code) loads only when it is opened.
+const ExportDialog = dynamic(() => import("../Export/ExportDialog"), { ssr: false });
 
 const Header = ({
   study,
@@ -41,6 +46,7 @@ const Header = ({
   onGuestAuth?: () => boolean;
 }) => {
 
+  const [exportOpen, setExportOpen] = useState(false);
   const capitalizedBook = study.book.charAt(0).toUpperCase() + study.book.slice(1);
 
   const logo = <Image width={40} height={40} src={"/images/logo/logo-icon.svg"} alt="Logo" />;
@@ -82,7 +88,8 @@ const Header = ({
 
               {/* Settings (Hebrew font, export, account) — replaces the Clerk avatar.
                   Guests and visitors to the sample study see a "Not saved" button instead. */}
-              <SettingsMenu isGuest={isGuest} isSample={isDemo} onGuestAuth={onGuestAuth} />
+              <SettingsMenu isGuest={isGuest} isSample={isDemo} onGuestAuth={onGuestAuth} onExport={() => setExportOpen(true)} />
+              {exportOpen && <ExportDialog study={study} onClose={() => setExportOpen(false)} />}
           </div>
         </div>
       </ScrollRow>

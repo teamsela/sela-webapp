@@ -3,7 +3,7 @@ import React, { useContext, useState } from "react";
 import { UndoBtn, RedoBtn, ColorActionBtn, ClearFormatBtn, 
   IndentBtn, UniformWidthBtn, StructureUpdateBtn, CloneStudyBtn, 
   ClearAllFormatBtn, EditWordBtn, BoxlessBtn,
-  StanzaLayoutBtn, TextWidthBtn} from "./Buttons";
+  StanzaLayoutBtn, LegendBtn, TextWidthBtn} from "./Buttons";
 import ScaleDropDown from "./ScaleDropDown";
 import { ScrollRow } from "./ScrollRow";
 import { FormatContext } from '../index';
@@ -111,6 +111,7 @@ const Toolbar = ({
                 <ColorActionBtn colorAction={ColorActionType.textColor} setColorAction={setColorAction} setSelectedColor={setSelectedColor} />
                 <ClearFormatBtn setColorAction={setColorAction} />
                 <ClearAllFormatBtn setColorAction={setColorAction} />
+                <LegendBtn />
               </Group>
               <Group section="Word Box" tour="group-word" info={info}>
                 <BoxlessBtn setBoxStyle={setBoxStyle}/>

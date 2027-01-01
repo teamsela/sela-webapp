@@ -103,12 +103,14 @@ const dividerClass = "my-1 border-t border-[#E2E8F0]";
 const sectionLabelClass =
   "px-3.5 pb-0.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]";
 
-const SettingsMenu = ({ isGuest = false, isSample = false, onGuestAuth }: {
+const SettingsMenu = ({ isGuest = false, isSample = false, onGuestAuth, onExport }: {
   isGuest?: boolean;
   /** The sample study: like a guest's, but there is nothing to take along to an account. */
   isSample?: boolean;
   /** Keeps the guest's work for after they sign up or in. False when it couldn't. */
   onGuestAuth?: () => boolean;
+  /** Opens the export window. Without it, export shows as coming soon. */
+  onExport?: () => void;
 }) => {
   const [open, setOpen] = useState(false);
   const [flyout, setFlyout] = useState<Flyout>(null);
@@ -307,17 +309,31 @@ const SettingsMenu = ({ isGuest = false, isSample = false, onGuestAuth }: {
           />
 
           <div className={dividerClass} />
-          <button
-            type="button"
-            role="menuitem"
-            disabled
-            className="flex h-10 w-full cursor-not-allowed items-center gap-2 px-3.5 text-left text-sm text-[#64748B]"
-          >
-            <span className="flex-1">Export study…</span>
-            <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
-              Soon
-            </span>
-          </button>
+          {onExport ? (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                close();
+                onExport();
+              }}
+              className={rowClass}
+            >
+              Export study…
+            </button>
+          ) : (
+            <button
+              type="button"
+              role="menuitem"
+              disabled
+              className="flex h-10 w-full cursor-not-allowed items-center gap-2 px-3.5 text-left text-sm text-[#64748B]"
+            >
+              <span className="flex-1">Export study…</span>
+              <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-semibold text-[#475569]">
+                Soon
+              </span>
+            </button>
+          )}
           <div className="relative">
             <button
               type="button"

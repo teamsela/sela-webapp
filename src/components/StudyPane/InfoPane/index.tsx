@@ -1,4 +1,4 @@
-import { MouseEvent, useEffect, useState } from "react";
+import { MouseEvent, useEffect, useState, useLayoutEffect } from "react";
 import { MdClose } from "react-icons/md";
 
 import Structure from "./Structure";
@@ -15,12 +15,15 @@ const InfoPane = ({
   setInfoPaneAction,
   draggedWidth,
   setDraggedWidth,
+  onWidthChange,
 }: {
   infoPaneAction: InfoPaneActionType;
   setInfoPaneAction: (arg: InfoPaneActionType) => void;
   /** The width the user dragged the panel to; null until they do. */
   draggedWidth: number | null;
   setDraggedWidth: (width: number) => void;
+  /** Told how wide the panel is, so what floats over the passage stays clear of it. */
+  onWidthChange?: (width: number) => void;
 }) => {
   // The panel only opens on a click, so it never renders on the server.
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
@@ -34,6 +37,7 @@ const InfoPane = ({
   const { min: minWidth, max: maxWidth } = infoPaneLimits(viewportWidth);
   const [passageWidth] = useState(lockedPassageWidth);
   const width = infoPaneWidth(viewportWidth, draggedWidth, passageWidth);
+  useLayoutEffect(() => onWidthChange?.(width), [width, onWidthChange]);
 
   const handleClick = () => {
     setInfoPaneAction(InfoPaneActionType.none);
