@@ -38,6 +38,7 @@ A new study is one strophe in one stanza, or one stanza for each chapter if the 
 **Good to know:**
 
 - You select either words or strophes, not both: picking one clears the other.
+- Over a selected word the mouse turns into a hand: dragging is a shortcut for changing lines. See the pro tip under Line.
 - Some buttons depend on which word you click first or last. The Line, Strophe and Stanza topics say which.
 
 #### How do I select every word from the same root?
@@ -57,6 +58,7 @@ A new study is one strophe in one stanza, or one stanza for each chapter if the 
 **Good to know:**
 
 - Font color doesn't apply to a strophe; select its words instead.
+- Dragging `Select` on a selected strophe is a shortcut for changing strophes and stanzas. See the pro tips there.
 
 #### How do I collapse a strophe or stanza?
 
@@ -102,7 +104,7 @@ The buttons above the passage. To change words or strophes, select them first, t
 
 #### How do I undo a change?
 
-1. Click `Undo`. Each click steps back one change.
+1. Click `Undo`, or press Ctrl+Z (⌘Z on a Mac). Each time steps back one change.
 
 **You'll see:** Colors, divisions, indents, headings, glosses, Smart Highlights and layer changes all undo in order. One click undoes everything one step changed.
 
@@ -113,13 +115,13 @@ The buttons above the passage. To change words or strophes, select them first, t
 - Undoing a merge splits the strophes or stanzas again and puts their headings back.
 - Undo and Redo leave the display as it is: language, word boxes, stanza layout, text width and zoom.
 - If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.
-- Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.
+- Layer notes have their own undo: while you type in a note, the same keys undo your typing instead.
 
 **Works when:** A change to undo.
 
 #### How do I redo a change I undid?
 
-1. Click `Redo`. Each click puts back one change you undid.
+1. Click `Redo`, or press Ctrl+Y or Ctrl+Shift+Z (⌘⇧Z on a Mac). Each time puts back one change you undid.
 
 **Good to know:**
 
@@ -369,11 +371,31 @@ Line buttons split and join lines inside a strophe. Which words move depends on 
 
 **Works when:** A word not on the last line of its strophe.
 
+#### Pro tip: how do I change lines by dragging?
+
+A shortcut once you know the buttons: select words and drag them where they should go. A yellow line shows where they will land.
+
+1. Select a word, or several next to each other in one line.
+2. Press on a selected word and drag. The mouse turns into a hand.
+3. For a new line, let go between two lines, where a short horizontal yellow line shows.
+4. To join another line, let go on the line above or below, where a vertical yellow line shows at its end or start.
+
+**You'll see:** The words move when you let go. Until then they fade where they are, and a faint copy follows the mouse.
+
+**Good to know:**
+
+- The words of the passage never change order, so words in between come along. They fade too, before you let go.
+- Between two lines, only the words you selected get a new line. `New line` with one word selected takes the rest of its line down too.
+- Words go only to the line just above or below theirs.
+- No yellow line means nothing will change there. Press Esc to cancel, or `Undo` afterwards.
+
+**Works when:** A mouse, trackpad or pen. With a finger, use the buttons.
+
 ### Strophe
 
 A strophe is a group of lines with one thought, often a bicolon or tricolon or a few of them. It ends where the grammar, image, speaker or purpose changes.
 
-Each strophe is a white box with `Select` select, `Strophe heading` heading and `Collapse` collapse at its top corner. A new study starts as one strophe.
+Each strophe is a white box with `Select` select, `Strophe heading` heading and `Collapse` collapse at its top corner. A new study starts as one strophe, or one for each chapter.
 
 #### Why it matters
 
@@ -435,6 +457,26 @@ Each strophe is a white box with `Select` select, `Strophe heading` heading and 
 - Each layer has its own strophe headings.
 - Merging strophes joins their headings with " | ".
 - Strophe notes are now headings only: older studies kept each note's heading (its first line) and the rest of the note was removed. Write longer notes in the layer notes.
+
+#### Pro tip: how do I change strophes by dragging?
+
+A shortcut once you know the buttons: drag words or whole lines to start a strophe or move them to another one, or drag a whole strophe to merge it. A yellow line shows where they will land.
+
+1. For a new strophe, select the lines at the end or start of a strophe. Drag them into the space just past that edge.
+2. To move lines to another strophe, select them and drag them into the strophe above or below.
+3. To merge two strophes, click `Select` on one. Then press on `Select` again and drag it onto the strophe next to it.
+
+**You'll see:** The lines or strophe move when you let go. Merged strophes join their headings with " | ".
+
+**Good to know:**
+
+- A selected strophe is dragged only by its `Select`. Its words can still be selected as usual.
+- The text never changes order, so lines in between come along. They fade too, before you let go.
+- Unlike the buttons, dragging can also merge the last strophe of a stanza with the first strophe of the next one.
+- What stays behind keeps its heading and color.
+- No yellow line means nothing will change there. Press Esc to cancel, or `Undo` afterwards.
+
+**Works when:** A mouse, trackpad or pen. With a finger, use the buttons.
 
 ### Stanza
 
@@ -502,6 +544,26 @@ With one language showing, stanzas stack horizontally, or vertically if you choo
 - To remove a heading, click it, delete the text and press Enter.
 - Each layer has its own stanza headings.
 - Merging stanzas keeps both headings, joined with " | ".
+
+#### Pro tip: how do I change stanzas by dragging?
+
+A shortcut once you know the buttons: drag strophes between stanzas by their `Select`. A yellow line shows where they will land.
+
+1. Click `Select` on the strophe. To move several, select each of them (they must be next to each other).
+2. Press on `Select` again and drag.
+3. For a new stanza, let go between two stanzas, or just past the first or last one.
+4. To move the strophe to another stanza, let go at the near end of that stanza, where a horizontal yellow line shows.
+
+**You'll see:** The strophe moves when you let go. Side by side, the yellow line for a new stanza is as tall as the stanzas.
+
+**Good to know:**
+
+- Strophes never change order, so any in between come along. They fade too, before you let go.
+- Let go right on the nearest strophe of the other stanza and the two strophes merge. A vertical yellow line shows beside its words.
+- Drag a stanza's only strophe into another stanza and the two become one. Headings are joined with " | ".
+- No yellow line means nothing will change there. Press Esc to cancel, or `Undo` afterwards.
+
+**Works when:** A mouse, trackpad or pen. With a finger, use the buttons.
 
 ## 3. Smart Tools
 
