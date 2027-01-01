@@ -45,8 +45,8 @@ import {
   fades. Anywhere else
   there is no line, and letting go changes nothing; so does Escape.
 
-  A drag starts only on what's already selected, so dragging anywhere else still
-  draws the selection box, and a click without a drag still does what it did.
+  A drag starts only on words already selected, or on the select button of a strophe
+  already selected, so dragging anywhere else still draws the selection box, and a click without a drag still does what it did.
 */
 
 /** What a drop does: line edits within the strophe, or a move between strophes or stanzas. */
@@ -323,7 +323,7 @@ type Copy = { box: Box; html: string };
 const copyOf = (el: Element): HTMLElement => {
   const copy = el.cloneNode(true) as HTMLElement;
   [copy, ...Array.from(copy.querySelectorAll<HTMLElement>("*"))].forEach((part) => {
-    ["id", "data-word-id", "data-tour", "data-clicktype", "data-strophe-block", "data-strophe-id", "data-strophe-line"].forEach((a) => part.removeAttribute(a));
+    ["id", "data-word-id", "data-tour", "data-clicktype", "data-strophe-block", "data-strophe-id", "data-strophe-select", "data-strophe-line"].forEach((a) => part.removeAttribute(a));
   });
   copy.style.margin = "0";
   copy.style.width = "100%";
@@ -387,7 +387,6 @@ export const StructureDragLayer = ({
   selectedStropheIds,
   stacked,
   onDrop,
-  onClickStrophe,
 }: {
   containerRef: React.RefObject<HTMLElement | null>;
   enabled: boolean;
@@ -397,14 +396,14 @@ export const StructureDragLayer = ({
   /** Stanzas are laid out one under the other. */
   stacked: boolean;
   onDrop: (drop: StructureDrop) => void;
-  /** A click on a selected strophe that turned out not to be a drag. */
-  onClickStrophe: () => void;
 }) => {
   const [drag, setDrag] = useState<Drag | null>(null);
 
   // The latest values, for listeners added once per press.
-  const latest = useRef({ passage, selectedWordIds, selectedStropheIds, stacked, onDrop, onClickStrophe });
-  latest.current = { passage, selectedWordIds, selectedStropheIds, stacked, onDrop, onClickStrophe };
+  const latest = useRef({ passage, selectedWordIds, selectedStropheIds, stacked, onDrop });
+  latest.current = { passage, selectedWordIds, selectedStropheIds, stacked, onDrop };
+  /** Sets the cursor again for what the pointer is on. */
+  const refreshCursor = useRef(() => {});
 
   useEffect(() => {
     const el = containerRef.current;
@@ -430,9 +429,9 @@ export const StructureDragLayer = ({
           moving: (moves) => within(moves).map((w) => ({ box: rectOf(w), chosen: wordIdOf(w) >= block.first && wordIdOf(w) <= block.last })),
         };
       }
-      const strophe = target?.closest("[data-strophe-block]");
+      // A strophe is dragged by its select button. Its words stay free to be selected.
+      const strophe = target?.closest("[data-strophe-select]")?.closest("[data-strophe-block]");
       if (!strophe || !selectedStropheIds.includes(Number(strophe.getAttribute("data-strophe-block")))) return null;
-      if (target?.closest("button, input, textarea, [role=separator]")) return null;
       const block = stropheBlock(passage, selectedStropheIds);
       if (!block) return null;
       const spans = new Map(
@@ -457,7 +456,12 @@ export const StructureDragLayer = ({
     // A grab cursor over what can be dragged.
     const onHover = (e: MouseEvent) => {
       if (e.buttons !== 0) return;
-      html.classList.toggle("sela-line-grab", grabbedAt(e.target as Element | null) !== null);
+      hovered = e.target as Element | null;
+      refreshCursor.current();
+    };
+    let hovered: Element | null = null;
+    refreshCursor.current = () => {
+      html.classList.toggle("sela-line-grab", grabbedAt(hovered) !== null);
     };
 
     const onDown = (e: MouseEvent) => {
@@ -536,8 +540,7 @@ export const StructureDragLayer = ({
         const wasDragging = dragging;
         finish();
         if (!wasDragging) {
-          // A click. A word's own click handler runs; elsewhere on a strophe it deselects, as ever.
-          if (!target?.closest('[data-clicktype="clickable"]')) latest.current.onClickStrophe();
+          // A click: the word's or button's own click handler runs.
           return;
         }
         // The click that follows the drop is not a click on the page.
@@ -575,12 +578,15 @@ export const StructureDragLayer = ({
     };
   }, [containerRef, enabled]);
 
+  // The pointer needn't move after the click that selects.
+  useEffect(() => refreshCursor.current(), [selectedWordIds, selectedStropheIds]);
+
   if (!enabled || typeof document === "undefined") return null;
 
   return createPortal(
     <>
       <style>{`
-        html.sela-line-grab [data-word-id]:hover, html.sela-line-grab [data-strophe-block]:hover { cursor: grab; }
+        html.sela-line-grab [data-word-id]:hover, html.sela-line-grab [data-strophe-select]:hover { cursor: grab; }
         html.sela-line-dragging, html.sela-line-dragging * { cursor: grabbing !important; }
         /* Nothing lights up under the pointer: only the yellow line says where it lands. */
         html.sela-line-dragging main * { pointer-events: none !important; }

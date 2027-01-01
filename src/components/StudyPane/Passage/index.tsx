@@ -788,7 +788,6 @@ const Passage = ({
         selectedStropheIds={selectedStropheIds}
         stacked={isParallel || ctxStackStanzas}
         onDrop={handleStructureDrop}
-        onClickStrophe={() => { ctxSetSelectedStrophes([]); ctxSetNumSelectedStrophes(0); }}
       />
     </div>
     </RowLockContext.Provider>

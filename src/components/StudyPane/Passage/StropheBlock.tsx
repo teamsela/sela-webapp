@@ -468,10 +468,11 @@ export const StropheBlock = ({
       {
       /* The select icon only enables color editing, so hide it for read-only users. */
       !ctxInViewMode &&
-      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} text="Select strophe" edge={expanded || !stanzaExpanded ? undefined : ctxIsHebrew ? "left" : "right"}>
+      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} text={selected ? "Drag to move strophe" : "Select strophe"} edge={expanded || !stanzaExpanded ? undefined : ctxIsHebrew ? "left" : "right"}>
       <button
         key={"strophe" + stropheProps.stropheId + "Selector"}
         data-tour="strophe-select"
+        data-strophe-select
         data-strophe-id={stropheProps.stropheId}
         className={`${stanzaExpanded ? '' : 'mx-1'} hover:bg-theme active:bg-transparent ${actionButtonClass}`}
         aria-label="Select strophe"
