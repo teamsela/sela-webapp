@@ -51,6 +51,7 @@ export const StropheHeadingEditor = ({
   stropheId,
   color,
   textClassName,
+  oneRow = false,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -59,6 +60,8 @@ export const StropheHeadingEditor = ({
   stropheId: number;
   color: string;
   textClassName: string;
+  /** In a collapsed strophe the box stays one row, its text scrolling sideways. */
+  oneRow?: boolean;
 }) => {
   const ref = useRef<HTMLTextAreaElement | null>(null);
   // Escape (or a commit from Enter) unmounts the box, which also blurs it;
@@ -76,8 +79,8 @@ export const StropheHeadingEditor = ({
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
-    headingDrafts?.publish({ owner, stropheId, height: el.offsetHeight });
-  }, [value, headingDrafts, owner, stropheId]);
+    if (!oneRow) headingDrafts?.publish({ owner, stropheId, height: el.offsetHeight });
+  }, [value, headingDrafts, owner, stropheId, oneRow]);
 
   useLayoutEffect(() => () => headingDrafts?.clear(owner), [headingDrafts, owner]);
 
@@ -141,7 +144,7 @@ export const StropheHeadingEditor = ({
       aria-label="Strophe heading"
       placeholder={STROPHE_HEADING_PLACEHOLDER}
       dir="auto"
-      className={`block w-full resize-none overflow-hidden bg-transparent py-px text-base font-semibold outline-none placeholder-shown:whitespace-nowrap placeholder:font-normal placeholder:italic placeholder:opacity-60 ${textClassName}`}
+      className={`block w-full resize-none overflow-hidden bg-transparent py-px text-base font-semibold outline-none placeholder-shown:whitespace-nowrap placeholder:font-normal placeholder:italic placeholder:opacity-60 ${oneRow ? 'whitespace-nowrap' : ''} ${textClassName}`}
       style={{ color }}
     />
   );

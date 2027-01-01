@@ -63,7 +63,7 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 1. Click `Collapse` at the top corner of the strophe (for a stanza, the arrow at its top).
 2. Click it again to expand.
 
-**You'll see:** It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.
+**You'll see:** It folds up to save space, but still shows its verse numbers and heading. A stanza collapsed beside others shows only its verse numbers. Nothing is deleted.
 
 #### How do I read a verse in the ESV?
 
@@ -427,7 +427,7 @@ Each strophe is a white box with `Select` select, `Strophe heading` heading and 
 2. A text box opens above the strophe's words. Type the heading.
 3. Press Enter (or click outside) to save. Esc cancels.
 
-**You'll see:** The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it.
+**You'll see:** The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it, open or collapsed.
 
 **Good to know:**
 
@@ -495,7 +495,7 @@ With one language showing, stanzas stack horizontally, or vertically if you choo
 1. Point to the space at the top of the stanza, just above its first strophe, and click "Add stanza heading...".
 2. Type the heading, then press Enter (or click outside) to save. Esc cancels.
 
-**You'll see:** The heading shows at the top of the stanza, even when it is collapsed. Click it to edit.
+**You'll see:** The heading shows at the top of the stanza, and in its bar when it is collapsed in Parallel or with stanzas stacked vertically. Click it to edit.
 
 **Good to know:**
 

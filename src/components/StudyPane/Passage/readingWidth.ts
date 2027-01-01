@@ -23,7 +23,7 @@ const PASSAGE_PADDING = 16;
 
 const ROOM = `${SCREEN} - ${PASSAGE_PADDING}px`;
 /** A collapsed stanza, beside others. */
-const COLLAPSED_STANZA = 62;
+export const COLLAPSED_STANZA = 46;
 
 /** Beside others, a stanza of prose narrower than this is hard to read. */
 export const MIN_COLUMN = 400;
