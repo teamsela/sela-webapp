@@ -21,8 +21,8 @@ import { startsSourceLine } from '@/lib/verseLayout';
 import { RowLockContext, createRowLock } from './VerseRow';
 import { useState } from 'react';
 import { useDragToSelect } from '@/hooks/useDragToSelect';
-import { applyGapEdit, GapEdit } from '@/lib/structureGaps';
-import { LineDragLayer } from './LineDragLayer';
+import { applyBlockMove, applyLineEdits } from '@/lib/structureGaps';
+import { StructureDragLayer, type StructureDrop } from './StructureDragLayer';
 
 
 // Line-break helpers shared by the structure-edit logic.
@@ -200,11 +200,12 @@ const Passage = ({
 
   /*
     Save a new structure (from a toolbar structure button or a drag, see
-    LineDragLayer): keep the passage's first stanza, record the change
+    StructureDragLayer): keep the passage's first stanza, record the change
     for undo, lay the passage out again, move strophe headings to the strophes
-    they now belong to, save, and clear the selection.
+    they now belong to, save, and clear the selection. `stropheStarts`: strophes that now start at
+    another word, which their headings follow.
   */
-  const commitStructure = (newMetadata: StudyMetadata) => {
+  const commitStructure = (newMetadata: StudyMetadata, stropheStarts?: Map<number, number>) => {
     const firstWordIdInPassage = bibleData[0]?.wordId;
     if (firstWordIdInPassage !== undefined) {
       const preservedStanzaMd =
@@ -241,7 +242,8 @@ const Passage = ({
         const bodyParts: Array<RichDoc | string> = [];
         let heading = "";
         (oldArr ?? []).forEach((old) => {
-          if (old.firstWordId >= range.firstWordId && old.firstWordId <= range.lastWordId) {
+          const start = stropheStarts?.get(old.firstWordId) ?? old.firstWordId;
+          if (start >= range.firstWordId && start <= range.lastWordId) {
             const oldHeading = typeof old.title === "string" ? old.title : "";
             if (heading === "") {
               heading = oldHeading;
@@ -311,11 +313,16 @@ const Passage = ({
     ctxSetNumSelectedStrophes(0);
   };
 
-  // Selected words dragged to another line (LineDragLayer): one change, one undo step.
+  // Selected words or strophes dragged elsewhere (StructureDragLayer): one change, one undo step.
   const selectedWordIds = useMemo(() => ctxSelectedWords.map((w) => w.wordId), [ctxSelectedWords]);
-  const handleLineMove = (edits: GapEdit[]) => {
-    const moved = edits.reduce((meta, edit) => applyGapEdit(meta, ctxPassageProps, edit), ctxStudyMetadata);
-    commitStructure(moved);
+  const selectedStropheIds = useMemo(() => ctxSelectedStrophes.map((s) => s.stropheId), [ctxSelectedStrophes]);
+  const handleStructureDrop = (drop: StructureDrop) => {
+    if ("edits" in drop) {
+      commitStructure(applyLineEdits(ctxStudyMetadata, ctxPassageProps, drop.edits));
+      return;
+    }
+    const { metadata, stropheStarts } = applyBlockMove(ctxStudyMetadata, ctxPassageProps, drop.block, drop.target, drop.joinLine);
+    commitStructure(metadata, stropheStarts);
   };
 
   useEffect(() => {
@@ -773,12 +780,15 @@ const Passage = ({
       </div>
       
       {isDragging && <div style={getSelectionBoxStyle()} />}
-      <LineDragLayer
+      <StructureDragLayer
         containerRef={containerRef}
         enabled={!ctxInViewMode}
         passage={ctxPassageProps}
         selectedWordIds={selectedWordIds}
-        onMove={handleLineMove}
+        selectedStropheIds={selectedStropheIds}
+        stacked={isParallel || ctxStackStanzas}
+        onDrop={handleStructureDrop}
+        onClickStrophe={() => { ctxSetSelectedStrophes([]); ctxSetNumSelectedStrophes(0); }}
       />
     </div>
     </RowLockContext.Provider>

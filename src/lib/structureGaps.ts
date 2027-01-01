@@ -2,108 +2,52 @@ import type { PassageProps, StudyMetadata, WordMetadata, WordProps } from "@/lib
 import { startsSourceLine } from "@/lib/verseLayout";
 
 /*
-  Changes to the passage's structure at one gap between its pieces: between two
-  lines, words, strophes or stanzas. Dragging words to another line
-  (Passage/LineDragLayer) is made up of these.
-
-  Each edit names the word just after the gap (the first word of the line,
-  strophe or stanza below or after it), and `applyGapEdit` turns it into the
-  same word metadata the toolbar's structure buttons write.
+  Changes to the passage's structure made by dragging (Passage/StructureDragLayer):
+  selected words to another line, lines to another strophe, strophes to another
+  stanza. Text never changes order, so what moves is the breaks between the pieces.
+  They are written as the same word metadata the toolbar's structure buttons use.
 */
 
-export type GapEditKind =
-  | "splitLine"
-  | "joinLines"
-  | "newStrophe"
-  | "newStanza"
-  | "joinStrophes"
-  | "stropheToStanza"
-  | "joinStanzas";
+/** A line break to add or take out just before a word. */
+export type LineEdit = { kind: "splitLine" | "joinLines"; wordId: number };
 
-export type GapEdit = { kind: GapEditKind; wordId: number };
+const wordsOf = (passage: PassageProps): WordProps[] =>
+  passage.stanzaProps.flatMap((stanza) => stanza.strophes.flatMap((strophe) => strophe.lines.flatMap((line) => line.words)));
 
-const findWord = (passage: PassageProps, wordId: number): WordProps | undefined => {
-  for (const stanza of passage.stanzaProps) {
-    for (const strophe of stanza.strophes) {
-      for (const line of strophe.lines) {
-        const word = line.words.find((w) => w.wordId === wordId);
-        if (word) return word;
-      }
-    }
-  }
-  return undefined;
-};
-
-/** The stanza a word is in, by index. */
-const stanzaIndexOf = (passage: PassageProps, wordId: number): number =>
-  passage.stanzaProps.findIndex((stanza) =>
-    stanza.strophes.some((strophe) => strophe.lines.some((line) => line.words.some((w) => w.wordId === wordId)))
-  );
-
-/**
-  The study's word metadata after one gap edit. `passage` is the passage as
-  shown (it tells which line breaks come from the Bible's own layout, and the
-  stanza titles to merge). Returns a new object; `metadata` is not changed.
-*/
-export const applyGapEdit = (metadata: StudyMetadata, passage: PassageProps, edit: GapEdit): StudyMetadata => {
+/** A copy of the study's metadata to change, and the changes drags are made of. */
+const editing = (metadata: StudyMetadata, passage: PassageProps) => {
   const next: StudyMetadata = structuredClone(metadata);
   next.words = next.words ?? {};
-  const id = edit.wordId;
+  const words = new Map(wordsOf(passage).map((word) => [word.wordId, word]));
   const set = (wordId: number, patch: Partial<WordMetadata>) => {
     next.words[wordId] = { ...(next.words[wordId] || {}), ...patch };
   };
   const drop = (wordId: number, ...keys: (keyof WordMetadata)[]) => {
     const entry = next.words[wordId];
-    if (!entry) return;
-    keys.forEach((key) => delete entry[key]);
+    if (entry) keys.forEach((key) => delete entry[key]);
   };
-  // A line break that stays put whatever else changes around it.
-  const keepLineStart = (wordId: number) => {
-    set(wordId, { lineBreak: true });
+  /** Where the Bible text itself starts a line. */
+  const isSource = (wordId: number) => {
+    const word = words.get(wordId);
+    return word !== undefined && startsSourceLine(word);
+  };
+  /** The word starts a line, whatever else changes around it. */
+  const startLine = (wordId: number) => {
+    if (!isSource(wordId)) set(wordId, { lineBreak: true });
     drop(wordId, "ignoreNewLine");
   };
+  /** The Bible's own break is switched off; a break someone added is removed. */
+  const joinLine = (wordId: number) => {
+    drop(wordId, "lineBreak", "ignoreNewLine");
+    if (isSource(wordId)) set(wordId, { ignoreNewLine: true });
+  };
+  return { next, set, drop, startLine, joinLine };
+};
 
-  switch (edit.kind) {
-    case "splitLine":
-      keepLineStart(id);
-      break;
-    case "joinLines": {
-      // The Bible's own break is switched off; a break someone added is removed.
-      const word = findWord(passage, id);
-      drop(id, "lineBreak");
-      if (word && startsSourceLine(word)) set(id, { ignoreNewLine: true });
-      else drop(id, "ignoreNewLine");
-      break;
-    }
-    case "newStrophe":
-      set(id, { stropheDiv: true });
-      break;
-    case "newStanza":
-    case "stropheToStanza":
-      set(id, { stropheDiv: true, stanzaDiv: true });
-      break;
-    case "joinStrophes":
-      // The strophe's first line stays a line of its own.
-      drop(id, "stropheDiv", "stropheMd");
-      keepLineStart(id);
-      break;
-    case "joinStanzas": {
-      // Both titles are kept, joined, on the stanza that remains (as the
-      // toolbar's "merge with previous stanza" does).
-      const at = stanzaIndexOf(passage, id);
-      const before = passage.stanzaProps[at - 1];
-      const after = passage.stanzaProps[at];
-      const title = [before?.metadata?.title ?? "", after?.metadata?.title ?? ""].filter(Boolean).join(" | ");
-      const firstOfBefore = before?.strophes[0]?.lines[0]?.words[0]?.wordId;
-      if (title && firstOfBefore !== undefined) {
-        set(firstOfBefore, { stanzaMd: { ...(next.words[firstOfBefore]?.stanzaMd ?? {}), title } });
-      }
-      drop(id, "stanzaDiv", "stanzaMd");
-      // The gap stays a strophe break.
-      set(id, { stropheDiv: true });
-      break;
-    }
-  }
+/** The study's metadata after some line edits. Returns a new object; `metadata` is not changed. */
+export const applyLineEdits = (metadata: StudyMetadata, passage: PassageProps, edits: LineEdit[]): StudyMetadata => {
+  const { next, startLine, joinLine } = editing(metadata, passage);
+  edits.forEach(({ kind, wordId }) => (kind === "splitLine" ? startLine(wordId) : joinLine(wordId)));
   return next;
 };
 
@@ -172,9 +116,9 @@ export const canDropOn = (sel: MovableSelection, target: LineDropTarget): boolea
 };
 
 /** The line-break changes a drop makes, in order; empty if it can't be dropped there. */
-export const lineMoveEdits = (sel: MovableSelection, target: LineDropTarget): GapEdit[] => {
+export const lineMoveEdits = (sel: MovableSelection, target: LineDropTarget): LineEdit[] => {
   if (!canDropOn(sel, target)) return [];
-  const edits: GapEdit[] = [];
+  const edits: LineEdit[] = [];
   const after = sel.last < sel.lineLast ? sel.last + 1 : null;
   if (target === "prevLine") {
     // The line's start joins the line above; the rest stays on a line below.
@@ -224,4 +168,182 @@ export const lineDropAt = (
   if (next && y > own.bottom && y <= next.bottom) return { target: "nextLine", side: "below" };
   if (prev && y < own.top && y >= prev.top) return { target: "prevLine", side: "above" };
   return null;
+};
+
+/* ---------- Moving lines to another strophe, and strophes to another stanza ---------- */
+
+/** First and last word ids. */
+export type Span = { first: number; last: number };
+/** What is dragged, and the strophe and stanza it is in (for several strophes, the first of them). */
+export type Block = Span & { strophe: Span; stanza: Span };
+
+/*
+  Down ("next", "Below"), whatever follows in the same strophe or stanza comes
+  along; up ("prev", "Above"), whatever comes before.
+*/
+export type BlockTarget =
+  | "nextStrophe" | "prevStrophe" | "newStropheBelow" | "newStropheAbove"
+  | "nextStanza" | "prevStanza" | "newStanzaBelow" | "newStanzaAbove"
+  // Whole strophes become one with the strophe right beside them, in its stanza.
+  | "mergeNext" | "mergePrev";
+
+const isMerge = (target: BlockTarget) => target === "mergeNext" || target === "mergePrev";
+const isDown = (target: BlockTarget) => target.startsWith("next") || target.endsWith("Below") || target === "mergeNext";
+const containerOf = (block: Block, target: BlockTarget): Span => (/strophe/i.test(target) ? block.strophe : block.stanza);
+
+const spanOf = (words: WordProps[]): Span => ({ first: words[0].wordId, last: words[words.length - 1].wordId });
+
+/** Selected words as something to drag out of their strophe: next to each other, all in one strophe. */
+export const wordBlock = (passage: PassageProps, wordIds: number[]): Block | null => {
+  const ids = [...new Set(wordIds)].sort((a, b) => a - b);
+  if (ids.length === 0) return null;
+  for (const stanza of passage.stanzaProps) {
+    for (const strophe of stanza.strophes) {
+      const words = strophe.lines.flatMap((line) => line.words);
+      const start = words.findIndex((word) => word.wordId === ids[0]);
+      if (start < 0) continue;
+      if (!ids.every((id, i) => words[start + i]?.wordId === id)) return null;
+      return {
+        first: ids[0],
+        last: ids[ids.length - 1],
+        strophe: spanOf(words),
+        stanza: spanOf(stanza.strophes.flatMap((s) => s.lines.flatMap((line) => line.words))),
+      };
+    }
+  }
+  return null;
+};
+
+/** Selected strophes as something to drag: next to each other, all in one stanza. */
+export const stropheBlock = (passage: PassageProps, stropheIds: number[]): Block | null => {
+  const ids = [...new Set(stropheIds)].sort((a, b) => a - b);
+  if (ids.length === 0) return null;
+  for (const stanza of passage.stanzaProps) {
+    const start = stanza.strophes.findIndex((strophe) => strophe.stropheId === ids[0]);
+    if (start < 0) continue;
+    if (!ids.every((id, i) => stanza.strophes[start + i]?.stropheId === id)) return null;
+    const spans = stanza.strophes.map((strophe) => spanOf(strophe.lines.flatMap((line) => line.words)));
+    return {
+      first: spans[start].first,
+      last: spans[start + ids.length - 1].last,
+      strophe: spans[start],
+      stanza: { first: spans[0].first, last: spans[spans.length - 1].last },
+    };
+  }
+  return null;
+};
+
+/** Whether the move is possible and would change anything. */
+export const canMoveBlock = (passage: PassageProps, block: Block, target: BlockTarget): boolean => {
+  // A merge is with what is right beside the block; the others, with what is beside its strophe or stanza.
+  const container = isMerge(target) ? block : containerOf(block, target);
+  if (target.startsWith("new")) return isDown(target) ? block.first > container.first : block.last < container.last;
+  const all = spanOf(wordsOf(passage));
+  return isDown(target) ? container.last < all.last : container.first > all.first;
+};
+
+/** Everything the move takes along. */
+export const movedBlock = (block: Block, target: BlockTarget): Span =>
+  isMerge(target) ? { first: block.first, last: block.last } :
+  isDown(target) ? { first: block.first, last: containerOf(block, target).last } : { first: containerOf(block, target).first, last: block.last };
+
+/**
+  The study's metadata after a move. Headings, colours and collapsing stay with the
+  text that is left behind and with the strophe or stanza that is joined; when nothing
+  is left behind the two are merged, and the stanza headings joined with " | ".
+  Strophe headings are kept by first word, in the notes: `stropheStarts` gives the
+  strophes whose first word is now another one. `joinLine`: the words join the
+  neighbouring strophe's line instead of having their own.
+*/
+export const applyBlockMove = (
+  metadata: StudyMetadata,
+  passage: PassageProps,
+  block: Block,
+  target: BlockTarget,
+  joinLine = false
+): { metadata: StudyMetadata; stropheStarts: Map<number, number> } => {
+  const edit = editing(metadata, passage);
+  const { next, set, drop } = edit;
+  const stropheStarts = new Map<number, number>();
+  const result = { metadata: next, stropheStarts };
+  if (!canMoveBlock(passage, block, target)) return result;
+
+  const firstOf = (strophe: PassageProps["stanzaProps"][number]["strophes"][number]) => strophe.lines[0].words[0].wordId;
+  const stanzas = passage.stanzaProps.map((stanza) => firstOf(stanza.strophes[0]));
+  const strophes = new Set(passage.stanzaProps.flatMap((stanza) => stanza.strophes.map(firstOf)));
+  const lastWord = spanOf(wordsOf(passage)).last;
+  const container = containerOf(block, target);
+  const down = isDown(target);
+  /** The first word of what is left behind, going up; it may be the next strophe's or stanza's, or past the end. */
+  const rest = block.last + 1;
+
+  /** Moves the break at the start of a stanza, with its heading, or merges that stanza into the one before. */
+  const moveStanza = (from: number, to: number) => {
+    const moved = next.words[from]?.stanzaMd;
+    drop(from, "stanzaDiv", "stanzaMd");
+    if (to <= lastWord && !stanzas.includes(to)) {
+      set(to, { stanzaDiv: true, stanzaMd: moved });
+      return;
+    }
+    const kept = stanzas[stanzas.indexOf(from) - 1];
+    const title = [next.words[kept]?.stanzaMd?.title, moved?.title].filter(Boolean).join(" | ");
+    if (title) set(kept, { stanzaMd: { ...next.words[kept]?.stanzaMd, title } });
+  };
+
+  switch (target) {
+    case "nextStrophe":
+    case "prevStrophe": {
+      // The break between the two strophes goes to the other side of what moves.
+      const from = down ? container.last + 1 : container.first;
+      const to = down ? block.first : rest;
+      if (stanzas.includes(from)) moveStanza(from, to);
+      const moved = next.words[from]?.stropheMd;
+      drop(from, "stropheDiv", "stropheMd");
+      if (to <= lastWord && !strophes.has(to)) {
+        set(to, { stropheDiv: true, stropheMd: moved });
+        stropheStarts.set(from, to);
+      }
+      if (joinLine) edit.joinLine(from);
+      else edit.startLine(from);
+      break;
+    }
+    case "newStropheBelow":
+      set(block.first, { stropheDiv: true });
+      break;
+    case "newStropheAbove":
+      set(rest, { stropheDiv: true, stropheMd: next.words[container.first]?.stropheMd });
+      drop(container.first, "stropheMd");
+      stropheStarts.set(container.first, rest);
+      break;
+    case "nextStanza":
+    case "prevStanza": {
+      const from = down ? container.last + 1 : container.first;
+      moveStanza(from, down ? block.first : rest);
+      // It still starts a strophe.
+      set(from, { stropheDiv: true });
+      break;
+    }
+    case "mergeNext":
+    case "mergePrev": {
+      const from = down ? rest : block.first;
+      if (stanzas.includes(from)) moveStanza(from, down ? block.first : rest);
+      // Every strophe after the first loses its start, and keeps its lines. The
+      // first keeps its colour; their headings are joined with the notes.
+      const starts = [...strophes].filter((id) => (id > block.first && id <= block.last) || id === from);
+      starts.forEach((id) => {
+        drop(id, "stropheDiv", "stropheMd");
+        edit.startLine(id);
+      });
+      break;
+    }
+    case "newStanzaBelow":
+      set(block.first, { stanzaDiv: true, stropheDiv: true });
+      break;
+    case "newStanzaAbove":
+      set(rest, { stanzaDiv: true, stropheDiv: true, stanzaMd: next.words[container.first]?.stanzaMd });
+      // Empty, not missing: a missing one is put back for the passage's first stanza.
+      set(container.first, { stanzaMd: {} });
+      break;
+  }
+  return result;
 };

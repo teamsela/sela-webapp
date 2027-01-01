@@ -2,7 +2,22 @@ import { describe, expect, it } from "vitest";
 
 import type { PassageProps, StudyMetadata, WordProps } from "@/lib/data";
 import { mergeData } from "@/lib/utils";
-import { applyGapEdit, canDropOn, GapEdit, lineMoveEdits, LineDropTarget, lineDropAt, movableSelection, movedWordIds } from "@/lib/structureGaps";
+import {
+  applyBlockMove,
+  applyLineEdits,
+  BlockTarget,
+  canDropOn,
+  canMoveBlock,
+  LineDropTarget,
+  lineDropAt,
+  LineEdit,
+  lineMoveEdits,
+  movableSelection,
+  movedBlock,
+  movedWordIds,
+  stropheBlock,
+  wordBlock,
+} from "@/lib/structureGaps";
 
 // Eight words; the Bible's own lines start at words 1, 4 and 6.
 const bible = (): WordProps[] =>
@@ -18,12 +33,11 @@ const shape = (metadata: StudyMetadata): string =>
     )
     .join(" || ");
 
-const edit = (metadata: StudyMetadata, ...edits: GapEdit[]): StudyMetadata =>
-  edits.reduce((meta, e) => applyGapEdit(meta, layout(meta), e), metadata);
+const edit = (metadata: StudyMetadata, ...edits: LineEdit[]): StudyMetadata => applyLineEdits(metadata, layout(metadata), edits);
 
 const start: StudyMetadata = { words: { 1: { stanzaDiv: true } } };
 
-describe("applyGapEdit", () => {
+describe("applyLineEdits", () => {
   it("starts from the Bible's lines", () => {
     expect(shape(start)).toBe("1 2 3 / 4 5 / 6 7 8");
   });
@@ -38,42 +52,9 @@ describe("applyGapEdit", () => {
     expect(shape(edit(split, { kind: "joinLines", wordId: 2 }))).toBe("1 2 3 / 4 5 / 6 7 8");
   });
 
-  it("starts a strophe, and a stanza, at a line", () => {
-    expect(shape(edit(start, { kind: "newStrophe", wordId: 4 }))).toBe("1 2 3 | 4 5 / 6 7 8");
-    expect(shape(edit(start, { kind: "newStanza", wordId: 6 }))).toBe("1 2 3 / 4 5 || 6 7 8");
-  });
-
-  it("joins two strophes and keeps their lines", () => {
-    const two = edit(start, { kind: "newStrophe", wordId: 4 });
-    expect(shape(edit(two, { kind: "joinStrophes", wordId: 4 }))).toBe("1 2 3 / 4 5 / 6 7 8");
-  });
-
-  it("joins a strophe that began mid-line and keeps it on its own line", () => {
-    const midLine: StudyMetadata = { words: { 1: { stanzaDiv: true }, 2: { stropheDiv: true } } };
-    expect(shape(midLine)).toBe("1 | 2 3 / 4 5 / 6 7 8");
-    expect(shape(edit(midLine, { kind: "joinStrophes", wordId: 2 }))).toBe("1 / 2 3 / 4 5 / 6 7 8");
-  });
-
-  it("turns a strophe break into a stanza break, and joins stanzas back to strophes", () => {
-    const two = edit(start, { kind: "newStrophe", wordId: 4 });
-    const stanzas = edit(two, { kind: "stropheToStanza", wordId: 4 });
-    expect(shape(stanzas)).toBe("1 2 3 || 4 5 / 6 7 8");
-    expect(shape(edit(stanzas, { kind: "joinStanzas", wordId: 4 }))).toBe("1 2 3 | 4 5 / 6 7 8");
-  });
-
-  it("keeps both stanza titles when joining stanzas", () => {
-    const titled: StudyMetadata = {
-      words: { 1: { stanzaDiv: true, stanzaMd: { title: "Two ways" } }, 6: { stanzaDiv: true, stanzaMd: { title: "The end" } } },
-    };
-    const joined = edit(titled, { kind: "joinStanzas", wordId: 6 });
-    expect(shape(joined)).toBe("1 2 3 / 4 5 | 6 7 8");
-    expect(joined.words[1].stanzaMd?.title).toBe("Two ways | The end");
-    expect(joined.words[6].stanzaMd).toBeUndefined();
-  });
-
   it("doesn't change the metadata it's given", () => {
     const before = JSON.stringify(start);
-    edit(start, { kind: "newStanza", wordId: 4 });
+    edit(start, { kind: "joinLines", wordId: 4 });
     expect(JSON.stringify(start)).toBe(before);
   });
 });
@@ -112,7 +93,7 @@ describe("moving selected words to another line", () => {
     expect(move([4, 5], "ownLine")).toBe("not allowed");
     expect(move([1], "prevLine")).toBe("not allowed");
     expect(move([8], "nextLine")).toBe("not allowed");
-    const strophes = edit(start, { kind: "newStrophe", wordId: 4 });
+    const strophes: StudyMetadata = { words: { 1: { stanzaDiv: true }, 4: { stropheDiv: true } } };
     expect(move([4], "prevLine", strophes)).toBe("not allowed");
     expect(move([3], "nextLine", strophes)).toBe("not allowed");
   });
@@ -177,7 +158,150 @@ describe("with the verse-by-verse layout", () => {
 
   it("joins two verses onto one line", () => {
     expect(linesOf(start)).toEqual([[1, 2], [3, 4]]);
-    const joined = applyGapEdit(start, mergeData(verses(), start), { kind: "joinLines", wordId: 3 });
+    const joined = applyLineEdits(start, mergeData(verses(), start), [{ kind: "joinLines", wordId: 3 }]);
     expect(linesOf(joined)).toEqual([[1, 2, 3, 4]]);
+  });
+});
+
+describe("moving lines to another strophe", () => {
+  // 1 2 3 / 4 5 | 6 7 8
+  const two: StudyMetadata = {
+    words: { 1: { stanzaDiv: true, stropheMd: { color: { fill: "red" } } }, 6: { stropheDiv: true, stropheMd: { color: { fill: "blue" } } } },
+  } as unknown as StudyMetadata;
+  const move = (metadata: StudyMetadata, ids: number[], target: BlockTarget, joinLine = false) => {
+    const passage = layout(metadata);
+    const block = wordBlock(passage, ids);
+    if (!block) return { shape: "not movable" };
+    if (!canMoveBlock(passage, block, target)) return { shape: "not allowed" };
+    const moved = applyBlockMove(metadata, passage, block, target, joinLine);
+    return { shape: shape(moved.metadata), words: moved.metadata.words, starts: [...moved.stropheStarts] };
+  };
+
+  it("joins the strophe below, which keeps its colour", () => {
+    const { shape, words, starts } = move(two, [4, 5], "nextStrophe");
+    expect(shape).toBe("1 2 3 | 4 5 / 6 7 8");
+    expect(words![4].stropheMd?.color?.fill).toBe("blue");
+    expect(words![6].stropheMd).toBeUndefined();
+    expect(starts).toEqual([[6, 4]]);
+  });
+
+  it("joins the strophe above, and what is left behind keeps its heading and colour", () => {
+    const { shape, words, starts } = move(two, [6, 7], "prevStrophe");
+    expect(shape).toBe("1 2 3 / 4 5 / 6 7 | 8");
+    expect(words![8].stropheMd?.color?.fill).toBe("blue");
+    expect(starts).toEqual([[6, 8]]);
+  });
+
+  it("merges the strophes when nothing is left behind", () => {
+    expect(move(two, [6, 7, 8], "prevStrophe")).toMatchObject({ shape: "1 2 3 / 4 5 / 6 7 8", starts: [] });
+    const down = move(two, [1, 2, 3, 4, 5], "nextStrophe");
+    expect(down).toMatchObject({ shape: "1 2 3 / 4 5 / 6 7 8", starts: [] });
+    expect(down.words![1].stropheMd?.color?.fill).toBe("red");
+  });
+
+  it("joins the neighbouring strophe's line", () => {
+    expect(move(two, [5], "nextStrophe", true).shape).toBe("1 2 3 / 4 | 5 6 7 8");
+    expect(move(two, [6], "prevStrophe", true).shape).toBe("1 2 3 / 4 5 6 | 7 8");
+  });
+
+  it("starts a new strophe, below or above", () => {
+    expect(move(two, [4, 5], "newStropheBelow").shape).toBe("1 2 3 | 4 5 | 6 7 8");
+    const above = move(two, [1, 2, 3], "newStropheAbove");
+    expect(above.shape).toBe("1 2 3 | 4 5 | 6 7 8");
+    expect(above.starts).toEqual([[1, 4]]);
+    expect(above.words![4].stropheMd?.color?.fill).toBe("red");
+  });
+
+  it("refuses moves that change nothing or leave the passage", () => {
+    expect(move(two, [6, 7, 8], "newStropheBelow").shape).toBe("not allowed");
+    expect(move(two, [6, 7, 8], "newStropheAbove").shape).toBe("not allowed");
+    expect(move(two, [6], "nextStrophe").shape).toBe("not allowed");
+    expect(move(two, [1], "prevStrophe").shape).toBe("not allowed");
+    expect(move(two, [5, 6], "nextStrophe").shape).toBe("not movable");
+    expect(move(two, [1, 3], "nextStrophe").shape).toBe("not movable");
+  });
+
+  it("takes along what is between the words and where they go", () => {
+    const block = wordBlock(layout(two), [2])!;
+    expect(movedBlock(block, "nextStrophe")).toEqual({ first: 2, last: 5 });
+    expect(movedBlock(block, "newStropheAbove")).toEqual({ first: 1, last: 2 });
+  });
+
+  it("moves the stanza's start too, when the strophes are in different stanzas", () => {
+    const stanzas: StudyMetadata = {
+      words: { 1: { stanzaDiv: true, stanzaMd: { title: "A" } }, 6: { stanzaDiv: true, stanzaMd: { title: "B" } } },
+    };
+    const down = move(stanzas, [4, 5], "nextStrophe");
+    expect(down.shape).toBe("1 2 3 || 4 5 / 6 7 8");
+    expect(down.words![4].stanzaMd?.title).toBe("B");
+    const up = move(stanzas, [6], "prevStrophe");
+    expect(up.shape).toBe("1 2 3 / 4 5 / 6 || 7 8");
+    expect(up.words![7].stanzaMd?.title).toBe("B");
+    const all = move(stanzas, [6, 7, 8], "prevStrophe");
+    expect(all.shape).toBe("1 2 3 / 4 5 / 6 7 8");
+    expect(all.words![1].stanzaMd?.title).toBe("A | B");
+  });
+});
+
+describe("moving strophes to another stanza", () => {
+  // 1 2 3 | 4 5 || 6 | 7 8; strophes 0 1 2 3
+  const four: StudyMetadata = {
+    words: {
+      1: { stanzaDiv: true, stanzaMd: { title: "A" } },
+      4: { stropheDiv: true },
+      6: { stanzaDiv: true, stanzaMd: { title: "B" } },
+      7: { stropheDiv: true },
+    },
+  };
+  const move = (ids: number[], target: BlockTarget) => {
+    const passage = layout(four);
+    const block = stropheBlock(passage, ids);
+    if (!block) return "not movable";
+    if (!canMoveBlock(passage, block, target)) return "not allowed";
+    const { metadata } = applyBlockMove(four, passage, block, target);
+    const titles = layout(metadata).stanzaProps.map((stanza) => stanza.metadata?.title ?? "-");
+    return `${shape(metadata)}  (${titles.join(", ")})`;
+  };
+
+  it("joins the stanza after or before, and both keep their headings", () => {
+    expect(move([1], "nextStanza")).toBe("1 2 3 || 4 5 | 6 | 7 8  (A, B)");
+    expect(move([2], "prevStanza")).toBe("1 2 3 | 4 5 | 6 || 7 8  (A, B)");
+  });
+
+  it("merges the stanzas, and their headings, when nothing is left behind", () => {
+    expect(move([0], "nextStanza")).toBe("1 2 3 | 4 5 | 6 | 7 8  (A | B)");
+    expect(move([3], "prevStanza")).toBe("1 2 3 | 4 5 | 6 | 7 8  (A | B)");
+  });
+
+  it("merges strophes dropped on the one beside them, in the same stanza", () => {
+    expect(move([0], "mergeNext")).toBe("1 2 3 / 4 5 || 6 | 7 8  (A, B)");
+    expect(move([1], "mergePrev")).toBe("1 2 3 / 4 5 || 6 | 7 8  (A, B)");
+  });
+
+  it("merges the last strophe with the first of the next stanza, and the other way round", () => {
+    expect(move([1], "mergeNext")).toBe("1 2 3 || 4 5 / 6 | 7 8  (A, B)");
+    expect(move([2], "mergePrev")).toBe("1 2 3 | 4 5 / 6 || 7 8  (A, B)");
+  });
+
+  it("merges several strophes at once, and the stanzas when one is used up", () => {
+    expect(move([0, 1], "mergeNext")).toBe("1 2 3 / 4 5 / 6 | 7 8  (A | B)");
+    expect(move([2, 3], "mergePrev")).toBe("1 2 3 | 4 5 / 6 / 7 8  (A | B)");
+  });
+
+  it("can't merge past the passage's ends", () => {
+    expect(move([3], "mergeNext")).toBe("not allowed");
+    expect(move([0], "mergePrev")).toBe("not allowed");
+  });
+
+  it("starts a new stanza, without a heading", () => {
+    expect(move([1], "newStanzaBelow")).toBe("1 2 3 || 4 5 || 6 | 7 8  (A, -, B)");
+    expect(move([0], "newStanzaAbove")).toBe("1 2 3 || 4 5 || 6 | 7 8  (-, A, B)");
+  });
+
+  it("refuses moves that change nothing, leave the passage, or split the selection", () => {
+    expect(move([0, 1], "newStanzaBelow")).toBe("not allowed");
+    expect(move([3], "nextStanza")).toBe("not allowed");
+    expect(move([0], "prevStanza")).toBe("not allowed");
+    expect(move([1, 2], "nextStanza")).toBe("not movable");
   });
 });
