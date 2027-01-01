@@ -19,7 +19,7 @@ import { getReadableTextColor } from '@/lib/color';
 import { groupVerseRows, indentsOverflow } from '@/lib/verseLayout';
 import { ParallelCountBox } from './ParallelCounts';
 import { CollapsedLabel } from "./CollapsedLabel";
-import { verseRange } from "@/lib/verseRange";
+import { longest } from "@/lib/passageVerses";
 import { HeadingWidth } from './HeadingWidth';
 import { ParallelVerse } from './ParallelVerse';
 import { proseWidth } from './readingWidth';
@@ -56,9 +56,15 @@ const HeadingRow = React.forwardRef<HTMLDivElement, {
 export const StropheBlock = ({
     stropheProps,
     stanzaExpanded,
+    verses = "",
+    stanzaVerses,
   }: {
     stropheProps: StropheProps,
     stanzaExpanded: boolean,
+    /** The verse numbers it shows when collapsed. */
+    verses?: string,
+    /** The verse numbers of every strophe in the stanza, to line their collapsed headings up. */
+    stanzaVerses?: string[],
   }) => {
 
   const ACTION_ICON_SIZE = 22;
@@ -112,9 +118,10 @@ export const StropheBlock = ({
     [ctxIsHebrew, isParallel]
   );
   const headingAlignClass = useMemo(
-    // In a single language the text starts level with the words, 8px inside its text box.
-    () => (isParallel ? 'max-w-2xl text-center' : `rounded border px-2 ${ctxIsHebrew ? 'text-right' : 'text-left'}`),
-    [ctxIsHebrew, isParallel]
+    // In a single language the text goes by its own language (dir="auto"), not the view's:
+    // an English heading on the left and a Hebrew one on the right, 8px inside its text box.
+    () => (isParallel ? 'max-w-2xl text-center' : 'rounded border px-2 text-start'),
+    [isParallel]
   );
   const actionButtonWrapperClass = useMemo(
     () => {
@@ -262,7 +269,6 @@ export const StropheBlock = ({
   const boxClass = stanzaExpanded ? 'my-1 min-h-[45px] border-2 py-2'
     : collapsedKeepsWidth ? 'invisible h-0 overflow-hidden border-x-2' : '!hidden';
   const showsCollapsedLabel = !expanded && stanzaExpanded;
-  const verses = verseRange([stropheProps]);
   // Leaving the expanded view (collapsing the strophe or its stanza) keeps
   // whatever was typed.
   useEffect(() => {
@@ -302,6 +308,7 @@ export const StropheBlock = ({
   // With no heading, the buttons sit in the corner beside the first row of words,
   // which stops short of them. Every other row gets the full width.
   const hasHeadingRow = Boolean(stropheHeading) || editingHeading;
+  const shownHeading = editingHeading ? headingDraft || STROPHE_HEADING_PLACEHOLDER : stropheHeading;
   const buttonGap = hasHeadingRow ? 0 : ctxInViewMode ? 12 : 56;
 
   const selectedWordIds = new Set(ctxSelectedWords.map((word) => word.wordId));
@@ -408,6 +415,55 @@ export const StropheBlock = ({
             {stropheHeading}
           </button>
         )}
+      </HeadingRow>
+    );
+  };
+
+  // The one row of a collapsed strophe: its verse numbers and heading. Clicking it
+  // edits the heading, as when open.
+  const renderCollapsedLabel = () => {
+    const label = (
+      <CollapsedLabel
+        verses={verses}
+        alignWith={isParallel ? undefined : stanzaVerses}
+        heading={stropheHeading}
+        color={contrastingForegroundColor}
+        rtl={ctxIsHebrew && !isParallel}
+        centered={isParallel}
+        className={isParallel ? "max-w-2xl" : "rounded border border-transparent px-2"}
+        editor={editingHeading ? { text: shownHeading, box: (
+          <StropheHeadingEditor
+            oneRow
+            value={headingDraft}
+            onChange={setHeadingDraft}
+            onCommit={commitHeading}
+            onCancel={() => setEditingHeading(false)}
+            stropheId={stropheProps.stropheId}
+            color={contrastingForegroundColor}
+            textClassName={isParallel ? "px-1 text-center" : "-my-0.5 rounded border border-primary px-1 text-start"}
+          />
+        ) } : undefined}
+      />
+    );
+    const canEdit = !ctxInViewMode && !editingHeading;
+    const buttonProps = {
+      onMouseDown: (e: React.MouseEvent) => e.stopPropagation(),
+      "data-tour": "strophe-heading-text",
+      "data-strophe-id": stropheProps.stropheId,
+      title: stropheHeading ? "Edit heading" : "Add heading",
+      "aria-label": stropheHeading || "Add strophe heading",
+    };
+    return (
+      <HeadingRow
+        parallel={isParallel}
+        className={headingWrapperClass}
+        editing={editingHeading}
+        onEdit={canEdit ? startEditingHeading : undefined}
+        buttonProps={buttonProps}
+      >
+        {canEdit && !isParallel
+          ? <button type="button" onClick={startEditingHeading} {...buttonProps} className="block w-full rounded hover:bg-theme active:bg-transparent">{label}</button>
+          : label}
       </HeadingRow>
     );
   };
@@ -524,19 +580,9 @@ export const StropheBlock = ({
       </div>
       {/* The heading's padding and buttons (98px) and its frame, less the 32px it reaches past the words. */}
       {!isParallel && stanzaExpanded && (hasHeadingRow || !expanded) && (
-        <HeadingWidth text={showsCollapsedLabel ? `${verses}  ${stropheHeading}` : editingHeading ? headingDraft || STROPHE_HEADING_PLACEHOLDER : stropheHeading} reserve={70} />
+        <HeadingWidth text={`${showsCollapsedLabel ? `${longest(stanzaVerses ?? [verses])}  ` : ""}${shownHeading}`} reserve={70} />
       )}
-      {showsCollapsedLabel && (
-        <HeadingRow parallel={isParallel} className={headingWrapperClass}>
-          <CollapsedLabel
-            verses={verses}
-            heading={stropheHeading}
-            color={contrastingForegroundColor}
-            rtl={ctxIsHebrew && !isParallel}
-            className={isParallel ? "max-w-2xl justify-center" : "border border-transparent px-2"}
-          />
-        </HeadingRow>
-      )}
+      {showsCollapsedLabel && renderCollapsedLabel()}
       <div className={wordAreaClass} data-collapsed-words={shouldRenderWordArea ? undefined : "true"}>
         {/* The counts beside a single language keep in step with it. */}
         {!isParallel && (stropheHeading || editingHeading)

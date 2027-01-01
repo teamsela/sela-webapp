@@ -427,7 +427,7 @@ Each strophe is a white box with `Select` select, `Strophe heading` heading and 
 2. A text box opens above the strophe's words. Type the heading.
 3. Press Enter (or click outside) to save. Esc cancels.
 
-**You'll see:** The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it.
+**You'll see:** The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it, open or collapsed.
 
 **Good to know:**
 

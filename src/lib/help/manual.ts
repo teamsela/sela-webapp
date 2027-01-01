@@ -615,7 +615,7 @@ export const MANUAL: ManualPart[] = [
               "A text box opens above the strophe's words. Type the heading.",
               "Press Enter (or click outside) to save. Esc cancels.",
             ],
-            result: "The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it.",
+            result: "The heading shows above the strophe's words, and on the strophe when it is collapsed. Click the heading to edit it, open or collapsed.",
             details: [
               "To remove a heading, click it, delete the text and press Enter.",
               "Each layer has its own strophe headings.",
