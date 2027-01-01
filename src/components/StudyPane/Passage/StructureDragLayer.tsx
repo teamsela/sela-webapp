@@ -19,6 +19,7 @@ import {
   stropheBlock,
   wordBlock,
 } from "@/lib/structureGaps";
+import { CLOSED_HAND, OPEN_HAND } from "./handCursor";
 
 /*
   Dragging selected words or strophes to another place in the structure (desktop).
@@ -347,6 +348,9 @@ const copyOfStrophe = (strophe: Element): Copy => {
   copy.style.overflow = "hidden";
   // Without the selection's ring, as for words.
   copy.classList.remove("outline", "outline-offset-1", "outline-2", "outline-[#FFC300]", "shadow-md");
+  // Its buttons would sit right under the pointer. Hidden, they still keep their room.
+  const buttons = copy.querySelector<HTMLElement>("[data-pinned-buttons]");
+  if (buttons) buttons.style.visibility = "hidden";
   // In parallel its columns are the passage's grid's, which the copy is not in.
   const [hebrew, english] = ["hebrew", "english"].map((language) => strophe.querySelector<HTMLElement>(`[data-language="${language}"]`));
   if (hebrew && english) {
@@ -591,8 +595,8 @@ export const StructureDragLayer = ({
   return createPortal(
     <>
       <style>{`
-        html.sela-line-grab [data-word-id]:hover, html.sela-line-grab [data-strophe-select]:hover { cursor: grab; }
-        html.sela-line-dragging, html.sela-line-dragging * { cursor: grabbing !important; }
+        html.sela-line-grab [data-word-id]:hover, html.sela-line-grab [data-strophe-select]:hover { cursor: ${OPEN_HAND}; }
+        html.sela-line-dragging, html.sela-line-dragging * { cursor: ${CLOSED_HAND} !important; }
         /* Nothing lights up under the pointer: only the yellow line says where it lands. */
         html.sela-line-dragging main * { pointer-events: none !important; }
         html.sela-line-dragging.sela-line-nodrop, html.sela-line-dragging.sela-line-nodrop * { cursor: not-allowed !important; }
