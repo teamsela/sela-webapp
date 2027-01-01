@@ -380,7 +380,7 @@ A shortcut once you know the buttons: select words and drag them where they shou
 3. For a new line, let go between two lines, where a short horizontal yellow line shows.
 4. To join another line, let go on the line above or below, where a vertical yellow line shows at its end or start.
 
-**You'll see:** The words move when you let go. Until then they fade where they are, and a faint copy follows the mouse.
+**You'll see:** The words move when you let go, and stay selected so you can see where they went. Until then they fade where they are, and a faint copy follows the mouse.
 
 **Good to know:**
 
@@ -466,7 +466,7 @@ A shortcut once you know the buttons: drag words or whole lines to start a strop
 2. To move lines to another strophe, select them and drag them into the strophe above or below.
 3. To merge two strophes, click `Select` on one. Then press on `Select` again and drag it onto the strophe next to it.
 
-**You'll see:** The lines or strophe move when you let go. Merged strophes join their headings with " | ".
+**You'll see:** What you dragged moves when you let go, and stays selected. Merged strophes join their headings with " | ".
 
 **Good to know:**
 
@@ -554,7 +554,7 @@ A shortcut once you know the buttons: drag strophes between stanzas by their `Se
 3. For a new stanza, let go between two stanzas, or just past the first or last one.
 4. To move the strophe to another stanza, let go at the near end of that stanza, where a horizontal yellow line shows.
 
-**You'll see:** The strophe moves when you let go. Side by side, the yellow line for a new stanza is as tall as the stanzas.
+**You'll see:** The strophe moves when you let go, and stays selected. Side by side, the yellow line for a new stanza is as tall as the stanzas.
 
 **Good to know:**
 

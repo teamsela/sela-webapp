@@ -16,6 +16,7 @@ import {
   movedBlock,
   movedWordIds,
   stropheBlock,
+  strophesHolding,
   wordBlock,
 } from "@/lib/structureGaps";
 
@@ -296,6 +297,16 @@ describe("moving strophes to another stanza", () => {
   it("starts a new stanza, without a heading", () => {
     expect(move([1], "newStanzaBelow")).toBe("1 2 3 || 4 5 || 6 | 7 8  (A, -, B)");
     expect(move([0], "newStanzaAbove")).toBe("1 2 3 || 4 5 || 6 | 7 8  (-, A, B)");
+  });
+
+  it("finds the dragged text again after the move, and after undoing it", () => {
+    const passage = layout(four);
+    const block = stropheBlock(passage, [1])!;
+    const held = (metadata: StudyMetadata) =>
+      strophesHolding(layout(metadata), [block]).map((s) => s.lines.flatMap((line) => line.words.map((w) => w.wordId)).join(" "));
+    expect(held(applyBlockMove(four, passage, block, "nextStanza").metadata)).toEqual(["4 5"]);
+    expect(held(applyBlockMove(four, passage, block, "mergePrev").metadata)).toEqual(["1 2 3 4 5"]);
+    expect(held(four)).toEqual(["4 5"]);
   });
 
   it("refuses moves that change nothing, leave the passage, or split the selection", () => {

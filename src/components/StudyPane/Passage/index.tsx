@@ -1,4 +1,4 @@
-import React, { useEffect, useContext, useMemo, useCallback, useLayoutEffect } from 'react';
+import React, { useEffect, useContext, useMemo, useCallback, useLayoutEffect, useRef } from 'react';
 
 import { FormatContext } from '../index';
 import { usePinnedButtons } from "./usePinnedButtons";
@@ -9,7 +9,7 @@ import { ParallelPassage, type ColumnSplit, type ProseSplit } from './ParallelPa
 import { StropheAlignContext, createHeadingDraftStore } from './stropheAlign';
 
 import { hebrewShare, type Line, type VerseWidths } from '@/lib/columnSplit';
-import { StudyMetadata, WordProps } from '@/lib/data';
+import { StropheProps, StudyMetadata, WordProps } from '@/lib/data';
 import { StropheHeading, StructureUpdateType, StudyNotes, LanguageMode, nonEnglishTextMode } from '@/lib/types';
 import { RichDoc, mergeRichDocs } from '@/lib/richText';
 import { updateMetadataInDb } from "@/lib/studyPersistence";
@@ -21,7 +21,7 @@ import { startsSourceLine } from '@/lib/verseLayout';
 import { RowLockContext, createRowLock } from './VerseRow';
 import { useState } from 'react';
 import { useDragToSelect } from '@/hooks/useDragToSelect';
-import { applyBlockMove, applyLineEdits } from '@/lib/structureGaps';
+import { applyBlockMove, applyLineEdits, type Span, spanOfStrophe, strophesHolding } from '@/lib/structureGaps';
 import { StructureDragLayer, type StructureDrop } from './StructureDragLayer';
 
 
@@ -198,14 +198,18 @@ const Passage = ({
     return map;
   }, [ctxPassageProps]);
 
+  /** The strophes selected by the last drag, and the words that were dragged. */
+  const draggedStrophes = useRef<{ selection: StropheProps[]; span: Span }>(undefined);
+
   /*
     Save a new structure (from a toolbar structure button or a drag, see
     StructureDragLayer): keep the passage's first stanza, record the change
     for undo, lay the passage out again, move strophe headings to the strophes
     they now belong to, save, and clear the selection. `stropheStarts`: strophes that now start at
-    another word, which their headings follow.
+    another word, which their headings follow. `keepSelected`: text that was
+    dragged, which stays selected where it lands.
   */
-  const commitStructure = (newMetadata: StudyMetadata, stropheStarts?: Map<number, number>) => {
+  const commitStructure = (newMetadata: StudyMetadata, stropheStarts?: Map<number, number>, keepSelected?: Span) => {
     const firstWordIdInPassage = bibleData[0]?.wordId;
     if (firstWordIdInPassage !== undefined) {
       const preservedStanzaMd =
@@ -304,13 +308,17 @@ const Passage = ({
 
     
     ctxSetPassageProps(updatedPassageProps);
-    ctxSetSelectedWords([]);
-    ctxSetNumSelectedWords(0);
-
     updateMetadataInDb(ctxStudyId, newMetadata);
 
-    ctxSetSelectedStrophes([]);
-    ctxSetNumSelectedStrophes(0);
+    // Selected words are the same words wherever they are now.
+    if (!keepSelected) {
+      ctxSetSelectedWords([]);
+      ctxSetNumSelectedWords(0);
+    }
+    const strophes = keepSelected && ctxSelectedStrophes.length > 0 ? strophesHolding(updatedPassageProps, [keepSelected]) : [];
+    draggedStrophes.current = keepSelected && { selection: strophes, span: keepSelected };
+    ctxSetSelectedStrophes(strophes);
+    ctxSetNumSelectedStrophes(strophes.length);
   };
 
   // Selected words or strophes dragged elsewhere (StructureDragLayer): one change, one undo step.
@@ -318,12 +326,28 @@ const Passage = ({
   const selectedStropheIds = useMemo(() => ctxSelectedStrophes.map((s) => s.stropheId), [ctxSelectedStrophes]);
   const handleStructureDrop = (drop: StructureDrop) => {
     if ("edits" in drop) {
-      commitStructure(applyLineEdits(ctxStudyMetadata, ctxPassageProps, drop.edits));
+      const ids = selectedWordIds;
+      commitStructure(applyLineEdits(ctxStudyMetadata, ctxPassageProps, drop.edits), undefined, { first: Math.min(...ids), last: Math.max(...ids) });
       return;
     }
     const { metadata, stropheStarts } = applyBlockMove(ctxStudyMetadata, ctxPassageProps, drop.block, drop.target, drop.joinLine);
-    commitStructure(metadata, stropheStarts);
+    commitStructure(metadata, stropheStarts, { first: drop.block.first, last: drop.block.last });
   };
+
+  // Strophes are numbered anew with every change to the structure (Undo too), so a
+  // selected one is found again by its words. A dragged one goes by the words that
+  // were dragged: undoing a merge selects only what had been moved.
+  useEffect(() => {
+    if (ctxSelectedStrophes.length === 0) return;
+    const dragged = draggedStrophes.current?.selection === ctxSelectedStrophes ? draggedStrophes.current : undefined;
+    const strophes = strophesHolding(ctxPassageProps, dragged ? [dragged.span] : ctxSelectedStrophes.map(spanOfStrophe));
+    if (strophes.length === ctxSelectedStrophes.length && strophes.every((strophe) => ctxSelectedStrophes.includes(strophe))) return;
+    if (dragged) draggedStrophes.current = { selection: strophes, span: dragged.span };
+    ctxSetSelectedStrophes(strophes);
+    ctxSetNumSelectedStrophes(strophes.length);
+    // Only when the passage is laid out anew, not when the selection changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctxPassageProps]);
 
   useEffect(() => {
     if (ctxStructureUpdateType !== StructureUpdateType.none &&
@@ -748,7 +772,6 @@ const Passage = ({
       key={`passage`}
       onMouseDown={handleMouseDown}
       ref={containerRef}
-      style={{ WebkitUserSelect: 'text', userSelect: 'text' }}
       className='h-0 w-[100%]'
     >
       {/* displayMode: this new class is here in case we need to redefine how 'fit' in zoom in/out feature works for parallel display mode */}

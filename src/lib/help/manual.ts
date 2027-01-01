@@ -555,7 +555,7 @@ export const MANUAL: ManualPart[] = [
               "For a new line, let go between two lines, where a short horizontal yellow line shows.",
               "To join another line, let go on the line above or below, where a vertical yellow line shows at its end or start.",
             ],
-            result: "The words move when you let go. Until then they fade where they are, and a faint copy follows the mouse.",
+            result: "The words move when you let go, and stay selected so you can see where they went. Until then they fade where they are, and a faint copy follows the mouse.",
             details: [
               "The words of the passage never change order, so words in between come along. They fade too, before you let go.",
               "Between two lines, only the words you selected get a new line. {{line-new}} New line with one word selected takes the rest of its line down too.",
@@ -657,7 +657,7 @@ export const MANUAL: ManualPart[] = [
               "To move lines to another strophe, select them and drag them into the strophe above or below.",
               "To merge two strophes, click {{select}} on one. Then press on {{select}} again and drag it onto the strophe next to it.",
             ],
-            result: "The lines or strophe move when you let go. Merged strophes join their headings with \" | \".",
+            result: "What you dragged moves when you let go, and stays selected. Merged strophes join their headings with \" | \".",
             details: [
               "A selected strophe is dragged only by its {{select}}. Its words can still be selected as usual.",
               "The text never changes order, so lines in between come along. They fade too, before you let go.",
@@ -756,7 +756,7 @@ export const MANUAL: ManualPart[] = [
               "For a new stanza, let go between two stanzas, or just past the first or last one.",
               "To move the strophe to another stanza, let go at the near end of that stanza, where a horizontal yellow line shows.",
             ],
-            result: "The strophe moves when you let go. Side by side, the yellow line for a new stanza is as tall as the stanzas.",
+            result: "The strophe moves when you let go, and stays selected. Side by side, the yellow line for a new stanza is as tall as the stanzas.",
             details: [
               "Strophes never change order, so any in between come along. They fade too, before you let go.",
               "Let go right on the nearest strophe of the other stanza and the two strophes merge. A vertical yellow line shows beside its words.",

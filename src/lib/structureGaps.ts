@@ -1,4 +1,4 @@
-import type { PassageProps, StudyMetadata, WordMetadata, WordProps } from "@/lib/data";
+import type { PassageProps, StropheProps, StudyMetadata, WordMetadata, WordProps } from "@/lib/data";
 import { startsSourceLine } from "@/lib/verseLayout";
 
 /*
@@ -192,6 +192,16 @@ const isDown = (target: BlockTarget) => target.startsWith("next") || target.ends
 const containerOf = (block: Block, target: BlockTarget): Span => (/strophe/i.test(target) ? block.strophe : block.stanza);
 
 const spanOf = (words: WordProps[]): Span => ({ first: words[0].wordId, last: words[words.length - 1].wordId });
+export const spanOfStrophe = (strophe: StropheProps): Span => spanOf(strophe.lines.flatMap((line) => line.words));
+
+/** The strophes that hold any of these words. */
+export const strophesHolding = (passage: PassageProps, spans: Span[]): StropheProps[] =>
+  passage.stanzaProps
+    .flatMap((stanza) => stanza.strophes)
+    .filter((strophe) => {
+      const own = spanOfStrophe(strophe);
+      return spans.some(({ first, last }) => first <= own.last && last >= own.first);
+    });
 
 /** Selected words as something to drag out of their strophe: next to each other, all in one strophe. */
 export const wordBlock = (passage: PassageProps, wordIds: number[]): Block | null => {
