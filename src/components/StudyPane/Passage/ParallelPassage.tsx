@@ -22,8 +22,8 @@ const BOX_LANGUAGE = { ctxIsHebrew: false, ctxDisplayMode: "gloss" as const };
 
 /** How the two languages share the width: any two numbers in the right ratio. */
 export type ColumnSplit = { hebrew: number; english: number };
-/** Hebrew's share of the room for prose where poetry sets the columns' widths, what of the width is not room, and how wide the poetry keeps the passage. */
-export type ProseSplit = { share: number; frame: number; poetry: number };
+/** Hebrew's share of the room for prose where poetry sets the columns' widths, what of the width is not room, and how wide the poetry makes each column. */
+export type ProseSplit = { share: number; frame: number; poetry: { hebrew: number; english: number } };
 
 export const ParallelPassage = ({ gridRef, split, prose }: {
   gridRef: (node: HTMLDivElement | null) => void;
@@ -50,8 +50,8 @@ export const ParallelPassage = ({ gridRef, split, prose }: {
             gridTemplateColumns: columns,
             columnGap: LANGUAGE_GAP,
             minWidth: ctxWrapText ? undefined : PARALLEL_MIN_WIDTH,
-            "--prose-hebrew": parallelProseWidth(prose.share, prose.frame, prose.poetry),
-            "--prose-english": parallelProseWidth(1 - prose.share, prose.frame, prose.poetry),
+            "--prose-hebrew": parallelProseWidth(prose.share, prose.frame, prose.poetry.hebrew, prose.poetry.english),
+            "--prose-english": parallelProseWidth(1 - prose.share, prose.frame, prose.poetry.english, prose.poetry.hebrew),
           } as React.CSSProperties}
         >
           {ctxPassageProps.stanzaProps.map((stanza) => (

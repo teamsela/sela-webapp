@@ -35,7 +35,9 @@ export const readingWidthVariables = (width: ReadingWidth | undefined, beside?: 
   const chosen = width === undefined ? "0px" : width === "full" ? UNLIMITED : `${width}px`;
   const fillsRow = beside !== undefined && width === "full";
   return {
-    "--reading-width": width === undefined ? `${READING_WIDTH}px` : chosen,
+    // Beside others, only short lines of poetry make a stanza narrower than MIN_COLUMN.
+    "--reading-width": width === undefined ? `${READING_WIDTH}px`
+      : beside !== undefined && typeof width === "number" ? `${Math.max(width, MIN_COLUMN)}px` : chosen,
     "--stanza-limit": width === undefined && beside === "prose"
       ? `max(${MIN_COLUMN}px, min(var(--room-beside-panel, 100vw), ${SCREEN} - ${PASSAGE_PADDING}px) / 2)`
       : UNLIMITED,
@@ -43,8 +45,7 @@ export const readingWidthVariables = (width: ReadingWidth | undefined, beside?: 
     "--stanza-grow": fillsRow ? "1" : "0",
     "--row-min": fillsRow ? UNLIMITED : "0px",
     // A line of poetry can keep a stanza wider than the width chosen. Prose then fills it,
-    // rather than wrap ever narrower inside. It asks for no width: --stanza-min does.
-    "--prose-width": width === undefined || fillsRow ? "auto" : "0px",
+    // rather than wrap ever narrower inside.
     "--prose-fills": width === undefined || fillsRow ? "0" : "1",
   };
 };
@@ -79,17 +80,23 @@ export const proseWidth = (besideCounts: boolean) => {
   const frame = BOX_FRAME + (besideCounts ? COUNTS : 0);
   return {
     maxWidth: `calc(min(var(--reading-width), var(--stanza-limit), ${ROOM}) - ${frame}px)`,
-    width: "var(--prose-width)",
     minWidth: `min(100% * var(--prose-fills), ${ROOM} - ${frame}px)`,
   };
 };
 
 /**
  * The same in parallel: a language's share of what `frame` (borders, padding, the gap)
- * leaves. `poetry` is how wide the lines of poetry keep the passage.
+ * leaves. Once the user chooses a width, each column is at least as wide as the lines of
+ * poetry make it (`poetry`, `otherPoetry` in the other language), and as near that share
+ * as this allows: one column pushed wider would keep the passage wider than was chosen.
  */
-export const parallelProseWidth = (share: number, frame: number, poetry: number) =>
-  `calc((min(max(var(--reading-width), ${Math.round(poetry)}px * var(--prose-fills)), ${ROOM}) - ${Math.round(frame)}px) * ${share.toFixed(3)})`;
+export const parallelProseWidth = (share: number, frame: number, poetry: number, otherPoetry: number) => {
+  const room = `(min(var(--reading-width), ${ROOM}) - ${Math.round(frame)}px)`;
+  const poetryShare = poetry / (poetry + otherPoetry || 1);
+  // Not past the screen, where poetry may go.
+  const least = `min(${poetry}px, (${ROOM} - ${Math.round(frame)}px) * ${poetryShare.toFixed(3)})`;
+  return `clamp(${least} * var(--prose-fills), ${room} * ${share.toFixed(3)}, ${room} - ${otherPoetry}px * var(--prose-fills))`;
+};
 
 /** The width a drag asks for, on a screen with room for `room`; no narrower than `least`. */
 export const draggedWidth = (width: number, room: number, least = MIN_READING_WIDTH): ReadingWidth =>

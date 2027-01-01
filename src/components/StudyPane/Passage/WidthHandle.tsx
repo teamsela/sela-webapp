@@ -9,6 +9,9 @@ const KEY_STEP = 40;
 /** `widthAt`: the width that brings the edge `moved` px (unzoomed, outward) from where it was; undefined: none does. */
 type Drag = { x: number; zoom: number; widthAt: (moved: number) => ReadingWidth | undefined; end: () => void; result?: ReadingWidth };
 
+/** Not collapsed: it has an edge to drag. */
+const isOpen = (stanza: HTMLElement) => stanza.querySelector(":scope > [role=separator]") !== null;
+
 /**
  * The edge of a stanza, to drag wider or narrower, up to the whole screen. The width is the whole passage's. Double-clicking goes back to the usual width.
  */
@@ -17,7 +20,7 @@ export const WidthHandle = ({ side, sharesScreen }: {
   /** Other stanzas are beside it. */
   sharesScreen: boolean;
 }) => {
-  const { ctxReadingWidth, ctxSetReadingWidth, ctxStudyId, ctxStudyMetadata, ctxInViewMode, ctxPassageProps } = useContext(FormatContext);
+  const { ctxReadingWidth, ctxSetReadingWidth, ctxStudyId, ctxStudyMetadata, ctxInViewMode, ctxPassageProps, ctxWrapText } = useContext(FormatContext);
   const ref = useRef<HTMLDivElement | null>(null);
   const drag = useRef<Drag | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -42,12 +45,28 @@ export const WidthHandle = ({ side, sharesScreen }: {
     const least = ctxPassageProps.isPoetry ? Math.min(MIN_READING_WIDTH, width) : sharesScreen ? MIN_COLUMN : MIN_READING_WIDTH;
     return { box, room, zoom, width, least };
   };
-  /** How narrow this stanza really gets: its longest line of poetry may stop it before `least`. */
+  /**
+   * How narrow the passage really gets: its longest line of poetry may stop it before
+   * `least`. Never wider than the usual width, to which double-clicking goes back.
+   */
   const narrowest = (box: HTMLElement, least: number) => {
-    show(least);
-    const width = box.offsetWidth;
+    const widthAt = (tried: ReadingWidth | undefined) => {
+      show(tried);
+      return box.offsetWidth;
+    };
+    const stop = Math.min(Math.max(least, widthAt(least)), widthAt(undefined));
     show(ctxReadingWidth);
-    return Math.max(least, width);
+    return stop;
+  };
+
+  const rowOf = (box: HTMLElement) => Array.from(box.parentElement!.querySelectorAll<HTMLElement>("[data-stanza-block]"));
+  /** In a row with poetry, as narrow as the narrowest stanza gets. */
+  const narrowestInRow = (box: HTMLElement, least: number) => {
+    if (ctxWrapText) return least;
+    show(0);
+    const width = Math.min(...rowOf(box).filter(isOpen).map((stanza) => stanza.offsetWidth));
+    show(ctxReadingWidth);
+    return width;
   };
 
   /** On its own the passage is centred, or fills the screen. Dragged to the edge of the screen it is "full". */
@@ -75,7 +94,8 @@ export const WidthHandle = ({ side, sharesScreen }: {
    */
   const dragInRow = (): Omit<Drag, "x"> => {
     const { box, room, zoom, least } = measure();
-    const row = Array.from(box.parentElement!.querySelectorAll<HTMLElement>("[data-stanza-block]"));
+    const row = rowOf(box);
+    const shared = narrowestInRow(box, least);
     const upToThis = row.slice(0, row.indexOf(box) + 1);
     const held = [passage().firstElementChild as HTMLElement, row[0]];
     const startSide = side === "left" ? "right" : "left";
@@ -90,12 +110,10 @@ export const WidthHandle = ({ side, sharesScreen }: {
     const screen = passage().closest("main")!.getBoundingClientRect();
     const edge = box.getBoundingClientRect()[side];
     const toScreenEdge = (side === "left" ? edge - screen.left : screen.right - edge) / zoom - 8;
-    show(ctxPassageProps.isPoetry ? 0 : least);
-    const stanzas = upToThis.map((stanza) => ({ width: stanza.offsetWidth, open: stanza.querySelector(":scope > [role=separator]") !== null }));
+    show(ctxWrapText ? least : 0);
+    const stanzas = upToThis.map((stanza) => ({ width: stanza.offsetWidth, open: isOpen(stanza) }));
     const shortest = stanzas.reduce((sum, stanza) => sum + stanza.width, 0);
     show(ctxReadingWidth);
-    // Lines of poetry set their own limit.
-    const shared = ctxPassageProps.isPoetry ? Math.min(...stanzas.map((stanza) => stanza.width)) : least;
     return {
       zoom,
       widthAt: (by) => {
@@ -156,7 +174,7 @@ export const WidthHandle = ({ side, sharesScreen }: {
         const { box, width, least, room } = measure();
         // In a row, poetry may keep this stanza wider than the width they share.
         const from = sharesScreen && typeof ctxReadingWidth === "number" ? Math.min(width, ctxReadingWidth) : width;
-        const next = draggedWidth(from + (wider ? KEY_STEP : -KEY_STEP), room, sharesScreen ? least : narrowest(box, least));
+        const next = draggedWidth(from + (wider ? KEY_STEP : -KEY_STEP), room, sharesScreen ? narrowestInRow(box, least) : narrowest(box, least));
         save(sharesScreen && next === "full" ? room : next);
       }}
     >

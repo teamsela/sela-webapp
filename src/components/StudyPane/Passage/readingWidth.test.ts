@@ -37,8 +37,14 @@ describe("reading width", () => {
   it("has prose fill its stanza once the user chooses a width, so poetry can't leave it narrower", () => {
     expect(readingWidthVariables(undefined)["--prose-fills"]).toBe("0");
     expect(readingWidthVariables(480)["--prose-fills"]).toBe("1");
-    expect(readingWidthVariables(480)["--prose-width"]).toBe("0px");
     expect(readingWidthVariables("full", "prose")["--prose-fills"]).toBe("0");
+  });
+
+  it("beside others, lets short poetry get narrower than prose", () => {
+    const variables = readingWidthVariables(280, "prose");
+    expect(variables["--stanza-min"]).toBe("280px");
+    expect(variables["--reading-width"]).toBe("400px");
+    expect(readingWidthVariables(280)["--reading-width"]).toBe("280px");
   });
 
   it("stops where a line of poetry stops the stanza", () => {
