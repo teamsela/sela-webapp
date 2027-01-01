@@ -74,8 +74,8 @@ export const StanzaBlock = ({
     : 'px-2';
   // In a single language the whole heading ends before that button.
   const headingEndClass = ctxIsHebrew ? 'pl-10' : 'pr-10';
-  // In a single language the side goes by the heading's own language (dir="auto").
-  const headingAlignClass = isParallelMode ? 'text-center' : 'text-start';
+  // On the right in the Hebrew view; in the English view by the heading's own language (dir="auto").
+  const headingAlignClass = isParallelMode ? 'text-center' : ctxIsHebrew ? 'text-right' : 'text-start';
 
   // Single-language in-text counter: instead of an inline gutter, the stanza
   // renders a second stack of (neutral) count boxes side by side with the
@@ -200,6 +200,11 @@ export const StanzaBlock = ({
       color={contrastingForegroundColor}
       rtl={ctxIsHebrew && !isParallelMode}
       centered={isParallelMode}
+      edit={ctxInViewMode ? undefined : {
+        onClick: startEditing,
+        placeholder: placeholderText,
+        buttonProps: { "data-tour": "stanza-heading", "data-stanza-id": stanzaProps.stanzaId },
+      }}
     />
   );
 
@@ -263,7 +268,7 @@ export const StanzaBlock = ({
           data-tour="stanza-heading"
           data-stanza-id={stanzaProps.stanzaId}
           dir="auto"
-          className={`block w-full resize-none rounded bg-transparent text-base font-semibold outline-none placeholder-shown:whitespace-nowrap ${headingAlignClass} ${isBar ? `overflow-hidden whitespace-nowrap px-1 ${isParallelMode ? '' : '-my-px border border-primary'}` : `${isParallelMode ? 'py-1' : 'border border-primary py-0.5'} ${headingReservedSidePaddingClass}`}`}
+          className={`block w-full resize-none rounded bg-transparent text-base font-semibold outline-none placeholder-shown:whitespace-nowrap ${headingAlignClass} ${isBar ? `overflow-hidden whitespace-nowrap ${isParallelMode ? '' : 'px-1'} -my-px border border-primary` : `${isParallelMode ? 'py-1' : 'border border-primary py-0.5'} ${headingReservedSidePaddingClass}`}`}
           style={{ color: contrastingForegroundColor }}
           placeholder={placeholderText}
         />
@@ -279,8 +284,8 @@ export const StanzaBlock = ({
     // Read-only users can't edit the heading, so never show the "Add stanza
     // heading..." affordance. Render an existing heading as plain text; render
     // nothing when there's no heading.
+    if (isBar) return <div className={`w-full ${isParallelMode ? 'py-1' : 'border border-transparent py-0.5'} ${headingReservedSidePaddingClass}`}>{collapsedLabel()}</div>;
     if (ctxInViewMode) {
-      if (isBar) return <div className={`w-full ${isParallelMode ? 'py-1' : 'border border-transparent py-0.5'} ${headingReservedSidePaddingClass}`}>{collapsedLabel()}</div>;
       if (!hasHeading) {
         return null;
       }
@@ -295,7 +300,7 @@ export const StanzaBlock = ({
       );
     }
 
-    const headingText = isBar ? collapsedLabel() : (
+    const headingText = (
       <span
         className={`block w-full truncate text-base font-semibold ${!hasHeading ? 'italic opacity-0 transition-opacity group-hover:opacity-50' : ''} ${headingAlignClass}`}
         dir="auto"
@@ -366,8 +371,8 @@ export const StanzaBlock = ({
             // Ends before the collapse button, as do its hover color and text box frame.
             rowClassName={`mr-9 ${isBar ? "my-1" : "mt-1"}`}
             className="min-h-8"
-            editing={isEditingHeading}
-            onEdit={isEditingHeading || ctxInViewMode ? undefined : startEditing}
+            editing={isEditingHeading && !isBar}
+            onEdit={isBar || isEditingHeading || ctxInViewMode ? undefined : startEditing}
             buttonProps={{
               "data-tour": "stanza-heading",
               "data-stanza-id": stanzaProps.stanzaId,

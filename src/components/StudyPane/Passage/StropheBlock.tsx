@@ -118,10 +118,10 @@ export const StropheBlock = ({
     [ctxIsHebrew, isParallel]
   );
   const headingAlignClass = useMemo(
-    // In a single language the text goes by its own language (dir="auto"), not the view's:
-    // an English heading on the left and a Hebrew one on the right, 8px inside its text box.
-    () => (isParallel ? 'max-w-2xl text-center' : 'rounded border px-2 text-start'),
-    [isParallel]
+    // In the Hebrew view the text is on the right, above the first words, 8px inside its
+    // text box. In the English view it goes by its own language (dir="auto").
+    () => (isParallel ? 'max-w-2xl text-center' : `rounded border px-2 ${ctxIsHebrew ? 'text-right' : 'text-start'}`),
+    [ctxIsHebrew, isParallel]
   );
   const actionButtonWrapperClass = useMemo(
     () => {
@@ -419,8 +419,8 @@ export const StropheBlock = ({
     );
   };
 
-  // The one row of a collapsed strophe: its verse numbers and heading. Clicking it
-  // edits the heading, as when open.
+  // The one row of a collapsed strophe: its verse numbers and heading. Clicking the
+  // heading edits it, as when open.
   const renderCollapsedLabel = () => {
     const label = (
       <CollapsedLabel
@@ -440,32 +440,21 @@ export const StropheBlock = ({
             onCancel={() => setEditingHeading(false)}
             stropheId={stropheProps.stropheId}
             color={contrastingForegroundColor}
-            textClassName={isParallel ? "px-1 text-center" : "-my-0.5 rounded border border-primary px-1 text-start"}
+            textClassName={`-my-0.5 rounded border border-primary ${isParallel ? "text-center" : ctxIsHebrew ? "px-1 text-right" : "px-1 text-start"}`}
           />
         ) } : undefined}
+        edit={ctxInViewMode ? undefined : {
+          onClick: startEditingHeading,
+          placeholder: STROPHE_HEADING_PLACEHOLDER,
+          buttonProps: {
+            onMouseDown: (e) => e.stopPropagation(),
+            "data-tour": "strophe-heading-text",
+            "data-strophe-id": stropheProps.stropheId,
+          },
+        }}
       />
     );
-    const canEdit = !ctxInViewMode && !editingHeading;
-    const buttonProps = {
-      onMouseDown: (e: React.MouseEvent) => e.stopPropagation(),
-      "data-tour": "strophe-heading-text",
-      "data-strophe-id": stropheProps.stropheId,
-      title: stropheHeading ? "Edit heading" : "Add heading",
-      "aria-label": stropheHeading || "Add strophe heading",
-    };
-    return (
-      <HeadingRow
-        parallel={isParallel}
-        className={headingWrapperClass}
-        editing={editingHeading}
-        onEdit={canEdit ? startEditingHeading : undefined}
-        buttonProps={buttonProps}
-      >
-        {canEdit && !isParallel
-          ? <button type="button" onClick={startEditingHeading} {...buttonProps} className="block w-full rounded hover:bg-theme active:bg-transparent">{label}</button>
-          : label}
-      </HeadingRow>
-    );
+    return <HeadingRow parallel={isParallel} className={headingWrapperClass}>{label}</HeadingRow>;
   };
 
   // The strophe's line list. The in-text counter is rendered as a separate

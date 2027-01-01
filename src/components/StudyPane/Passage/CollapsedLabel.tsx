@@ -3,10 +3,10 @@ import React from "react";
 /**
  * What a collapsed strophe or stanza says it holds: its verse numbers, bold and small as
  * in the text, and its heading. The numbers come first in reading order, so on the right
- * in Hebrew. The heading's own language sets its side, as when open: English on the left,
- * Hebrew on the right. In parallel both are centered together. With `alignWith` the headings of a group start level, past its widest numbers.
+ * in Hebrew, and the heading right beside them. In the English view a heading typed in
+ * Hebrew is on the right. In parallel both are centered together. With `alignWith` the headings of a group start level, past its widest numbers.
  */
-export const CollapsedLabel = ({ verses, alignWith, heading, color, rtl = false, centered = false, editor, className = "" }: {
+export const CollapsedLabel = ({ verses, alignWith, heading, color, rtl = false, centered = false, editor, edit, className = "" }: {
   verses: string;
   /** The verse numbers of the whole group, open or collapsed, so that headings don't shift as others collapse. */
   alignWith?: string[];
@@ -16,6 +16,8 @@ export const CollapsedLabel = ({ verses, alignWith, heading, color, rtl = false,
   centered?: boolean;
   /** The text box that takes the heading's place while it is typed in, and its text. */
   editor?: { text: string; box: React.ReactNode };
+  /** Makes the heading, without the numbers, a button. With no heading the placeholder shows on hover. */
+  edit?: { onClick: () => void; placeholder: string; buttonProps?: React.ButtonHTMLAttributes<HTMLButtonElement> & { [key: `data-${string}`]: string | number } };
   className?: string;
 }) => (
   <span
@@ -38,7 +40,23 @@ export const CollapsedLabel = ({ verses, alignWith, heading, color, rtl = false,
         {centered && <span aria-hidden="true" className="invisible block overflow-hidden whitespace-pre font-semibold">{editor.text}</span>}
         <span className={centered ? "absolute inset-x-0 top-1/2 -translate-y-1/2" : "block"}>{editor.box}</span>
       </span>
-    ) : heading && <span dir="auto" className={`min-w-0 truncate font-semibold ${centered ? "" : "flex-1 text-start"}`}>{heading}</span>}
+    ) : edit ? (
+      // Centered, the placeholder takes no room, so the numbers alone stay in the middle.
+      <span className={centered ? (heading ? "-mx-1 min-w-0" : "-ml-2 w-0") : "-mx-[5px] min-w-0 flex-1"}>
+        <button
+          type="button"
+          onClick={edit.onClick}
+          title={heading ? "Edit heading" : "Add heading"}
+          aria-label={heading || edit.placeholder.replace("...", "")}
+          {...edit.buttonProps}
+          className={`group/heading -my-0.5 block rounded py-0.5 hover:bg-theme active:bg-transparent ${centered ? `px-1 ${heading ? "max-w-full" : "ml-1 w-max"}` : "w-full px-[5px]"}`}
+        >
+          <span dir="auto" className={`block truncate ${rtl ? "text-right" : "text-start"} font-semibold ${heading ? "" : "italic opacity-0 transition-opacity group-hover/heading:opacity-50 group-focus-visible/heading:opacity-50"}`}>
+            {heading || edit.placeholder}
+          </span>
+        </button>
+      </span>
+    ) : heading && <span dir="auto" className={`min-w-0 truncate font-semibold ${centered ? "" : `flex-1 ${rtl ? "text-right" : "text-start"}`}`}>{heading}</span>}
   </span>
 );
 
