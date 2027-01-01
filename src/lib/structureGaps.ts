@@ -107,18 +107,13 @@ export const applyGapEdit = (metadata: StudyMetadata, passage: PassageProps, edi
   return next;
 };
 
-export type Box = { top: number; bottom: number; left: number; right: number };
-
-/** How far a gap reaches into the boxes on each side of it, in px. */
-export const GAP_REACH = 4;
-
 /* ---------- Moving selected words to another line (drag and drop) ---------- */
 
 /*
   Selected words dragged onto the line above join the end of it; onto the line
-  below, the start of it; into the gap just above or below their own line,
-  they become a line of their own. Words never change order, so moving the
-  middle of a line up takes the words before it along (and down, the words
+  below, the start of it; between their line and the one above or below, they
+  become a line of their own (see lineDropAt). Words never change order, so moving
+  the middle of a line up takes the words before it along (and down, the words
   after it), and a line of their own is made where they already are.
 */
 export type LineDropTarget = "prevLine" | "nextLine" | "ownLine";
@@ -203,58 +198,30 @@ export const movedWordIds = (sel: MovableSelection, target: LineDropTarget): num
   return Array.from({ length: to - from + 1 }, (_, i) => from + i);
 };
 
-/**
-  The strophe's lines after a drop, for drawing a preview: `lines` holds each
-  line's word ids, in order. Returns which lines change (`from`..`to`, by
-  index) and the lines that replace them.
-*/
-export const linesAfterMove = (
-  lines: number[][],
-  sel: MovableSelection,
-  target: LineDropTarget
-): { from: number; to: number; lines: number[][] } | null => {
-  if (!canDropOn(sel, target)) return null;
-  const k = sel.lineIndex;
-  const own = lines[k] ?? [];
-  const before = own.filter((id) => id < sel.first);
-  const chosen = own.filter((id) => id >= sel.first && id <= sel.last);
-  const after = own.filter((id) => id > sel.last);
-  const nonEmpty = (ls: number[][]) => ls.filter((l) => l.length > 0);
-  if (target === "prevLine") {
-    return { from: k - 1, to: k, lines: nonEmpty([[...lines[k - 1], ...before, ...chosen], after]) };
-  }
-  if (target === "nextLine") {
-    return { from: k, to: k + 1, lines: nonEmpty([before, [...chosen, ...after, ...lines[k + 1]]]) };
-  }
-  return { from: k, to: k, lines: nonEmpty([before, chosen, after]) };
-};
+export type Box = { top: number; bottom: number; left: number; right: number };
+
+/** Where a drop lands; `side`: which side of their own line the pointer is on. */
+export type LineDrop = { target: LineDropTarget; side: "above" | "below" };
+
+// How far past the strophe's first or last line still counts as beside it, in px.
+const OUTER_BAND = 8;
 
 /**
-  Where each word of some lines goes, for drawing a preview: its row, counted
-  from the first line's, and its distance from the side reading starts.
-  `lines` holds the words' widths. A line longer than `room` goes on to another
-  row, indented; `firstRoom` is the room on the very first row, if it has less.
+  The drop at height `y`, for words from the line `own`, with the lines above and
+  below it in the strophe. Between two lines, and `edge` px into each, they go on a
+  line of their own; further onto the other line, they join it. Words that fill
+  their line already have it to themselves, so the space between joins too.
 */
-export const flowLines = (
-  lines: number[][],
-  { gap, indent, room, firstRoom = room }: { gap: number; indent: number; room: number; firstRoom?: number }
-): { rows: number; lines: { row: number; start: number }[][] } => {
-  let row = -1;
-  const placed = lines.map((widths) => {
-    row += 1;
-    let x = 0;
-    let empty = true;
-    return widths.map((width) => {
-      // Half a pixel to spare, for rounding.
-      if (!empty && x + width > (row === 0 ? firstRoom : room) + 0.5) {
-        row += 1;
-        x = indent;
-      }
-      const start = x;
-      x += width + gap;
-      empty = false;
-      return { row, start };
-    });
-  });
-  return { rows: row + 1, lines: placed };
+export const lineDropAt = (
+  sel: MovableSelection,
+  y: number,
+  { own, prev, next }: { own: Box; prev?: Box; next?: Box },
+  edge: number
+): LineDrop | null => {
+  const splits = canDropOn(sel, "ownLine");
+  if (splits && y >= own.bottom - edge && y <= (next ? next.top : own.bottom + OUTER_BAND) + edge) return { target: "ownLine", side: "below" };
+  if (splits && y <= own.top + edge && y >= (prev ? prev.bottom : own.top - OUTER_BAND) - edge) return { target: "ownLine", side: "above" };
+  if (next && y > own.bottom && y <= next.bottom) return { target: "nextLine", side: "below" };
+  if (prev && y < own.top && y >= prev.top) return { target: "prevLine", side: "above" };
+  return null;
 };

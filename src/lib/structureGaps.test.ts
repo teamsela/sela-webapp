@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { PassageProps, StudyMetadata, WordProps } from "@/lib/data";
 import { mergeData } from "@/lib/utils";
-import { applyGapEdit, canDropOn, GapEdit, lineMoveEdits, LineDropTarget, linesAfterMove, movableSelection, movedWordIds, flowLines } from "@/lib/structureGaps";
+import { applyGapEdit, canDropOn, GapEdit, lineMoveEdits, LineDropTarget, lineDropAt, movableSelection, movedWordIds } from "@/lib/structureGaps";
 
 // Eight words; the Bible's own lines start at words 1, 4 and 6.
 const bible = (): WordProps[] =>
@@ -123,47 +123,48 @@ describe("moving selected words to another line", () => {
   });
 });
 
-describe("previewing a move", () => {
-  // Lines: 1 2 3 / 4 5 / 6 7 8, as word ids per line.
-  const lines = [[1, 2, 3], [4, 5], [6, 7, 8]];
-  const preview = (ids: number[], target: LineDropTarget) => {
+describe("where a drop lands", () => {
+  // Lines 1 2 3 / 4 5 / 6 7 8, 30px tall and 10px apart.
+  const line = (i: number) => ({ top: i * 40, bottom: i * 40 + 30, left: 0, right: 300 });
+  const at = (ids: number[], y: number) => {
     const sel = movableSelection(layout(start), ids)!;
-    const after = linesAfterMove(lines, sel, target);
-    return after && { ...after, moved: movedWordIds(sel, target) };
+    const k = sel.lineIndex;
+    return lineDropAt(sel, y, { own: line(k), prev: k > 0 ? line(k - 1) : undefined, next: k < 2 ? line(k + 1) : undefined }, 8);
   };
 
-  it("matches what the drop does", () => {
-    // Moving 7 up carries 6 along: 4 5 6 7 / 8
-    expect(preview([7], "prevLine")).toEqual({ from: 1, to: 2, lines: [[4, 5, 6, 7], [8]], moved: [6, 7] });
-    // Moving 2 down carries 3 along: 1 / 2 3 4 5
-    expect(preview([2], "nextLine")).toEqual({ from: 0, to: 1, lines: [[1], [2, 3, 4, 5]], moved: [2, 3] });
-    // 7 on its own: 6 / 7 / 8
-    expect(preview([7], "ownLine")).toEqual({ from: 2, to: 2, lines: [[6], [7], [8]], moved: [7] });
+  it("is a line of their own between two lines, and a little way into each", () => {
+    [63, 75, 87].forEach((y) => expect(at([4], y)).toEqual({ target: "ownLine", side: "below" }));
+    [23, 35, 47].forEach((y) => expect(at([4], y)).toEqual({ target: "ownLine", side: "above" }));
   });
 
-  it("previews nothing for a drop that isn't allowed", () => {
-    expect(preview([1], "prevLine")).toBeNull();
-  });
-});
-
-describe("flowLines", () => {
-  it("keeps each line on a row of its own when there is room", () => {
-    expect(flowLines([[50, 40], [30]], { gap: 6, indent: 32, room: Infinity })).toEqual({
-      rows: 2,
-      lines: [[{ row: 0, start: 0 }, { row: 0, start: 56 }], [{ row: 1, start: 0 }]],
-    });
+  it("joins the line it is on", () => {
+    expect(at([4], 100)).toEqual({ target: "nextLine", side: "below" });
+    expect(at([4], 10)).toEqual({ target: "prevLine", side: "above" });
   });
 
-  it("wraps a long line, indented, and starts the next one below it", () => {
-    const { rows, lines } = flowLines([[50, 50, 50], [30]], { gap: 6, indent: 32, room: 110 });
-    expect(rows).toBe(3);
-    expect(lines[0]).toEqual([{ row: 0, start: 0 }, { row: 0, start: 56 }, { row: 1, start: 32 }]);
-    expect(lines[1]).toEqual([{ row: 2, start: 0 }]);
+  it("is nowhere on their own line, or past the lines beside it", () => {
+    expect(at([4], 55)).toBeNull();
+    expect(at([1], 90)).toBeNull();
+    expect(at([8], 20)).toBeNull();
   });
 
-  it("leaves room for the buttons on the first row only", () => {
-    const { lines } = flowLines([[50, 50], [50, 50]], { gap: 6, indent: 0, room: 110, firstRoom: 60 });
-    expect(lines.map((line) => line.map((w) => w.row))).toEqual([[0, 1], [2, 2]]);
+  it("joins from the space between too, for words that fill their line", () => {
+    expect(at([4, 5], 75)).toEqual({ target: "nextLine", side: "below" });
+    expect(at([4, 5], 35)).toEqual({ target: "prevLine", side: "above" });
+    expect(at([4, 5], 65)).toBeNull();
+  });
+
+  it("reaches just past the strophe's first and last lines", () => {
+    expect(at([2], -10)).toEqual({ target: "ownLine", side: "above" });
+    expect(at([7], 120)).toEqual({ target: "ownLine", side: "below" });
+    expect(at([7], 130)).toBeNull();
+  });
+
+  it("carries along the words that have to move too", () => {
+    const moved = (ids: number[], target: LineDropTarget) => movedWordIds(movableSelection(layout(start), ids)!, target);
+    expect(moved([7], "prevLine")).toEqual([6, 7]);
+    expect(moved([2], "nextLine")).toEqual([2, 3]);
+    expect(moved([7], "ownLine")).toEqual([7]);
   });
 });
 
