@@ -124,6 +124,9 @@ const LETTER_TOOL =
 const PRESET_COLORS =
   "Its colors are preset: the toolbar can't change them. Labels you highlight later are added to those already showing.";
 
+const DRAG_NEEDS = "A mouse, trackpad or pen. With a finger, use the buttons.";
+const DRAG_CANCEL = "No yellow line means nothing will change there. Press Esc to cancel, or {{undo}} Undo afterwards.";
+
 export const MANUAL: ManualPart[] = [
   /* ───────────────────────────── 1. BOX DISPLAY ───────────────────────────── */
   {
@@ -140,7 +143,7 @@ export const MANUAL: ManualPart[] = [
           "Line: one row of boxes (a poetic line).",
           "Strophe: a white box of lines that belong together.",
           "Stanza: a grey box of strophes.",
-          "A new study is one strophe in one stanza. Divide it with the toolbar's Line, Strophe and Stanza buttons.",
+          "A new study is one strophe in one stanza, or one stanza for each chapter if the passage has several. Divide it with the toolbar's Line, Strophe and Stanza buttons.",
         ],
         significance: [
           "One box = one Hebrew word, so you see the Hebrew as it really is, even when you read the English. A gloss of several English words, such as \"and he will be\", is still one Hebrew word ([[he:וְהָיָה]], Ps 1:3), so the box count is the true word count.",
@@ -160,6 +163,7 @@ export const MANUAL: ManualPart[] = [
             result: "Selected words are outlined in yellow, and the toolbar buttons that apply light up.",
             details: [
               "You select either words or strophes, not both: picking one clears the other.",
+              "Over a selected word the mouse turns into a four-way arrow: dragging is a shortcut for changing lines. See the pro tip under Line.",
               "Some buttons depend on which word you click first or last. The Line, Strophe and Stanza topics say which.",
             ],
             keywords: ["click", "drag", "deselect", "selection"],
@@ -181,7 +185,7 @@ export const MANUAL: ManualPart[] = [
               "Click another strophe's {{select}} to add it. Click again to deselect.",
             ],
             result: "The strophe is outlined in yellow. Color and Strophe/Stanza buttons now act on the whole strophe.",
-            details: ["Font color doesn't apply to a strophe; select its words instead."],
+            details: ["Font color doesn't apply to a strophe; select its words instead.", "Dragging {{select}} on a selected strophe is a shortcut for changing strophes and stanzas. See the pro tips there."],
             keywords: ["strophe selector", "select icon"],
           },
           {
@@ -246,7 +250,7 @@ export const MANUAL: ManualPart[] = [
             title: "How do I undo a change?",
             icon: "undo",
             button: "Undo",
-            steps: ["Click {{undo}} Undo. Each click steps back one change."],
+            steps: ["Click {{undo}} Undo, or press Ctrl+Z (⌘Z on a Mac). Each time steps back one change."],
             result: "Colors, divisions, indents, headings, glosses, Smart Highlights and layer changes all undo in order. One click undoes everything one step changed.",
             details: [
               "Each color you pick is its own step.",
@@ -254,7 +258,7 @@ export const MANUAL: ManualPart[] = [
               "Undoing a merge splits the strophes or stanzas again and puts their headings back.",
               "Undo and Redo leave the display as it is: language, word boxes, stanza layout, text width and zoom.",
               "If the change was made in another layer, Undo switches you to that layer and says so at the bottom of the screen.",
-              "Layer notes have their own undo: press Ctrl+Z (⌘Z on a Mac) while typing in the note.",
+              "Layer notes have their own undo: while you type in a note, the same keys undo your typing instead.",
             ],
             needs: "A change to undo.",
             keywords: ["undo", "history", "mistake", "revert", "back"],
@@ -264,7 +268,7 @@ export const MANUAL: ManualPart[] = [
             title: "How do I redo a change I undid?",
             icon: "redo",
             button: "Redo",
-            steps: ["Click {{redo}} Redo. Each click puts back one change you undid."],
+            steps: ["Click {{redo}} Redo, or press Ctrl+Y or Ctrl+Shift+Z (⌘⇧Z on a Mac). Each time puts back one change you undid."],
             details: ["Making a new change after Undo clears what Redo could put back."],
             needs: "A change you just undid.",
             keywords: ["redo", "history", "forward"],
@@ -541,6 +545,26 @@ export const MANUAL: ManualPart[] = [
             needs: "A word not on the last line of its strophe.",
             keywords: ["join lines", "combine lines", "merge down"],
           },
+          {
+            id: "line-drag",
+            title: "Pro tip: you can also change lines by dragging a selection",
+            summary: "A shortcut once you know the buttons: select words and drag them where they should go. A yellow line shows where they will land.",
+            steps: [
+              "Select a word, or several next to each other in one line.",
+              "Press on a selected word and drag. Over it, the mouse turns into a four-way arrow.",
+              "For a new line, let go between two lines, where a short horizontal yellow line shows.",
+              "To join another line, let go on the line above or below, where a vertical yellow line shows at its end or start.",
+            ],
+            result: "The words move when you let go, and stay selected so you can see where they went. Until then they fade where they are, and a faint copy follows the mouse.",
+            details: [
+              "The words of the passage never change order, so words in between come along. They fade too, before you let go.",
+              "Between two lines, only the words you selected get a new line. {{line-new}} New line with one word selected takes the rest of its line down too.",
+              "Words go only to the line just above or below theirs.",
+              DRAG_CANCEL,
+            ],
+            needs: DRAG_NEEDS,
+            keywords: ["drag", "drop", "move words", "new line", "split line", "join lines", "mouse"],
+          },
         ],
       },
       {
@@ -548,7 +572,7 @@ export const MANUAL: ManualPart[] = [
         title: "Strophe",
         intro: [
           "A strophe is a group of lines with one thought, often a bicolon or tricolon or a few of them. It ends where the grammar, image, speaker or purpose changes.",
-          "Each strophe is a white box with {{select}} select, {{heading}} heading and {{collapse}} collapse at its top corner. A new study starts as one strophe.",
+          "Each strophe is a white box with {{select}} select, {{heading}} heading and {{collapse}} collapse at its top corner. A new study starts as one strophe, or one for each chapter.",
         ],
         significance: [
           "Strophes gather lines into thought units: each one holds a single idea or movement.",
@@ -623,6 +647,26 @@ export const MANUAL: ManualPart[] = [
               "Strophe notes are now headings only: older studies kept each note's heading (its first line) and the rest of the note was removed. Write longer notes in the layer notes.",
             ],
             keywords: ["title", "label", "name strophe", "strophe notes", "strophe title"],
+          },
+          {
+            id: "strophe-drag",
+            title: "Pro tip: you can also change strophes by dragging a selection",
+            summary: "A shortcut once you know the buttons: drag words or whole lines to start a strophe or move them to another one, or drag a whole strophe to merge it. A yellow line shows where they will land.",
+            steps: [
+              "For a new strophe, select the lines at the end or start of a strophe. Drag them into the space just past that edge.",
+              "To move lines to another strophe, select them and drag them into the strophe above or below.",
+              "To merge two strophes, click {{select}} on one. Then press on {{select}} again and drag it onto the strophe next to it.",
+            ],
+            result: "What you dragged moves when you let go, and stays selected. Merged strophes join their headings with \" | \".",
+            details: [
+              "A selected strophe is dragged only by its {{select}}. Its words can still be selected as usual.",
+              "The text never changes order, so lines in between come along. They fade too, before you let go.",
+              "Unlike the buttons, dragging can also merge the last strophe of a stanza with the first strophe of the next one.",
+              "What stays behind keeps its heading and color.",
+              DRAG_CANCEL,
+            ],
+            needs: DRAG_NEEDS,
+            keywords: ["drag", "drop", "move lines", "new strophe", "merge strophes", "combine", "mouse"],
           },
         ],
       },
@@ -701,6 +745,27 @@ export const MANUAL: ManualPart[] = [
               "Merging stanzas keeps both headings, joined with \" | \".",
             ],
             keywords: ["title", "label", "name stanza", "stanza title"],
+          },
+          {
+            id: "stanza-drag",
+            title: "Pro tip: you can also change stanzas by dragging a selection",
+            summary: "A shortcut once you know the buttons: drag strophes between stanzas by their {{select}}. A yellow line shows where they will land.",
+            steps: [
+              "Click {{select}} on the strophe. To move several, select each of them (they must be next to each other).",
+              "Press on {{select}} again and drag.",
+              "For a new stanza, let go between two stanzas, or just past the first or last one.",
+              "To move the strophe to another stanza, let go at the near end of that stanza, where a horizontal yellow line shows.",
+            ],
+            result: "The strophe moves when you let go, and stays selected. Side by side, the yellow line for a new stanza is as tall as the stanzas.",
+            details: [
+              "To drag into a collapsed stanza, open it first.",
+              "Strophes never change order, so any in between come along. They fade too, before you let go.",
+              "Let go right on the nearest strophe of the other stanza and the two strophes merge. A vertical yellow line shows beside its words.",
+              "Drag a stanza's only strophe into another stanza and the two become one. Headings are joined with \" | \".",
+              DRAG_CANCEL,
+            ],
+            needs: DRAG_NEEDS,
+            keywords: ["drag", "drop", "move strophe", "new stanza", "merge stanzas", "combine", "mouse"],
           },
         ],
       },

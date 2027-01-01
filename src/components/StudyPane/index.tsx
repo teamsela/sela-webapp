@@ -29,6 +29,8 @@ import { useIsPhone } from "./Passage/useIsPhone";
 import type { ReadingWidth } from "./Passage/readingWidth";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 import { hasGuestWork, keepGuestWork } from "@/lib/guestStudy";
+import { chapterStanzas } from "@/lib/newStudy";
+import { useClearStrayTextSelection } from "@/hooks/useClearStrayTextSelection";
 
 export const DEFAULT_SCALE_VALUE: number = 1;
 export { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR } from "@/lib/colors";
@@ -269,6 +271,7 @@ const StudyPane = ({
   // Ref kept current so callbacks can read latest metadata without stale closures.
   const studyMetadataRef = useRef<StudyMetadata>(_initialStudyMetadata);
   useEffect(() => { studyMetadataRef.current = studyMetadata; }, [studyMetadata]);
+  useClearStrayTextSelection();
 
   // Strophe notes became strophe headings: older studies keep each note's
   // heading (its title) and lose the note body. Saved back once, below.
@@ -830,11 +833,11 @@ const StudyPane = ({
   useEffect(() => {
     if (!isGuest) return;
     const warn = (event: BeforeUnloadEvent) => {
-      if (hasGuestWork(studyMetadata, studyNotes, [INITIAL_LAYER_DEF])) event.preventDefault();
+      if (hasGuestWork(studyMetadata, studyNotes, [INITIAL_LAYER_DEF], chapterStanzas(passageData.bibleData))) event.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [isGuest, studyMetadata, studyNotes]);
+  }, [isGuest, studyMetadata, studyNotes, passageData.bibleData]);
 
   /*
     Practice mode: the tutorial saves the study state at the start of each step
@@ -940,7 +943,7 @@ const StudyPane = ({
 
         {/* Main Content: takes the height the footer leaves, so the passage's
             horizontal scroll bar always sits above it. */}
-        <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        <div className="relative flex min-h-0 flex-1 select-none overflow-hidden">
           {/* Hebrew alone, in Hebrew letters or transliteration, runs from the
               right, so what doesn't fit scrolls off to the left. Right-to-left
               text would also move the vertical scroll bar to the left, so the

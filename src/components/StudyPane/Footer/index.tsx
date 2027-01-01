@@ -89,7 +89,7 @@ export const Footer = () => {
           selection, which the bar describes. In the page's flow, not floating over it, or it would
           cover the passage's horizontal scroll bar. One row, whatever word is selected; on a phone
           the word's details have a row of their own below. */}
-      <footer className="ClickBlock relative shrink-0 z-40 border-t border-slate-200 bg-white/95 py-1.5 shadow-inner backdrop-blur dark:border-slate-700 dark:bg-gray-900/95">
+      <footer className="ClickBlock relative shrink-0 select-none z-40 border-t border-slate-200 bg-white/95 py-1.5 shadow-inner backdrop-blur dark:border-slate-700 dark:bg-gray-900/95">
         <div className="flex w-full flex-wrap items-center gap-x-3 px-6 text-sm max-[1420px]:px-4 sm:flex-nowrap">
           <button
             type="button"
@@ -113,7 +113,7 @@ export const Footer = () => {
             />
           </button>
           {isExpanded && (
-            <div id="word-information-bar" className="flex min-h-8 min-w-0 items-center max-sm:order-last max-sm:w-full">
+            <div id="word-information-bar" className="flex min-h-8 min-w-0 select-text items-center max-sm:order-last max-sm:w-full">
               {inlineWordSummary}
             </div>
           )}

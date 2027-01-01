@@ -231,6 +231,13 @@ html:not([data-hebrew-font="system"]) body {
 .hebrew-font-sample-system {
   font-family: Satoshi, sans-serif !important;
 }
+/* A study's interface can't be highlighted by dragging over it, but what is typed
+   in it can (Safari passes the setting down to text fields too). */
+.select-none :is(input, textarea, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 /* Scrolls from its right edge to the left, with the vertical scroll bar on the right. */
 .rtl-scroll {
   writing-mode: vertical-rl;

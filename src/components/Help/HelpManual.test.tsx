@@ -64,8 +64,18 @@ describe("manual content", () => {
       "How do I create a new line?",
       "How do I join a line to the line above?",
       "How do I join a line to the line below?",
+      "Pro tip: you can also change lines by dragging a selection",
     ]);
     line.topics.forEach((t) => expect(t.steps?.length).toBeGreaterThan(0));
+  });
+
+  it("teaches the buttons first, and dragging as a pro tip after them", () => {
+    ["line", "strophe", "stanza"].forEach((id) => {
+      const { topics } = findSection(id)!.section;
+      expect(topics.at(-1)).toMatchObject({ id: `${id}-drag`, title: expect.stringMatching(/^Pro tip/) });
+      topics.slice(0, 3).forEach((t) => expect(t.button, t.id).toBeTruthy());
+    });
+    expect(searchManual("drag new line")[0].section.id).toBe("line");
   });
 
   it("splits and strips icon tokens", () => {

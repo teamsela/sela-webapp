@@ -48,7 +48,7 @@ const Header = ({
   return (
     // In the page's flow, so the passage and side panel start right below it,
     // whatever its height. Both rows scroll sideways on a narrow screen (ScrollRow).
-    <header id="selaHeader" className="relative w-full shrink-0 overflow-x-clip z-50 bg-white drop-shadow-2 z-9999 dark:bg-boxdark dark:drop-shadow-none">
+    <header id="selaHeader" className="relative w-full shrink-0 select-none overflow-x-clip z-50 bg-white drop-shadow-2 z-9999 dark:bg-boxdark dark:drop-shadow-none">
       <ScrollRow className="flex justify-between min-h-16 items-center gap-4 px-6 max-[1420px]:px-4 py-3">
         <div className="flex-1 sm:min-w-0">
           <div className="flex items-center">

@@ -23,6 +23,7 @@ import React, { useContext, useEffect, useCallback, useRef, useState } from 'rea
 import { FormatContext, cloneHighlightCache, cloneWordsColorMap } from '../index';
 import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType, ColorPickerProps, LanguageMode, StructureUpdateType } from "@/lib/types";
 import { updateMetadataInDb } from "@/lib/studyPersistence";
+import { historyShortcut } from "@/lib/historyShortcuts";
 
 import { ColorSource, StudyMetadata, StropheProps, WordProps, ColorData } from '@/lib/data';
 import { clearAllFormattingState, hasAnyColorFormatting } from "@/lib/formatting";
@@ -148,6 +149,33 @@ export const RedoBtn = () => {
         <LuRedo2 fontSize="1.5em" />
       </ToolbarButton>
       <HistoryNotice notice={notice} />
+    </>
+  );
+};
+
+/** Cmd/Ctrl+Z to undo, Cmd/Ctrl+Shift+Z or Ctrl+Y to redo (lib/historyShortcuts). */
+export const HistoryShortcuts = () => {
+  const undo = useHistoryStep("undo");
+  const redo = useHistoryStep("redo");
+  const latest = useRef({ undo, redo });
+  latest.current = { undo, redo };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const step = historyShortcut(event);
+      if (!step) return;
+      // The browser's own undo would do nothing useful on the page.
+      event.preventDefault();
+      latest.current[step].step();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  return (
+    <>
+      <HistoryNotice notice={undo.notice} />
+      <HistoryNotice notice={redo.notice} />
     </>
   );
 };

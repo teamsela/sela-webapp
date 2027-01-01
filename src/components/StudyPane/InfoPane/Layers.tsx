@@ -432,6 +432,7 @@ const Layers = () => {
         {ctxLayers.map((layer) => {
           const isSelected = layer.id === ctxActiveLayerId;
           const isDragOver = layer.id === dragOverLayerId;
+          const canDrag = editable && editingLayerId !== layer.id && !(isSelected && notesExpanded);
 
           // While a note is expanded, only render the active layer so its
           // editor can fill the entire sidebar.
@@ -452,7 +453,7 @@ const Layers = () => {
               // so mousedown selects text in the editor instead of starting a
               // drag (the browser resolves drag to the nearest draggable
               // ancestor, so draggable=false on the note itself won't do it).
-              draggable={editable && editingLayerId !== layer.id && !(isSelected && notesExpanded)}
+              draggable={canDrag}
               onDragStart={() => handleDragStart(layer.id)}
               onDragOver={(e) => handleDragOver(e, layer.id)}
               onDrop={(e) => handleDrop(e, layer.id)}
@@ -483,7 +484,7 @@ const Layers = () => {
                 data-tour="layer-card"
                 data-layer-id={layer.id}
                 className={`flex flex-col overflow-hidden rounded-xl border-2 transition ${
-                  editable ? "cursor-grab active:cursor-grabbing" : ""
+                  canDrag && ctxLayers.length > 1 ? "cursor-ns-resize" : ""
                 } ${isSelected && notesExpanded ? "min-h-0 flex-1" : ""}`}
                 style={{
                   backgroundColor: layer.fill,
