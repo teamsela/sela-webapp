@@ -37,6 +37,20 @@ describe("SettingsMenu in a guest study", () => {
     expect(confirm).toHaveBeenCalledTimes(1);
   });
 
+  it("says the sample study is never saved and offers an account for one's own", async () => {
+    render(<SettingsMenu isSample />);
+    expect(screen.queryByRole("button", { name: "Account and settings" })).toBeNull();
+    const button = screen.getByRole("button", { name: /Sample study, not saved/ });
+    expect(button).toHaveTextContent("Sample · Not saved");
+
+    await userEvent.click(button);
+    expect(screen.getByText("Sign in to create your own study")).toBeInTheDocument();
+    expect(screen.getByText(/changes you make here are not saved/)).toBeInTheDocument();
+    // Nothing is taken along, so these don't return to /guest/save.
+    expect(screen.getByRole("menuitem", { name: "Sign up" })).toHaveAttribute("href", "/sign-up");
+    expect(screen.getByRole("menuitem", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
+  });
+
   it("keeps the avatar everywhere else", () => {
     render(<SettingsMenu />);
     expect(screen.getByRole("button", { name: "Account and settings" })).toBeInTheDocument();

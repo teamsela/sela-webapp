@@ -25,7 +25,8 @@ import { getPersonGenderNumberHighlightState, PersonGenderNumberCode } from "@/l
 import { DEFAULT_VOCALIZATION, Vocalization } from "@/lib/vocalization";
 import { LETTER_COLORS_OFF, letterHighlightSignature, type LetterColorState } from "@/lib/letterColors";
 import { hasOneRowLines } from "@/lib/verseLayout";
-import { useIsPhone } from "./Passage/useIsPhone";
+import { isPhoneNow, useIsPhone } from "./Passage/useIsPhone";
+import { useFitFirstStanza } from "./useFitFirstStanza";
 import type { ReadingWidth } from "./Passage/readingWidth";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
 import { hasGuestWork, keepGuestWork } from "@/lib/guestStudy";
@@ -232,6 +233,8 @@ const StudyPane = ({
 }: {
   passageData: PassageStaticData, // heb word data
   inViewMode: boolean;
+  // The sample study: opens on its overview, with its layers listed beside it. Nothing
+  // is saved, even for its owner, who edits it on its own page.
   isDemo?: boolean;
   // Practice mode: a non-owner using every tool on a tutorial study. Nothing
   // is saved (see lib/studyPersistence) and the guided tour runs.
@@ -241,7 +244,7 @@ const StudyPane = ({
   isGuest?: boolean;
 }) => {
   // Set during render so it is in place before any child component saves.
-  const neverSaves = practiceMode || isGuest;
+  const neverSaves = practiceMode || isGuest || isDemo;
   setPracticeMode(neverSaves);
 
   const [passageProps, setPassageProps] = useState<PassageProps>({ stanzaProps: [], stanzaCount: 0, stropheCount: 0 });
@@ -275,6 +278,7 @@ const StudyPane = ({
   const [studyNotes, setStudyNotes] = useState<string>(() => migrateStropheNotesToHeadings(passageData.study.notes));
   const currentHeadings = useMemo(() => headingsOf(studyNotes), [studyNotes]);
   const [scaleValue, setScaleValue] = useState(passageData.study.metadata?.scaleValue || DEFAULT_SCALE_VALUE);
+  useFitFirstStanza(isDemo, passageProps.stanzaProps.length > 0, scaleValue, setScaleValue);
   const [isHebrew, setHebrew] = useState(false);
 
   const [numSelectedWords, setNumSelectedWords] = useState(0);
@@ -295,7 +299,10 @@ const StudyPane = ({
   const [boxDisplayConfig, setBoxDisplayConfig] = useState<BoxDisplayConfig>({ style: BoxDisplayStyle.box });
   const [indentNum, setIndentNum] = useState(0);
 
-  const [infoPaneAction, setInfoPaneAction] = useState(InfoPaneActionType.none);
+  // On a phone the open panel would take half the screen from the passage.
+  const [infoPaneAction, setInfoPaneAction] = useState(() =>
+    isDemo && !isPhoneNow() ? InfoPaneActionType.layers : InfoPaneActionType.none,
+  );
 
   // The user's vocalization choice (display only; every panel still analyses
   // the full pointing).

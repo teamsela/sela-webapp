@@ -103,8 +103,10 @@ const dividerClass = "my-1 border-t border-[#E2E8F0]";
 const sectionLabelClass =
   "px-3.5 pb-0.5 pt-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]";
 
-const SettingsMenu = ({ isGuest = false, onGuestAuth }: {
+const SettingsMenu = ({ isGuest = false, isSample = false, onGuestAuth }: {
   isGuest?: boolean;
+  /** The sample study: like a guest's, but there is nothing to take along to an account. */
+  isSample?: boolean;
   /** Keeps the guest's work for after they sign up or in. False when it couldn't. */
   onGuestAuth?: () => boolean;
 }) => {
@@ -114,6 +116,7 @@ const SettingsMenu = ({ isGuest = false, onGuestAuth }: {
 
   const { isSignedIn, user } = useUser();
   const { openUserProfile, signOut } = useClerk();
+  const unsaved = isGuest ? "Guest" : isSample ? "Sample" : null;
   const { hebrewFont, setHebrewFont, vocalization, setVocalization } = useUserPreferences();
 
   // Once per user: dim the page, open this menu and point at Sela Manual.
@@ -181,11 +184,11 @@ const SettingsMenu = ({ isGuest = false, onGuestAuth }: {
         />
       )}
       {/* Profile photo opens the menu (generic person icon when signed out).
-          In a guest study a "not saved" button takes its place. */}
-      {isGuest ? (
+          In a guest or sample study a "not saved" button takes its place. */}
+      {unsaved ? (
         <button
           type="button"
-          aria-label="Guest study, not saved. Open settings"
+          aria-label={`${unsaved} study, not saved. Open settings`}
           aria-haspopup="menu"
           aria-expanded={open}
           onClick={() => (open ? close() : setOpen(true))}
@@ -194,7 +197,7 @@ const SettingsMenu = ({ isGuest = false, onGuestAuth }: {
           }`}
         >
           <LuCloudOff size={16} aria-hidden="true" />
-          Guest · Not saved
+          {unsaved} · Not saved
         </button>
       ) : (
       <button
@@ -222,16 +225,21 @@ const SettingsMenu = ({ isGuest = false, onGuestAuth }: {
           aria-label="Settings"
           className="absolute right-0 top-full z-50 mt-2 w-[280px] rounded-[10px] border border-[#D9D9D9] bg-white py-1.5 shadow-lg"
         >
-          {isGuest && (
+          {unsaved && (
             <>
               <div className="px-3.5 pb-3 pt-2">
-                <p className="text-sm font-semibold text-black">Sign in to save the study</p>
-                <p className="mt-1 text-sm text-[#475569]">
-                  What you’ve done here will be saved to your account. Otherwise it’s lost when you leave this page.
+                <p className="text-sm font-semibold text-black">
+                  {isGuest ? "Sign in to save the study" : isSignedIn ? "Sample study" : "Sign in to create your own study"}
                 </p>
+                <p className="mt-1 text-sm text-[#475569]">
+                  {isGuest
+                    ? "What you’ve done here will be saved to your account. Otherwise it’s lost when you leave this page."
+                    : "This is a sample study, so there’s nothing to save. Any changes you make here are not saved."}
+                </p>
+                {(isGuest || !isSignedIn) && (
                 <div className="mt-3 flex gap-2">
                   <Link
-                    href={guestAuthPath("/sign-up")}
+                    href={isGuest ? guestAuthPath("/sign-up") : "/sign-up"}
                     onClick={leaveToAuth}
                     role="menuitem"
                     className="flex-1 rounded-full bg-primary px-3 py-2 text-center text-sm font-medium text-white transition hover:bg-opacity-90"
@@ -239,7 +247,7 @@ const SettingsMenu = ({ isGuest = false, onGuestAuth }: {
                     Sign up
                   </Link>
                   <Link
-                    href={guestAuthPath("/sign-in")}
+                    href={isGuest ? guestAuthPath("/sign-in") : "/sign-in"}
                     onClick={leaveToAuth}
                     role="menuitem"
                     className="flex-1 rounded-full border border-primary px-3 py-2 text-center text-sm font-medium text-primary transition hover:bg-primary hover:text-white"
@@ -247,6 +255,7 @@ const SettingsMenu = ({ isGuest = false, onGuestAuth }: {
                     Sign in
                   </Link>
                 </div>
+                )}
               </div>
               <div className={dividerClass} />
             </>

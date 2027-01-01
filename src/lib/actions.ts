@@ -243,7 +243,8 @@ export async function createStudy(passage: string, book: string) {
 
   Only the study's id is trusted from the client: everything copied comes from
   the stored study, and the visitor must be allowed to read it (their own, or a
-  shared one). Returns an error message, or redirects on success.
+  shared one). Being the sample study doesn't make a study one to copy: for that
+  it must be shared, such as a pre-marked one. Returns an error message, or redirects on success.
 */
 export async function cloneStudy(originalStudy: StudyData, newName: string) {
   const user = await currentUser();
@@ -258,8 +259,7 @@ export async function cloneStudy(originalStudy: StudyData, newName: string) {
   }
   if (!source.owner) return { message: 'This study no longer exists.' };
   const readable =
-    source.owner === user.id || source.id === DEMO_STUDY_ID ||
-    source.public || source.model || source.scriptura || source.tutorial;
+    source.owner === user.id || source.public || source.model || source.scriptura || source.tutorial;
   if (!readable) return { message: 'Unauthorized: You cannot copy this study.' };
 
   const name = (typeof newName === 'string' ? newName.trim() : '').slice(0, 200) || `Copy of ${source.name}`;
