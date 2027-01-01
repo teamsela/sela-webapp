@@ -163,7 +163,7 @@ export const MANUAL: ManualPart[] = [
             result: "Selected words are outlined in yellow, and the toolbar buttons that apply light up.",
             details: [
               "You select either words or strophes, not both: picking one clears the other.",
-              "Over a selected word the mouse turns into a hand: dragging is a shortcut for changing lines. See the pro tip under Line.",
+              "Over a selected word the mouse turns into a four-way arrow: dragging is a shortcut for changing lines. See the pro tip under Line.",
               "Some buttons depend on which word you click first or last. The Line, Strophe and Stanza topics say which.",
             ],
             keywords: ["click", "drag", "deselect", "selection"],
@@ -551,7 +551,7 @@ export const MANUAL: ManualPart[] = [
             summary: "A shortcut once you know the buttons: select words and drag them where they should go. A yellow line shows where they will land.",
             steps: [
               "Select a word, or several next to each other in one line.",
-              "Press on a selected word and drag. The mouse turns into a hand.",
+              "Press on a selected word and drag. Over it, the mouse turns into a four-way arrow.",
               "For a new line, let go between two lines, where a short horizontal yellow line shows.",
               "To join another line, let go on the line above or below, where a vertical yellow line shows at its end or start.",
             ],

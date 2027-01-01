@@ -38,7 +38,7 @@ A new study is one strophe in one stanza, or one stanza for each chapter if the 
 **Good to know:**
 
 - You select either words or strophes, not both: picking one clears the other.
-- Over a selected word the mouse turns into a hand: dragging is a shortcut for changing lines. See the pro tip under Line.
+- Over a selected word the mouse turns into a four-way arrow: dragging is a shortcut for changing lines. See the pro tip under Line.
 - Some buttons depend on which word you click first or last. The Line, Strophe and Stanza topics say which.
 
 #### How do I select every word from the same root?
@@ -376,7 +376,7 @@ Line buttons split and join lines inside a strophe. Which words move depends on 
 A shortcut once you know the buttons: select words and drag them where they should go. A yellow line shows where they will land.
 
 1. Select a word, or several next to each other in one line.
-2. Press on a selected word and drag. The mouse turns into a hand.
+2. Press on a selected word and drag. Over it, the mouse turns into a four-way arrow.
 3. For a new line, let go between two lines, where a short horizontal yellow line shows.
 4. To join another line, let go on the line above or below, where a vertical yellow line shows at its end or start.
 

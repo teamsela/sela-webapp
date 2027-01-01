@@ -461,7 +461,7 @@ export const StructureDragLayer = ({
       };
     };
 
-    // A grab cursor over what can be dragged.
+    // A move cursor over what can be dragged.
     const onHover = (e: MouseEvent) => {
       if (e.buttons !== 0) return;
       hovered = e.target as Element | null;
@@ -594,8 +594,9 @@ export const StructureDragLayer = ({
   return createPortal(
     <>
       <style>{`
-        html.sela-line-grab [data-word-id]:hover, html.sela-line-grab [data-strophe-select]:hover { cursor: grab; }
-        html.sela-line-dragging, html.sela-line-dragging * { cursor: grabbing !important; }
+        /* Not the grab hands: Windows has none, and the browser's own are drawn unevenly there. */
+        html.sela-line-grab [data-word-id]:hover, html.sela-line-grab [data-strophe-select]:hover { cursor: move; }
+        html.sela-line-dragging, html.sela-line-dragging * { cursor: move !important; }
         /* Nothing lights up under the pointer: only the yellow line says where it lands. */
         html.sela-line-dragging main * { pointer-events: none !important; }
         html.sela-line-dragging.sela-line-nodrop, html.sela-line-dragging.sela-line-nodrop * { cursor: not-allowed !important; }
