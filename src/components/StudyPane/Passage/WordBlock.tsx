@@ -3,10 +3,11 @@ import React, { useState, useEffect, useContext, useRef, useCallback, useLayoutE
 import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, FormatContext } from '../index';
 import { hasBorderColor } from '@/lib/colors';
 import { eventBus } from '@/lib/eventBus';
-import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType } from "@/lib/types";
-import { wrapText, wordsHasSameColor } from "@/lib/utils";
+import { BoxDisplayConfig, BoxDisplayStyle, ColorActionType, LanguageMode } from "@/lib/types";
+import { wordsHasSameColor } from "@/lib/utils";
 import EsvPopover from './EsvPopover';
 import { LanguageContext } from './PassageBlock';
+import { uniformBoxSize, uniformFontSize, uniformTextPadding, useRedrawOnFontLoad } from './uniformBox';
 import { updateMetadataInDb } from "@/lib/studyPersistence";
 import { applyVocalization } from '@/lib/vocalization';
 import {
@@ -28,27 +29,15 @@ import {
   PgnTextSegment,
 } from '@/lib/pgnAffixes';
 
-type ZoomLevel = {
-  [level: number]: { fontSize: string, fontInPx: string, maxWidthPx: number };
-}
-const zoomLevelMap: ZoomLevel = {
-  0: { fontSize: "text-4xs", fontInPx: "6px", maxWidthPx: 38 },
-  1: { fontSize: "text-3xs", fontInPx: "8px", maxWidthPx: 54 },
-  2: { fontSize: "text-2xs", fontInPx: "10px", maxWidthPx: 63 },
-  3: { fontSize: "text-xs", fontInPx: "12px", maxWidthPx: 72 },
-  4: { fontSize: "text-sm", fontInPx: "14px", maxWidthPx: 84 },
-  5: { fontSize: "text-base", fontInPx: "16px", maxWidthPx: 96 },
-  6: { fontSize: "text-lg", fontInPx: "18px", maxWidthPx: 114 },
-  7: { fontSize: "text-xl", fontInPx: "20px", maxWidthPx: 136 },
-  8: { fontSize: "text-2xl", fontInPx: "24px", maxWidthPx: 148 },
-}
-
-const DEFAULT_ZOOM_LEVEL = 5;
 const UNMARKED_FRAME = 2;
 // Room between the frame and the letters; the frame sits beside, never over, neighbouring fills.
 const UNMARKED_FRAME_GAP = 1;
 // How far Hebrew text is lifted to centre its ink in the word box (px).
 const HEBREW_TEXT_LIFT = 1.25;
+
+// A plain box's line: as thin as a strophe's (see frame.ts), and like it no thicker
+// when zoomed in. Drawn inside the box, where the padding makes room for it.
+const PLAIN_LINE = "shadow-[inset_0_0_0_calc(var(--plain-line,1.5px)*var(--zoom-cap,1))_#D9D9D9]";
 
 export const WordBlock = ({
   wordProps,
@@ -68,7 +57,7 @@ export const WordBlock = ({
     ctxSelectedSoundChipIds, ctxHighlightedSoundChipIds, ctxSoundHighlightEnabled,
     ctxSelectedLetterChipIds, ctxHighlightedLetterChipIds, ctxLetterHighlightEnabled,
     ctxHighlightedPgnAffixCodes, ctxPgnAffixHighlightEnabled,
-    ctxLetterColorClearedWordIds,
+    ctxLetterColorClearedWordIds, ctxLanguageMode,
   } = useContext(FormatContext)
 
   const { ctxIsHebrew, ctxDisplayMode } = useContext(LanguageContext)
@@ -298,55 +287,31 @@ export const WordBlock = ({
     eventBus.emit("selectAllIdenticalWords", wordProps);
   }
 
+  // Transliteration runs left to right, like the English.
+  const isRtlText = ctxDisplayMode === "hebrew";
+  const isNoBox = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox;
+  const isUniform = ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes;
+  // Small, bold and raised to the top of the word, as printed Bibles have it. A longer
+  // number needs more room; in a uniform box the text makes it (uniformTextPadding).
+  const verseNumRoom = isUniform ? '0.25rem' : ['0.25rem', '0.75rem', '1.25rem'][wordProps.verse.toString().length - 1];
   const verseNumStyles = {
-    className: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'text-xs' : 'text-base'} top-0 ${ctxIsHebrew ? 'right-0' : 'left-0'} sups w-1 position-absolute ${ctxIsHebrew ? 'ml-2' : ''}`,
-    style: ctxIsHebrew ? {} : { marginRight: wordProps.verse.toString().length === 1 ? '0.25rem' : wordProps.verse.toString().length === 2 ? '0.25rem' : '0.125rem' }
+    className: `relative ${isNoBox ? 'top-0' : '-top-1'} w-1 text-xs font-bold`,
+    style: isRtlText ? { marginLeft: `max(0.5rem, ${verseNumRoom})` } : { marginRight: verseNumRoom }
   }
 
-  const hebBlockSizeStyle = `w-[5.25rem] h-10`;
-  const engBlockSizeStyle = `w-28 h-10 text-wrap`;
+  useRedrawOnFontLoad(isUniform);
+  const uniformSize = isUniform ? uniformBoxSize(ctxDisplayMode, ctxLanguageMode === LanguageMode.Parallel) : undefined;
+  const shownVerse = wordProps.showVerseNum ? wordProps.verse : null;
 
-  let fontSize = zoomLevelMap[DEFAULT_ZOOM_LEVEL].fontSize;
 
-  // Apply uniform width logic when uniformBoxes style is enabled
-  if (ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes && !ctxIsHebrew) {
-    const canvas = document.createElement('canvas');
-    if (canvas) {
-      // Get the 2D rendering context
-      const context = canvas.getContext('2d');
-      if (context) {
-        context.font = zoomLevelMap[DEFAULT_ZOOM_LEVEL].fontInPx + " Satoshi";
-        let currentLineCount = wrapText(displayValue.trim(), context, zoomLevelMap[DEFAULT_ZOOM_LEVEL].maxWidthPx /*(index === 0) ? 90 : 96*/);
-        let currentZoomLevel = DEFAULT_ZOOM_LEVEL - 1;
-        while (currentLineCount > 2 && currentZoomLevel >= 0) {
-          context.font = zoomLevelMap[currentZoomLevel].fontInPx + " Satoshi";
-          currentLineCount = wrapText(displayValue.trim(), context, zoomLevelMap[DEFAULT_ZOOM_LEVEL].maxWidthPx);
-          fontSize = zoomLevelMap[currentZoomLevel].fontSize;
-          currentZoomLevel--;
-        }
-
-        (currentLineCount > 2 && currentZoomLevel === -1) && (fontSize = "text-5xs");
-      }
-    }
-  }
-
-  useLayoutEffect(() => {
-    if (!isEditingGloss) {
-      setGlossEditWidth(null);
-      return;
-    }
-    const inputEl = glossInputRef.current;
-    if (!inputEl) {
-      return;
-    }
-    inputEl.style.width = 'auto';
-    setGlossEditWidth(Math.ceil(inputEl.scrollWidth) + 12);
-  }, [isEditingGloss, glossDraft, fontSize]);
-
-  // Use box-shadow instead of outline for the selection ring — avoids layout
-  // shift on wrapping lines in reader mode. contain: paint creates a paint
-  // containment boundary so the shadow doesn't affect adjacent elements.
-  const selectedBoxShadow = selected ? '0 0 0 3px #FFC300' : undefined;
+  // Selecting a word never changes its size or margins, which would push words to
+  // the next row. Boxes have room for the ring between them. Words without boxes
+  // are only a space apart, so there the ring lies half on the word's own
+  // transparent edge and half on its neighbor's, and two selected neighbors share
+  // one line. A colored border isn't covered: the ring goes around it.
+  const selectedRing: React.CSSProperties = !selected ? {} : isNoBox
+    ? { outline: "2px solid #FFC300", outlineOffset: hasBorder ? "0px" : "-1px" }
+    : { boxShadow: "0 0 0 3px #FFC300" };
 
   const renderIndents = (times: number) => {
     return (
@@ -354,18 +319,13 @@ export const WordBlock = ({
         {[...Array(times)].map((_, i) => (
           <div
             key={i}
-            className={`wordBlock ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'mx-0' : 'mx-1'} select-none rounded border outline-offset-[-4px]`}
+            className={`wordBlock ${isNoBox ? 'mx-0' : 'mx-[3px]'} select-none rounded border outline-offset-[-4px]`}
             style={{
               boxSizing: 'border-box',
               border: `${hasBorder ? '3px' : '2px'} solid transparent`,
               padding: `${hasBorder ? '1px' : '2px'}`,
             }}>
-            <span className="flex select-none">
-              {<sup {...verseNumStyles}></sup>}
-              <span className={`whitespace-nowrap break-keep flex select-none px-2 ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 'py-0.5' : 'py-1'} items-center justify-center text-center leading-none ${fontSize}
-              ${ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes && (ctxDisplayMode === "hebrew" ? hebBlockSizeStyle : engBlockSizeStyle)}`}>
-              </span>
-            </span>
+            <span className="block" style={uniformSize} />
           </div>
         ))}
       </div>
@@ -390,7 +350,8 @@ export const WordBlock = ({
   // room above than the lowest pointing leaves below. Lifting the text by
   // moving padding from top to bottom centres the ink without changing the
   // word box's size.
-  const textPadBase = ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 2 : 4;
+  // (Two lines of text fill a uniform box's height.)
+  const textPadBase = isUniform && ctxDisplayMode === "gloss" ? 0 : 2;
   const textLift = ctxDisplayMode === "hebrew" ? HEBREW_TEXT_LIFT : 0;
   const textPadTop = textPadBase - textLift;
   const textPadBottom = textPadBase + textLift;
@@ -408,7 +369,9 @@ export const WordBlock = ({
       paddingBottom: `${bottom}px`,
       marginTop: `-${top}px`,
       marginBottom: `-${bottom}px`,
-      paddingInline: "1px",
+      // Not in a uniform box, where it would make long words shrink as their
+      // letters are colored.
+      paddingInline: isUniform ? "0px" : "1px",
       borderRadius: 4,
     };
   };
@@ -534,6 +497,24 @@ export const WordBlock = ({
     });
   };
 
+  const letterSegments = ctxDisplayMode === "gloss" ? null : renderInlineHighlightSegments();
+  // Each segment has side padding, and room for a frame if it has one.
+  const letterSpace = (letterSegments ?? []).reduce((sum, segment) => sum + 2 * parseFloat(String(segment.props.style.paddingInline)), 0);
+  const fontSize = isUniform ? uniformFontSize(displayValue.trim(), ctxDisplayMode, shownVerse, letterSpace) : "text-base";
+
+  useLayoutEffect(() => {
+    if (!isEditingGloss) {
+      setGlossEditWidth(null);
+      return;
+    }
+    const inputEl = glossInputRef.current;
+    if (!inputEl) {
+      return;
+    }
+    inputEl.style.width = 'auto';
+    setGlossEditWidth(Math.ceil(inputEl.scrollWidth) + 12);
+  }, [isEditingGloss, glossDraft, fontSize]);
+
   return (
     <div className="flex">
       {/* Show indents when uniformBoxes style is enabled */}
@@ -542,7 +523,7 @@ export const WordBlock = ({
         id={wordProps.wordId.toString()}
         data-word-id={wordProps.wordId}
         key={wordProps.wordId}
-        className={`wordBlock ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? (selected ? 'mx-1' : 'mx-0') : 'mx-1'} rounded border ${selected ? 'drop-shadow-md' : 'outline-offset-[-4px]'}`}
+        className={`wordBlock ${isNoBox ? 'mx-0' : 'mx-[3px]'} rounded border ${selected ? 'drop-shadow-md' : 'outline-offset-[-4px]'} ${!isNoBox && !hasBorder ? PLAIN_LINE : ''}`}
         style={{
           background: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
             (hasFill ? colorFillLocal : 'transparent') : 
@@ -550,17 +531,18 @@ export const WordBlock = ({
           boxSizing: 'border-box',
           border: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
             (hasBorder ? `2px solid ${borderColorLocal}` : '2px solid transparent') : 
-            `${hasBorder ? '3px' : '2px'} solid ${hasBorder ? borderColorLocal : DEFAULT_BORDER_COLOR}`}`,
+            hasBorder ? `3px solid ${borderColorLocal}` : `0px solid ${DEFAULT_BORDER_COLOR}`}`,
           padding: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
             '0px' : 
-            hasBorder ? '1px' : '2px'}`,
+            hasBorder ? '1px' : '4px'}`,
           color: `${textColorLocal}`,
           lineHeight: `${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? '0.8' : 'inherit'}`,
-          boxShadow: selectedBoxShadow,
+          ...selectedRing,
           contain: 'paint',
         }}>
         <span
           className={`flex ${ctxDisplayMode === "transliteration" ? 'hbFontExemption' : ''}`}
+          style={uniformSize}
           onClick={handleClick}
         >
           {wordProps.showVerseNum ?
@@ -570,14 +552,14 @@ export const WordBlock = ({
               verseNumber={wordProps.verse}
               bookName={ctxStudyBook}
               renderFromBottom={isFirstLineInStrophe}
-            /> :
-            (ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes) ? <sup {...verseNumStyles}></sup> : ''}
+            /> : ''}
           <span
-            className={`whitespace-nowrap break-keep flex select-none ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
-              (wordProps.showVerseNum ? 'px-1' : 'px-0') : 'px-2'} items-center justify-center text-center hover:opacity-60 leading-none ClickBlock ${fontSize}
-              ${ctxBoxDisplayConfig.style === BoxDisplayStyle.uniformBoxes && (ctxDisplayMode === "hebrew" ? hebBlockSizeStyle : engBlockSizeStyle)} ${ctxDisplayMode === "transliteration" ? 'hbFontExemption' : ''} relative`}
+            className={`break-keep flex select-none ${isUniform && ctxDisplayMode === "gloss" ? '[text-wrap:balance]' : 'whitespace-nowrap'} ${isUniform ? 'min-w-0 flex-1' : ''} ${ctxBoxDisplayConfig.style === BoxDisplayStyle.noBox ? 
+              (wordProps.showVerseNum ? 'ps-1' : 'px-0') : isUniform ? '' : 'px-1.5'} items-center justify-center text-center hover:opacity-60 leading-none ClickBlock ${fontSize}
+              ${ctxDisplayMode === "transliteration" ? 'hbFontExemption' : ''} relative`}
             data-clicktype="clickable"
             style={{
+              ...(isUniform ? uniformTextPadding(shownVerse) : {}),
               paddingTop: `${textPadTop}px`,
               paddingBottom: `${textPadBottom}px`,
               textDecoration: isCurrentSpokenWord ? 'underline' : 'none',
@@ -610,7 +592,7 @@ export const WordBlock = ({
                   />
                 </>
               ) : currentGlossValue
-            ) : renderInlineHighlightSegments()}
+            ) : letterSegments}
           </span>
         </span>
       </div>

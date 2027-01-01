@@ -1,9 +1,8 @@
 "use client";
 
 import { LuUndo2, LuRedo2, LuPaintBucket, LuEraser, LuSwatchBook } from "react-icons/lu";
-import { CgEreader } from "react-icons/cg";
 import { ToolbarButton, ToolTip } from "./ToolbarButton";
-import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel } from "./ToolbarIcons";
+import { BorderColorIcon, ClearWorkspaceColorIcon, EditGlossIcon, FontColorIcon, IndentIcon, StructureIcon, TextWidthIcon, UniformWidthIcon, WordBoxesIcon, type StructureAction, type StructureLevel, StanzaLayoutIcon } from "./ToolbarIcons";
 import {
   clearAllAvailability,
   clearFormatAvailability,
@@ -14,6 +13,7 @@ import {
   stanzaTargets,
   structureAvailability,
   undoAvailability,
+  stanzaLayoutAvailability,
 } from "@/lib/toolbarAvailability";
 
 import { SwatchesPicker } from 'react-color';
@@ -36,11 +36,12 @@ import { isPracticeMode } from "@/lib/practiceMode";
   just after it; those two are only put back on steps that changed them.
   When the step belongs to another layer, the passage switches to it and a
   short notice at the bottom of the screen says so. How the passage is shown
-  (language display, word boxes, zoom) is not a step: it stays as it is now.
+  (language display, word boxes, stacked stanzas,
+  text width, zoom) is not a step: it stays as it is now.
 */
 const withDisplaySettingsOf = (metadata: StudyMetadata, current: StudyMetadata): StudyMetadata => {
-  const { lang, nonEnglishDisplayMode, boxStyle, scaleValue } = current;
-  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, scaleValue };
+  const { lang, nonEnglishDisplayMode, boxStyle, stackStanzas, readingWidth, scaleValue } = current;
+  return { ...metadata, lang, nonEnglishDisplayMode, boxStyle, stackStanzas, readingWidth, scaleValue };
 };
 
 const useHistoryStep = (direction: "undo" | "redo") => {
@@ -924,7 +925,7 @@ export const StructureUpdateBtn = ({ updateType, toolTip }: { updateType: Struct
 };
 
 export const CloneStudyBtn = ({
-  setCloneStudyOpen
+  setCloneStudyOpen,
 }: {
   setCloneStudyOpen: (arg: boolean) => void;
 }) => {
@@ -934,7 +935,8 @@ export const CloneStudyBtn = ({
     <div>
       <button onClick={() => {
           setCloneStudyOpen(true);
-        }} className="rounded-lg bg-primary py-2 px-2 text-center text-sm text-white hover:bg-opacity-90 lg:px-6 xl:px-8">
+        }}
+        className="whitespace-nowrap rounded-lg bg-primary py-2 px-2 text-center text-sm text-white hover:bg-opacity-90 lg:px-6 xl:px-8">
           Copy to My Studies
       </button>
     </div>
@@ -952,21 +954,72 @@ export const LegendBtn = () => {
   );
 };
 
-export const ReadmeBtn = () => {
-  const { ctxReadmeBtnOn, ctxSetReadmeBtnOn } = useContext(FormatContext)
+/*
+  How a single language lays out its stanzas: side by side (the default) or
+  stacked. The icon shows the layout in use and turns when it is clicked.
+  Parallel always stacks, so there it shows stacked and can't be used; the
+  user's own choice is kept for when they go back to one language.
+*/
+export const StanzaLayoutBtn = () => {
+  const { ctxStackStanzas, ctxSetStackStanzas, ctxLanguageMode, ctxPassageProps, ctxStudyId, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
+
+  const isParallel = ctxLanguageMode === LanguageMode.Parallel;
+  const availability = stanzaLayoutAvailability({ isParallel, stanzaCount: ctxPassageProps.stanzaProps.length });
+  const isStacked = isParallel || ctxStackStanzas;
+
+  const handleClick = () => {
+    ctxStudyMetadata.stackStanzas = !ctxStackStanzas;
+    ctxSetStackStanzas(!ctxStackStanzas);
+    if (!ctxInViewMode) {
+      updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
+    }
+  };
+
+  const layout = isStacked ? "Stanzas stacked vertically" : "Stanzas stacked horizontally";
+  const next = isStacked ? "click for horizontally" : "click for vertically";
   return (
-    <div className="p-2">
-      <button
-        className={`${ctxReadmeBtnOn ? 'bg-white': ''} py-2 px-2 rounded-[5px] bg-[#F2F2F2] border-[2px] border-[#D9D9D9] top-0 w-full h-[40px] place-content-around items-center`}
-        onClick={() => {ctxSetReadmeBtnOn(!ctxReadmeBtnOn)}}
-        aria-label="Reader view"
-        aria-pressed={ctxReadmeBtnOn}
-        title={ctxReadmeBtnOn ? "Back to the study layout" : "Reader view: read the passage as plain text"}
-      >
-        <CgEreader />
-      </button>
-    </div>
+    <ToolbarButton
+      label={availability.enabled ? `${layout} (${next})` : layout}
+      availability={availability}
+      onClick={handleClick}
+    >
+      <StanzaLayoutIcon stacked={isStacked} />
+    </ToolbarButton>
   );
-}
+};
+
+/*
+  How wide the passage is: compact (as wide as its lines of poetry, or a
+  comfortable reading width for prose) or the full width of the screen. In between, the user drags the edge of a stanza (WidthHandle);
+  from there the button goes to full width, and then to compact.
+*/
+export const TextWidthBtn = () => {
+  const { ctxReadingWidth, ctxSetReadingWidth, ctxStudyId, ctxStudyMetadata, ctxInViewMode } = useContext(FormatContext);
+  // Full or dragged, a click resets it.
+  const isCompact = ctxReadingWidth === undefined;
+
+  const handleClick = () => {
+    const width = isCompact ? "full" : undefined;
+    ctxStudyMetadata.readingWidth = width;
+    ctxSetReadingWidth(width);
+    if (!ctxInViewMode) {
+      updateMetadataInDb(ctxStudyId, ctxStudyMetadata);
+    }
+  };
+
+  const label = isCompact
+    ? "Compact width (click for full width)"
+    : ctxReadingWidth === "full"
+      ? "Full width (click for compact)"
+      : "Custom width (click to reset to compact)";
+  return (
+    <ToolbarButton
+      label={label}
+      onClick={handleClick}
+    >
+      <TextWidthIcon wide={!isCompact} />
+    </ToolbarButton>
+  );
+};
 
 export { ToolbarButton, ToolTip };

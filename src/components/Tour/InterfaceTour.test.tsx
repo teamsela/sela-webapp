@@ -20,10 +20,10 @@ import InterfaceTour from "./InterfaceTour";
 const stepIndex = (id: string) => ORIENTATION_TOUR_STEPS.findIndex((s) => s.id === id);
 
 // A tiny tour for engine behaviour the Psalm 1 tour doesn't exercise in a
-// test harness (a checklist, the "copy" closing card).
+// test harness (a checklist, the "simple" closing card).
 const MINI_TOUR: TourDefinition = {
   id: "mini-test",
-  finish: "copy",
+  finish: "simple",
   steps: [
     { id: "hello", section: "Test", title: "Hello", body: "A card." },
     {
@@ -68,11 +68,9 @@ let initialStep = 0;
 
 const Harness = ({
   ctx,
-  setCloneStudyOpen = vi.fn(),
   tour = ORIENTATION_TOUR,
 }: {
   ctx: Record<string, unknown>;
-  setCloneStudyOpen?: (o: boolean) => void;
   tour?: TourDefinition;
 }) => (
   <FormatContext.Provider value={{ ...baseCtx, ...ctx } as any}>
@@ -80,7 +78,7 @@ const Harness = ({
     <div data-tour="language-switcher"><span data-tour="lang-English">A</span><span data-tour="lang-Hebrew">א</span></div>
     <div data-tour="group-format">Format</div>
     <button type="button" data-tour="boxes">Boxes</button>
-    <InterfaceTour tour={tour} studyId="rec_t" infoPaneAction={InfoPaneActionType.none} setCloneStudyOpen={setCloneStudyOpen} practice={practice as any} initialStep={initialStep} />
+    <InterfaceTour tour={tour} studyId="rec_t" infoPaneAction={InfoPaneActionType.none} practice={practice as any} initialStep={initialStep} />
   </FormatContext.Provider>
 );
 
@@ -379,13 +377,14 @@ describe("InterfaceTour", () => {
     expect(screen.getByRole("dialog", { name: ORIENTATION_TOUR_STEPS[at + 1].title as string })).toBeTruthy();
   });
 
-  it("offers Copy to My Studies at the end of a \"copy\" tour", () => {
-    const setCloneStudyOpen = vi.fn();
+  it("ends a \"simple\" tour with Restart and Keep exploring, and nothing to copy", () => {
     startAt(MINI_TOUR.steps.length - 1);
-    render(<Harness ctx={{}} setCloneStudyOpen={setCloneStudyOpen} tour={MINI_TOUR} />);
+    render(<Harness ctx={{}} tour={MINI_TOUR} />);
     expect(screen.getByRole("dialog", { name: "The end" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Copy to My Studies" }));
-    expect(setCloneStudyOpen).toHaveBeenCalledWith(true);
+    expect(screen.getByRole("button", { name: "Restart" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Copy/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Keep exploring" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("closes any open strophe heading box on every step change", () => {

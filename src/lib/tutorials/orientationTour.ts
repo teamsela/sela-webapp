@@ -120,6 +120,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     ],
     // The first two words stay lit, so the change can be seen as it happens.
     show: (s) => s.words.slice(0, 2).map((w) => wordSelector(w)).join(", ") || undefined,
+    keepClear: (_s, start) => start.words.slice(0, 2).map((w) => wordSelector(w)).join(", ") || undefined,
     result: firstLineEverywhere,
   },
   {
@@ -147,7 +148,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     onStart: { clearSelection: true },
     section: "Study screen",
     target: '[data-tour="language-switcher"]',
-    title: "Hebrew and translations",
+    title: "Hebrew and English",
     // Continue in Hebrew shows the Hebrew in place of the English gloss for
     // the rest of the tutorial (the bubble keeps to the passage's open side).
     choices: [
@@ -156,7 +157,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     ],
     callout: "Choose how to see the passage for the rest of the orientation. The instructions stay in English either way.",
     body:
-      "The passage can also be viewed in Hebrew, or in parallel with the Hebrew or a translation, using these buttons. Note: a translation can’t be matched word for word to the Hebrew, so most of the Smart Tools work only with the word boxes.",
+      "These buttons show the passage in Hebrew (א), in both side by side (אA) or in English (A). While the Hebrew is showing, the small arrow beside it offers a transliteration.",
   },
 
   // II. Structure
@@ -176,6 +177,8 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     onStart: { clearSelection: true, closeInfoPane: true },
     section: "Structure",
     target: (_s, start) => both(wordSelector(firstWordOfVerse(start, 4)), NEW_STROPHE),
+    // Clear of the word, which sits low on a small screen.
+    keepClear: (_s, start) => wordSelector(firstWordOfVerse(start, 4)),
     title: "Try creating a new strophe",
     // The description stays put; what responds to the user's steps is in the green box.
     body: "Verse 4 turns from the righteous to the wicked. A new strophe starts at the selected word.",
@@ -208,8 +211,9 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
       const block = stropheBlock(sp);
       return both(picked && block ? `outset:${block}` : stropheSelector(sp), NEW_STANZA);
     },
-    // Clear of every strophe, so the strophe selector can be reached.
-    keepClear: "all:[data-strophe-block]",
+    // Clear of every strophe, and above all of the strophe selector to click
+    // (still counted once it is clicked, so the bubble stays where it is).
+    keepClear: (_s, start) => both("all:[data-strophe-block]", stropheSelector(verseFourStrophe(start))),
     title: "Try creating a new stanza",
     body: "The icon at the strophe’s corner is a strophe selector: it selects a whole strophe at once. Strophes can be grouped into stanzas.",
     callout: (s, start) => {

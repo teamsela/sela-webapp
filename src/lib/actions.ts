@@ -14,6 +14,7 @@ import { parsePassageInfo, PassageInfo } from './utils';
 import { StudyData, PassageData, PassageStaticData, StudyMetadata, WordProps, FetchStudiesResult, DEMO_STUDY_ID, LayerData } from './data';
 import { transliterateHebrew } from './transliterate';
 import { sanitizeStudyNotes } from './richText';
+import { readGuestPassage, type GuestWork } from './guestStudy';
 
 const SORT_COLUMNS = {
   name: study.name,
@@ -240,15 +241,11 @@ export async function createStudy(passage: string, book: string) {
 /*
   Copy a study into the signed-in user's studies.
 
-  Only the study's id is trusted from the client for what is copied from: the
-  book, passage and name limits come from the stored study, and the visitor
-  must be allowed to read it (their own, or a shared one). In practice mode the
-  visitor copies their own work on a tutorial, so the client's metadata and
-  notes are taken, but the notes are sanitized exactly like /api/noteSync does
-  and both are size-capped. Returns an error message, or redirects on success.
+  Only the study's id is trusted from the client: everything copied comes from
+  the stored study, and the visitor must be allowed to read it (their own, or a
+  shared one). Being the sample study doesn't make a study one to copy: for that
+  it must be shared, such as a pre-marked one. Returns an error message, or redirects on success.
 */
-const MAX_CLONE_JSON_BYTES = 2_000_000;
-
 export async function cloneStudy(originalStudy: StudyData, newName: string) {
   const user = await currentUser();
   if (!user) return { message: 'Sign in to copy this study.' };
@@ -262,25 +259,8 @@ export async function cloneStudy(originalStudy: StudyData, newName: string) {
   }
   if (!source.owner) return { message: 'This study no longer exists.' };
   const readable =
-    source.owner === user.id || source.id === DEMO_STUDY_ID ||
-    source.public || source.model || source.scriptura || source.tutorial;
+    source.owner === user.id || source.public || source.model || source.scriptura || source.tutorial;
   if (!readable) return { message: 'Unauthorized: You cannot copy this study.' };
-
-  // Practice work on a tutorial travels with the copy; anything else is copied as stored.
-  const useClientWork = source.tutorial;
-  let metadata = source.metadata;
-  let notes = source.notes;
-  if (useClientWork) {
-    try {
-      const metadataJson = JSON.stringify(originalStudy.metadata ?? {});
-      if (metadataJson.length > MAX_CLONE_JSON_BYTES) return { message: 'This study is too large to copy.' };
-      metadata = JSON.parse(metadataJson);
-      notes = originalStudy.notes ? sanitizeStudyNotes(originalStudy.notes) : '';
-      if (notes.length > MAX_CLONE_JSON_BYTES) return { message: 'This study is too large to copy.' };
-    } catch {
-      return { message: 'This study could not be copied.' };
-    }
-  }
 
   const name = (typeof newName === 'string' ? newName.trim() : '').slice(0, 200) || `Copy of ${source.name}`;
   let newId: string | null = null;
@@ -294,8 +274,8 @@ export async function cloneStudy(originalStudy: StudyData, newName: string) {
         book: source.book,
         passage: source.passage,
         owner: user.id,
-        metadata,
-        notes,
+        metadata: source.metadata,
+        notes: source.notes,
         public: false,
         model: false,
         starred: false,
@@ -313,6 +293,59 @@ export async function cloneStudy(originalStudy: StudyData, newName: string) {
 
   if (!newId) return { message: 'Database Error: Failed to Clone Study.' };
   redirect('/study/' + newId.replace(/^rec_/, '') + '/edit');
+}
+
+const MAX_GUEST_JSON_BYTES = 2_000_000;
+
+/*
+  Store a guest's work as a new study of the user who has just signed in.
+  Everything comes from the client, so it is checked and size-capped.
+  Returns the new study's id for its address (without "rec_"), or an error.
+*/
+export async function saveGuestStudy(work: GuestWork): Promise<{ id: string } | { message: string }> {
+  const user = await currentUser();
+  if (!user) return { message: 'Sign in to save this study.' };
+
+  const guestPassage = readGuestPassage(work ?? {});
+  if (!guestPassage) return { message: 'This study could not be saved.' };
+
+  let metadata: StudyMetadata;
+  let notes: string;
+  try {
+    const metadataJson = JSON.stringify(work.metadata);
+    notes = work.notes ? sanitizeStudyNotes(work.notes) : '';
+    if (metadataJson.length > MAX_GUEST_JSON_BYTES || notes.length > MAX_GUEST_JSON_BYTES) {
+      return { message: 'This study is too large to save.' };
+    }
+    metadata = JSON.parse(metadataJson);
+    if (!metadata.words || typeof metadata.words !== 'object') return { message: 'This study could not be saved.' };
+  } catch {
+    return { message: 'This study could not be saved.' };
+  }
+
+  const id = nanoid(20);
+  const now = new Date().toISOString();
+  try {
+    await db.insert(study).values({
+      id: "rec_" + id,
+      name: "Untitled Study",
+      ...guestPassage,
+      owner: user.id,
+      metadata,
+      notes,
+      public: false,
+      model: false,
+      starred: false,
+      scriptura: false,
+      tutorial: false,
+      createdAt: now,
+      updatedAt: now
+    });
+  } catch (error) {
+    console.error('Database Error:', error);
+    return { message: 'Database Error: Failed to save your study.' };
+  }
+  return { id };
 }
 
 export async function fetchPublicStudies(query: string, currentPage: number, sortKey: any, sortAsc: boolean) {
@@ -1221,6 +1254,21 @@ const getBibleData = unstable_cache(
   { revalidate: false, tags: ['bible-data'] }
 );
 
+/*
+  The Hebrew text and reference data for a passage, without any study. Open to
+  guests (see app/guest): it only reads public reference tables.
+*/
+export async function fetchBibleData(book: string, passage: string): Promise<WordProps[]> {
+  const bibleData = await getBibleData(book, passage);
+  if (!bibleData.length) return bibleData;
+
+  // Semantic domains are added after the cache (cheap in-memory lookup), so
+  // passages cached before the data existed get them too.
+  const { withSemanticDomains } = await import('./semanticDomains');
+  const passageInfo = parsePassageInfo(passage, book);
+  return withSemanticDomains(bibleData, (passageInfo instanceof Error ? undefined : passageInfo.book) ?? book);
+}
+
 export async function fetchPassageData(studyId: string) {
   try {
     const currentStudy = await db
@@ -1248,15 +1296,7 @@ export async function fetchPassageData(studyId: string) {
     // passage's reference data goes through getBibleData.
     const book = currentStudy?.book || 'psalms';
     const passage = currentStudy?.passage || '';
-    let bibleData = currentStudy ? await getBibleData(book, passage) : [];
-
-    // Semantic domains are added after the cache (cheap in-memory lookup), so
-    // passages cached before the data existed get them too.
-    if (bibleData.length) {
-      const { withSemanticDomains } = await import('./semanticDomains');
-      const passageInfo = parsePassageInfo(passage, book);
-      bibleData = withSemanticDomains(bibleData, (passageInfo instanceof Error ? undefined : passageInfo.book) ?? book);
-    }
+    const bibleData = currentStudy ? await fetchBibleData(book, passage) : [];
 
     const passageData: PassageStaticData = { study: studyData, bibleData };
     return passageData;

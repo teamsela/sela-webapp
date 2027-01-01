@@ -74,6 +74,8 @@ export const useDragToSelect = (passageProps: PassageProps) => {
         const selectedIds = new Set(nextSelected.map(word => word.wordId));
 
         rects.forEach(rect => {
+            // Collapsed words are out of sight but still have a place on the page.
+            if (rect.closest('[data-collapsed-words]')) return;
             const rectBounds = rect.getBoundingClientRect();
             const adjustedBounds = {
                 top: rectBounds.top + window.scrollY,

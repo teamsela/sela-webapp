@@ -231,6 +231,14 @@ html:not([data-hebrew-font="system"]) body {
 .hebrew-font-sample-system {
   font-family: Satoshi, sans-serif !important;
 }
+/* Scrolls from its right edge to the left, with the vertical scroll bar on the right. */
+.rtl-scroll {
+  writing-mode: vertical-rl;
+}
+.rtl-scroll > * {
+  writing-mode: horizontal-tb;
+}
+
 .hbFontExemption{
   direction: ltr !important;
 }

@@ -2,10 +2,13 @@ import { BoxDisplayConfig, LanguageMode, NonEnglishDisplayMode } from "@/lib/typ
 import type { PersonGenderNumberCode } from "@/lib/personGenderNumber";
 import type { RootRef } from "@/lib/roots";
 
-// The /demo route opens this real, shared study (also at
-// /study/guest_psalm1_template/view). Visitors can mark it up, but their
-// changes are never saved; only the study's owner can update the template.
-export const DEMO_STUDY_ID = "rec_guest_psalm1_template";
+// The sample study (/demo) opens this real study, edited by its owner at
+// /study/aFlMmZ8zm8_Eo7mn29GY/edit. Anyone can open it there, even if it isn't
+// marked public, and use every tool on it, but nothing done there is saved, not even
+// by its owner, who edits it at the address above.
+// Others can copy it only once it is shared, such as by making it a pre-marked study.
+// Deleting the study breaks the sample.
+export const DEMO_STUDY_ID = "rec_aFlMmZ8zm8_Eo7mn29GY";
 
 export type ColorSource = "syntax" | "motif" | "structure" | "pausal";
 
@@ -64,6 +67,8 @@ export type StudyMetadata = {
     words: WordMap;
     scaleValue?: number;
     boxStyle?: BoxDisplayConfig;
+    stackStanzas?: boolean; // side by side unless true
+    readingWidth?: number | "full"; // how wide the passage is, if the user has chosen (see readingWidth.ts)
     lang?: LanguageMode;
     nonEnglishDisplayMode?: NonEnglishDisplayMode;
     layerDefs?: LayerDef[];
@@ -176,7 +181,8 @@ export interface WordProps {
 export interface LineProps {
     lineId: number; // line id
     words: WordProps[];
-    paragraphBreakBefore?: boolean;
+    poetic?: boolean; // in a verse set as poetry (see verseLayout.ts)
+    oneRow?: boolean; // never wraps (see keepLinesOnOneRow in verseLayout.ts)
 }
 
 export interface StropheProps {
@@ -198,6 +204,7 @@ export type PassageProps = {
     stanzaProps: StanzaProps[];
     stanzaCount: number;
     stropheCount: number;
+    isPoetry?: boolean; // every verse is set as poetry
 }
 
 export type LayerData = {

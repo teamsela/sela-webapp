@@ -251,7 +251,7 @@ describe("Psalm 1 orientation tour", () => {
     expect(resolveCallout(step("stanza-new"), picked, split)).toMatch(/yellow outline shows the whole strophe/);
     expect(resolveCallout(step("stanza-new"), split, split)).toBeUndefined();
     expect(resolveBody(step("stanza-new"), picked, split)).toBe(resolveBody(step("stanza-new"), split, split));
-    expect(resolveKeepClear(step("stanza-new"), split)).toBe("all:[data-strophe-block]");
+    expect(resolveKeepClear(step("stanza-new"), split)).toBe('all:[data-strophe-block], [data-tour="strophe-select"][data-strophe-id="1"]');
     const stanzas = snap({ passageProps: passage({ split: true, stanzas: true }) as any });
     expect(run("stanza-new", [split, picked], split)).toEqual([true, false]);
     expect(run("stanza-new", [split, picked, stanzas], split)).toEqual([true, true]);

@@ -25,7 +25,12 @@ import { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_L
 import { getPersonGenderNumberHighlightState, PersonGenderNumberCode } from "@/lib/personGenderNumber";
 import { DEFAULT_VOCALIZATION, Vocalization } from "@/lib/vocalization";
 import { LETTER_COLORS_OFF, letterHighlightSignature, type LetterColorState } from "@/lib/letterColors";
+import { hasOneRowLines } from "@/lib/verseLayout";
+import { isPhoneNow, useIsPhone } from "./Passage/useIsPhone";
+import { useFitFirstStanza } from "./useFitFirstStanza";
+import type { ReadingWidth } from "./Passage/readingWidth";
 import { useUserPreferences } from "@/components/Settings/UserPreferencesProvider";
+import { hasGuestWork, keepGuestWork } from "@/lib/guestStudy";
 
 export const DEFAULT_SCALE_VALUE: number = 1;
 export { DEFAULT_COLOR_FILL, DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR } from "@/lib/colors";
@@ -182,8 +187,16 @@ export const FormatContext = createContext({
   ctxSetActiveNotesPane: (arg: "heb" | "eng" | null) => {},
   ctxLegendOn: false,
   ctxSetLegendOn: (arg: boolean) => {},
-  ctxReadmeBtnOn: false,
-  ctxSetReadmeBtnOn: (arg: boolean) => {},
+  // Long lines wrap to fit the screen; off, they run on and the page scrolls.
+  // Every line may wrap, and the passage fits the screen: prose, and phones. Otherwise
+  // there is poetry, whose lines set the width (see keepLinesOnOneRow).
+  ctxWrapText: true,
+  // One language: stanzas one under another instead of side by side.
+  ctxStackStanzas: false,
+  ctxSetStackStanzas: (arg: boolean) => {},
+  /** How wide the passage is, once the user has chosen (see readingWidth.ts). */
+  ctxReadingWidth: undefined as ReadingWidth | undefined,
+  ctxSetReadingWidth: (_arg: ReadingWidth | undefined) => {},
   ctxLayers: [INITIAL_LAYER_DEF] as LayerDef[],
   ctxSetLayers: (_arg: LayerDef[]) => {},
   ctxActiveLayerId: 0,
@@ -221,17 +234,23 @@ const cloneWordMapWithoutColorAndNotes = (words: WordMap): WordMap => {
 };
 
 const StudyPane = ({
-  passageData, inViewMode, isDemo = false, practiceMode = false
+  passageData, inViewMode, isDemo = false, practiceMode = false, isGuest = false
 }: {
   passageData: PassageStaticData, // heb word data
   inViewMode: boolean;
+  // The sample study: opens on its overview, with its layers listed beside it. Nothing
+  // is saved, even for its owner, who edits it on its own page.
   isDemo?: boolean;
   // Practice mode: a non-owner using every tool on a tutorial study. Nothing
   // is saved (see lib/studyPersistence) and the guided tour runs.
   practiceMode?: boolean;
+  // Guest study: a visitor without an account. Nothing is saved unless they
+  // sign up or in from its menu, and no tour runs.
+  isGuest?: boolean;
 }) => {
   // Set during render so it is in place before any child component saves.
-  setPracticeMode(practiceMode);
+  const neverSaves = practiceMode || isGuest || isDemo;
+  setPracticeMode(neverSaves);
 
   const [passageProps, setPassageProps] = useState<PassageProps>({ stanzaProps: [], stanzaCount: 0, stropheCount: 0 });
 
@@ -264,6 +283,7 @@ const StudyPane = ({
   const [studyNotes, setStudyNotes] = useState<string>(() => migrateStropheNotesToHeadings(passageData.study.notes));
   const currentHeadings = useMemo(() => headingsOf(studyNotes), [studyNotes]);
   const [scaleValue, setScaleValue] = useState(passageData.study.metadata?.scaleValue || DEFAULT_SCALE_VALUE);
+  useFitFirstStanza(isDemo, passageProps.stanzaProps.length > 0, scaleValue, setScaleValue);
   const [isHebrew, setHebrew] = useState(false);
 
   const [numSelectedWords, setNumSelectedWords] = useState(0);
@@ -284,14 +304,20 @@ const StudyPane = ({
   const [boxDisplayConfig, setBoxDisplayConfig] = useState<BoxDisplayConfig>({ style: BoxDisplayStyle.box });
   const [indentNum, setIndentNum] = useState(0);
 
-  const [infoPaneAction, setInfoPaneAction] = useState(InfoPaneActionType.none);
+  // On a phone the open panel would take half the screen from the passage.
+  const [infoPaneAction, setInfoPaneAction] = useState(() =>
+    isDemo && !isPhoneNow() ? InfoPaneActionType.layers : InfoPaneActionType.none,
+  );
 
   // The user's vocalization choice (display only; every panel still analyses
   // the full pointing).
   const { vocalization } = useUserPreferences();
   const [openSections, setOpenSections] = useState<Record<string, PanelSectionValue>>({});
   const panelSections = useMemo(() => ({ open: openSections, setOpen: setOpenSections }), [openSections]);
-  const [infoPaneWidth, setInfoPaneWidth] = useState(360);
+  // Kept here so the panel reopens at the width it was dragged to.
+  const [draggedInfoPaneWidth, setDraggedInfoPaneWidth] = useState<number | null>(null);
+  // As wide as the panel really is (it reports this), for the legend to sit beside it.
+  const [infoPaneWidth, setInfoPaneWidth] = useState(0);
   const [structureUpdateType, setStructureUpdateType] = useState(StructureUpdateType.none);
   const [initialPgnHighlight] = useState(() =>
     getPersonGenderNumberHighlightState(_initialStudyMetadata, passageData.bibleData),
@@ -404,7 +430,9 @@ const StudyPane = ({
   const [activeNotesPane, setActiveNotesPane] = useState<"heb" | "eng" | null>(null);
   // The floating legend (what the colours mean), toggled from the toolbar.
   const [legendOn, setLegendOn] = useState(false);
-  const [readmeBtnOn, setReadmeBtnOn] = useState(false);
+  const isPhone = useIsPhone();
+  const [stackStanzas, setStackStanzas] = useState(false);
+  const [readingWidth, setReadingWidth] = useState<ReadingWidth>();
   const [currentSpokenWordIds, setCurrentSpokenWordIds] = useState<number[]>([]);
 
   const addToHistory = (
@@ -674,7 +702,7 @@ const StudyPane = ({
     ctxSetIndentNum: setIndentNum,
     ctxInViewMode: inViewMode,
     ctxVocalization: vocalization,
-    ctxPracticeMode: practiceMode,
+    ctxPracticeMode: neverSaves,
     ctxEditingWordId: editingWordId,
     ctxSetEditingWordId: setEditingWordId,
     ctxStructureUpdateType: structureUpdateType,
@@ -726,8 +754,11 @@ const StudyPane = ({
     ctxSetActiveNotesPane: setActiveNotesPane,
     ctxLegendOn: legendOn,
     ctxSetLegendOn: setLegendOn,
-    ctxReadmeBtnOn: readmeBtnOn,
-    ctxSetReadmeBtnOn: setReadmeBtnOn,
+    ctxWrapText: isPhone || !hasOneRowLines(passageProps),
+    ctxStackStanzas: stackStanzas,
+    ctxSetStackStanzas: setStackStanzas,
+    ctxReadingWidth: readingWidth,
+    ctxSetReadingWidth: setReadingWidth,
     ctxLayers: layerDefs,
     ctxSetLayers: handleSetLayers,
     ctxActiveLayerId: activeLayerId,
@@ -746,7 +777,7 @@ const StudyPane = ({
     let initPassageProps : PassageProps = mergeData(
       passageData.bibleData,
       studyMetadata,
-      { useSourceStanzaBreaks: readmeBtnOn }
+      passageData.study.book,
     );
     setPassageProps(initPassageProps);
     
@@ -770,12 +801,14 @@ const StudyPane = ({
     }
     
     setBoxDisplayConfig(boxConfig || { style: BoxDisplayStyle.box });
+    setStackStanzas(studyMetadata.stackStanzas ?? false);
+    setReadingWidth(studyMetadata.readingWidth);
     setLanguageMode(studyMetadata.lang || LanguageMode.English);
     setNonEnglishDisplayMode(
       studyMetadata.nonEnglishDisplayMode ?? NonEnglishDisplayMode.Hebrew,
     );
   
-  }, [passageData.bibleData, studyMetadata, readmeBtnOn]);
+  }, [passageData.bibleData, passageData.study.book, studyMetadata]);
 
   // Initialise metadata for studies that have no `words` map yet. This runs as
   // an effect (never during render) to avoid setState-in-render, and only
@@ -795,7 +828,7 @@ const StudyPane = ({
   // Store the strophe notes -> headings migration for owners (practice
   // studies are never saved).
   useEffect(() => {
-    if (inViewMode || practiceMode || isPracticeMode()) return;
+    if (inViewMode || neverSaves || isPracticeMode()) return;
     const stored = passageData.study.notes;
     const migrated = migrateStropheNotesToHeadings(stored);
     if (!stored || migrated === stored) return;
@@ -804,7 +837,23 @@ const StudyPane = ({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ studyId: passageData.study.id, text: migrated }),
     }).catch((err) => console.error("Strophe heading migration save error:", err));
-  }, [passageData.study, inViewMode, practiceMode]);
+  }, [passageData.study, inViewMode, neverSaves]);
+
+  // Guest study: signing up or in from the menu takes the work along.
+  const keepGuestStudy = () => {
+    const { book, passage } = passageData.study;
+    return keepGuestWork({ book, passage, metadata: studyMetadata, notes: studyNotes });
+  };
+
+  // Guest study: the browser asks before a reload or closed tab loses the work.
+  useEffect(() => {
+    if (!isGuest) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      if (hasGuestWork(studyMetadata, studyNotes, [INITIAL_LAYER_DEF])) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isGuest, studyMetadata, studyNotes]);
 
   /*
     Practice mode: the tutorial saves the study state at the start of each step
@@ -904,20 +953,26 @@ const StudyPane = ({
           setBoxStyle={setBoxDisplayConfig}
           setCloneStudyOpen={setCloneStudyOpen}
           isDemo={isDemo}
+          isGuest={isGuest}
+          onGuestAuth={keepGuestStudy}
         />
 
         {/* Main Content: takes the height the footer leaves, so the passage's
             horizontal scroll bar always sits above it. */}
-        <div className="relative flex flex-1 overflow-hidden pt-32">
+        <div className="relative flex min-h-0 flex-1 overflow-hidden">
           {/* Hebrew alone, in Hebrew letters or transliteration, runs from the
-              right, so what doesn't fit scrolls off to the left. */}
-          <main data-tour="passage-area" className={`flex flex-row overflow-y-auto overflow-x-auto relative h-full flex-1 ${languageMode == LanguageMode.Hebrew ? "hbFont" : ""}`}>
+              right, so what doesn't fit scrolls off to the left. Right-to-left
+              text would also move the vertical scroll bar to the left, so the
+              scrolling area takes its right-hand start from a writing mode
+              (rtl-scroll) and only what is in it is right-to-left. */}
+          <main data-tour="passage-area" className={`overflow-y-auto overflow-x-auto relative h-full flex-1 ${languageMode == LanguageMode.Hebrew ? "rtl-scroll" : ""}`}>
             {/* Scrollable Passage Pane */}
-            <Passage bibleData={passageData.bibleData}/>
+            <div className={`flex h-full w-full flex-row ${languageMode == LanguageMode.Hebrew ? "hbFont" : ""}`}>
+              <Passage bibleData={passageData.bibleData}/>
+            </div>
             {
             <CloneStudyModal
-              // In practice mode the copy keeps what the visitor has done so far.
-              originalStudy={practiceMode ? { ...passageData.study, metadata: studyMetadata, notes: studyNotes } : passageData.study}
+              originalStudy={passageData.study}
               open={cloneStudyOpen}
               setOpen={setCloneStudyOpen}
             />
@@ -933,8 +988,9 @@ const StudyPane = ({
                 <InfoPane
                   infoPaneAction={infoPaneAction}
                   setInfoPaneAction={setInfoPaneAction}
-                  infoPaneWidth={infoPaneWidth}
-                  setInfoPaneWidth={setInfoPaneWidth}
+                  draggedWidth={draggedInfoPaneWidth}
+                  setDraggedWidth={setDraggedInfoPaneWidth}
+                  onWidthChange={setInfoPaneWidth}
                 />
               )
           }
@@ -948,7 +1004,6 @@ const StudyPane = ({
             tour={tourForStudy(passageData.study)}
             studyId={passageData.study.id}
             infoPaneAction={infoPaneAction}
-            setCloneStudyOpen={setCloneStudyOpen}
             practice={{
               capture: capturePracticeState,
               restore: restorePracticeState,

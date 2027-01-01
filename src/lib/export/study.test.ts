@@ -11,7 +11,7 @@ const words: [string, string, number, boolean][] = [
   ["כִּי", "For", 2, true], ["אִם", "but", 2, false], ["בְּתוֹרַת", "in the law of", 2, false],
 ];
 const bible = (): WordProps[] =>
-  words.map(([wlcWord, gloss, verse, newLine], i) => ({ wordId: 100 + i, chapter: 1, verse, wlcWord, gloss, newLine, strongNumber: 0, ETCBCgloss: undefined, metadata: {} }) as unknown as WordProps);
+  words.map(([wlcWord, gloss, verse, BSBnewLine], i) => ({ wordId: 100 + i, chapter: 1, verse, wlcWord, gloss, BSBnewLine, strongNumber: 0, ETCBCgloss: undefined, metadata: {} }) as unknown as WordProps);
 
 const layers: LayerDef[] = [
   { id: 0, name: "Main reading", fill: "#3C50E0", border: "", text: "" },

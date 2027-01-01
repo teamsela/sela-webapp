@@ -7,9 +7,10 @@ import React from "react";
 
     Line     a long and a short box     New = +   Merge prev = up   Merge next = down
              (as in Boxes)
-    Strophe  a box of lines             New = +   Merge prev = up   Merge next = down
-    Stanza   two columns side by side   New = +   Merge prev = toward the previous
-                                                  stanza (left, or right in Hebrew)
+    Strophe  the select button's box    New = +   Merge prev = up   Merge next = down
+             of lines, with a solid border
+    Stanza   two columns with headings  New = +   Merge prev = toward the previous
+             (as in Stanza layout)                stanza (left, or right in Hebrew)
 
   Strophes stack top to bottom and stanzas sit side by side in the single
   language view, so the arrows point the way the text actually moves.
@@ -90,35 +91,38 @@ const LevelShape = ({ level }: { level: StructureLevel }) => {
       </>
     );
   }
+  // The marker takes the outlines' corner. They run up to it, with round ends and
+  // only a thin gap, like the page and eraser of ClearWorkspaceColorIcon.
   if (level === "strophe") {
     return (
       <>
-        <rect x="2" y="2" width="15" height="12" rx="2.5" />
-        <path d="M5.5 6h8M5.5 10h5" strokeWidth={1.8} />
+        <path d="M19 12.75V4.75A2.75 2.75 0 0 0 16.25 2H4.75A2.75 2.75 0 0 0 2 4.75v11.5A2.75 2.75 0 0 0 4.75 19h8" />
+        {/* Medium, long, short: the lines of the passage's Select strophe icon. */}
+        <path d="M6.25 6.75h6.5M6.25 10.5h8.5M6.25 14.25h4.5" strokeWidth={1.8} />
       </>
     );
   }
   return (
     <>
-      <rect x="2" y="2" width="7" height="11" rx="1.8" />
-      <rect x="11" y="2" width="7" height="11" rx="1.8" />
+      <rect x="1" y="2" width="7.4" height="17" rx="2" />
+      <path d="M18.65 12.75V4a2 2 0 0 0-2-2h-3.4a2 2 0 0 0-2 2v13.2a1.8 1.8 0 0 0 1.8 1.8" />
+      <path d="M3.9 6.25h1.6M14.15 6.25h1.6" strokeWidth={1.8} />
     </>
   );
 };
 
 const Marker = ({ level, action, rtl }: { level: StructureLevel; action: StructureAction; rtl: boolean }) => {
-  const cx = 18;
-  if (action === "new") return <path d={`M${cx} 14v8M${cx - 4} 18h8`} strokeWidth={2.2} />;
+  if (action === "new") return <path d="M19 16v6M16 19h6" />;
   if (level !== "stanza") {
     return action === "prev"
-      ? <path d={`M${cx} 22v-8M${cx - 3.5} 17.5 ${cx} 14l3.5 3.5`} strokeWidth={2.2} />
-      : <path d={`M${cx} 14v8M${cx - 3.5} 18.5 ${cx} 22l3.5-3.5`} strokeWidth={2.2} />;
+      ? <path d="M19 22v-6M16.25 18.75L19 16l2.75 2.75" />
+      : <path d="M19 16v6M16.25 19.25L19 22l2.75-2.75" />;
   }
   // Stanzas: previous is to the left in English, to the right in Hebrew.
   const towardLeft = (action === "prev") !== rtl;
   return towardLeft
-    ? <path d="M22 18h-8M17.5 14.5 14 18l3.5 3.5" strokeWidth={2.2} />
-    : <path d="M14 18h8M18.5 14.5 22 18l-3.5 3.5" strokeWidth={2.2} />;
+    ? <path d="M22 19h-6M18.75 16.25L16 19l2.75 2.75" />
+    : <path d="M16 19h6M19.25 16.25L22 19l-2.75 2.75" />;
 };
 
 export const StructureIcon = ({ level, action, rtl = false, ...p }: IconProps & { level: StructureLevel; action: StructureAction; rtl?: boolean }) => (
@@ -203,5 +207,40 @@ export const EditGlossIcon = (p: IconProps) => (
       <path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7" />
       <path d="M9 7v10" />
     </g>
+  </Svg>
+);
+
+/*
+  Stanza layout: two stanza boxes, stacked or (turned a quarter) side by side.
+  The line in each box is its heading: across the top of a column, and a
+  short dash at the top left of a row.
+*/
+export const StanzaLayoutIcon = ({ stacked, ...p }: IconProps & { stacked: boolean }) => (
+  <Svg {...p}>
+    <g
+      className="transition-transform duration-200 motion-reduce:transition-none"
+      style={{ transform: stacked ? undefined : "rotate(90deg)", transformOrigin: "12px 12px" }}
+    >
+      <rect x="2.5" y="2.5" width="19" height="8" rx="2" />
+      <rect x="2.5" y="13.5" width="19" height="8" rx="2" />
+    </g>
+    <path d={stacked ? "M6 6h4.5M6 17h4.5" : "M5.4 6.5h2.2M16.4 6.5h2.2"} strokeWidth={1.8} />
+  </Svg>
+);
+
+/*
+  Text width: a stanza, with arrows pointing the way a click will move its edges:
+  outward from a narrow one, inward in a wide one.
+*/
+export const TextWidthIcon = ({ wide, ...p }: IconProps & { wide: boolean }) => (
+  <Svg {...p}>
+    <rect x={wide ? 1.5 : 8} y={3} width={wide ? 21 : 8} height={18} rx={2} />
+    <path
+      d={
+        wide
+          ? "M5 7h3M5 13.5h4M7 11.2l2.3 2.3L7 15.8M19 13.5h-4M17 11.2l-2.3 2.3 2.3 2.3"
+          : "M11 7h2M5 12H1.5M3.5 9.5 1 12l2.5 2.5M19 12h3.5M20.5 9.5 23 12l-2.5 2.5"
+      }
+    />
   </Svg>
 );

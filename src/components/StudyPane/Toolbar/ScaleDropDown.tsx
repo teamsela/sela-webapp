@@ -14,17 +14,26 @@ const ScaleDropDown = ({setScaleValue}: {
   const [fitScreen, setFitScreen] = useState(false);
   const [displayScaleLevel, setDisplayScaleLevel] = useState(`${Math.round(ctxScaleValue * 100)}%`); 
 
+  // The zoom can also change from outside (the sample study fits itself to the screen).
+  const shownScale = useRef(ctxScaleValue);
+  useEffect(() => {
+    if (shownScale.current === ctxScaleValue) return;
+    shownScale.current = ctxScaleValue;
+    setDisplayScaleLevel(`${Math.round(ctxScaleValue * 100)}%`);
+  }, [ctxScaleValue]);
+
   const trigger = useRef<any>(null);
   const dropdown = useRef<any>(null);
 
   const PRESET_SCALE_LEVELS:[number,string][] = [[0.25, '25%'], [0.5, '50%'], [0.75, '75%'],
         [0.9, '90%'], [1, '100%'], [1.25, '125%'], [1.5, '150%'], [2, '200%']];
 
+  // The width that fills the screen once scaled. The passage is centred in it, and
+  // unwrapped lines may run past it.
+  const passageWidth = (scale: number) => `${100 / scale}%`;
   const passageDiv = document.getElementById('selaPassage');
   if (passageDiv) {
-    if (ctxScaleValue >= 1) { // override the width of the passage to avoid
-      passageDiv.style.width = `${Math.round(1/ctxScaleValue*100)}%`;  
-    }
+    passageDiv.style.width = passageWidth(ctxScaleValue);
     passageDiv.style.height = `${passageDiv.offsetHeight * ctxScaleValue}`;
     passageDiv.style.transform = `scale(${ctxScaleValue})`;
     passageDiv.style.transformOrigin = ctxLanguageMode == LanguageMode.Hebrew ? "100% 0": "0 0";
@@ -68,6 +77,7 @@ const ScaleDropDown = ({setScaleValue}: {
   });
 
   const setScaleValueAndScalePassage = (scale:number) => {
+    shownScale.current = scale;
     setScaleValue(scale);
 
     // persist the scale value in the database
@@ -81,9 +91,7 @@ const ScaleDropDown = ({setScaleValue}: {
       console.error("Can not find the passage division.");
       return;
     }
-    if (scale >= 1) { // override the width of the passage to avoid
-      passageDiv.style.width = `${Math.round(1/scale*100)}%`;  
-    }
+    passageDiv.style.width = passageWidth(scale);
     passageDiv.style.height = `${passageDiv.offsetHeight * scale}`;
     passageDiv.style.transform = `scale(${scale})`;
     passageDiv.style.transformOrigin = ctxLanguageMode == LanguageMode.Hebrew ? "100% 0": "0 0";
@@ -166,17 +174,17 @@ const ScaleDropDown = ({setScaleValue}: {
       </div>
 
       {/* scale input & dropdown */}
-      <div className="relative flex-col inline-block">
+      <div className="relative self-center">
         <div
           ref={trigger}
           onClick={() => setDropdownOpen(!dropdownOpen)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-stroke px-2 py-1.5 font-medium text-sm"
+          className="flex h-7 items-center gap-1.5 rounded-md border border-stroke px-2 font-medium text-sm focus-within:border-primary"
         >
           <input id="scaleInput" 
             type="text" 
             value={displayScaleLevel}
             onChange={e => setDisplayScaleLevel(e.target.value)}
-            className="w-12 border-r">
+            className="w-12 border-r border-stroke bg-transparent outline-none">
           </input>
           <svg
             className={`fill-current duration-200 ease-linear ${

@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { HelpManual, HelpManualHost } from "./HelpManual";
+import { HelpManual, HelpManualHost, openHelpManual, openManualPopup } from "./HelpManual";
 import { ManualInfoButton, ManualInfoDialog } from "./ManualInfoDialog";
 import { MANUAL, MANUAL_ICONS, findSection, searchManual, splitIconTokens, stripIconTokens } from "@/lib/help/manual";
 
@@ -206,5 +206,25 @@ describe("ⓘ pop-ups on a page with a HelpManualHost", () => {
 
     await user.click(screen.getByRole("button", { name: "Close manual" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});
+
+describe("opening from an info button", () => {
+  it("never shows the full manual first, even if that was open last", () => {
+    render(<HelpManualHost />);
+    act(() => openHelpManual());
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(document.querySelector("[data-help-manual]")).toBeNull();
+
+    // Its size as it goes on the page: the same element may shrink afterwards.
+    const drawnSmall: boolean[] = [];
+    const append = document.body.appendChild.bind(document.body);
+    const spy = vi.spyOn(document.body, "appendChild").mockImplementation((node) => {
+      if (node instanceof HTMLElement && node.matches("[data-help-manual]")) drawnSmall.push(node.hasAttribute("data-minimized"));
+      return append(node);
+    });
+    act(() => openManualPopup("strophe"));
+    spy.mockRestore();
+    expect(drawnSmall).toEqual([true]);
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PassageProps, WordProps } from "@/lib/data";
+import type { ColorData, PassageProps, WordProps } from "@/lib/data";
 import { colourMarker } from "./colourMarks";
 import { lettering } from "./letters";
 
@@ -25,7 +25,7 @@ describe("colour marks", () => {
   });
 
   it("shows Smart Highlights over the word's own colours, and leaves out what is switched off", () => {
-    const highlights = new Map([[1, { fill: "#F8BBD0", source: "syntax" }]]);
+    const highlights = new Map<number, ColorData>([[1, { fill: "#F8BBD0", source: "syntax" }]]);
     const [s] = passage().stanzaProps[0].strophes;
     const m = colourMarker({ passage: passage(), layerId: 0, highlights, own: true, smart: true });
     expect(m.word(s.lines[0].words[0])).toMatchObject({ ids: ["highlights/syntax:fill|#F8BBD0"], fill: "#F8BBD0" });
