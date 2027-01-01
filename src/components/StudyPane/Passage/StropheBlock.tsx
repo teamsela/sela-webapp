@@ -118,17 +118,6 @@ export const StropheBlock = ({
     () => {
       // Raised while hovered or focused, so a tooltip draws over the next strophe's buttons.
       const base = 'z-1 hover:z-30 focus-within:z-30 absolute p-[0.5] m-[0.5] bg-transparent [scale:var(--zoom-cap,1)]';
-      // In a collapsed stanza the select button is all there is. It stays in its
-      // usual column: where a collapsed strophe has it or, in parallel, whose box
-      // is narrower then, in line with the open strophes. A stanza beside others
-      // shrinks to the width of the button.
-      if (!stanzaExpanded) {
-        const side = isParallel ? 'inset-y-0 right-3' : !isStacked ? 'inset-0 justify-center' : ctxIsHebrew ? 'inset-y-0 left-[22px]' : 'inset-y-0 right-[22px]';
-        // Zoomed in, it keeps to that column, halfway down its box: scaled from the side the other
-        // strophes' buttons are. In parallel that is outside its narrower box, so there from its own.
-        const origin = isParallel ? 'origin-[calc(100%+12px)_50%]' : !isStacked ? 'origin-center' : ctxIsHebrew ? 'origin-[calc(50%-37px)_50%]' : 'origin-[calc(50%+37px)_50%]';
-        return `${base} ${side} ${origin} flex items-center`;
-      }
       // Select, heading and collapse sit in one evenly spaced row, at the end of the heading's.
       if (!expanded) {
         // A single row: they stay halfway down it, level with the heading, at any zoom.
@@ -137,11 +126,11 @@ export const StropheBlock = ({
       // Scaled from the strophe's own corner, so zoomed in they stay as close to it.
       return `${base} top-2 ${ctxIsHebrew ? 'left-1 origin-[-4px_-8px]' : 'right-1 origin-[calc(100%+4px)_-8px]'} flex items-center`;
     },
-    [ctxIsHebrew, expanded, stanzaExpanded, isParallel, isStacked]
+    [ctxIsHebrew, expanded]
   );
   // Each button is the same square, so icons of different sizes still line
   // up on their centres.
-  const actionButtonClass = stanzaExpanded ? 'flex h-7 w-[22px] items-center justify-center rounded' : '';
+  const actionButtonClass = 'flex h-7 w-[22px] items-center justify-center rounded';
 
   const startEditingHeading = () => {
     if (ctxInViewMode) return;
@@ -260,14 +249,16 @@ export const StropheBlock = ({
   const shouldRenderWordArea = expanded && stanzaExpanded;
   // In a passage that fits the screen, collapsed words still hold the width (unseen, with no height), so
   // collapsing a strophe never moves its buttons. Only a stanza collapsed beside
-  // others gives its width up. A collapsed stanza in parallel has 32px more side
-  // padding, which mustn't widen the passage.
+  // others gives its width up.
   // Where there is poetry they don't count: the passage is as wide as the longest
   // line on show. In a single language they ask for a little room for the buttons; ParallelPassage has a minimum of its own.
   const collapsedKeepsWidth = ctxWrapText ? stanzaExpanded || isParallel || isStacked : !isParallel && (stanzaExpanded || isStacked);
   const wordAreaClass = `${isParallel ? 'col-span-full grid grid-cols-[subgrid] [&>[data-verse-row]+[data-verse-row]]:-mt-1' : '-mx-4 min-w-0 px-4'} ${
     shouldRenderWordArea ? (isParallel ? '' : 'max-[639px]:overflow-x-auto')
-      : collapsedKeepsWidth ? `invisible h-0 overflow-hidden ${isParallel && !stanzaExpanded ? '-mr-8' : ''} ${ctxWrapText ? '' : 'max-w-[240px]'}` : '!hidden'}`;
+      : collapsedKeepsWidth ? `invisible h-0 overflow-hidden ${ctxWrapText ? '' : 'max-w-[240px]'}` : '!hidden'}`;
+  // A collapsed stanza shows none of its strophes, which at most hold its width.
+  const boxClass = stanzaExpanded ? 'my-1 min-h-[45px] border-2 py-2'
+    : collapsedKeepsWidth ? 'invisible h-0 overflow-hidden border-x-2' : '!hidden';
   const shouldShowCollapsedHeading = !expanded && stanzaExpanded && Boolean(stropheHeading);
   // Leaving the expanded view (collapsing the strophe or its stanza) keeps
   // whatever was typed.
@@ -451,7 +442,7 @@ export const StropheBlock = ({
     <div 
       key={"strophe_" + stropheProps.stropheId}
       data-strophe-block={stropheProps.stropheId}
-      className={`relative ${isParallel ? 'col-span-full grid grid-cols-[subgrid] content-start' : 'w-full flex flex-col mx-1'} px-5 py-2 my-1 min-h-[45px] rounded border-2 ${STROPHE_FRAME} ${selected ? 'outline outline-offset-1 outline-2 outline-[#FFC300] shadow-md' : ''}`}
+      className={`relative ${isParallel ? 'col-span-full grid grid-cols-[subgrid] content-start' : 'w-full flex flex-col mx-1'} px-5 rounded ${boxClass} ${STROPHE_FRAME} ${selected ? 'outline outline-offset-1 outline-2 outline-[#FFC300] shadow-md' : ''}`}
       style={
         {
           background: `${colorFillLocal}`,
@@ -468,13 +459,13 @@ export const StropheBlock = ({
       {
       /* The select icon only enables color editing, so hide it for read-only users. */
       !ctxInViewMode &&
-      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} wrap={selected} text={selected ? "Drag to edit strophes and stanzas" : "Select strophe"} edge={expanded || !stanzaExpanded ? undefined : ctxIsHebrew ? "left" : "right"}>
+      <PassageTip key={"strophe" + stropheProps.stropheId + "SelectorTip"} wrap={selected} text={selected ? "Drag to edit strophes and stanzas" : "Select strophe"} edge={expanded ? undefined : ctxIsHebrew ? "left" : "right"}>
       <button
         key={"strophe" + stropheProps.stropheId + "Selector"}
         data-tour="strophe-select"
         data-strophe-select
         data-strophe-id={stropheProps.stropheId}
-        className={`${stanzaExpanded ? '' : 'mx-1'} hover:bg-theme active:bg-transparent ${actionButtonClass}`}
+        className={`hover:bg-theme active:bg-transparent ${actionButtonClass}`}
         aria-label="Select strophe"
         onClick={() => handleStropheBlockClick()}
         data-clicktype={'clickable'}
@@ -488,7 +479,7 @@ export const StropheBlock = ({
       </PassageTip>
       }
       {
-      expanded && stanzaExpanded && !ctxInViewMode ?
+      expanded && !ctxInViewMode ?
       <PassageTip wrap edge={ctxIsHebrew ? "left" : "right"} text={editingHeading ? "Done (Enter)" : stropheHeading ? "Edit strophe heading" : "Add strophe heading"}>
       <button
         key={"strophe" + stropheProps.stropheId + "heading"}

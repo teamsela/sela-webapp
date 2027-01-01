@@ -65,7 +65,7 @@ A new study is one strophe in one stanza, or one stanza for each chapter if the 
 1. Click `Collapse` at the top corner of the strophe (for a stanza, the arrow at its top).
 2. Click it again to expand.
 
-**You'll see:** It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.
+**You'll see:** It folds up to save space, but still shows its heading. A stanza collapsed beside others is only a narrow column. Nothing is deleted.
 
 #### How do I read a verse in the ESV?
 
@@ -162,7 +162,7 @@ These only change how the passage looks, never where a line, strophe or stanza s
 
 **Good to know:**
 
-- With stanzas stacked horizontally, full width shares the screen among them. Drag the edge between two stanzas, or the outer edge of the first or last one, to change them all together.
+- With stanzas stacked horizontally, full width shares the screen equally among them, if they fit. Drag any open stanza's edge to change them all together; the row stops when it fills the screen. Dragging the outer edge of the first or last one moves both ends of the row; at the edge of the screen it becomes full width.
 - Lines of poetry never break. A wider passage only gives them more white space, and it can't get narrower than its longest line.
 - The Smart Tools panel (it opens on the right when you click Layer, Structure, Motif, Syntax or Sounds) pushes the passage inward as you drag it wider. Lines of poetry can't shrink, so the panel stops at the longest one; pull further to go past it.
 
@@ -537,7 +537,7 @@ With one language showing, stanzas stack horizontally, or vertically if you choo
 1. Point to the space at the top of the stanza, just above its first strophe, and click "Add stanza heading...".
 2. Type the heading, then press Enter (or click outside) to save. Esc cancels.
 
-**You'll see:** The heading shows at the top of the stanza, even when it is collapsed. Click it to edit.
+**You'll see:** The heading shows at the top of the stanza, and in its bar when it is collapsed in Parallel or with stanzas stacked vertically. Click it to edit.
 
 **Good to know:**
 
@@ -558,6 +558,7 @@ A shortcut once you know the buttons: drag strophes between stanzas by their `Se
 
 **Good to know:**
 
+- To drag into a collapsed stanza, open it first.
 - Strophes never change order, so any in between come along. They fade too, before you let go.
 - Let go right on the nearest strophe of the other stanza and the two strophes merge. A vertical yellow line shows beside its words.
 - Drag a stanza's only strophe into another stanza and the two become one. Headings are joined with " | ".

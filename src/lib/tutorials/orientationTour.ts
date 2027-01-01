@@ -120,6 +120,7 @@ export const ORIENTATION_TOUR_STEPS: TourStep[] = [
     ],
     // The first two words stay lit, so the change can be seen as it happens.
     show: (s) => s.words.slice(0, 2).map((w) => wordSelector(w)).join(", ") || undefined,
+    keepClear: (_s, start) => start.words.slice(0, 2).map((w) => wordSelector(w)).join(", ") || undefined,
     result: firstLineEverywhere,
   },
   {

@@ -307,7 +307,9 @@ const findStropheDrop = (
       }
     }
     if (!box || x < box.left || x > box.right || y < box.top || y > box.bottom) continue;
-    const inside = Array.from(other.querySelectorAll("[data-strophe-block]")).map(rectOf);
+    // A collapsed stanza shows none of its strophes: what landed there would vanish.
+    const inside = Array.from(other.querySelectorAll("[data-strophe-block]")).filter(visible).map(rectOf);
+    if (inside.length === 0) continue;
     const near = inside[down ? 0 : inside.length - 1];
     return found(down ? "nextStanza" : "prevStanza", horizontalMark(near, down ? near.top - 4 : near.bottom + 4, rtl));
   }

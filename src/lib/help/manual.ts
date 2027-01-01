@@ -196,7 +196,7 @@ export const MANUAL: ManualPart[] = [
               "Click {{collapse}} at the top corner of the strophe (for a stanza, the arrow at its top).",
               "Click it again to expand.",
             ],
-            result: "It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.",
+            result: "It folds up to save space, but still shows its heading. A stanza collapsed beside others is only a narrow column. Nothing is deleted.",
             keywords: ["hide", "fold", "chevron", "expand"],
           },
           {
@@ -309,7 +309,7 @@ export const MANUAL: ManualPart[] = [
             steps: ["Click {{width-compact}} for full width, and {{width-full}} to go back to compact.", "For any width in between, drag the left or right edge of a stanza; it turns yellow under the mouse. To reset it, click {{width-full}} or double-click the edge."],
             result: "The whole passage takes the new width, and it is saved with the study. With a wide passage and a smaller zoom you can see much of a chapter at once.",
             details: [
-              "With stanzas stacked horizontally, full width shares the screen among them. Drag the edge between two stanzas, or the outer edge of the first or last one, to change them all together.",
+              "With stanzas stacked horizontally, full width shares the screen equally among them, if they fit. Drag any open stanza's edge to change them all together; the row stops when it fills the screen. Dragging the outer edge of the first or last one moves both ends of the row; at the edge of the screen it becomes full width.",
               "Lines of poetry never break. A wider passage only gives them more white space, and it can't get narrower than its longest line.",
               "The Smart Tools panel (it opens on the right when you click Layer, Structure, Motif, Syntax or Sounds) pushes the passage inward as you drag it wider. Lines of poetry can't shrink, so the panel stops at the longest one; pull further to go past it.",
             ],
@@ -738,7 +738,7 @@ export const MANUAL: ManualPart[] = [
               "Point to the space at the top of the stanza, just above its first strophe, and click \"Add stanza heading...\".",
               "Type the heading, then press Enter (or click outside) to save. Esc cancels.",
             ],
-            result: "The heading shows at the top of the stanza, even when it is collapsed. Click it to edit.",
+            result: "The heading shows at the top of the stanza, and in its bar when it is collapsed in Parallel or with stanzas stacked vertically. Click it to edit.",
             details: [
               "To remove a heading, click it, delete the text and press Enter.",
               "Each layer has its own stanza headings.",
@@ -758,6 +758,7 @@ export const MANUAL: ManualPart[] = [
             ],
             result: "The strophe moves when you let go, and stays selected. Side by side, the yellow line for a new stanza is as tall as the stanzas.",
             details: [
+              "To drag into a collapsed stanza, open it first.",
               "Strophes never change order, so any in between come along. They fade too, before you let go.",
               "Let go right on the nearest strophe of the other stanza and the two strophes merge. A vertical yellow line shows beside its words.",
               "Drag a stanza's only strophe into another stanza and the two become one. Headings are joined with \" | \".",

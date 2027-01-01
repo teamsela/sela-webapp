@@ -2,7 +2,7 @@ import React, { useEffect, useContext, useMemo, useCallback, useLayoutEffect, us
 
 import { FormatContext } from '../index';
 import { usePinnedButtons } from "./usePinnedButtons";
-import { READING_WIDTH, readingWidthVariables } from "./readingWidth";
+import { collapsedStanzas, READING_WIDTH, readingWidthVariables } from "./readingWidth";
 import { useScreenWidth } from "./useScreenWidth";
 import { PassageBlock } from './PassageBlock';
 import { ParallelPassage, type ColumnSplit, type ProseSplit } from './ParallelPassage';
@@ -780,7 +780,7 @@ const Passage = ({
         className={`${ctxLanguageMode == LanguageMode.Parallel ? "Parallel" : "singleLang"} flex flex-row ${ctxWrapText ? `w-full ${leastWidthClass} ${fitsScreen ? 'overflow-x-clip' : ''}` : 'w-full'}`}
         id='selaPassage'
         style={{
-          ...readingWidthVariables(ctxReadingWidth, fitsScreen ? undefined : ctxPassageProps.isPoetry ? "poetry" : "prose"),
+          ...readingWidthVariables(ctxReadingWidth, fitsScreen ? undefined : ctxPassageProps.isPoetry ? "poetry" : "prose", collapsedStanzas(ctxPassageProps.stanzaProps)),
           // Undoes any zoom past 100%, for what shouldn't grow then: buttons and plain borders.
           "--zoom-cap": Math.min(1, 1 / (ctxScaleValue || 1)),
         } as React.CSSProperties}

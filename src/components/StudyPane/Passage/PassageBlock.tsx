@@ -28,11 +28,11 @@ export const PassageBlock = ({ displayMode }: { displayMode: PassageDisplayMode 
   // out the same either way. Wrapped, each side-by-side stanza limits its own
   // width (see StanzaBlock), and the row is centred when it all fits (the auto
   // margins are nothing when it doesn't). Unwrapped, the passage is as wide as
-  // its longest line and centred the same way.
+  // its longest line, or as the screen once the user chooses a width, and centred the same way.
   const isStacked = ctxStackStanzas && ctxPassageProps.stanzaProps.length > 1;
   const stanzaLayoutClass = isStacked
     ? `flex-col gap-2 ${ctxWrapText ? 'w-full min-w-0 mx-auto' : 'w-max'}`
-    : `flex-row ${ctxWrapText ? 'w-full min-w-0 [&>:first-child]:ms-auto [&>:last-child]:me-auto' : 'w-max'}`;
+    : `flex-row [&>:first-child]:ms-auto [&>:last-child]:me-auto ${ctxWrapText ? 'w-full min-w-0' : 'w-max'}`;
   const passageWidthClass = ctxWrapText
     ? `w-full min-w-0 ${isNonEnglish ? 'hbFont' : ''}`
     : `w-max ${isNonEnglish ? 'hbFont' : ''}`;
