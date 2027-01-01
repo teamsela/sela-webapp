@@ -613,7 +613,8 @@ export const StructureDragLayer = ({
             />
           ))}
           </div>
-          <div aria-hidden="true" className="absolute left-0 top-0 opacity-70" style={{ transform: `translate(${drag.dx}px, ${drag.dy}px)` }}>
+          {/* Faint, so that the yellow line stands out. */}
+          <div aria-hidden="true" className="absolute left-0 top-0 opacity-30" style={{ transform: `translate(${drag.dx}px, ${drag.dy}px)` }}>
             {drag.copies.map(({ box, html }, i) => (
               <div
                 key={i}
