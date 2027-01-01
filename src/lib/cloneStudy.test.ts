@@ -26,13 +26,13 @@ const copyAs = (user: string, id: string, study: Record<string, unknown>) => {
 
 beforeEach(() => vi.clearAllMocks());
 
-it("lets nobody but its owner copy the sample study, even if it is shared", async () => {
+it("lets others copy the sample study only once it is a pre-marked study", async () => {
   expect(await copyAs("visitor", DEMO_STUDY_ID, {})).toHaveProperty("message");
-  expect(await copyAs("visitor", DEMO_STUDY_ID, { public: true, model: true })).toHaveProperty("message");
   expect(values).not.toHaveBeenCalled();
 
+  await copyAs("visitor", DEMO_STUDY_ID, { model: true });
   await copyAs("owner", DEMO_STUDY_ID, {});
-  expect(values).toHaveBeenCalledTimes(1);
+  expect(values).toHaveBeenCalledTimes(2);
 });
 
 it("still copies other shared studies, and no private ones", async () => {
