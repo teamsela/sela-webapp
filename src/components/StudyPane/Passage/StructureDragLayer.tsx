@@ -84,7 +84,7 @@ const BLOCK_LABELS: Record<BlockTarget, string> = {
 };
 
 const YELLOW = "#FFC300";
-// The line is short, at the side reading starts: enough to show the place.
+// Between lines and strophes the line is short, at the side reading starts: enough to show the place.
 const MARK_WIDTH = 3;
 const MARK_LENGTH = 72;
 
@@ -300,8 +300,9 @@ const findStropheDrop = (
         const top = Math.min(own.top, box?.top ?? own.top);
         const bottom = Math.max(own.bottom, box?.bottom ?? own.bottom);
         if (y >= top && y <= bottom && x >= edge - (right ? INTO_STANZA : past) && x <= edge + (right ? past : INTO_STANZA)) {
+          // The whole height of the stanzas: it divides the page, not just a line of text.
           const middle = box ? (edge + (right ? box.left : box.right)) / 2 : edge + (right ? 5 : -5);
-          return found(target, { left: middle - MARK_WIDTH / 2, right: middle + MARK_WIDTH / 2, top: own.top, bottom: Math.min(own.bottom, own.top + MARK_LENGTH) });
+          return found(target, { left: middle - MARK_WIDTH / 2, right: middle + MARK_WIDTH / 2, top, bottom });
         }
       }
     }
@@ -351,6 +352,8 @@ const copyOfStrophe = (strophe: Element): Copy => {
   }
   return { box: rectOf(strophe), html: copy.outerHTML };
 };
+/** As a clip-path for something that covers the window. */
+const withinPane = ({ left, right, top, bottom }: Box) => `polygon(${left}px ${top}px, ${right}px ${top}px, ${right}px ${bottom}px, ${left}px ${bottom}px)`;
 /** Zooming scales what getBoundingClientRect reports, but not offsetWidth. */
 const zoomOf = (el: Element) => el.getBoundingClientRect().width / (el as HTMLElement).offsetWidth || 1;
 
@@ -365,6 +368,8 @@ type Drag = {
   /** The passage's zoom, which the boxes on the page already have and the copies don't. */
   zoom: number;
   hebrewFont: boolean;
+  /** The part of the screen the passage shows in, which the marks on it stay within. */
+  pane: Box;
 };
 
 type Grabbed = {
@@ -489,6 +494,7 @@ export const StructureDragLayer = ({
           moving: grabbed.moving(found?.moves ?? { first, last }),
           zoom: zoomOf(grabbed.from),
           hebrewFont: !!grabbed.from.closest(".hbFont"),
+          pane: rectOf(el.closest("main") ?? html),
         });
       };
       // The place to drop may be off the screen.
@@ -582,6 +588,7 @@ export const StructureDragLayer = ({
       `}</style>
       {drag && (
         <div className="pointer-events-none fixed inset-0 z-[9998]" data-structure-drag={drag.found?.label ?? "none"}>
+          <div className="absolute inset-0" style={{ clipPath: withinPane(drag.pane) }}>
           {drag.moving.map(({ box, chosen }, i) => (
             <div
               key={i}
@@ -599,6 +606,7 @@ export const StructureDragLayer = ({
               }}
             />
           ))}
+          </div>
           <div aria-hidden="true" className="absolute left-0 top-0 opacity-70" style={{ transform: `translate(${drag.dx}px, ${drag.dy}px)` }}>
             {drag.copies.map(({ box, html }, i) => (
               <div
@@ -618,6 +626,7 @@ export const StructureDragLayer = ({
               />
             ))}
           </div>
+          <div className="absolute inset-0" style={{ clipPath: withinPane(drag.pane) }}>
           {drag.found && (
             <div
               aria-hidden="true"
@@ -632,6 +641,7 @@ export const StructureDragLayer = ({
               }}
             />
           )}
+          </div>
           <div role="status" className="sr-only">{drag.found?.label}</div>
         </div>
       )}
