@@ -547,7 +547,7 @@ export const MANUAL: ManualPart[] = [
           },
           {
             id: "line-drag",
-            title: "Pro tip: how do I change lines by dragging?",
+            title: "Pro tip: you can also change lines by dragging a selection",
             summary: "A shortcut once you know the buttons: select words and drag them where they should go. A yellow line shows where they will land.",
             steps: [
               "Select a word, or several next to each other in one line.",
@@ -650,7 +650,7 @@ export const MANUAL: ManualPart[] = [
           },
           {
             id: "strophe-drag",
-            title: "Pro tip: how do I change strophes by dragging?",
+            title: "Pro tip: you can also change strophes by dragging a selection",
             summary: "A shortcut once you know the buttons: drag words or whole lines to start a strophe or move them to another one, or drag a whole strophe to merge it. A yellow line shows where they will land.",
             steps: [
               "For a new strophe, select the lines at the end or start of a strophe. Drag them into the space just past that edge.",
@@ -748,7 +748,7 @@ export const MANUAL: ManualPart[] = [
           },
           {
             id: "stanza-drag",
-            title: "Pro tip: how do I change stanzas by dragging?",
+            title: "Pro tip: you can also change stanzas by dragging a selection",
             summary: "A shortcut once you know the buttons: drag strophes between stanzas by their {{select}}. A yellow line shows where they will land.",
             steps: [
               "Click {{select}} on the strophe. To move several, select each of them (they must be next to each other).",

@@ -371,7 +371,7 @@ Line buttons split and join lines inside a strophe. Which words move depends on 
 
 **Works when:** A word not on the last line of its strophe.
 
-#### Pro tip: how do I change lines by dragging?
+#### Pro tip: you can also change lines by dragging a selection
 
 A shortcut once you know the buttons: select words and drag them where they should go. A yellow line shows where they will land.
 
@@ -458,7 +458,7 @@ Each strophe is a white box with `Select` select, `Strophe heading` heading and 
 - Merging strophes joins their headings with " | ".
 - Strophe notes are now headings only: older studies kept each note's heading (its first line) and the rest of the note was removed. Write longer notes in the layer notes.
 
-#### Pro tip: how do I change strophes by dragging?
+#### Pro tip: you can also change strophes by dragging a selection
 
 A shortcut once you know the buttons: drag words or whole lines to start a strophe or move them to another one, or drag a whole strophe to merge it. A yellow line shows where they will land.
 
@@ -545,7 +545,7 @@ With one language showing, stanzas stack horizontally, or vertically if you choo
 - Each layer has its own stanza headings.
 - Merging stanzas keeps both headings, joined with " | ".
 
-#### Pro tip: how do I change stanzas by dragging?
+#### Pro tip: you can also change stanzas by dragging a selection
 
 A shortcut once you know the buttons: drag strophes between stanzas by their `Select`. A yellow line shows where they will land.
 

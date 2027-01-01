@@ -64,7 +64,7 @@ describe("manual content", () => {
       "How do I create a new line?",
       "How do I join a line to the line above?",
       "How do I join a line to the line below?",
-      "Pro tip: how do I change lines by dragging?",
+      "Pro tip: you can also change lines by dragging a selection",
     ]);
     line.topics.forEach((t) => expect(t.steps?.length).toBeGreaterThan(0));
   });
