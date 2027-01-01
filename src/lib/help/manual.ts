@@ -192,7 +192,7 @@ export const MANUAL: ManualPart[] = [
               "Click {{collapse}} at the top corner of the strophe (for a stanza, the arrow at its top).",
               "Click it again to expand.",
             ],
-            result: "It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.",
+            result: "It folds up to save space, but still shows its verse numbers and heading. Nothing is deleted.",
             keywords: ["hide", "fold", "chevron", "expand"],
           },
           {

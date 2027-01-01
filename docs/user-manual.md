@@ -63,7 +63,7 @@ A new study is one strophe in one stanza. Divide it with the toolbar's Line, Str
 1. Click `Collapse` at the top corner of the strophe (for a stanza, the arrow at its top).
 2. Click it again to expand.
 
-**You'll see:** It folds up to save space; a collapsed strophe still shows its heading. Nothing is deleted.
+**You'll see:** It folds up to save space, but still shows its verse numbers and heading. Nothing is deleted.
 
 #### How do I read a verse in the ESV?
 
